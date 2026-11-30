@@ -1086,18 +1086,17 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Twenty-five missions of enemy attacks test more than shooting accuracy. The defender must choose which threat to stop first while keeping the Neon Orb safe. The campaign builds toward a boss encounter that puts every learned skill under pressure."
     ],
     "howToPlay": [
-      "Enter a mission and identify the position of the Neon Orb and the nearest incoming threat.",
-      "Use the movement and attack controls provided by the on-screen interface to face approaching robots or drones.",
-      "Watch for friendly AI units that can be rescued or protected as part of the situation.",
-      "Collect power-ups when you can reach them safely without abandoning the base.",
-      "Advance through stages and prepare for stronger enemies and the boss encounter."
+      "Choose Start Defence to enter Base Perimeter Breach. The line below the arena counts the waves, time, kills and energy cells. The Orb meter shows a dash in this mission.",
+      "Stay on the ground to catch energy cells as they drift in from the right. Collect five and defeat at least 24 enemies. Auto-fire tracks nearby targets while you move.",
+      "The Gatekeeper Sentry arrives in wave three. Face it and hold Fire for stronger forward shots. Jump its low volley and use EMP to clear incoming projectiles.",
+      "Survive 90 seconds and finish every objective. At Mission Complete, choose Next Mission to carry your score into Hangar Recovery."
     ],
     "desktop": [
-      "Use the movement and firing controls shown when the mission begins. Keep the Neon Orb in view while aiming at approaching threats."
+      "Move with A/D or the arrow keys. Press Space to jump, F to fire forward, Q or R to fire upward, Shift to dash and E for EMP. P pauses and resumes."
     ],
     "mobile": [
-      "Use the on-screen controls to move, attack and activate any support actions offered during the mission.",
-      "Check the on-screen layout at the start of a level because the touch arrangement can differ from platform games."
+      "Hold the left or right arrow to move. Hold Fire for a forward shot or Up Fire to aim above you. Tap Jump again in the air for a double jump.",
+      "Tap EMP when its meter reads READY. Use Pause / Menu when you need to take your hands off the controls."
     ],
     "systems": [
       {
@@ -1119,7 +1118,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "progression": [
       "Complete 25 progressively unlocked defence missions, each with a boss, its own scene and its own musical arrangement. Fifteen enemy types and five boss families vary formation, attack timing and priority.",
-      "Sound effects, background music and WebGameArena scoring are supported, but exact score awards or enemy weaknesses should be learned in play."
+      "Mission Complete saves your stars and unlocks in this browser. On a return visit, open the Campaign map, choose Hangar Recovery and select Start Mission. Selecting a mission starts a fresh score run. Closing during a wave discards that wave’s progress."
     ],
     "tips": [
       "Watch the orb's immediate surroundings before pursuing enemies at the edge of the screen.",
@@ -1135,15 +1134,15 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "q": "What is the main objective?",
-        "a": "Protect the Neon Orb while dealing with rogue AI robots and drones."
+        "a": "The mission briefing sets the objective. Base Perimeter Breach asks for kills, energy cells and the Gatekeeper. Power Core Defence adds a live Orb health meter."
       },
       {
-        "q": "Are there story levels?",
-        "a": "Yes. Neon Orb: Base Defence offers nine stages, a connected story and a boss encounter."
+        "q": "Where do I go after the first boss?",
+        "a": "Finish any remaining perimeter objectives to unlock Hangar Recovery. In the hangar, collect two weapon crates and take on the Hangar Juggernaut."
       },
       {
         "q": "Can I play on a phone?",
-        "a": "The game includes mobile controls, though their exact layout should be checked in the running game."
+        "a": "Yes. The movement arrows, Jump, Fire, Up Fire, Dash and EMP sit below the arena. You can leave auto-fire enabled while learning to move and collect supplies."
       }
     ]
   },
