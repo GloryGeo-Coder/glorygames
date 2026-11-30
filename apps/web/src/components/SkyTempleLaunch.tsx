@@ -10,7 +10,7 @@ export default function SkyTempleLaunch() {
       </div>
       <div className={styles.content}>
         <p className={styles.chapter}>FOUR WORLDS · FOUR GUARDIANS</p>
-        <h2>Rise of the Relic Master</h2>
+        <h1>{SKY_TEMPLE.title}</h1>
         <p>Explore floating islands, crystal caverns, stormy citadels and a sunlit sanctuary.</p>
         <a className={styles.play} href={SKY_TEMPLE.href} target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">▶</span> Play Game

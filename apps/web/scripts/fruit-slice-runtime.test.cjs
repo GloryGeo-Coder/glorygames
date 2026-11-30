@@ -88,3 +88,17 @@ test('fixed-step motion and timing stay consistent at 20, 60 and 120 render fram
  const snapshots=[];for(const fps of [20,60,120]){const r=await boot();r.startRound();for(let i=0;i<4*fps;i++)r.frame(1000/fps);snapshots.push({elapsed:r.game.elapsed,objects:r.game.objects.map(o=>({x:o.x,y:o.y,key:o.key}))});}
  for(const s of snapshots.slice(1)){assert.ok(Math.abs(s.elapsed-snapshots[0].elapsed)<.02);assert.equal(s.objects.length,snapshots[0].objects.length);for(let i=0;i<s.objects.length;i++){assert.equal(s.objects[i].key,snapshots[0].objects[i].key);assert.ok(Math.abs(s.objects[i].x-snapshots[0].objects[i].x)<1);assert.ok(Math.abs(s.objects[i].y-snapshots[0].objects[i].y)<12);}}
 });
+test('pause shortcuts resume from the focused button and respect volume inputs',async()=>{
+ const r=await boot();
+ launch(r);
+ for(const code of ['KeyP','Escape']){
+  r.win.emit('keydown',{code,target:r.canvas});
+  assert.ok(r.game.paused);
+  assert.equal(r.doc.activeElement,r.elements.get('btnStart'));
+  r.win.emit('keydown',{code,target:r.elements.get('musicVolume')});
+  assert.ok(r.game.paused);
+  r.win.emit('keydown',{code,target:r.doc.activeElement});
+  assert.equal(r.game.paused,false);
+  assert.equal(r.doc.activeElement,r.canvas);
+ }
+});

@@ -505,8 +505,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "This is an arcade replay loop with sound, animations and a score-focused round structure, not a campaign with named stages.",
-      "Your progress is measured through the outcome of each attempt. Learn to improve safe target selection and combo building instead of only increasing swipe speed."
+      "First Slice gives you 50 seconds to cut 13 fruit and earn 270 points. The first two trials are bomb-free. Swipe across pairs of apples in the opening trial to build your combo and reach the score target.",
+      "Clearing First Slice unlocks Orange Orbit. On your next visit in the same browser, choose Play Level 2 to start it with a fresh score. Level Map shows your earned stars and lets you replay earlier trials. Closing a tab midway through a round means starting that trial again."
     ],
     "tips": [
       "Look for two or more fruit following similar paths and slice when they align.",

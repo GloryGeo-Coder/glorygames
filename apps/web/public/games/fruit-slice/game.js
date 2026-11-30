@@ -68,7 +68,7 @@
   const lv=currentLevel(),selected=LEVELS[progress.selected];let title,text,button;
   if(mode==='start'){title='Fruit Slice';text=progress.mode==='campaign'?`${selected.id}. ${selected.title}\n${selected.chapter} · ${selected.duration} seconds · ${selected.lives} lives\nReach every target before time runs out. Bombs end the round.`:'Endless Arcade\nThree lives, golden fruit, fast combos and seven-second frenzy. A bomb ends the run. Chase your best score.';button=progress.mode==='campaign'?'Play Level '+selected.id:'Play Endless';}
   if(mode==='pause'){title='Round Paused';text='Take a breath. Your fruit, timer and combo wait here.\nAdjust the soundtrack and effects before you resume.';button='Resume';}
-  if(mode==='help'){title='How to Play';text='Hold and drag the mouse, or swipe a finger through fruit. Two fingers can make separate safe cuts.\n\nMissed fruit costs one life. A bomb ends the round, so use short swipes near hazards. Golden fruit carries a star and gives bonus points. Chain cuts within one second for combos; fill the meter to trigger seven seconds of frenzy.\n\nCampaign has 25 trials with score, fruit and special targets. Complete a trial to unlock the next. Endless keeps its original three-life rules.\n\nP or Escape pauses. Pause also contains music, effects, restart and score controls. Rotate or leave the game safely; resume when ready.';button='Back';}
+  if(mode==='help'){title='How to Play';text='Hold and drag the mouse, or swipe a finger through fruit. Two fingers can make separate safe cuts.\n\nMissed fruit costs one life. A bomb ends the round, so use short swipes near hazards. Golden fruit carries a star and gives bonus points. Chain cuts within one second for combos; fill the meter to trigger seven seconds of frenzy.\n\nCampaign has 25 trials with score, fruit and special targets. Complete a trial to unlock the next. Endless keeps its original three-life rules.\n\nP or Escape pauses. Pause also contains music, effects, restart and score controls. Switching tabs pauses the round. Return to the open tab and choose Resume to keep playing. Closing the tab ends the round. Completed trials and their stars stay on this browser.';button='Back';}
   if(mode==='map'){title='Sunset Trials';text='Complete each trial to unlock the next. Replay unlocked stages to improve your stars.';button='Back';renderMap();}
   if(mode==='complete'||mode==='win'){title=mode==='win'?'Sunset Champion!':lv.title+' Complete';text=mode==='win'?'All 25 trials are complete. Your timing, control and calm have earned the sunset crown.':'The next sunset trial is unlocked. Keep your blade precise and your eyes on the fuse.';button=mode==='win'?'View Campaign':'Next Level';}
   if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} · Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
@@ -182,7 +182,18 @@
   for(const key of ['musicVolume','effectsVolume'])$(key).addEventListener('input',e=>{progress[key]=clamp(Number(e.target.value)/100,0,1);configureAudio();if(game.running&&!game.paused)musicStart();save();updateAudioUI();});
   const interrupt=()=>{resetInput();audio.pause();if(game.running&&!game.paused)setPaused(true);lastTs=performance.now();accumulator=0;};
   window.addEventListener('blur',interrupt);document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});window.addEventListener('pagehide',()=>{interrupt();save();});window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
-  window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','BUTTON'].includes(e.target?.tagName)||e.target?.isContentEditable)return;if(e.repeat)return;if(['KeyP','Escape'].includes(e.code)){e.preventDefault();if(['help','map'].includes(game.panel))renderPanel(game.backPanel);else if(game.panel==='pause'||!game.paused)setPaused(!game.paused);}});
+  window.addEventListener('keydown',e=>{
+   if(e.repeat || e.altKey || e.ctrlKey || e.metaKey || !['KeyP','Escape'].includes(e.code))return;
+   if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)||e.target?.isContentEditable)return;
+   if(['help','map'].includes(game.panel)){
+    e.preventDefault();
+    renderPanel(game.backPanel);
+    $('btnStart').focus();
+   }else if(game.running){
+    e.preventDefault();
+    setPaused(!game.paused);
+   }
+  });
   window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==window.location.origin)return;const d=e.data||{},type=d.type||d.event;if(type==='GG_PAUSE')setPaused(!!(d.payload?.paused??d.paused));if(type==='GG_MUTE'){progress.muted=!!(d.payload?.muted??d.muted);configureAudio();if(!progress.muted)musicStart();save();updateAudioUI();}if(type==='GG_RESTART')startRound(game.levelIndex,game.mode);});
  }
  function draw(){renderer.draw(ctx,game,viewport());}
