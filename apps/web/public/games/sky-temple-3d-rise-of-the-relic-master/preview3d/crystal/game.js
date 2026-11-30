@@ -6,7 +6,7 @@ import { worldBalance, createJumpAssist, nextForwardCheckpoint, questDirection, 
 import { createCampaignVisuals } from "../campaign-visuals.mjs";
 import { createCampaignPerformanceController } from "../campaign-performance.mjs";
 import { CAMPAIGN_SAVE_INTERVAL_SECONDS, CAMPAIGN_WORLD_TITLES, CAMPAIGN_WORLD_PATHS, createCampaignSave } from "../campaign-save.mjs";
-import { CAMPAIGN_DEPTH, buildCampaignDepth, enemyMaxHp, enemyCooldown, droneOffset } from "../campaign-depth.mjs";
+import { CAMPAIGN_DEPTH, buildCampaignDepth, enemyMaxHp, enemyCooldown, droneOffset, poseDroneWings } from "../campaign-depth.mjs";
 import {
   GAME_SLUG, GRAVITY, JUMP_VELOCITY, WALK_SPEED, RUN_SPEED,
   islands, bridges, relics, checkpoints, goal,
@@ -525,8 +525,10 @@ function makeDrone(name, x, y, offset = 0, role = "scout") {
   eye.parent = root;
   eye.position.set(0, 0, -.39);
   eye.material = material(`${name} energy`, role === "bulwark" ? "#ffa8ed" : role === "skimmer" ? "#8eeaff" : "#b955ff", role === "bulwark" ? "#a949ae" : role === "skimmer" ? "#3296db" : "#a742ff");
+  const wings = [];
   for (const side of [-1, 1]) {
     const wing = B.MeshBuilder.CreateBox(`${name} wing ${side}`, { width: .9, height: .13, depth: .33 }, scene);
+    wings.push(wing);
     wing.parent = root;
     wing.position.x = side * .79;
     wing.rotation.z = side * .26;
@@ -546,7 +548,7 @@ function makeDrone(name, x, y, offset = 0, role = "scout") {
   root.position = pos(home.x, home.y, home.h);
   if (role === "bulwark") root.scaling.setAll(1.20);
   else if (role === "skimmer") root.scaling.setAll(.92);
-  return { id: name, root, hpFill, home, x, y, h: home.h, role, maxHp: enemyMaxHp(role), hp: enemyMaxHp(role),
+  return { id: name, root, wings, hpFill, home, x, y, h: home.h, role, maxHp: enemyMaxHp(role), hp: enemyMaxHp(role),
     alive: true, phase: offset, cooldown: 2.5 + offset, windup: 0 };
 }
 function createEnemies() {
@@ -1123,6 +1125,7 @@ function updateEnemies(dt) {
   for (const enemy of enemies) {
     if (!enemy.alive) continue;
     const patrol = droneOffset(enemy.role, skyTime, enemy.phase, REDUCED_MOTION);
+    poseDroneWings(enemy, skyTime, REDUCED_MOTION);
     enemy.x = enemy.home.x + patrol.x;
     enemy.y = enemy.home.y + patrol.y;
     enemy.h = enemy.home.h + patrol.h;

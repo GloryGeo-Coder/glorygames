@@ -1946,8 +1946,29 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
       const x = Number(n.x || 0) * tileSize;
       const y = Number(n.y || 0) * tileSize;
       const p = worldToScreen(x, y, camX, camY);
-      ctx.fillStyle = "rgba(134,239,172,.22)"; ctx.strokeStyle = "rgba(134,239,172,.8)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(p.x, p.y - 28, 26, 36, 7); ctx.fill(); ctx.stroke();
+      if (p.x < -40 || p.x > viewW + 40) continue;
+      const nearby = Math.abs(player.x - x) < tileSize * 2 && Math.abs(player.y - y) < tileSize * 2;
+      const beat = motionPreference?.matches ? 0 : Math.sin(totalRunTime * (nearby ? 6 : 2) + n.x);
+      ctx.save();
+      ctx.translate(p.x + 13, p.y + 8);
+      ctx.scale(player.x < x ? -1 : 1, 1);
+      // Plant both shoes and turn the greeting towards the approaching player.
+      ctx.fillStyle = "#233748";
+      ctx.fillRect(-7, -11, 5, 11); ctx.fillRect(2, -11, 5, 11);
+      ctx.translate(0, beat * .55);
+      ctx.fillStyle = "#65b8a0";
+      ctx.beginPath(); ctx.roundRect(-8, -23, 16, 16, 4); ctx.fill();
+      ctx.fillStyle = "#a76549";
+      ctx.beginPath(); ctx.arc(0, -27, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#34272b";
+      ctx.beginPath(); ctx.arc(0, -29, 6, Math.PI, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#30262c"; ctx.fillRect(2, -28, 2, 2);
+      ctx.strokeStyle = "#a76549"; ctx.lineWidth = 4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-7, -19); ctx.lineTo(-9, -10); ctx.stroke();
+      ctx.translate(7, -20);
+      ctx.rotate(nearby ? -1.9 + beat * .28 : -.2 + beat * .06);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-1, 5); ctx.lineTo(1, 10); ctx.stroke();
+      ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.font = "900 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(n.name || "NPC", p.x + 13, p.y - 36);
     }
   }
