@@ -11,7 +11,7 @@ export default function Saves(){
     <Link href="/play/recycle-rush">Open Recycle Rush</Link>
     <h2>Fruit Slice</h2><p>Finish First Slice to unlock Orange Orbit. You can close the tab on the result screen. When you return, choose <strong>Play Level 2</strong> or open <strong>Level Map</strong> to see your stars. To take a break mid-trial, pause and leave the tab open. Closing it ends the attempt.</p>
     <Link href="/play/fruit-slice">Open Fruit Slice</Link>
-    <h2>Stack Tower</h2><p>Your best height carries over. After a missed drop, the next tower starts at zero. On our return visit, the best still showed the one floor we had placed.</p>
+    <h2>Stack Tower</h2><p>Each new best height saves when the floor lands. Reach floor 10, then close the game, and your next tower starts at zero with the Sunset construction style available. To carry on building the current tower, pause it and leave its tab open.</p>
     <Link href="/play/stack-tower">Open Stack Tower</Link>
     <h2>Brick Playground 3D</h2><p>Reopen Free Build to return to your creation. In our six-piece house, the wall we had moved was still in its new position after we closed the tab and came back. The Bridge the Gap challenge kept its completion separately.</p>
     <Link href="/games/brick-playground-3d">Open Brick Playground 3D</Link>
