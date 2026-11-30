@@ -30,6 +30,22 @@
    ctx.clearRect(0,0,w,h);const bg=backgrounds.get(selected)?.image;
    if(bg){const r=cover(bg.naturalWidth,bg.naturalHeight,w,h,l.cropTop);ctx.drawImage(bg,r.sx,r.sy,r.sw,r.sh,r.x,r.y,r.w,r.h);}else{const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#142443');g.addColorStop(1,'#070d22');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.strokeStyle='#214768';for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(i*w/7,0);ctx.lineTo(i*w/7,h);ctx.stroke();}}
    ctx.fillStyle='rgba(2,7,21,.43)';ctx.fillRect(0,0,w,h);
+   // Power travels along fixed ceiling conduits, above the defenders' lanes.
+   if(!reducedMotion){
+    ctx.save();
+    for(let row=0;row<2;row++){
+     const y=h*(.095+row*.045),span=w*(.48+row*.12),pulse=w*.1;
+     const start=row?w-span:0;
+     ctx.fillStyle='rgba(84,181,211,.16)';ctx.fillRect(start,y,span,2);
+     ctx.beginPath();ctx.rect(start,y-1,span,4);ctx.save();ctx.clip();
+     const phase=(t/(8+row*3)+row*.4)%1;
+     const x=start+(row?1-phase:phase)*(span+pulse)-pulse;
+     const light=ctx.createLinearGradient(x,0,x+pulse,0);
+     light.addColorStop(0,'transparent');light.addColorStop(.5,'rgba(114,225,247,.55)');light.addColorStop(1,'transparent');
+     ctx.fillStyle=light;ctx.fillRect(x,y,pulse,2);ctx.restore();
+    }
+    ctx.restore();
+   }
    const gy=engine.groundY(),floor=ctx.createLinearGradient(0,gy,0,h);floor.addColorStop(0,'#09182be8');floor.addColorStop(1,'#030918');ctx.fillStyle=floor;ctx.fillRect(0,gy,w,h-gy);ctx.strokeStyle='#45dcff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke();ctx.strokeStyle='#17344b';for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,gy+(h-gy)*i/6);ctx.lineTo(w,gy+(h-gy)*i/6);ctx.stroke();}
    if(l.orb){const o=s.orb;icon('orb',o);meter(o,o.health,o.maxHealth,'#74ffc1');}
    for(const n of s.npcs){if(!atlas('ally',frame(n.age,true,reducedMotion),n.x,n.y,n.w,n.h))robot(n,'#74ffc1',n.age);ctx.strokeStyle='#74ffc1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(n.x+n.w/2,n.y-6,4,0,Math.PI*2);ctx.stroke();}

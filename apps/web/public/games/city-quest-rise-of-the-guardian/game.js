@@ -1091,14 +1091,17 @@
     syncUI();
   }
 
+  const skylineMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   function drawBackground() {
     const bg = images[currentLevel().bg];
     const w = viewW(), h = viewH();
     if (bg && bg.width) {
-      const ratio = Math.max(w/bg.width, h/bg.height);
+      const margin = skylineMotion?.matches ? 0 : Math.min(28,w*.035);
+      const ratio = Math.max((w+2*margin)/bg.width, h/bg.height);
       const dw = bg.width * ratio, dh = bg.height * ratio;
       const progress=game.cameraX/Math.max(1,currentLevel().width-w);
-      ctx.drawImage(bg,-Math.max(0,dw-w)*progress,(h-dh)/2,dw,dh);
+      const offset=skylineMotion?.matches ? .5 : clamp(progress,0,1);
+      ctx.drawImage(bg,-Math.max(0,dw-w)*offset,(h-dh)/2,dw,dh);
     } else {
       ctx.fillStyle = '#0b1021'; ctx.fillRect(0,0,w,h);
     }

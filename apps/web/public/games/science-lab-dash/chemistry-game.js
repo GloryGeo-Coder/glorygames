@@ -70,6 +70,19 @@ function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0
 function character(kind,x,feet,w,h,state,time,facing=1){if(art?.draw(ctx,kind,{x:x-w/2,y:feet-h,w,h,state,time,facing,reduced:profile.settings.reduced}))return;box(x-w*.38,feet-h*.65,w*.76,h*.65,kind==='hero'||kind==='mentor'?'#d6edef':'#69cbc8');circle(x,feet-h*.78,w*.3,'#d3ae86');box(x-w*.3,feet-h*.86,w*.6,h*.12,'#14354a');}
 function draw(){ctx.clearRect(-1,-1,width+2,height+2);if(art)art.background(ctx,profile.current,width,height,m.background);else{ctx.fillStyle='#183a58';ctx.fillRect(-1,-1,width+2,height+2);}const floor=height-42;ctx.save();ctx.translate(-g.camera,floor);
  for(let x=0;x<length;x+=120){const grad=ctx.createLinearGradient(0,0,0,42);grad.addColorStop(0,'#648caa');grad.addColorStop(1,'#17314c');box(x,0,120,44,grad,2);box(x+3,2,114,3,m.color,1);for(let j=0;j<3;j++)box(x+12+j*32,13,18,5,'#10283e',1);}
+ // Readouts on the wall benches follow a slow diagnostic cycle during play.
+ if(!profile.settings.reduced){
+   const first=Math.max(0,Math.floor(g.camera/480));
+   for(let bench=first;bench<=Math.ceil((g.camera+width)/480);bench++){
+     const x=bench*480+325,y=-148;
+     box(x,y,58,22,'#14384edb',3);
+     ctx.fillStyle='rgba(135,224,211,.65)';
+     for(let bar=0;bar<8;bar++){
+       const height=4+9*(.5+.5*Math.sin(g.time*1.15+bar*.62+bench));
+       ctx.fillRect(x+5+bar*6,y+17-height,3,height);
+     }
+   }
+ }
  // The laboratory wall fills with one restored photograph per completed mission.
  box(20,-183,250,95,'#17384ddf');ctx.fillStyle='#c6eee8';ctx.font='bold 12px system-ui';ctx.fillText(`GRADE ${m.grade} · RESTORED ROOMS`,33,-161);A.missions.filter(room=>room.grade===m.grade).forEach((room,i)=>{box(33+i*45,-148,34,45,profile.completed[room.id]?room.color:'#2e4d63');ctx.fillStyle=profile.completed[room.id]?'#113447':'#b6d5dd';ctx.font='bold 19px system-ui';ctx.fillText(profile.completed[room.id]?'✓':String(i+1),42+i*45,-119);});
  character('mentor',185,0,46,86,g.cheer?'cheer':'talk',g.time);
