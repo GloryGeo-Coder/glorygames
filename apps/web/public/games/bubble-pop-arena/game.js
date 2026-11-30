@@ -10,7 +10,11 @@
   const safeWrite=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
   let settings={muted:false,musicVolume:.55,effectsVolume:.8};
   try{const s=JSON.parse(safeRead(SETTINGS_KEY));if(s&&typeof s==='object'){settings.muted=s.muted===true;for(const k of ['musicVolume','effectsVolume'])if(typeof s[k]==='number'&&Number.isFinite(s[k]))settings[k]=clamp(s[k],0,1);}}catch{}
-  let best=Math.max(0,Math.floor(Number(safeRead(BEST_KEY))||0));if(!Number.isFinite(best))best=0;
+  function storedBest(){
+    const value = Number(safeRead(BEST_KEY));
+    return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+  }
+  let best=storedBest();
   const images={bg:[],bubble:{}};
   let running=false,paused=false,gameOver=false,ready=false;
   let score=0,combo=0,timeLeft=45,comboWindow=0,freezeTimer=0,feverMeter=0,feverTimer=0;
@@ -50,7 +54,12 @@
     if(paused){audio.pause();showPanel('Paused',message,'Continue');}else{$('panel').hidden=true;audio.unlock();audio.playScene(sceneIndex+1);}updateHud();
   }
   function togglePause(){setPaused(!paused);}
-  function rememberBest(){if(score>best){best=score;safeWrite(BEST_KEY,String(best));}}
+  function rememberBest(){
+    if(score<=best)return;
+    const previous=storedBest();
+    best=Math.max(previous,score);
+    if(score>previous)safeWrite(BEST_KEY,String(score));
+  }
   function startGame(){if(!ready)return;rememberBest();audio.pause();resetInput();
     running=true;paused=false;gameOver=false;score=0;combo=0;timeLeft=45;comboWindow=0;freezeTimer=0;feverMeter=0;feverTimer=0;
     pops=0;elapsed=0;wave=1;sceneIndex=0;previousScene=0;transition=1;toastTimer=0;spawnT=0;hudT=0;warningSecond=-1;
@@ -85,6 +94,7 @@
     if(b.type==='time'){timeLeft+=2.4;addFloatingText(b.x,b.y-22,'+2.4s','#ffe486');}
     else if(b.type==='freeze'){freezeTimer=Math.min(8,freezeTimer+3.5);addFloatingText(b.x,b.y-22,'FREEZE','#9ff7ff');}
     else if(b.type==='bonus'){score+=20;addFloatingText(b.x,b.y-22,'BONUS!','#ffb0ff');}
+    rememberBest();
     audio.effect(b.type==='normal'?'pop':b.type,combo);advanceWave();
   }
   function tryPopSegment(a,b){if(!running||paused||gameOver)return false;const hits=[];for(const bubble of bubbles){if(bubble.y<0||bubble.y>height)continue;const d=distanceToSegment(bubble.x,bubble.y,a.x,a.y,b.x,b.y);if(d.distance<=bubble.r+4)hits.push({bubble,t:d.t,distance:d.distance});}if(Math.hypot(b.x-a.x,b.y-a.y)<.5){hits.sort((x,y)=>x.distance-y.distance);hits.splice(1);}else hits.sort((x,y)=>x.t-y.t);for(const hit of hits){const i=bubbles.indexOf(hit.bubble);if(i<0)continue;bubbles.splice(i,1);onPop(hit.bubble);}if(hits.length)updateHud();return hits.length>0;}

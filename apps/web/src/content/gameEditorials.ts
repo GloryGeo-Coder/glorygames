@@ -174,7 +174,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Casual",
     "summary": "Pop and drag through a continuous score attack across six changing arenas. Chain combos, collect time, freeze and bonus bubbles, and avoid bombs.",
     "overview": [
-      "Bubble Pop Arena is one continuous round that begins with 45 seconds. Gold time bubbles extend the same run while six arena backgrounds and musical themes change as your score grows. Later waves bring denser, more varied bubbles; there is no campaign level selector.",
+      "You start in Coral Kingdom with 45 seconds. Pop 20 safe bubbles or reach 25 seconds of play to enter Moonlit Lagoon. The six arenas cycle as you reach later milestones in pops or playing time. Gold clocks add 2.4 seconds to the round.",
       "Instead of asking you to navigate a maze or defeat an enemy, Bubble Pop Arena tests visual scanning. You have to notice which bubbles are worth pursuing, choose a safe path for your finger or cursor and decide when chasing a combo is better than playing conservatively."
     ],
     "story": [
@@ -198,7 +198,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "systems": [
       {
         "title": "Timed rounds",
-        "body": "The clock makes every movement matter. Long pauses and unnecessary cursor travel cost opportunities even when no bubble is missed."
+        "body": "Pause holds the timer and bubbles still. Choose Continue to resume the same round. If you close the game, the next round starts in Coral Kingdom with 45 seconds."
       },
       {
         "title": "Combos",
@@ -211,7 +211,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "progression": [
       "This is a replay-focused score-attack game rather than a level-based narrative. Each run begins with the same core task and ends when its timed challenge is complete.",
-      "Track the balance between speed and accuracy. Special bubbles can give you more room to build a strong result, but careless movement through a hazard can undermine a promising run."
+      "Your highest score saves as you pop bubbles. Red bombs take 30 points off your current score and break your combo. Your personal best and sound settings carry over when you reopen the game in the same browser."
     ],
     "tips": [
       "Scan an area before starting a drag so the swipe does not cross a bomb.",
