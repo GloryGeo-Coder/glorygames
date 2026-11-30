@@ -14,7 +14,7 @@ export default function Saves(){
     <h2>Stack Tower</h2><p>Your best height carries over. After a missed drop, the next tower starts at zero. On our return visit, the best still showed the one floor we had placed.</p>
     <Link href="/play/stack-tower">Open Stack Tower</Link>
     <h2>Brick Playground 3D</h2><p>Reopen Free Build to return to your creation. In our six-piece house, the wall we had moved was still in its new position after we closed the tab and came back. The Bridge the Gap challenge kept its completion separately.</p>
-    <Link href="/play/brick-playground-3d">Open Brick Playground 3D</Link>
+    <Link href="/games/brick-playground-3d">Open Brick Playground 3D</Link>
     <p>A leaderboard score records a result. To continue a campaign, use the game's own mission or Continue screen.</p>
   </article>;
 }
