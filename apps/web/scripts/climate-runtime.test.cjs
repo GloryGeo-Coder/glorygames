@@ -23,3 +23,15 @@ for(const[w,h]of[[320,390],[390,580],[844,235],[640,170],[1366,600],[3840,1990]]
 for(const[name,w,h]of[['portrait',390,580],['landscape',844,235]])test('captured drag and power buttons complete all 25 missions in '+name,t=>{const r=boot({width:w,height:h,seed:789}),out=require('./helpers/climate-campaign-driver.cjs').drive(r);assert.equal(out.result.length,25,JSON.stringify(out));assert.ok(r.probe.state.won);assert.equal(r.probe.progress.unlocked,25);assert.ok(r.probe.progress.stars.every(n=>n>0));t.diagnostic(JSON.stringify({viewport:name,retries:out.retries,missions:out.result}));});
 
 test('focused controls support native keyboard clicks without doubling pointer activation',()=>{const r=boot();r.event('shieldBtn','click',{detail:0});assert.equal(r.probe.state.shield,1);r.elements.get('playBtn').click();r.event('shieldBtn','click',{detail:0});assert.equal(r.probe.state.shield,0);assert.ok(r.probe.state.shieldTimer>0);const x=r.probe.state.player.x;r.event('rightBtn','click',{detail:0});r.step(.2);assert.ok(r.probe.state.player.x>x);r.event('magnetBtn','pointerdown',{pointerId:2});r.event('magnetBtn','pointerup',{pointerId:2});r.event('magnetBtn','click',{detail:1});assert.equal(r.probe.state.magnet,0);});
+test('P can pause again after the first resume', () => {
+  const r = boot();
+  r.elements.get('playBtn').click();
+  for (let cycle = 0; cycle < 2; cycle++) {
+    r.win.emit('keydown', {key:'p', target:r.canvas});
+    assert.equal(r.probe.state.paused, true);
+    assert.equal(r.elements.get('overlay').hidden, false);
+    r.win.emit('keydown', {key:'p', target:r.canvas});
+    assert.equal(r.probe.state.paused, false);
+    assert.equal(r.elements.get('overlay').hidden, true);
+  }
+});

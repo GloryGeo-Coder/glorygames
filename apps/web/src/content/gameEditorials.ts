@@ -326,11 +326,10 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "The rescue journey passes through 25 increasingly demanding missions, leading toward a major final challenge. Animated environments, changing hazards and powers such as Shield, Magnet and Freeze make each destination feel like a new part of the adventure."
     ],
     "howToPlay": [
-      "Begin the current mission and watch how obstacles and collectible items enter the play area.",
-      "Move the hero left or right to line up with beneficial items and avoid hazards.",
-      "Use power-ups only when they will help: shielding for protection, magnet for collecting and freeze for control.",
-      "Follow the game's level transitions as each new environment introduces another stage of the rescue theme.",
-      "Keep an eye on remaining health or opportunities as the game becomes more demanding."
+      "Choose Start Mission in Urban Eco Start. Catch 18 eco-items, including at least three recycling pickups, and stay in play for 40 seconds. The objective counter tracks all three goals.",
+      "Move under falling recyclables, batteries and saplings. Leave a lane clear when a smog cloud or smoky factory is about to land there.",
+      "Use Magnet to draw nearby eco-items towards you. Shield absorbs one hit and Freeze slows falling objects.",
+      "When Region Restored appears, Solar Valley is unlocked. Choose Next Mission to carry your score into the valley."
     ],
     "desktop": [
       "Use the arrow keys for horizontal movement.",
@@ -355,8 +354,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "Complete stages by surviving the challenges presented in each environment and making good use of limited power-up opportunities.",
-      "Your results improve as you dodge hazards, collect helpful items and clear more challenging environmental stages. Watch the in-game score and mission feedback to see which actions help you progress."
+      "Region Restored saves your stars and unlocked regions in this browser. You can close the game on that screen. Reopen it from this guide and the Campaign map selects your furthest unlocked region.",
+      "A return visit starts a fresh score run in the selected region. In Solar Valley, catch 19 eco-items, including three wind turbines, and survive 42 seconds."
     ],
     "tips": [
       "Steer early when multiple objects are approaching rather than making a last-second correction.",
