@@ -2,6 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
 const lanes = [-.61,0,.61];
+const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const courses = {
   harbour: {
     name:'Harbour Duel', rival:'Kai', rivalSpeed:45, paint:'#ef4f3c', finish:1440,
@@ -205,10 +206,12 @@ function drawRoad(){
     if(band%4===0)for(const lane of [-.31,.31])roadQuad(a,b,lane-.012,lane+.012,'#e6d7b8');
   }
 }
-function car(x,y,w,body,rival=false){
+function car(x,y,w,body,rival=false,lean=0){
   ctx.save();ctx.translate(x,y);ctx.scale(w/100,w/100);
   ctx.fillStyle='#16222566';ctx.beginPath();ctx.ellipse(0,0,52,9,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#172026';ctx.fillRect(-46,-14,13,17);ctx.fillRect(33,-14,13,17);
+  // The suspension rolls above the rear axle while the tyres stay on the road.
+  if (!motionPreference?.matches) ctx.rotate(lean);
   poly(body,[-49,-9,-47,-25,-34,-29,-25,-44,22,-44,36,-30,47,-26,49,-9,37,-4,-37,-4]);
   poly('#172d37',[-30,-29,-21,-40,19,-40,29,-29]);
   poly('#a1c6c9',[-27,-30,-20,-39,12,-39,-10,-36]);
@@ -273,11 +276,14 @@ function draw(){
     if(o.type==='finish'){
       for(let i=0;i<12;i++)roadQuad(o.d,o.d+6,-1+i/6,-1+(i+1)/6,i%2?'#17282b':'#fff1cd');
     }else{
-      car(p.x,p.y,p.w*.46,o.type==='rival'?course.paint:'#a0bac0',true);
+      const rivalRoll = .055 * Math.cos(race.rival/115+.6);
+      car(p.x,p.y,p.w*.46,o.type==='rival'?course.paint:'#a0bac0',true,o.type==='rival' && race.time>0 ? rivalRoll : 0);
       if(o.type==='rival'&&o.d<125){ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.fillStyle='#19292f';ctx.fillRect(p.x-21,p.y-p.w*.24-18,42,16);ctx.fillStyle='#fff6dc';ctx.fillText(course.rival.toUpperCase(),p.x,p.y-p.w*.24-6);}
     }
   }
-  const player=project(0,race.x);car(player.x,player.y,player.w*.47,'#f2c344');
+  const player=project(0,race.x);
+  const steeringRoll = clamp((lanes[race.lane+1]-race.x)*.22,-.12,.12);
+  car(player.x,player.y,player.w*.47,'#f2c344',false,steeringRoll);
 }
 function frame(now){const dt=Math.min(.06,(now-previousFrame)/1000||0);previousFrame=now;step(dt);draw();requestAnimationFrame(frame);}
 canvas.addEventListener('pointerdown',e=>{if(mode==='race'&&!drag){drag={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);}});

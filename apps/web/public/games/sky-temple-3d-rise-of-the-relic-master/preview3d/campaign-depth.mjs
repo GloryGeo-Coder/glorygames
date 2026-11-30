@@ -98,6 +98,20 @@ export function enemyCooldown(role = 'scout') {
   return role === 'bulwark' ? 4.8 : role === 'skimmer' ? 3.5 : 3.8;
 }
 
+// Hover jets trim the fins in patrol and fold them back to brace a charged shot.
+export function poseDroneWings(enemy, t, reducedMotion) {
+  const rate = enemy.role === 'skimmer' ? 7 : enemy.role === 'bulwark' ? 3 : 5;
+  const trim = reducedMotion ? 0 : .2 * Math.sin(t * rate + enemy.phase);
+  const angle = enemy.windup > 0 ? .7 : .26 + trim;
+  for (const wing of enemy.wings) {
+    const side = Math.sign(wing.position.x);
+    wing.rotation.z = side * angle;
+    // Keep the inner tip at the hull as each fin tilts about its root.
+    wing.position.x = side * (.35 + .45 * Math.cos(angle));
+    wing.position.y = .45 * Math.sin(angle);
+  }
+}
+
 export function droneOffset(role, t, phase, reducedMotion = false) {
   if (role === 'bulwark') return {
     x: Math.sin(t * .35 + phase) * .55,

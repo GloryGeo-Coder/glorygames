@@ -810,10 +810,12 @@
           o.x += o.vx * dt;
           o.y += o.vy * dt * (state.slowMo > 0 ? 0.62 : 1);
           if ((o.kind === "enemy" || o.kind === "heavy") && o.y > 60) {
+            o.recoil = Math.max(0, (o.recoil || 0) - dt * 5);
             o.fire -= dt;
             if (o.fire <= 0) {
               fb.enemyShots.push({ x: o.x, y: o.y + o.r, vx: (ship.x - o.x) * 0.18, vy: 300 + state.levelIndex * 14, r: 6, color: "#ff784a" });
               o.fire = Math.max(0.48, 1.1 - state.levelIndex * 0.035);
+              o.recoil = 1;
             }
           }
           if (state.magnet > 0 && o.kind === "core") {
@@ -980,6 +982,10 @@
       }
       ctx.save();
       ctx.translate(o.x, o.y);
+      if (!quality.reducedMotion && (o.kind === "enemy" || o.kind === "heavy")) {
+        ctx.rotate(clamp(o.vx / 350, -.18, .18));
+        ctx.scale(1, 1 - .12 * (o.recoil || 0));
+      }
       ctx.shadowColor = o.color;
       ctx.shadowBlur = 16;
 
@@ -2315,7 +2321,19 @@
         obj.fireTimer -= dt;
         if (!["mine","relay"].includes(obj.type) && obj.fireTimer <= 0 && pos.z < 62) {
           enemyFire(obj, obj.type === "turret" || obj.type === "heavy");
+          obj.recoil = 1;
           obj.fireTimer = obj.type === "heavy" ? randRange(0.55, 1.15) : randRange(1.0, 2.0);
+        }
+        if (obj.type !== "relay") {
+          const phase = obj.movePhase;
+          let bank = Math.sin(phase * 1.6) * .06;
+          if (obj.type === "darter") bank = Math.cos(phase * 2.3) * .24;
+          if (obj.type === "mine") bank = phase * .8;
+          if (obj.type === "turret" || obj.type === "heavy") bank *= .35;
+          mesh.rotation.z = quality.reducedMotion ? 0 : bank;
+          obj.recoil = Math.max(0, (obj.recoil || 0) - dt * 5);
+          mesh.rotation.x = quality.reducedMotion ? 0 : -.16 * obj.recoil;
+          if (obj.sprite) obj.sprite.angle = Math.PI - mesh.rotation.z;
         }
       }
 
