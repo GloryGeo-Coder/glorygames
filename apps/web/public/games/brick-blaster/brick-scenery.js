@@ -15,11 +15,24 @@
         entry.image.src = `./assets/backgrounds/${key}.png`;
         while (cache.size > 2) { const key = cache.keys().next().value, old = cache.get(key); old.image.onload = old.image.onerror = null; cache.delete(key); }
       },
-      draw(ctx, w, h) {
+      draw(ctx, w, h, seconds = null) {
         const entry = cache.get(selected); if (!entry?.ready) return false;
         const r = cover(entry.image.naturalWidth, entry.image.naturalHeight, w, h);
         ctx.drawImage(entry.image, r.x, r.y, r.w, r.h);
         ctx.fillStyle = "rgba(3,8,26,.52)"; ctx.fillRect(0, 0, w, h);
+        if (seconds !== null) {
+          // Distant neon reflected in the skyline; keep the ball and paddle lane clear.
+          const width = w * .34, x = (w + width) * ((seconds / 24 + .32) % 1) - width;
+          ctx.save();
+          ctx.translate(x, h * .13);
+          ctx.scale(width, Math.max(12, h * .1));
+          const glow = ctx.createRadialGradient(.5, 0, 0, .5, 0, .5);
+          glow.addColorStop(0, selected === "neon-canal" ? "rgba(80,221,255,.24)" : "rgba(163,149,255,.22)");
+          glow.addColorStop(1, "transparent");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, -.5, 1, 1);
+          ctx.restore();
+        }
         return true;
       },
       get size() { return cache.size; }, get selected() { return selected; }

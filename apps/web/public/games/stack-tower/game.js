@@ -4,6 +4,7 @@
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!canvas || !ctx) return;
+  const skyMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   const $ = (id) => document.getElementById(id);
   const elHeight = $('height');
@@ -599,7 +600,7 @@
     }
     if (state.running && !state.paused && state.focusTimer > 0) state.focusTimer = Math.max(0, state.focusTimer - dt);
     state.shake = Math.max(0, state.shake - dt * 28);
-    state.bgShift += dt * 6;
+    if (state.running && !state.paused && !state.gameOver && !skyMotion?.matches) state.bgShift += dt * 6;
 
     if (state.running && !state.paused && !state.gameOver) {
       const cur = state.current;
@@ -698,7 +699,25 @@
     ctx.fillStyle = '#050814';
     ctx.fillRect(0, 0, cw(), ch());
     const scene = images['sky'+Math.min(2,state.progress.stage)] || images.bg1;
-    if(scene) drawCover(scene, 0, 0, 1);
+    if(scene) drawCover(scene);
+
+    // Low cloud banks drift behind the tower. Their edges fade before wrapping.
+    if (!skyMotion?.matches) {
+      for (let i = 0; i < 3; i++) {
+        const radius = Math.max(64, cw() * (.14 + .045 * i));
+        const span = cw() + 2 * radius;
+        const x = ((i + .4) * span / 3 + state.bgShift * (1 + i * .3)) % span - radius;
+        ctx.save();
+        ctx.translate(x, ch() * (.16 + i * .12));
+        ctx.scale(radius, radius * .16);
+        const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        haze.addColorStop(0, state.progress.stage >= 2 ? 'rgba(126,255,220,.28)' : 'rgba(218,235,255,.25)');
+        haze.addColorStop(1, 'transparent');
+        ctx.fillStyle = haze;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+      }
+    }
 
     const grad = ctx.createRadialGradient(cw() * 0.5, ch() * 0.45, 40, cw() * 0.5, ch() * 0.5, Math.max(cw(), ch()) * 0.7);
     grad.addColorStop(0, 'rgba(255,255,255,.04)');
@@ -707,14 +726,13 @@
     ctx.fillRect(0, 0, cw(), ch());
   }
 
-  function drawCover(img, ox = 0, oy = 0, alpha = 1) {
+  function drawCover(img) {
     const iw = img.width, ih = img.height;
     const scale = Math.max(cw() / iw, ch() / ih);
     const dw = iw * scale, dh = ih * scale;
     const x = (cw() - dw) / 2;
     const y = (ch() - dh) / 2;
     ctx.save();
-    ctx.globalAlpha = alpha;
     ctx.drawImage(img, x, y, dw, dh);
     ctx.restore();
   }
