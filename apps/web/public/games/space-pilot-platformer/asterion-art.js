@@ -17,8 +17,22 @@
     if(name==='background'){
       const img=images['chapterBg'+(w?.spec.bg||0)];
       if(!loaded(img))return false;
-      const scale=Math.max(view.width/img.naturalWidth,view.height/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
-      ctx.drawImage(img,(view.width-dw)/2,(view.height-dh)/2,dw,dh);
+      // Overscan the painted horizon just enough for gentle, edge-to-edge parallax.
+      const travel=settings.reducedMotion?0:Math.min(1,Math.max(0,state.cameraX/Math.max(1,w.width-view.width)));
+      const margin=settings.reducedMotion?0:Math.min(36,view.width*.035);
+      const scale=Math.max((view.width+2*margin)/img.naturalWidth,view.height/img.naturalHeight);
+      const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+      ctx.drawImage(img,(view.width-dw)/2+(1-2*travel)*margin,(view.height-dh)/2,dw,dh);
+      if(!settings.reducedMotion){
+        for(let i=0;i<18;i++){
+          const span=view.width+8;
+          const drift=t*(1.8+i%3)+state.cameraX*(.025+.015*(i%3));
+          const x=(((i*.618%1)*span-drift)%span+span)%span-4;
+          const y=(.06+.48*(i*.38197%1))*view.height;
+          ctx.fillStyle=i%3===0?'rgba(216,231,255,.62)':'rgba(188,205,255,.37)';
+          const size=i%3===0?2:1;ctx.fillRect(x,y,size,size);
+        }
+      }
       const shade=ctx.createLinearGradient(0,0,0,view.height);shade.addColorStop(0,'#04091a22');shade.addColorStop(.6,'#02061333');shade.addColorStop(1,'#02051077');ctx.fillStyle=shade;ctx.fillRect(0,0,view.width,view.height);
       return true;
     }

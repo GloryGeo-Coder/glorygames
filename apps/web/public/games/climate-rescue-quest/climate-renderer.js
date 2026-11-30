@@ -11,6 +11,18 @@
   function sprite(sheet,cell,o,flip=false){const image=sheets[sheet],b=bounds[sheet]?.[cell];if(!image||!b)return false;const scale=Math.min(o.w/b[2],o.h/b[3]),dw=b[2]*scale,dh=b[3]*scale;ctx.save();ctx.translate(o.x+o.w/2,o.y+o.h/2);if(flip)ctx.scale(-1,1);ctx.drawImage(image,...b,-dw/2,-dh/2,dw,dh);ctx.restore();return true;}
   function draw(){const s=engine.state,p=engine.player,w=engine.W,h=engine.H,t=s.time,bg=scenes.get(selected)?.image;ctx.clearRect(0,0,w,h);if(bg){const box=cover(bg.naturalWidth,bg.naturalHeight,w,h);ctx.drawImage(bg,box.x,box.y,box.w,box.h);}else{const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#225a43');g.addColorStop(1,'#0a292b');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
    ctx.fillStyle='rgba(5,26,20,.16)';ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(10,38,22,.4)';ctx.fillRect(0,h-12,w,12);
+   if(!reducedMotion){
+    // Short wind ribbons stay high in the habitat, apart from falling collectibles.
+    ctx.save();ctx.lineWidth=1.5;ctx.lineCap='round';
+    for(let i=0;i<3;i++){
+     const length=w*(.09+i*.018),span=w+length;
+     const x=((i+.5)*span/3+t*(9+3*i))%span-length;
+     const y=h*(.12+i*.065)+Math.sin(t*.28+i)*3;
+     ctx.strokeStyle='rgba(231,249,233,.23)';
+     ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+length*.25,y-6,x+length*.65,y+5,x+length,y-2);ctx.stroke();
+    }
+    ctx.restore();
+   }
    if(s.boss&&!s.boss.defeated){const size=Math.min(w*.32,h*.32,145),o={x:s.boss.x-size/2,y:6,w:size,h:size};ctx.save();ctx.globalAlpha=.88;sprite('boss-power',frame(s.boss.age,4,reducedMotion),o);ctx.restore();const bw=Math.min(w*.4,180);ctx.fillStyle='#19362b';ctx.fillRect((w-bw)/2,size+8,bw,5);ctx.fillStyle='#f2c967';ctx.fillRect((w-bw)/2,size+8,bw*s.boss.health/s.boss.maxHealth,5);}
    for(const it of s.items){if(it.warning>0){ctx.save();ctx.globalAlpha=.7;ctx.fillStyle='#ffbb71';ctx.beginPath();ctx.moveTo(it.x+it.w/2,8);ctx.lineTo(it.x+it.w/2-7,1);ctx.lineTo(it.x+it.w/2+7,1);ctx.closePath();ctx.fill();ctx.strokeStyle='#ff845c';ctx.setLineDash([4,6]);ctx.strokeRect(it.x,12,it.w,Math.min(h*.18,55));ctx.restore();continue;}
     const pulse=reducedMotion?0:Math.sin(it.age*4)*1.5,o={x:it.x,y:it.y+pulse,w:it.w,h:it.h};let drawn=false;if(it.power)drawn=sprite('boss-power',powers[it.kind],o);else drawn=sprite(it.good?'eco':'hazards',rows[it.kind]*4+frame(it.age,4,reducedMotion),o);if(!drawn){ctx.fillStyle=it.good?'#a3ef7c':'#f28c6c';ctx.beginPath();ctx.arc(it.x+it.w/2,it.y+it.h/2,it.w*.35,0,Math.PI*2);ctx.fill();}}

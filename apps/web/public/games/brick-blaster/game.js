@@ -820,7 +820,7 @@
   }
 
   function drawBackground(w, h) {
-    if (prefs.scenery === "illustrated" && scenery.draw(ctx, w, h)) return;
+    if (prefs.scenery === "illustrated" && scenery.draw(ctx, w, h, reducedMotion ? null : playNow() / 1000)) return;
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, "#070b1d");
     g.addColorStop(.52, "#0d1736");
