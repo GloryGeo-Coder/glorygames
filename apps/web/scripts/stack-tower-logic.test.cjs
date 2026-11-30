@@ -7,7 +7,7 @@ test('repair inventory cannot exceed two and missed contracts do not block progr
 // Exercise the real runtime without rendering or an audio device.
 const fs = require('node:fs');
 const vm = require('node:vm');
-function runtime() {
+function runtime(saved = new Map()) {
   const elements = new Map();
   let width = 844, height = 390;
   const element = id => {
@@ -21,21 +21,50 @@ function runtime() {
   const window = {StackSkyline: game, StackChallenges: require('../public/games/stack-tower/challenges.js'), addEventListener() {}};
   const context = vm.createContext({
     window, document: {getElementById: element, addEventListener() {}, createElement: () => ({})},
-    localStorage: {getItem: () => null, setItem() {}},
+    localStorage: {getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value)},
     performance: {now: () => 0}, requestAnimationFrame() {},
     setInterval: () => 1, clearInterval() {}, Image: class {},
     fetch: async () => { throw Error('offline fixture'); },
   });
-  const source = fs.readFileSync(require.resolve('../public/games/stack-tower/game.js'), 'utf8');
+  const source = fs.readFileSync(require.resolve('../public/games/stack-tower/game.js'), 'utf8').replace(/\r\n/g, '\n');
   const hook = '  resetGame();\n  requestAnimationFrame(loop);';
   assert.ok(source.includes(hook));
-  vm.runInContext(source.replace(hook, '  window.qa = {state, resize, resetGame, startGame, dropBlock};\n' + hook), context);
+  vm.runInContext(source.replace(hook, '  window.qa = {state, resize, resetGame, startGame, dropBlock, updateHUD};\n' + hook), context);
   const q = window.qa;
   q.resize();
   q.startGame();
   return {...q, elements, resize: (w, h) => { width = w; height = h; q.resize(); }};
 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
+test('the perfect alignment hint agrees with the awarded drop on a wide block', () => {
+  for (const offset of [9, 18]) {
+    const q = runtime();
+    const top = q.state.stack.at(-1);
+    q.state.current.x = top.x + offset;
+    q.state.precision = 1 - offset / top.w;
+    q.updateHUD();
+    const predicted = q.elements.get('precisionLabel').textContent === 'Perfect!';
+    q.dropBlock();
+    assert.equal(predicted, offset === 9);
+    assert.equal(q.state.totalPerfects, Number(predicted));
+  }
+});
+test('closing a live tower preserves its best, and a shorter run cannot replace it', () => {
+  const saved = new Map();
+  const first = runtime(saved);
+  const other = runtime(saved);
+  for (let i = 0; i < 10; i++) {
+    first.state.current.x = first.state.stack.at(-1).x;
+    first.dropBlock();
+  }
+  assert.equal(first.state.running, true);
+  assert.equal(first.elements.get('best').textContent, '10');
+  other.state.current.x = other.state.stack.at(-1).x;
+  other.dropBlock();
+  const reopened = runtime(saved);
+  assert.equal(reopened.state.height, 0);
+  assert.equal(reopened.state.best, 10);
+});
 const narrow = (q, width = 60) => {
   const top = q.state.stack.at(-1);
   top.w = q.state.current.w = width;

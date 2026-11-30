@@ -287,7 +287,9 @@
     if (elFocusFill) elFocusFill.style.width = `${Math.round((state.focusTimer > 0 ? 1 : state.focus) * 100)}%`;
     if (elFocusLabel) elFocusLabel.textContent = state.focusTimer > 0 ? 'ACTIVE' : `${Math.round(state.focus * 100)}%`;
     if (elPrecisionFill) elPrecisionFill.style.width = `${Math.round(state.precision * 100)}%`;
-    if (elPrecisionLabel) elPrecisionLabel.textContent = state.precision >= 0.92 ? 'Perfect!' : state.precision >= 0.72 ? 'Close' : 'Ready';
+    const top = state.stack.at(-1);
+    const aligned = state.current && top ? isPerfectAlignment(state.current.x - top.x) : state.precision === 1;
+    if (elPrecisionLabel) elPrecisionLabel.textContent = aligned ? 'Perfect!' : state.precision >= 0.72 ? 'Close' : 'Ready';
     postScore('live');
   }
 
@@ -298,6 +300,7 @@
   }
   function hidePanel() {
     if (panel) panel.style.display = 'none';
+    canvas.focus?.({preventScroll: true});
   }
 
   function resetGame() {
@@ -362,10 +365,6 @@
     state.running = false;
     state.paused = false;
     stopMusic();
-    if (state.height > state.best) {
-      state.best = state.height;
-      saveBest(state.best);
-    }
     if(won && state.goal){
       if(state.mode==='daily'&&!challengeProfile.dates.includes(state.goal.day))challengeProfile.dates.push(state.goal.day);
       if(state.mode==='timed')challengeProfile.timedWins++;
@@ -404,6 +403,10 @@
     updateCamera();
   }
 
+  function isPerfectAlignment(offset) {
+    return Math.abs(offset) <= Math.min(15, 10 + state.combo * .25);
+  }
+
   function dropBlock() {
     if (!state.running || state.paused || state.gameOver || !state.current) return;
     ensureAudio();
@@ -429,8 +432,7 @@
     }
 
     const offset = cur.x - top.x;
-    const perfectThreshold = Math.max(6, Math.min(15, 10 + state.combo * 0.25));
-    const perfect = Math.abs(offset) <= perfectThreshold;
+    const perfect = isPerfectAlignment(offset);
     let newW = overlap;
     let newX = (overlapL + overlapR) / 2;
 
@@ -479,6 +481,11 @@
     };
     state.stack.push(settled);
     state.height += 1;
+    if (state.height > state.best) {
+      const saved = readBest();
+      state.best = Math.max(state.height, saved);
+      if (state.height > saved) saveBest(state.height);
+    }
     if(perfect)state.totalPerfects++;
     state.score += 15 * state.height;
     const milestone = skyline.placement(state.progress, perfect, state.height);
@@ -556,7 +563,7 @@
     state.paused = state.running && !state.gameOver ? true : state.paused;
     stopMusic();
     setup.hidden=state.running;
-    showPanel('How to play', 'Tap when the moving block lines up with the tower.\n\n• Perfect drops build combo\n• Mistakes cut away the overhang\n• Perfect chains charge Focus Mode\n• Focus Mode slows the next blocks\n• Three perfect drops complete each stage contract\n• Four perfect drops earn a repair\n• Build through the harbour, clouds and aurora');
+    showPanel('How to play', 'Line up the moving block with the top floor. Tap the play area or Drop, or press Space, Enter or ↓.\n\n• Overhangs fall away. A complete miss ends the run.\n• Three perfect drops in a stage earn a contract bonus. Four earn a repair. Perfect drops also charge Focus to slow the next blocks.\n• Reach floor 10 for Cloud Gardens and floor 20 for Aurora Summit.\n• Pause keeps this tower in the open tab. Closing starts a fresh tower. Your best height, earned styles and completed challenges stay in this browser.');
   };
   btnPause.onclick = togglePause;
   btnDrop.onclick = (e) => handleDropInteraction(e);
@@ -764,7 +771,7 @@
 
     ctx.save();
     ctx.globalAlpha = 0.22 + state.precision * 0.18;
-    ctx.strokeStyle = state.precision > 0.92 ? 'rgba(250,204,21,.95)' : 'rgba(255,255,255,.55)';
+    ctx.strokeStyle = isPerfectAlignment(cur.x - top.x) ? 'rgba(250,204,21,.95)' : 'rgba(255,255,255,.55)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     const y = top.y + state.camY - BLOCK_H - 4;

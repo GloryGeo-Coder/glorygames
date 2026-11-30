@@ -1726,7 +1726,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       {"title":"Perfect combos and Focus Mode","body":"Accurate placements build a combo and automatically activate a short period of slower movement when Focus is full."},
       {"title":"Stage contracts","body":"Land three perfect drops within a ten-floor stage for a 400-point bonus."},
       {"title":"Earned repairs","body":"Four perfect drops in a stage earn a repair. Use it to widen the top of the tower, up to the permitted width."},
-      {"title":"Daily and timed challenges","body":"Daily objectives change at midnight UTC. Timed mode gives you 90 seconds to reach both construction targets."},
+      {"title":"Daily and timed challenges","body":"Express Foundation gives you 45 seconds to build eight floors and land two perfect drops. City Builder and Precision Architect give you 90 seconds. Daily objectives change at midnight UTC."},
       {"title":"Unlockable tower styles","body":"Reach height milestones and complete challenges to unlock new colour styles for your blocks and tower."}
     ],
     "progression": ["The endless challenge travels through Harbour Heights, Cloud Gardens and Aurora Summit at heights 0, 10 and 20. New contracts continue after the summit.", "Your best height, unlocked styles and challenge achievements are stored in the browser when local storage is available."],
@@ -1736,7 +1736,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       {"q":"How do repairs work?","a":"Earn a repair for every four perfect placements in a stage, up to two held at once. Press Repair to widen a narrow tower; a repair is not consumed when the tower is already at its maximum width."},
       {"q":"Can I play on mobile?","a":"Yes. Tap the game area or use the Drop button; the controls adapt to portrait and landscape screens."},
       {"q":"Can I turn off music or effects?","a":"Yes. Music and effects have separate on-screen controls."},
-      {"q":"What is saved?","a":"Your best height, selected style and challenge achievements are saved in this browser when local storage is available. Each new run starts at the harbour."}
+      {"q":"What is saved?","a":"Each new best height is saved as you place the floor. At floor 10 you earn the Sunset construction style. Pause to keep playing the same tower in the open tab. Closing the game starts the next tower at the harbour, with your best height, selected style and challenge achievements kept in this browser when local storage is available."}
     ]
   },
   "swipe-racer": {
