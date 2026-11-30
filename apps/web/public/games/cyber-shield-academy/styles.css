@@ -206,12 +206,27 @@ button:active { transform: translateY(0); }
 
 .network-map {
   position: relative;
+  isolation: isolate;
   min-height: 180px;
   height: 100%;
   padding: 14px;
   background-image: url('assets/backgrounds/bg-network-map.png');
   background-size: cover;
   background-position: center;
+}
+/* A slow scanner passes behind the network diagram; nodes keep their own status colours. */
+@media (prefers-reduced-motion: no-preference) {
+  .network-map::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(105deg, transparent 10%, rgba(70,204,207,.13) 64%, transparent 68%) no-repeat;
+    background-size: 34% 100%;
+    animation: network-scan 12s linear infinite;
+  }
+  body:has(#startOverlay.active) .network-map::before { animation-play-state: paused; }
+}
+@keyframes network-scan {
+  from { background-position: -55% 0; }
+  to { background-position: 155% 0; }
 }
 .node {
   position: absolute;

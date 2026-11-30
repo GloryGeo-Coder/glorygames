@@ -2137,6 +2137,24 @@
     ctx.fillStyle = glow;
     ctx.fillRect(0,0,CANVAS_W,CANVAS_H);
 
+    // A wall-mounted molecule display rotates above the playable lanes.
+    if (!motion?.matches) {
+      const phase = game.visualTime * .45;
+      const x = CANVAS_W * .18, y = CANVAS_H * .22;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(156,230,229,.30)';
+      ctx.fillStyle = 'rgba(180,238,238,.42)';
+      ctx.lineWidth = 3;
+      for (let atom = 0; atom < 3; atom++) {
+        const angle = phase + atom * Math.PI * 2 / 3;
+        const dx = 48 * Math.cos(angle), dy = 14 * Math.sin(angle) - dx * .23;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();
+        ctx.beginPath();ctx.arc(x+dx,y+dy,5,0,Math.PI*2);ctx.fill();
+      }
+      ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    }
+
   }
 
   function drawGrid(color){

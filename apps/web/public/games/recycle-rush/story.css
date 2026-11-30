@@ -21,6 +21,15 @@ button{touch-action:manipulation}
 .story-scene{position:relative;min-height:0;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #80c4a750;background:#143d38 center/cover no-repeat}
 .story-scene::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#071c2340,#04180a90);backdrop-filter:saturate(var(--healing,.6))}
 .story-scene::after{content:"";position:absolute;inset:0;pointer-events:none;border:5px solid #81efac;opacity:calc(var(--healing,.6) * .28);border-radius:20px}
+@media (prefers-reduced-motion: no-preference) {
+  #storyRoot:not(.reduced) .story-sunlight {
+    position:absolute; inset:0 -12% 40%; z-index:-1; pointer-events:none;
+    background:linear-gradient(113deg,transparent 20%,rgba(255,233,169,.14) 30%,transparent 37%,rgba(255,239,194,.08) 42%,transparent 49%);
+    animation:verdale-sunlight 13s ease-in-out infinite alternate;
+  }
+  #storyRoot:has(#storyModalShade:not([hidden])) .story-sunlight {animation-play-state:paused;}
+}
+@keyframes verdale-sunlight {from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 .story-place{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:start;gap:10px;z-index:2;pointer-events:none}.story-place span{background:#061e24e8;padding:8px 10px;border-radius:10px;font:700 12px/1.25 system-ui;max-width:65%}
 .story-grime{width:clamp(50px,8vw,100px);height:auto;filter:drop-shadow(0 0 10px #bc6ade80)}
 .story-objects{position:absolute;inset:64px 8% 115px 18%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;align-items:center;justify-items:center}

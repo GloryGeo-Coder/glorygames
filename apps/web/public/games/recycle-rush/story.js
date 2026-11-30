@@ -438,6 +438,7 @@
     <div class="story-progress"><span id="storyProgressText"></span><progress id="storyProgress" value="0" max="18" aria-label="Mission recovery progress"></progress></div>
     <div id="storyWorkspace" class="story-workspace">
       <section id="storyScene" class="story-scene" aria-label="Collection area">
+        <span class="story-sunlight" aria-hidden="true"></span>
         <div class="story-place"><span id="storyPlace"></span><span id="storyGrime" class="story-grime" aria-label="Grime’s shield weakens with each completed task" hidden><canvas id="storyGrimeCanvas" aria-hidden="true"></canvas><img class="sprite-fallback" src="assets/bosses/great-grime.png" alt=""/></span></div>
         <div id="storyObjects" class="story-objects"></div><div id="storyBuilds" class="story-builds" aria-label="Community projects installed"></div>
         <div id="storyCircuit" class="story-circuit" data-pose="idle" aria-hidden="true">
