@@ -24,12 +24,26 @@
     }
     if(name==='pilot'){
       const s=screen(player.x,player.y),running=player.onGround&&Math.abs(player.vx)>35,firing=player.shootCd>.04||state.touch.shoot||state.keys.KeyJ;
-      let frame=!player.onGround?(player.vy<0?4:5):firing?6+Math.floor(t*12)%2:running?1+Math.floor(t*13)%3:0;
+      const stride=[1,2,3,2][Math.floor(t*12)%4];
+      const recoil=settings.reducedMotion?0:Math.max(0,(player.shootCd-.09)/.09);
+      const dashing=player.dashCd>1.02;
+      let frame=0;
+      if(dashing)frame=4;
+      else if(!player.onGround)frame=player.vy<0?4:5;
+      else if(running)frame=stride;
+      else if(firing)frame=!settings.reducedMotion&&player.shootCd>.09?7:6;
       ctx.save();if(player.invuln>0)ctx.globalAlpha=.75;
       ctx.shadowColor='#3adfff';ctx.shadowBlur=5;
-      const rect=pilotFrames[frame],height=82,width=height*rect[2]/rect[3];
-      const rendered=sprite(ctx,images.chapterPilot,rect,s.x,s.y+29-height/2,width,height,player.dir);
+      const breath=frame===0?Math.sin(t*3)*1.6:0;
+      const rect=pilotFrames[frame],height=82+breath,width=82*rect[2]/rect[3];
+      const lean=dashing && !settings.reducedMotion ? .18*player.dir : 0;
+      const rendered=sprite(ctx,images.chapterPilot,rect,s.x-player.dir*recoil*3,s.y+29-height/2,width,height,player.dir,lean);
       ctx.restore();if(!rendered)return false;
+      // Keep the legs cycling under fire. Time the muzzle flash to an actual shot.
+      if((running||!player.onGround)&&player.shootCd>.12&&!settings.reducedMotion){
+        ctx.save();ctx.translate(s.x+player.dir*(width/2-4),s.y-15);ctx.scale(player.dir,1);
+        ctx.fillStyle='#a9faff';ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(10*recoil,0);ctx.lineTo(0,3);ctx.fill();ctx.restore();
+      }
       if(!player.onGround){ctx.save();ctx.strokeStyle='#8bf5ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x-player.dir*14,s.y+3);ctx.lineTo(s.x-player.dir*(24+Math.sin(t*30)*5),s.y+20);ctx.stroke();ctx.restore();}
       if(state.shield>0){ctx.strokeStyle='#6af8ccaa';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y-8,32,45,0,0,Math.PI*2);ctx.stroke();}
       return true;
@@ -44,8 +58,18 @@
     if(name==='enemy'){
       const e=arg;if(!e.alive)return true;const s=screen(e.x,e.y);if(!visible(a,s.x,s.y,200))return true;
       ctx.save();const boss=e.type==='boss',warning=e.shoot<.45;
-      const frame=boss?(e.attackAnim>0||warning?1:0):Math.floor(t*(e.type==='crawler'?9:4))%2;
-      const drawn=icon(a,boss?'boss':e.type==='crawler'?'crawler':'drone',s.x,s.y+(boss?Math.sin(t*3)*4:0),boss?218:e.type==='crawler'?68:62,boss?172:e.type==='crawler'?48:62,frame,e.vx<0?-1:1,boss?Math.sin(t)*.025:e.type==='crawler'?0:Math.sin(t*4+e.phase)*.05);
+      const crawler=e.type==='crawler',turret=e.type==='turret';
+      const cycle=settings.reducedMotion?0:t*(crawler?11:6)+e.phase;
+      const frame=boss||turret?Number(warning||e.attackAnim>0):Math.floor(cycle)%2;
+      const charge=warning?Math.max(0,1-e.shoot/.45):0;
+      let lift=0,angle=0;
+      if(!settings.reducedMotion){
+        if(crawler)lift=-Math.abs(Math.sin(cycle*Math.PI))*3;
+        else if(turret)lift=charge*4;
+        else {lift=Math.sin(t*3+e.phase)*4;angle=Math.sin(t*4+e.phase)*.06;}
+      }
+      const kind=boss||turret?'boss':crawler?'crawler':'drone';
+      const drawn=icon(a,kind,s.x,s.y+lift,boss?218:crawler?68:62,boss?172:crawler?48:62,frame,e.vx<0?-1:1,angle);
       if(!drawn){ctx.restore();return false;}
       if(warning){ctx.strokeStyle='#ff83d8';ctx.lineWidth=boss?4:2;ctx.beginPath();ctx.arc(s.x,s.y,boss?85:33,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.shoot/.45));ctx.stroke();}
       if(boss||e.hp<e.maxHp){ctx.fillStyle='#111a36';ctx.fillRect(s.x-(boss?90:26),s.y-(boss?100:39),boss?180:52,5);ctx.fillStyle=boss?'#fb4bde':'#ffb98b';ctx.fillRect(s.x-(boss?90:26),s.y-(boss?100:39),(boss?180:52)*Math.max(0,e.hp/e.maxHp),5);}
