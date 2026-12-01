@@ -38,9 +38,17 @@ function renderLab(){
  const t=currentTask(),l=lab();$('labGrade').textContent=`GRADE ${m.grade} · INVESTIGATION`;$('labTitle').textContent=t.title;$('labGoal').textContent=t.goal;$('fairTest').textContent='Fair comparison: '+t.fair;$('predictionQuestion').textContent=t.prediction;$('modelNote').textContent=m.grade===10?'Simplified virtual records. Atomic regions and structure diagrams are schematic. Quantities use the stated entities, rounded molar masses and final solution volumes. Interpret calculations with their assumptions; no laboratory procedure is supplied.':m.grade===9?'Virtual records and diagrams, not laboratory procedures. Ionic-solid formulae give ratios rather than isolated molecules. pH colours and supplied sensor records have stated limits; do not average pH readings or infer safety from them.':m.grade===8?'Schematic atoms and particles are not to scale; boundaries are not literal electron orbits. Read the labelled model assumptions. Proposed records can contain deliberate errors for you to audit. Reactions are virtual; never heat or mix unknown substances.':m.grade===7?'Virtual specimen comparisons and schematic diagrams. Never taste, touch or mix unknown substances. Reference categories describe these examples; specific forms and conditions can affect properties.':m.grade===6?'Model dots are not to scale, and comparison time units are illustrative. Water investigations are for observing evidence; never drink experiment water.':m.grade===5?'A simplified virtual teaching model. Results describe the labelled specimens. Process stages and elapsed days are compressed; comparisons are not real measurements, recipes or safety ratings.':'A simplified teaching model. Water-state examples assume normal atmospheric pressure and enough time to reach the shown final state. Particle dots are representations and are not to scale.';
  renderElementGuide(t,l);
  answerButtons($('predictionAnswers'),t.predictions,l.predOrder,l.prediction,i=>{l.prediction=i;checkpoint();renderLab();});$('predictionFeedback').textContent=l.prediction===null?'Choose a prediction. You can test your idea.':'Prediction recorded. Compare two different settings and look for evidence.';
- $('equipmentStep').hidden=l.prediction===null;const select=$('equipmentChoice');select.replaceChildren();for(const o of t.options){const op=document.createElement('option');op.value=o.value;op.textContent=o.label;select.append(op);}select.value=l.value;select.onchange=()=>{l.value=select.value;l.answer=null;checkpoint();renderVisual();$('reflectionStep').hidden=!A.ready(t,l);$('applyBtn').hidden=true;$('trialFeedback').textContent='Run this setting to record its result.';};
+ $('equipmentStep').hidden=l.prediction===null;const select=$('equipmentChoice');select.replaceChildren();for(const o of t.options){const op=document.createElement('option');op.value=o.value;op.textContent=o.label;select.append(op);}select.value=l.value;select.onchange=()=>{l.value=select.value;l.answer=null;checkpoint();renderLab();};
  renderVisual();const rows=$('trialRows');rows.replaceChildren();for(const value of l.trials){const tr=document.createElement('tr');for(const s of [t.options.find(o=>o.value===value).label,A.simulate(t,value).caption]){const td=document.createElement('td');td.textContent=s;tr.append(td);}rows.append(tr);}
- const result=l.trials.length?A.simulate(t,l.trials.at(-1)):null;$('trialFeedback').textContent=!result?'Run a comparison test.':A.ready(t,l)?'The target is reached. Use both observations to explain what happened.':result.success?'This setting works. Test a different setting, then return to a working setting to compare.':'The target is not reached yet. This result is useful evidence. Try a different setting.';
+ const lastTrial=l.trials.at(-1);
+ if(lastTrial===undefined||lastTrial!==l.value){
+  const setting=t.options.find(option=>option.value===l.value);
+  $('trialFeedback').textContent='Run the test with '+setting.label+' to record its result.';
+ }else if(A.ready(t,l)){
+  $('trialFeedback').textContent='The target is reached. Use both observations to explain what happened.';
+ }else{
+  $('trialFeedback').textContent=A.simulate(t,lastTrial).success?'This setting works. Test a different setting, then return to a working setting to compare.':'The target is not reached yet. This result is useful evidence. Try a different setting.';
+ }
  $('hintText').textContent=l.hints?(l.hints===1?t.hint:t.hint+' '+t.explain):'';const ready=A.ready(t,l);$('reflectionStep').hidden=!ready;
  answerButtons($('reflectionAnswers'),t.answers,l.answerOrder,l.answer,i=>{l.answer=i;checkpoint();renderLab();},true);
  $('reflectionFeedback').textContent=l.answer===null?'':l.answer===0?t.explain:'Look at your recorded observations. '+t.hint;$('applyBtn').hidden=!(ready&&l.answer===0);
@@ -106,6 +114,16 @@ $('overlayPrimary').onclick=()=>launch(A.resumeIndex(profile));$('homeMap').oncl
 $('storyContinue').onclick=()=>{if(g.ending){g.ending=false;if(profile.current<A.missions.length-1)launch(profile.current+1);else{close('storyDialog');missionMap();}}else close('storyDialog');};
 for(const channel of ['music','effects']){const el=$(channel+'Volume'),out=$(channel+'Output');el.value=profile.settings[channel]*100;out.textContent=el.value+'%';el.oninput=()=>{profile.settings[channel]=Number(el.value)/100;out.textContent=el.value+'%';audio.unlock();audio.stop();checkpoint();};}
 $('reducedMotion').checked=profile.settings.reduced;document.body.classList.toggle('reduce-motion',profile.settings.reduced);$('reducedMotion').onchange=()=>{profile.settings.reduced=$('reducedMotion').checked;document.body.classList.toggle('reduce-motion',profile.settings.reduced);checkpoint();};
-$('homeProgress').textContent=`${Object.values(profile.completed).filter(Boolean).length}/${A.missions.length} missions restored · ${Object.values(profile.discoveries).reduce((n,a)=>n+a.length,0)}/${A.missions.length*3} discoveries`;$('overlayPrimary').textContent=A.resumeIndex(profile)!==profile.current?`Continue to Grade ${A.missions[A.resumeIndex(profile)].grade}`:Object.keys(profile.checkpoints).length?'Continue adventure':'Begin adventure';
+$('homeProgress').textContent=`${Object.values(profile.completed).filter(Boolean).length}/${A.missions.length} missions restored · ${Object.values(profile.discoveries).reduce((n,a)=>n+a.length,0)}/${A.missions.length*3} discoveries`;
+const resumeMission=A.resumeIndex(profile),saved=profile.checkpoints[A.missions[resumeMission].id];
+if(saved?.active>=0&&!saved.labs[saved.active].applied){
+ $('overlayPrimary').textContent='Resume: '+A.task(resumeMission,saved.active).title;
+}else if(resumeMission!==profile.current){
+ $('overlayPrimary').textContent='Continue to Grade '+A.missions[resumeMission].grade;
+}else if(saved?.started){
+ $('overlayPrimary').textContent='Continue: '+A.missions[resumeMission].title;
+}else{
+ $('overlayPrimary').textContent='Begin adventure';
+}
 art?.load();resize();open('homeDialog');requestAnimationFrame(loop);
 })();
