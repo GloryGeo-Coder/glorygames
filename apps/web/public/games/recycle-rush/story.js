@@ -33,12 +33,17 @@
   }
   function renderMenu() {
     const count = Object.keys(store.stars).length;
-    $('storySummary').textContent = `${count === L.missions.length ? 'Verdale is restored! ' : ''}${count}/${L.missions.length} story missions restored · 18 recovery tasks and three saved areas per mission. Your 20 arcade missions remain available below.`;
+    $('storySummary').textContent = `${count === L.missions.length ? 'Verdale is restored! ' : ''}${count}/${L.missions.length} story missions restored · Each Story mission keeps its own checkpoint when you replay a mission or switch to Arcade.`;
     $('storyStartBtn').textContent = session && !session.complete ? 'Continue Story' : count === L.missions.length ? 'Replay Story' : count ? 'Next Story Mission' : 'Begin Story';
     const list = $('storyMissionList'); list.replaceChildren();
     L.missions.forEach((m, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.disabled = i > store.unlocked;
       b.textContent = `${i + 1}. ${m.title}${store.stars[m.id] ? ' · ' + '★'.repeat(store.stars[m.id]) : i > store.unlocked ? ' · Locked' : ''}`;
+      const saved = session?.mission === m.id ? session : store.checkpoints[m.id];
+      if (saved && !saved.complete) {
+        const progress = L.progress(saved);
+        b.textContent += ` · Resume: ${m.stops[saved.stop]} · ${progress.done}/${progress.total} tasks`;
+      }
       onPress(b, () => open(i)); list.append(b);
     });
   }
@@ -47,7 +52,7 @@
     const next = Math.min(store.unlocked, L.missions.length - 1);
     const chosen = Number.isInteger(requested) ? requested : session && !session.complete ? L.missions.findIndex(m => m.id === session.mission) : next;
     if (chosen < 0 || chosen > Math.min(store.unlocked, L.missions.length - 1)) return;
-    if (!session || session.mission !== L.missions[chosen].id || session.complete) session = L.fresh(L.missions[chosen].id);
+    session = L.enterMission(store, L.missions[chosen].id);
     active = true; paused = true; routePage = 0;
     document.body.classList.add('story-active'); root.hidden = false;
     document.querySelector('.game-shell').inert = true; $('screenOverlay').inert = true;
@@ -195,7 +200,7 @@
         }
         actions.append(button('Return to Verdale', exit, true));
       }
-      actions.append(button('Replay Mission', () => { session = L.fresh(m.id); open(index()); }));
+      actions.append(button('Replay Mission', () => open(index())));
     } else if (kind === 'board') {
       title.textContent = 'Local service board';
       box.append(paragraph('These destinations describe this fictional community’s collection services. Bin colours are clues for this game, not a universal recycling code.'));
