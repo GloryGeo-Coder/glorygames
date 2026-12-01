@@ -186,3 +186,10 @@ test('returning after the final gate restores victory without reporting another 
  assert.equal(next.elements.get('gameOverTitle').textContent,'Expedition Complete');
  assert.equal(next.messages.some(m=>m.mode==='game_won'||m.payload?.mode==='game_won'),false);
 });
+
+test('map opens on the active route or the next earned route after a win',async()=>{
+ const r=await play({saved:savedAt(4,5)});r.openMap();
+ assert.equal(r.doc.activeElement,r.elements.get('mapGrid').children[4]);
+ r.closeMap();r.completeLevel();r.openMap();
+ assert.equal(r.doc.activeElement,r.elements.get('mapGrid').children[5]);
+});
