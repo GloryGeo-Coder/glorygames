@@ -1,5 +1,6 @@
 // apps/web/src/app/page.tsx
 
+import { getGameEditorial } from "@/content/gameEditorials";
 import { gamePagePath } from "@/lib/gamePaths";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -531,11 +532,7 @@ export default async function HomePage() {
 
               <h2>Try {featuredTitle}.</h2>
 
-              <p>
-                Open the featured game as a guest. Its guide explains the
-                controls, objectives and available ways to play. No account or
-                public score submission is needed.
-              </p>
+              <p>{getGameEditorial(featuredSlug)?.opening.objective || featuredGame?.description}</p>
 
               <div className="dailyChallengeActions">
                 <Link className="cta" href={`/play/${featuredSlug}`}>
@@ -605,7 +602,7 @@ export default async function HomePage() {
                   <div className="popularGameTitle">{g.title}</div>
 
                   <div className="popularGameDesc">
-                    {g.description ||
+                    {(index === 0 && getGameEditorial(g.slug)?.opening.objective) || g.description ||
                       "Tap to play instantly. Built for mobile and desktop."}
                   </div>
 

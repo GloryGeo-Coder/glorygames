@@ -20,7 +20,7 @@ const paragraphStyle = {
 
 /**
  * Server-rendered, independently authored game guides.
- * Shared by playable pages and game detail pages so all 22 games have
+ * Shared by playable pages and game detail pages so all games have
  * meaningful crawlable text without duplicating editorial logic.
  */
 export default function GameEditorial({ slug, title }: Props) {
@@ -60,8 +60,7 @@ export default function GameEditorial({ slug, title }: Props) {
             Discover {title}{guide.sponsor ? ` - Sponsored by ${guide.sponsor}` : ""}
           </h2>
           <p>
-            A practical guide to the game's premise, controls, objectives,
-            progression and useful strategies.
+            {guide.opening.objective} {guide.opening.tip} {guide.opening.save}
           </p>
         </div>
         <a className="pill" href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} (opens in a new tab)`}>
@@ -110,10 +109,6 @@ export default function GameEditorial({ slug, title }: Props) {
               <li key={index}>{step}</li>
             ))}
           </ul>
-          <p style={paragraphStyle}>
-            Always follow the controls displayed in the running game if the
-            version or device uses a different input layout.
-          </p>
         </article>
       </div>
 
