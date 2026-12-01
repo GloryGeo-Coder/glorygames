@@ -14,7 +14,7 @@ class Element{
  set innerHTML(v){this.html=v;}get innerHTML(){return this.html||'';}
 }
 class Canvas extends Element{constructor(webgl){super('canvas');this.webgl=webgl;this.width=1280;this.height=720;}
- getContext(kind){if(kind!=='2d')return this.webgl?{}:null;if(this.context)return this.context;const calls=[];this.context=new Proxy({canvas:this,calls,drawImage:(...args)=>calls.push(['drawImage',...args]),fillRect:(...args)=>calls.push(['fillRect',...args]),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:s=>({width:s.length*7})},{get:(o,k)=>o[k]??(()=>{})});return this.context;}}
+ getContext(kind){if(kind!=='2d')return this.webgl?{}:null;if(this.context)return this.context;const calls=[];this.context=new Proxy({canvas:this,calls,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),drawImage:(...args)=>calls.push(['drawImage',...args]),fillRect:(...args)=>calls.push(['fillRect',...args]),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:s=>({width:s.length*7})},{get:(o,k)=>o[k]??(()=>{})});return this.context;}}
 function boot({webgl=true,failAssets=false,saved=new Map(),width=1280,height=720,AudioContext,deferTextures=false,failTextures=false}={}){
  const elements=new Map(),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const match of html.matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)){const attrs={};for(const a of match[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g))attrs[a[1]]=a[2]??'';if(attrs.id||attrs['data-dir'])elements.set(attrs.id||attrs['data-dir'],new Element(match[1],attrs));}

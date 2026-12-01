@@ -19,7 +19,7 @@
     function path(points,fill,outline) {
       c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);
       c.closePath();c.fillStyle=fill;c.fill();
-      if(outline){c.strokeStyle=Array.isArray(outline)?outline[0]:outline;c.lineWidth=Array.isArray(outline)?outline[1]:.8;c.stroke();}
+      if(outline){c.strokeStyle=outline;c.lineWidth=.8;c.stroke();}
     }
     function line(points,color,width) {
       c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);
@@ -61,13 +61,38 @@
       line([[-4,-19],[-9,-29]],'#dbbb86',1.2);bloom(3,11,5,'#7ce6ff');
     }
     function rubble(x,y,r,angle){
-      c.save();c.translate(x,y);c.rotate(angle);c.scale(r,r);
-      path([[-.96,-.2],[-.63,-.81],[.11,-1],[.82,-.59],[1,.04],[.66,.73],[-.09,.92],[-.82,.58]],'#514552',['#c69d88',.055]);
-      path([[-.96,-.2],[-.63,-.81],[.11,-1],[.27,-.51],[-.21,-.19]],'#d1aa83');
-      path([[-.21,-.19],[.27,-.51],[.82,-.59],[.58,.05],[.04,.4]],'#957665');
-      path([[.04,.4],[.58,.05],[1,.04],[.66,.73],[-.09,.92]],'#363846');
-      c.fillStyle='#5b4742';c.beginPath();c.ellipse(-.32,-.5,.23,.115,-.35,0,tau);c.fill();
-      c.restore();
+      // Bake an irregular lit surface, recessed crater bowls and raised rims into
+      // the atlas once. The flying debris needs no per-frame lighting or geometry.
+      const rock=document.createElement('canvas'),n=96;
+      rock.width=n;rock.height=n;
+      const brush=rock.getContext('2d'),pixels=brush.createImageData(n,n);
+      const pits=[[-.27,-.24,.20],[.32,.12,.15],[-.07,.49,.10],[.44,-.34,.075],[-.52,.20,.1]];
+      for(let py=0;py<n;py++)for(let px=0;px<n;px++){
+        const u=(px+.5-n/2)/(n*.45),v=(py+.5-n/2)/(n*.40);
+        const theta=Math.atan2(v,u),edge=.94+.045*Math.sin(theta*3+angle)+.037*Math.cos(theta*5-.9)+.026*Math.sin(theta*9);
+        const radius=Math.hypot(u,v)/edge;
+        if(radius>=1)continue;
+        const z=Math.sqrt(1-radius*radius);
+        let nx=u,ny=v,shade=1;
+        for(const [cx,cy,size] of pits){
+          const dx=(u-cx)/size,dy=(v-cy)/size,d=Math.hypot(dx,dy);
+          if(d>=1.2)continue;
+          if(d<1){nx-=dx*.86;ny-=dy*.86;shade*=.70+.30*d;}
+          else shade+=.25*(1-(d-1)*5);
+        }
+        const grain=Math.sin(px*17.17+py*73.29+angle)*13758.31;
+        const strata=Math.sin(13*u+4*Math.sin(5*v)+2*z)+.55*Math.sin(18*v-4*u);
+        nx+=.11*strata;ny+=.08*Math.cos(16*u+6*v);
+        const day=Math.max(0,(-nx*.58-ny*.65+z*.46)/Math.max(.4,Math.hypot(nx,ny,z)));
+        const grit=grain-Math.floor(grain)-.5;
+        const brightness=(.32+.78*day)*shade+.055*strata+.13*grit;
+        const i=(py*n+px)*4;
+        pixels.data[i]=36+157*brightness;pixels.data[i+1]=33+117*brightness;
+        pixels.data[i+2]=39+91*brightness;
+        pixels.data[i+3]=255*Math.min(1,(1-radius)*n*.48);
+      }
+      brush.putImageData(pixels,0,0);
+      c.save();c.translate(x,y);c.rotate(angle);c.drawImage(rock,-r,-r,2*r,2*r);c.restore();
     }
     function comet(){
       for(let i=0;i<22;i++){
@@ -108,7 +133,6 @@
     },comet,lens,carrier,flare,()=>curtains(true)];
     painters.forEach((paint,i)=>{
       c.save();c.translate((i%4)*256,Math.floor(i/4)*256);c.scale(2,2);
-      // Rock facets use unit coordinates. Keep their rim thinner than one facet.
       paint();c.restore();
     });
     return sheet;
