@@ -27,7 +27,9 @@
   function refreshMenu(){
    const p=engine.progress,complete=p.best.filter(m=>m.scores.every(n=>n>0)).length,stars=p.best.reduce((n,m)=>n+m.stars,0),path=pathIndices(menuGrade),done=path.filter(i=>p.best[i].scores.every(n=>n>0)).length;
    $('scoreValue').textContent=engine.score();$('starsValue').textContent=stars+' / '+C.missions.length*3;
-   $('startBtn').textContent=engine.revision&&(engine.learning.pending(p)||engine.state.phase==='feedback')&&engine.mission().grade===menuGrade?'Resume revision':engine.state.phase==='home'||engine.mission().grade!==menuGrade?(done===path.length?'Revisit Grade '+menuGrade:done===0?'Start Grade '+menuGrade:'Continue Grade '+menuGrade):'Resume Grade '+engine.mission().grade;
+   const checkpoint=p.runs[pathResume()];
+   const gradeStarted=done>0||checkpoint.index>0||checkpoint.attempts>0||checkpoint.hinted;
+   $('startBtn').textContent=engine.revision&&(engine.learning.pending(p)||engine.state.phase==='feedback')&&engine.mission().grade===menuGrade?'Resume revision':engine.state.phase==='home'||engine.mission().grade!==menuGrade?(done===path.length?'Revisit Grade '+menuGrade:gradeStarted?'Continue Grade '+menuGrade:'Start Grade '+menuGrade):'Resume Grade '+engine.mission().grade;
    for(const grade of grades)$('grade'+grade+'Btn').setAttribute('aria-pressed',String(menuGrade===grade));
    $('pathSummary').textContent='Grade '+menuGrade+' · '+done+' of '+path.length+' missions completed. The first mission in each grade is available; complete it to unlock the next.';
    $('missionList').replaceChildren();
@@ -45,7 +47,7 @@
   function refreshLearning(){const summary=engine.learning.summary(engine.progress,menuGrade),r=summary.selected,pending=engine.learning.pending(engine.progress),session=engine.learning.session;$('revisionNotice').textContent='Grade '+menuGrade+' · '+r.tried+' / '+r.total+' tasks tried · '+r.focus+' to practise next.'+(r.tried?' Choose a short revision set or open your learning summary.':' Try a campaign task to build your revision list.')+(pending?' An unfinished set is saved. Starting a new set replaces its queue; recorded answers remain.':'');$('revisionFocusBtn').textContent=pending?'New focus set':'Practise focus topics';$('revisionMixBtn').textContent=pending?'New mixed set':'Mixed revision';$('revisionFocusBtn').disabled=!engine.learning.plan(engine.progress,menuGrade,'focus').length;$('revisionMixBtn').disabled=!engine.learning.plan(engine.progress,menuGrade,'mixed').length;$('revisionResumeBtn').hidden=!pending;if(pending)$('revisionResumeBtn').textContent='Resume Grade '+session.grade+' revision · '+session.position+' / '+session.items.length+' finished';}
   function renderReport(){const grade=Number($('reportGradeSelect').value);R.render(doc,engine.learning.summary(engine.progress,grade),grade);$('reportStorageNote').textContent=engine.persistent?'Progress and revision history save on this browser.':'Storage is unavailable. You can practise and print this summary, but changes may not survive closing the tab.';}
   function showReport(){$('reportGradeSelect').value=String(menuGrade);renderReport();showPanel('learningReportPanel','closeReportBtn');}
-  function revisionBrief(){const session=engine.learning.session;$('briefTag').textContent='GRADE '+session.grade+' · REVISION';$('briefTitle').textContent=session.mode==='focus'?'Your focus-topic revision':'Your mixed revision';$('briefStory').textContent='Revisit '+session.items.length+' task'+(session.items.length===1?'':'s')+' you have already tried. Read the evidence and use hints when useful. Your campaign position is saved.';$('briefLesson').textContent='Some tasks use alternate values or map targets. An answer without mistakes or hints clears that task from your focus list. Revision has its own record; campaign XP, stars and unlocks stay with campaign play.';showPanel('brief','beginBtn');}
+  function revisionBrief(){$('beginBtn').textContent='Begin revision';const session=engine.learning.session;$('briefTag').textContent='GRADE '+session.grade+' · REVISION';$('briefTitle').textContent=session.mode==='focus'?'Your focus-topic revision':'Your mixed revision';$('briefStory').textContent='Revisit '+session.items.length+' task'+(session.items.length===1?'':'s')+' you have already tried. Read the evidence and use hints when useful. Your campaign position is saved.';$('briefLesson').textContent='Some tasks use alternate values or map targets. An answer without mistakes or hints clears that task from your focus list. Revision has its own record; campaign XP, stars and unlocks stay with campaign play.';showPanel('brief','beginBtn');}
   function startRevision(mode='focus',resume=false){clearPointers();if(!(resume?engine.resumeRevision():engine.startRevision(menuGrade,mode)))return;menuGrade=engine.mission().grade;exploring=false;lastQuestion='';selection=null;draftQuestion='';measureQuestion='';render(true);revisionBrief();}
   function coordinateValue(){const lat=$('latitudeSelect').value,lon=$('longitudeSelect').value;const point=[Number(lon),Number(lat)];return lat!==''&&lon!==''&&point.every(Number.isFinite)&&Math.abs(point[0])<=180&&Math.abs(point[1])<=90?point:null;}
   function previewCoordinate(){const q=engine.question(),point=coordinateValue();$('coordinateCheckBtn').disabled=!point;if(point)view.mark(null,{coordinate:point});else view.mark(q.mapPoint?null:selection,{coordinate:q.mapPoint});}
@@ -97,12 +99,21 @@
    if(s.phase==='feedback'){$('feedback').classList.toggle('retry',!s.feedback.correct);$('feedbackTitle').textContent=s.feedback.correct?(engine.revision?(s.feedback.independent?'Revision recorded · on your own':'Revision recorded · with support'):'Discovery recorded · '+s.feedback.earned+' XP'):'A clue for your next attempt';$('feedbackText').textContent=s.feedback.explanation;$('continueBtn').textContent=s.feedback.correct?'Continue':'Try again';}
    else if(s.hinted){$('hintText').hidden=false;$('hintText').textContent=q.hint;}
   }
-  function startMission(index,replay=false){if(!engine.start(index,{replay}))return;menuGrade=engine.mission().grade;exploring=false;lastQuestion='';selection=null;draftQuestion='';measureQuestion='';render(true);const m=engine.mission();$('briefTag').textContent='GRADE '+m.grade+' · TERM '+m.term+' · '+m.topic.toUpperCase();$('briefTitle').textContent=m.title;$('briefStory').textContent=m.brief;$('briefLesson').textContent=m.lesson;showPanel('brief','beginBtn');}
+  function campaignBrief(){
+   const m=engine.mission(),s=engine.state;
+   $('briefTag').textContent='GRADE '+m.grade+' · TERM '+m.term+' · '+m.topic.toUpperCase();
+   $('briefTitle').textContent=m.title;
+   $('briefStory').textContent=m.brief;
+   $('briefLesson').textContent=m.lesson;
+   $('beginBtn').textContent=s.index>0||s.attempts>0||s.hinted?'Continue at task '+(s.index+1)+' of '+m.questions.length:'Begin mission';
+   showPanel('brief','beginBtn');
+  }
+  function startMission(index,replay=false){if(!engine.start(index,{replay}))return;menuGrade=engine.mission().grade;exploring=false;lastQuestion='';selection=null;draftQuestion='';measureQuestion='';render(true);campaignBrief();}
   function openMenu(journal=false,message=''){refreshMenu();showPanel('menu','startBtn');$('loadStatus').textContent=message||C.missions.length+' missions · Grades 4–10 · two free atlases';if(journal){$('journalDetails').open=true;$('journalDetails').querySelector('summary').focus({preventScroll:true});}}
   function resume(){
    if(engine.state.phase==='home'||engine.mission().grade!==menuGrade||(engine.revision&&engine.state.phase==='summary'&&!engine.learning.pending(engine.progress))){const i=pathResume();startMission(i,engine.progress.best[i].scores.every(n=>n>0));return;}
    exploring=false;lastQuestion='';render(true);
-   if(engine.state.phase==='brief'){if(engine.revision){revisionBrief();return;}const m=engine.mission();$('briefTitle').textContent=m.title;$('briefStory').textContent=m.brief;$('briefLesson').textContent=m.lesson;showPanel('brief','beginBtn');}
+   if(engine.state.phase==='brief'){if(engine.revision)revisionBrief();else campaignBrief();}
    else if(engine.state.phase==='summary')showSummary();else{closePanels();svg.focus({preventScroll:true});}
   }
   function records(){return view.mode==='provinces'?P.provinces:D.countries;}
