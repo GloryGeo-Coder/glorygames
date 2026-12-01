@@ -3,6 +3,29 @@ const {boot}=require('./helpers/bubble-runtime.cjs'),rules=require('../public/ga
 const sample=(type='normal',x=100,y=160)=>({type,x,y,r:28,vx:0,vy:-70,ttl:10,pulse:0,spin:0});
 const fill=(r,list)=>r.probe.bubbles.splice(0,r.probe.bubbles.length,...list);
 
+test('a new peak survives leaving mid-wave and a bomb still lowers the current score',async()=>{
+  const saved=new Map(), first=await boot({saved});
+  first.probe.startGame();
+  first.probe.onPop(sample('bonus'));
+  const peak=first.probe.state.score;
+  first.probe.onPop(sample('bomb'));
+  assert.equal(first.probe.state.score,peak-30);
+  const reopened=await boot({saved});
+  assert.equal(reopened.probe.state.best,peak);
+  assert.equal(reopened.probe.state.score,0);
+  assert.equal(reopened.probe.state.wave,1);
+});
+
+test('a lower scoring tab preserves a higher stored personal best',async()=>{
+  const saved=new Map(), older=await boot({saved}), newer=await boot({saved});
+  newer.probe.startGame();
+  newer.probe.onPop(sample('bonus'));
+  older.probe.startGame();
+  older.probe.onPop(sample());
+  assert.equal(older.probe.state.best,newer.probe.state.score);
+  assert.equal(Number(saved.get('gg_bubble_pop_best_v2')),newer.probe.state.score);
+});
+
 test('initial state and Play retain the 45-second continuous score attack with existing best',async()=>{const r=await boot({saved:new Map([['gg_bubble_pop_best_v2','1234']])});assert.equal(r.probe.state.best,1234);assert.ok(!r.elements.get('btnStart').disabled);assert.ok(!r.probe.state.running);r.elements.get('btnStart').click();assert.ok(r.probe.state.running);assert.equal(r.probe.state.timeLeft,45);assert.equal(r.probe.bubbles.length,8);assert.ok(r.elements.get('panel').hidden);});
 for(const opts of [{failStorage:true},{failAssets:true},{saved:new Map([['gg_bubble_pop_best_v2','Infinity'],['gg_bubble_pop_audio_v1','broken']])}])test('blocked storage or missing assets remain playable '+JSON.stringify([...Object.keys(opts)]),async()=>{const r=await boot(opts);r.probe.startGame();r.step(3);r.probe.draw();assert.ok(r.probe.state.timeLeft<45);assert.ok(Number.isFinite(r.probe.state.best));});
 
