@@ -351,7 +351,7 @@
   let careerStorage = null;
   try { careerStorage = localStorage; } catch {}
   const career = window.RacerCareer.create(careerStorage);
-  let chosenJob = Math.max(0, career.next());
+  let chosenJob = career.garageJob();
   const driving = window.RacerDriving;
 
   const state = {
@@ -1983,6 +1983,7 @@
     state.elapsed = 0;
     const street = String(routeSelect?.value || "campaign");
     state.careerJob = street === "career" && career.data.driver && career.unlocked(chosenJob) ? career.JOBS[chosenJob] : null;
+    if (state.careerJob) career.accept(chosenJob);
     state.singleStreet = !!state.careerJob || /^\d+$/.test(street) && Number(street) < LEVELS.length;
     state.level = state.careerJob ? state.careerJob.route : state.singleStreet ? Number(street) : 0;
     state.totalLaps = state.careerJob ? 1 : 3;
@@ -2717,6 +2718,7 @@
     $("garageMilestones").textContent = `${count > 0 ? "▣ First rival photograph" : "□ Empty photo wall"}  ·  ${count > 1 ? "▣ Customer showcase" : "□ Customer showcase"}  ·  ${count > 3 ? "★ Local trophy" : "☆ Local trophy"}  ·  ${count > 4 ? "★ Crew invitation" : "☆ Crew invitation"}`;
     $("careerJobs").innerHTML = career.JOBS.map((job,i) => `<button type="button" class="career-job${i===chosenJob ? " selected" : ""}" data-job="${i}" ${career.unlocked(i)?"":"disabled"} aria-pressed="${i===chosenJob}"><small>${career.data.completed[job.id]?"✓ COMPLETE":career.unlocked(i)?"AVAILABLE":"LOCKED"} · ${job.district}</small><b>${job.title}</b><span>${missionGoal(job)} · ${job.reward} coins</span></button>`).join("");
     const job = career.JOBS[chosenJob];
+    $("careerStartBtn").textContent = career.data.acceptedJob === job.id ? "Restart job from grid" : "Accept job · Drive";
     $("jobTitle").textContent = job.title;
     $("jobBrief").textContent = job.brief;
     $("jobRadio").textContent = job.radio;
@@ -2758,12 +2760,13 @@
     $("careerJobs").querySelector(`[data-job="${index}"]`)?.focus();
   });
   $("nextJobBtn")?.addEventListener("click", () => {
-    chosenJob = Math.min(career.JOBS.length - 1, chosenJob + 1);
-    returnToMenu(); openCareer();
+    const nextJob = Math.min(career.JOBS.length - 1, chosenJob + 1);
+    returnToMenu(); chosenJob = nextJob; openCareer();
   });
 
   function returnToMenu() {
     audio.stopEngine(); audio.stopMusic(); state.mode = "menu";
+    if (state.careerJob) chosenJob = career.garageJob();
     state.careerJob = null; state.brakeHeld = false; state.nitroHeld = false;
     pointerBrake = false; pointerNitro = false;
     document.body.classList.remove("rain-race");

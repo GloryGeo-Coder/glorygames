@@ -30,23 +30,38 @@
   ].map(Object.freeze));
   const cleanName = value => String(value || '').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,20) || 'Rookie';
   function create(storage) {
-    let data = {driver:null,reputation:0,completed:{},best:{}};
+    let data = {driver:null,reputation:0,completed:{},best:{},acceptedJob:null};
     try {
       const p=JSON.parse(storage?.getItem(KEY)||'null');
       if(p&&typeof p==='object'){
         if(p.driver) data.driver={name:cleanName(p.driver.name),look:['ember','ocean','graphite'].includes(p.driver.look)?p.driver.look:'ember',identity:['precision','bold','balanced'].includes(p.driver.identity)?p.driver.identity:'balanced'};
         for(const job of JOBS) if(p.completed?.[job.id]===true)data.completed[job.id]=true;
+        const accepted=JOBS.findIndex(job=>job.id===p.acceptedJob);
+        if(data.driver && unlocked(accepted)) data.acceptedJob=p.acceptedJob;
         data.reputation=JOBS.filter(j=>data.completed[j.id]).reduce((sum,j)=>sum+j.rep,0);
         for(const job of JOBS){const b=p.best?.[job.id];if(b&&Number.isFinite(b.time)&&b.time>0)data.best[job.id]={time:b.time,condition:Math.max(0,Math.min(100,Number(b.condition)||0))};}
       }
     } catch {}
     function save(){try{storage?.setItem(KEY,JSON.stringify(data));}catch{}}
-    function unlocked(index){return index===0||JOBS.slice(0,index).every(j=>data.completed[j.id]);}
+    function unlocked(index){return Number.isInteger(index)&&index>=0&&index<JOBS.length&&JOBS.slice(0,index).every(j=>data.completed[j.id]);}
+    function next(){return JOBS.findIndex(j=>!data.completed[j.id]);}
+    function garageJob(){
+      const accepted=JOBS.findIndex(j=>j.id===data.acceptedJob);
+      if(unlocked(accepted))return accepted;
+      const upcoming=next();
+      return upcoming>=0?upcoming:JOBS.length-1;
+    }
+    function accept(index){
+      if(!data.driver||!unlocked(index)||data.acceptedJob===JOBS[index].id)return;
+      data.acceptedJob=JOBS[index].id;
+      save();
+    }
     function result(job,run){
       const success=job.goal==='delivery'?run.condition>=job.limit:job.goal==='test'?run.boostSeconds>=job.limit:job.goal==='time'?run.time<=job.limit:run.position<=job.limit;
       const first=success&&!data.completed[job.id];
       const payment=success?Math.floor(job.reward*(job.goal==='delivery'?.4+.6*run.condition/100:1)):0;
       if(success){
+        if(data.acceptedJob===job.id)data.acceptedJob=null;
         data.completed[job.id]=true;
         if(first)data.reputation+=job.rep;
         if(!data.best[job.id]||run.time<data.best[job.id].time)data.best[job.id]={time:run.time,condition:run.condition};
@@ -56,7 +71,7 @@
     }
     function setDriver(driver){data.driver={name:cleanName(driver.name),look:['ember','ocean','graphite'].includes(driver.look)?driver.look:'ember',identity:['precision','bold','balanced'].includes(driver.identity)?driver.identity:'balanced'};save();return data.driver;}
     function garage(){const n=JOBS.filter(j=>data.completed[j.id]).length;return n===0?'Family workshop · empty bays':n<3?'Working garage · first customer photographs':n<5?'Tuned workshop · stocked parts and local trophies':'Crew garage · team wall and Precision invitation';}
-    return {data,JOBS,unlocked,result,setDriver,garage,next:()=>JOBS.findIndex(j=>!data.completed[j.id])};
+    return {data,JOBS,unlocked,result,setDriver,garage,next,accept,garageJob};
   }
   window.RacerCareer=Object.freeze({create,JOBS,KEY});
 })();
