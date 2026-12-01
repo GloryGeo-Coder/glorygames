@@ -128,7 +128,7 @@
       <img src="assets/sprites/bit-ai.png" alt="" />
       <h1 id="welcomeTitle">Cyber Shield Academy</h1>
       <h2>Terminal Ops</h2>
-      <p id="resumeSummary" class="resume-summary">16 missions · Saved checkpoints · Untimed practice</p>
+      <p id="resumeSummary" class="resume-summary" role="status">Checking for a saved investigation…</p>
       <p>
         Find <strong>Bit</strong>, then protect the Beacon community network. Investigate fictional files,
         compare evidence and make defensive decisions. Every command runs inside this simulated lab.
@@ -139,14 +139,14 @@
         <span>Defensive security</span>
         <span>Story puzzles</span>
       </div>
-      <button id="overlayStartBtn">Enter ShieldOS</button>
-      <button id="overlayPracticeBtn">Untimed Practice</button>
+      <button id="overlayStartBtn" disabled>Loading investigation…</button>
+      <button id="overlayPracticeBtn" disabled>Untimed Practice</button>
     </div>
   </div>
 
   <script src="cyber-campaign.js?v=3.2"></script>
   <script src="cyber-progress.js?v=3.2"></script>
-  <script src="game.js?v=3.2"></script>
+  <script src="game.js?v=3.3"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

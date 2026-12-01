@@ -395,7 +395,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Beacon investigations cover suspicious email, MFA recovery, role permissions, backup restoration, update planning, network containment, privacy and a final incident response. Compare source files, use simulated review tools and choose actions that protect legitimate services."
     ],
     "howToPlay": [
-      "Read the objective and scope of the current training stage before entering commands.",
+      "After Orientation, open Mission to find the four objectives in Recon Without Trespass. Switch back to Terminal to enter a command. If you mistype it, read the feedback and try again. Completed objectives stay checked.",
       "Use the simulated terminal to examine the files, hosts and tools available in that mission.",
       "Explore carefully; use tab completion and command history to avoid repeating long entries.",
       "Compare clues, check integrity where requested and preserve evidence as part of the fictional case.",

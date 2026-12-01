@@ -1448,4 +1448,6 @@
 
   setup();
   bind();
+  ui.overlayStartBtn.disabled = false;
+  $('#overlayPracticeBtn').disabled = false;
 })();
