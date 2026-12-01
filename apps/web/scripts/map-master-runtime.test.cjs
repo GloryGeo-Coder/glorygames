@@ -12,3 +12,16 @@ test('world exploration includes all regions and Find without changing curriculu
 test('Find is an explicit assisted answer and reload resumes the next task',()=>{const best=C.missions.map((m,i)=>({scores:m.questions.map(()=>i<4?100:0),stars:i<4?3:0})),saved=new Map([[E.KEY,JSON.stringify({best,resume:{mission:4,index:0}})]]),f=boot({saved});try{start(f);f.click('findBtn');assert.equal(f.app.engine.state.hinted,true);f.element('countrySelect').value='ZAF';f.click('selectCountryBtn');assert.equal(f.app.engine.state.feedback.correct,true);assert.equal(f.app.engine.state.feedback.earned,70);assert.equal(f.app.engine.score(),2470);}finally{f.dispose();}const next=boot({saved});try{start(next);assert.equal(next.app.engine.state.index,1);assert.equal(next.app.engine.state.hints,1);}finally{next.dispose();}});
 test('unknown origins/sources cannot control the game; platform mute preserves preferences and music resumes',()=>{const a=require('./helpers/orb-audio-env.cjs').audioEnv(),f=boot({audio:a.env});try{start(f);f.win.emit('message',{origin:'https://other.example',source:f.win,data:{type:'GG_PAUSE',paused:true}});assert.equal(f.app.paused,false);f.win.emit('message',{origin:f.win.location.origin,source:{},data:{type:'GG_RESTART'}});assert.equal(f.app.engine.state.phase,'question');f.win.emit('message',{origin:f.win.location.origin,source:f.win,data:{type:'GG_MUTE',muted:true}});assert.equal(f.app.engine.prefs.muted,false);assert.equal(f.app.audio.voiceCount,0);f.win.emit('message',{origin:f.win.location.origin,source:f.win,data:{type:'GG_MUTE',muted:false}});f.frame();assert.ok(f.app.audio.voiceCount>0);f.win.emit('message',{origin:f.win.location.origin,source:f.win,data:{type:'GG_PAUSE',paused:true}});assert.equal(f.app.paused,true);}finally{f.dispose();}});
 test('denied storage and missing audio APIs still allow real UI play',()=>{const f=boot({failStorage:true});try{start(f);task(f,C.missions[0].questions[0]);assert.equal(f.app.engine.score(),100);f.click('menuBtn');assert.match(f.element('storageStatus').textContent,/unavailable/);}finally{f.dispose();}});
+
+test('returning during the first expedition identifies the saved task before play',()=>{
+ const saved=new Map(),first=boot({saved});
+ try{start(first);task(first,C.missions[0].questions[0]);}finally{first.dispose();}
+ const next=boot({saved});
+ try{
+  assert.equal(next.element('startBtn').textContent,'Continue Grade 4');
+  next.click('startBtn');
+  assert.equal(next.element('beginBtn').textContent,'Continue at task 2 of 6');
+  next.click('beginBtn');
+  assert.equal(next.app.engine.question().id,C.missions[0].questions[1].id);
+ }finally{next.dispose();}
+});

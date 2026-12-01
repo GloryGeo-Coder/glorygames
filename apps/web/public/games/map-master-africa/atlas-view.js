@@ -32,6 +32,24 @@
    for(let lat=-60;lat<=60;lat+=30)text(lat===0?'0°':Math.abs(lat)+'°'+(lat<0?'S':'N'),-177,-lat,{class:'coordinate-label'});
    add('g',{id:'atlasMarkers','pointer-events':'none'});setView(G.world);
   }
+  // Quiet, top-down neighbourhoods surround the six high-contrast key symbols.
+  function drawTownBlock(parent,col,row){
+   const block=add('g',{transform:'translate('+col+' '+row+')','aria-hidden':'true','pointer-events':'none'},parent);
+   const variant=(col+row*2)%3;
+   if(variant===2){
+    add('rect',{x:.19,y:.2,width:.62,height:.58,rx:.09,fill:'#e0e6cb'},block);
+    for(const y of [.31,.46,.61])add('path',{d:'M.27 '+y+'h.46',stroke:'#b8c7a8','stroke-width':.055,'stroke-linecap':'round'},block);
+    return;
+   }
+   const roofs=variant===0?[[.18,.2],[.53,.55]]:[[.17,.53],[.51,.21]];
+   const colour=variant===0?'#b8c0b4':'#c5bdb0';
+   add('path',{d:variant===0?'M.05 .78L.93 .27':'M.08 .2L.92 .8',stroke:'#e6dfca','stroke-width':.09},block);
+   for(const [x,y] of roofs){
+    add('rect',{x:x+.025,y:y+.035,width:.27,height:.21,rx:.025,fill:'#d4d4c2'},block);
+    add('rect',{x,y,width:.27,height:.21,rx:.025,fill:colour},block);
+    add('path',{d:'M'+(x+.025)+' '+(y+.1)+'h.22',stroke:'#e8e4d4','stroke-width':.025},block);
+   }
+  }
   function town(){svg.replaceChildren();add('rect',{x:-.45,y:-.55,width:5.9,height:5.9,fill:'#e8ecda'});
    for(let col=0;col<5;col++){text(String.fromCharCode(65+col),col+.5,-.13,{class:'grid-label'});text(col+1,-.22,col+.58,{class:'grid-label'});}
    for(let row=0;row<5;row++)for(let col=0;col<5;col++){
@@ -39,7 +57,7 @@
     add('rect',{x:col+.025,y:row+.025,width:.95,height:.95,rx:.09,class:'cell-tile'},group);
     const place=content.places.find(p=>p.cell===ref);
     if(place){const symbol=add('g',{transform:`translate(${col+.25} ${row+.16}) scale(.0208)`,'pointer-events':'none'},group);symbol.innerHTML=symbols[place.symbol];text(place.name,col+.5,row+.83,{class:'place-label','pointer-events':'none'},group);}
-    else{add('rect',{x:col+.2,y:row+.25,width:.24,height:.22,rx:.03,fill:'#b8c7b2','pointer-events':'none'},group);add('rect',{x:col+.55,y:row+.52,width:.22,height:.2,rx:.03,fill:'#c4ccb4','pointer-events':'none'},group);}
+    else drawTownBlock(group,col,row);
    }
    add('g',{id:'atlasMarkers','pointer-events':'none'});setView(townExtent);
   }
