@@ -6,6 +6,7 @@ function driveCampaign(r,{seconds=900}={}){
  for(let frame=0;frame<seconds*60&&!r.probe.state.gameOver;frame++){
   const c=r.probe.campaign,pad=r.probe.paddle;
   if(r.probe.state.missionCleared){results.push({mission:r.probe.state.missionIndex+1,score:r.probe.state.score,lives:r.probe.state.lives,seconds:frame/60});if(results.length===5)break;r.elements.get('btnStart').click();continue;}
+  if(!r.probe.state.running){r.elements.get('btnStart').click();continue;}
   let targets=c.bricks;
   if(r.probe.state.missionIndex===1)targets=c.relays<3?c.bricks.filter(b=>b.type==='relay'&&!b.active):c.bricks.filter(b=>b.type==='core');
   if(r.probe.state.missionIndex===2)targets=c.bricks.filter(b=>b.type==='pod');
