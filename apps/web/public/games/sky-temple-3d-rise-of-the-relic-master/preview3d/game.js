@@ -6,13 +6,14 @@ import { worldBalance, createJumpAssist, nextForwardCheckpoint, questDirection, 
 import { createCampaignVisuals } from "./campaign-visuals.mjs";
 import { createCampaignPerformanceController } from "./campaign-performance.mjs";
 import { CAMPAIGN_SAVE_INTERVAL_SECONDS, CAMPAIGN_WORLD_TITLES, CAMPAIGN_WORLD_PATHS, createCampaignSave } from "./campaign-save.mjs";
+import { buildAtlas } from "./atlas-scenery.mjs";
 import { CAMPAIGN_DEPTH, buildCampaignDepth, enemyMaxHp, enemyCooldown, droneOffset, poseDroneWings } from "./campaign-depth.mjs";
 import {
   GAME_SLUG, GRAVITY, JUMP_VELOCITY, WALK_SPEED, RUN_SPEED,
   islands, bridges, relics, checkpoints, goal,
   floorAt, floorCandidates, movementVector, horizontalToEngine,
   canEnterPortal, distance2, clamp, lerp,
-} from "./world-logic.mjs?v=0.7";
+} from "./world-logic.mjs?v=atlas1";
 import { createHeroAnimator } from "./hero-animation.mjs";
 import { DRONE_HP, DRONE_ATTACK_COOLDOWN, PLAYER_INVULNERABILITY, selectAimTarget, vectorToTarget, projectileHits, needsDroneWarning } from "./combat-logic.mjs";
 import { GUARDIAN_MAX_HP, GUARDIAN_POSITION, GUARDIAN_ATTACKS, GUARDIAN_RANGE,
@@ -67,6 +68,7 @@ let campaignVisuals = null;
 let guardianMarker = null, activeWave = null, guardianTarget = null;
 let initialized = false;
 let glideSoundActive = false;
+let atlas;
 let animationClock = 0, lastHudTime = 0, currentMode = "loading", cameraYaw = 0.32;
 let skyTime = 0, checkpoint = checkpoints[0], health = 3, score = 0;
 let relicSet = new Set(), relicObjects = [], enemies = [], bolts = [], enemyShots = [], impacts = [];
@@ -248,11 +250,12 @@ function uiUpdate() {
   ui.healthCount.textContent = "♥ ".repeat(Math.max(0, health)).trim() || "—";
   ui.scoreCount.textContent = score.toLocaleString();
   const routeHint = questDirection(hero, relics, relicSet, cameraYaw);
-  const nextQuestText = guardian?.active
+  const campaignObjective = guardian?.active
     ? "Garden Sentinel awakened! Dodge its warnings, use Blast, then unlock the sky portal."
     : portalAvailable(relicSet.size, relics.length, guardian)
       ? "Guardian defeated! Cross the final bridge and enter the sky portal."
       : routeHint ?? "Collect the relics to unlock the Guardian";
+  const nextQuestText = atlas?.hint(hero) ?? campaignObjective;
   if (ui.questText.textContent !== nextQuestText) ui.questText.textContent = nextQuestText;
 }
 function submitScore() {
@@ -387,6 +390,7 @@ async function loadGame() {
     if (!world.meshes?.length) throw Error("Sky Garden world was empty.");
     // Extra visible islands exactly match the collision definitions in world-logic.
     buildCampaignDepth(B, scene, "garden");
+    atlas = buildAtlas(B, scene, "garden", REDUCED_MOTION, message => { announce(message); soundCue("checkpoint"); });
     fillLoading(66, "Preparing your relic guardian…");
     // Prefer the refined 3D hero; if an asset or skin fails, preserve the
     // *previously tested animated model*, then the original static hero.
@@ -1144,10 +1148,12 @@ function update(dt) {
   tickCampaignVisuals(dt);
   launchCooldown = Math.max(0, launchCooldown - dt);
   hitCooldown = Math.max(0, hitCooldown - dt);
+  const fired = buttons.blastQueued && launchCooldown <= 0;
   if (buttons.blastQueued) fire();
   buttons.blastQueued = false;
   move(dt);
   if (currentMode !== "playing") return;
+  atlas?.update(hero, dt, fired);
   updateProjectiles(dt);
   updateEnemies(dt);
   updateEnemyShots(dt);

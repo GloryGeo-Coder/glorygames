@@ -6,11 +6,13 @@
     setAll(v){this.x=this.y=this.z=v;}
     static Lerp(a,b,t){return new Vec3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);}
   }
-  class Color3 {constructor(r=0,g=0,b=0){this.r=r;this.g=g;this.b=b;}static FromHexString(hex){return new Color3(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);}}
+  class Color3 {constructor(r=0,g=0,b=0){this.r=r;this.g=g;this.b=b;}scale(v){return new Color3(this.r*v,this.g*v,this.b*v);}static FromHexString(hex){return new Color3(parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255);}}
   class Color4 {constructor(r=0,g=0,b=0,a=1){Object.assign(this,{r,g,b,a});}}
   class Node {
     constructor(name='node'){this.name=name;this.position=new Vec3();this.rotation=new Vec3();this.scaling=new Vec3(1,1,1);this.parent=null;this.isPickable=true;this.enabled=true;}
     setEnabled(value){this.enabled=value;}
+    static MergeMeshes(nodes){nodes.forEach(n=>n.dispose());return new Node("batch");}
+    freezeWorldMatrix(){}
     getChildMeshes(){return [];}
     dispose(){this.disposed=true;}
   }
@@ -35,7 +37,7 @@
   class Light {constructor(name){this.name=name;}}
   class Camera extends Node{setTarget(target){this.target=target;}}
   window.__skyAnimationTest = {files:[],starts:[]};
-  window.BABYLON={Engine,Scene,Color3,Color4,Vector3:Vec3,TransformNode:Node,MeshBuilder,StandardMaterial:Mat,HemisphericLight:Light,DirectionalLight:Light,FreeCamera:Camera,
+  window.BABYLON={Engine,Scene,Color3,Color4,Vector3:Vec3,TransformNode:Node,Mesh:Node,MeshBuilder,StandardMaterial:Mat,HemisphericLight:Light,DirectionalLight:Light,FreeCamera:Camera,
     SceneLoader:{ImportMeshAsync:async(_,root,file)=>{
       window.__skyAnimationTest.files.push(file);
       return {

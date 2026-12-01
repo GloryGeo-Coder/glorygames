@@ -9,7 +9,7 @@ const gardenBoss = await import(`${base}/guardian-logic.mjs`);
 const step=(state,t,d=4)=>{const ret=[];for(let i=0;i<t/.05;i++)ret.push(...boss.stepGuardian(state,.05,d));return ret;};
 
 test('Crystal Caverns retains the original islands plus two connected expedition islands',()=>{
- assert.equal(level.islands.length,6); assert.equal(level.bridges.length,5);
+ assert.equal(level.islands.length,8); assert.equal(level.bridges.length,7);
  assert.ok(level.bridges.every(p=>p.width>=2.5));
  assert.equal(level.islands[0].id,'entrance');assert.equal(level.islands[3].id,'treasure');
 });
