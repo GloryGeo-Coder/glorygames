@@ -26,7 +26,20 @@ const server=http.createServer((req,res)=>{const route=decodeURIComponent(req.ur
    await tap('#learningCheck');assert.match(await page.locator('#feedbackText').textContent(),/Solved/);await bounds('#learningNext');
    if(await page.locator('#responsePanel .number-pad').count()){const response=await page.locator('#responsePanel').boundingBox(),feedback=await page.locator('#learningFeedback').boundingBox();assert.ok(response.y+response.height<=feedback.y+1,`${width}: solved response overlaps explanation`);}
   };
-  await page.goto(url);await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.equal(await page.locator('.mission-choice:disabled').count(),19);await page.screenshot({path:path.join(output,`${width}-home.png`)});
+  if(width===320){
+   let releaseScript,requestArrived;
+   const gate=new Promise(resolve=>{releaseScript=resolve;});
+   const requested=new Promise(resolve=>{requestArrived=resolve;});
+   await page.route('**/learning-ui.js*',async route=>{requestArrived();await gate;await route.continue();});
+   const opening=page.goto(url);
+   try{
+    await requested;
+    for(const id of ['adventureStart','learnStart','reviewStart','sprintStart'])assert.ok(await page.locator('#'+id).isDisabled());
+   }finally{releaseScript();}
+   await opening;
+   for(const id of ['adventureStart','learnStart','reviewStart','sprintStart'])assert.ok(await page.locator('#'+id).isEnabled());
+  }else await page.goto(url);
+await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.equal(await page.locator('.mission-choice:disabled').count(),19);await page.screenshot({path:path.join(output,`${width}-home.png`)});
   await tap('#adventureStart');await noOverflow();await bounds('#learningPrompt');await bounds('#learningCheck');await bounds('#responsePanel');
   await tap('#learningCheck');assert.match(await page.locator('#feedbackText').textContent(),/Not quite/);await tap('#learningHint');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1\/3/);await page.screenshot({path:path.join(output,`${width}-place.png`)});
   // An in-progress manipulative and hint checkpoint survives a real reload.
@@ -40,7 +53,16 @@ const server=http.createServer((req,res)=>{const route=decodeURIComponent(req.ur
     for(let j=0;j<5;j++){
      const t=L.missions[m].tasks[j];await bounds('#learningPrompt');await bounds('#learningCheck');await noOverflow();
      if(m===1&&j===1){await tap('[data-key="5"]');await page.reload();await tap('#adventureStart');assert.equal(await page.locator('#entryValue').textContent(),'5');assert.equal(await page.locator('#taskCount').textContent(),'2 / 5');}
-     await enter(t);await tap('#learningNext');
+     if(m===1&&(j===0||j===3)){
+       await tap('#visualPanel');
+       const diagram=page.locator('#diagramContent svg');
+       assert.match(await diagram.getAttribute('aria-label'),j===0?/forward/:/backward/);
+       assert.equal(await diagram.locator('[data-line-landing]').textContent(),'?');
+       await tap('#closeDiagram');
+     }
+     await enter(t);
+     if(m===1)assert.equal(await page.locator('#visualContent [data-line-landing]').textContent(),t.answer);
+     await tap('#learningNext');
     }
     if(m===8)await page.screenshot({path:path.join(output,'390-fraction-complete.png')});await tap('#summaryHome');
    }

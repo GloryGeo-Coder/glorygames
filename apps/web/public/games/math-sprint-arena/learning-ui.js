@@ -54,6 +54,13 @@
     if(session.feedback==='hint')message=`Hint ${p.hints}/3: ${t.hints[p.hints-1]}`;
     if(session.feedback==='wrong')message=`Not quite yet. ${t.hints[Math.min(p.hints,1)]} Try again when you are ready.`;
     if(p.done)message=`${p.mistakes===0&&p.hints===0?'Solved independently!':'Solved with support. Good persistence!'} ${t.explanation}`;
+    if(t.kind==='line'){
+      const landing=$('visualContent').querySelector('[data-line-landing]');
+      if(landing){
+        landing.textContent=p.done?t.answer:'?';
+        if(p.done)landing.ownerSVGElement.setAttribute('aria-label',t.prompt+' '+t.explanation);
+      }
+    }
     $('feedbackText').textContent=message;
     $('learningFeedback').dataset.result=p.done?'correct':session.feedback;
     $('coachSprite').src=`./assets/sprites/bot/bot-${p.done?'celebrate':session.feedback==='wrong'?'point':session.feedback==='hint'?'teach':'idle'}.png`;
@@ -97,6 +104,24 @@
     for(let i=0;i<t.parts;i++){const b=el('button',String(i+1));b.type='button';b.setAttribute('aria-label',`Bridge part ${i+1}`);b.setAttribute('aria-pressed',String(selected.has(i)));b.addEventListener('click',()=>{selected.has(i)?selected.delete(i):selected.add(i);b.setAttribute('aria-pressed',String(selected.has(i)));updateDraft(`${selected.size}/${t.parts}`);audio.effect('move');});bridge.append(b);}
     panel.append(el('p',`Each button is one of ${t.parts} equal parts. Tap ${t.take} parts.`),bridge,out);
   }
+  function drawNumberLine(t,host){
+    const distance=Math.abs(t.b),direction=Math.sign(t.b);
+    const unit=[1,2,5,10,20,25,50,100,200,250,500,1000].find(n=>distance%n===0 && distance/n>=2 && distance/n<=7) || distance;
+    const count=distance ? distance/unit : 0, start=direction<0?380:60, end=direction<0?60:380;
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 440 120');
+    svg.setAttribute('role','img');
+    const way=direction<0?'backward':'forward';
+    svg.setAttribute('aria-label',`Start at ${t.a}. Move ${count} ${count===1?'jump':'jumps'} of ${unit} ${way}.`);
+    const step=(end-start)/(count||1),arcs=[];
+    for(let i=0;i<count;i++){
+      const x=start+i*step,next=x+step,mid=x+step/2;
+      const angle=Math.atan2(34,step/2)*180/Math.PI;
+      arcs.push(`<path d="M${x} 75 Q${mid} 41 ${next} 75" fill="none" stroke="#ffe38a" stroke-width="3"/><path d="M-8 -5L0 0L-8 5" transform="translate(${next} 75) rotate(${angle})" fill="none" stroke="#ffe38a" stroke-width="3"/><path d="M${next} 82v10" stroke="#9adfe9" stroke-width="2"/>`);
+    }
+    svg.innerHTML=`<path d="M30 85H410" stroke="#81e9ff" stroke-width="3"/>${arcs.join('')}<circle cx="${start}" cy="85" r="5" fill="#a3fff0"/><g fill="white" font-size="20" text-anchor="middle"><text x="${start}" y="115">${t.a}</text><text x="${end}" y="115" data-line-landing>?</text><text x="220" y="30" fill="#ffe38a">${count} ${count===1?'jump':'jumps'} of ${unit}</text></g>`;
+    host.append(svg);
+  }
   function drawVisual(t){
     const v=$('visualContent');v.replaceChildren();
     if(window.MathLearningTools.draw(t,v))return;
@@ -104,9 +129,7 @@
       const value=t.value;const bands=el('div',undefined,'value-bands');
       for(const [name,n,unit]of [['Thousands',Math.floor(value/1000),1000],['Hundreds',Math.floor(value/100)%10,100],['Tens',Math.floor(value/10)%10,10],['Ones',value%10,1]]){const row=el('div');row.append(el('span',name),el('b',`${n} × ${unit}`));bands.append(row);}v.append(bands);
     } else if(t.kind==='line'){
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 440 120');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Number line starting at ${t.a}, moving ${Math.abs(t.b)} ${t.b>0?'forward':'backward'}`);
-      const x=t.b>0?60:380,end=t.b>0?380:60;
-      svg.innerHTML=`<path d="M30 85H410 M${x} 75V95 M${end} 75V95" stroke="#81e9ff" stroke-width="4" fill="none"/><path d="M${x} 68 Q220 -10 ${end} 68" fill="none" stroke="#ffe38a" stroke-width="4"/><text x="${x}" y="115" text-anchor="middle" fill="white" font-size="22">${t.a}</text><text x="220" y="30" text-anchor="middle" fill="#ffe38a" font-size="22">${t.b>0?'+':'−'} ${Math.abs(t.b)}</text><text x="${end}" y="115" text-anchor="middle" fill="white" font-size="22">?</text>`;v.append(svg);
+      drawNumberLine(t,v);
     } else if(t.kind==='array'){
       const a=el('div',undefined,'array-diagram');a.style.setProperty('--columns',Math.min(t.each,12));a.setAttribute('aria-label',`${t.groups} equal groups of ${t.each}`);
       if(t.each<=12)for(let i=0;i<t.groups*t.each;i++)a.append(el('i'));else for(let i=0;i<t.groups;i++)a.append(el('span',`${t.each} cells`));v.append(a,el('p',`${t.groups} equal groups × ${t.each} in each group`));
@@ -195,4 +218,5 @@
   if(!moveFullscreen()){const observer=new MutationObserver(()=>{if(moveFullscreen())observer.disconnect();});observer.observe(document.body,{subtree:true,childList:true});}
   window.MathArenaApp={home,start,get profile(){return JSON.parse(JSON.stringify(profile));}};
   status();renderHome();
+  for(const id of ['adventureStart','learnStart','reviewStart','sprintStart','gradeSelect']) $(id).disabled=false;
 })();
