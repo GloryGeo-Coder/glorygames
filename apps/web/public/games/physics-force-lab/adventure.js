@@ -88,7 +88,7 @@
     $('reflectStep').hidden=true;$('finishLab').hidden=true;$('reflectionFeedback').textContent='';
     renderEquipment();history();visual();
     if(l.hasReading)showReading(l,A.simulate(m,index,l.value,l.closed));
-    else if(l.prediction!==null)$('testResult').textContent='Your prediction and equipment setting are saved. Run an experiment to collect evidence.';
+    else if(l.prediction!==null)$('testResult').textContent='Your prediction and equipment setting are selected. Run an experiment to collect evidence.';
     open('labDialog');
   }
   function resetTest(){const l=labState();l.hasReading=false;l.answer=null;tested=false;explained=false;$('reflectStep').hidden=true;$('finishLab').hidden=true;$('testResult').textContent='Equipment changed. Run a new experiment to collect evidence.';$('testResult').className='';visual();checkpoint();}
@@ -149,7 +149,7 @@
     const answers=$('reflectionAnswers');answers.replaceChildren();
     function select(index){
       explained=index===lesson.correct;
-      $('testResult').textContent=`Observed: ${A.observation(lesson,r)}. ${r.detail} ${explained?'Target reached. Your explanation is saved. Apply the repair when ready.':'Target reached. Explain the evidence below.'}`;
+      $('testResult').textContent=`Observed: ${A.observation(lesson,r)}. ${r.detail} ${explained?'Target reached. Your explanation fits the evidence. Apply the repair when ready.':'Target reached. Explain the evidence below.'}`;
       $('reflectionFeedback').textContent=explained?lesson.explanation:`Look again at your evidence. ${lesson.hint}`;
       $('reflectionFeedback').className=explained?'success':'';
       $('finishLab').hidden=!explained;
