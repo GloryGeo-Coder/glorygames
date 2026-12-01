@@ -166,3 +166,23 @@ test('another level or an incomplete trail record cannot supply its pickups',asy
   assert.equal(r.game.checkpointIndex,0);
  }
 });
+
+test('choosing the active map node resumes the expedition with its collected relic',async()=>{
+ const r=await play(),relic=r.game.items.find(item=>item.type==='relic');
+ Object.assign(r.player,{x:relic.x,y:relic.y});r.collectItems();const score=r.state.score;
+ r.setPaused(true);r.openMap();r.elements.get('mapGrid').children[0].click();
+ assert.equal(r.game.onMap,false);assert.equal(r.state.paused,false);
+ assert.equal(r.player.x,relic.x);assert.equal(r.game.relics,1);assert.equal(r.state.score,score);
+});
+test('closing during the completion countdown resumes the next briefing with the reward once',async()=>{
+ const r=await play();r.completeLevel();const score=r.state.score;r.openMap();r.saveState();
+ const next=await boot({saved:r.saved});next.startGame();
+ assert.equal(next.state.levelIndex,1);assert.equal(next.game.storyOpen,true);assert.equal(next.state.score,score);
+});
+test('returning after the final gate restores victory without reporting another win',async()=>{
+ const r=await play({saved:savedAt(24)});r.completeLevel();
+ const next=await boot({saved:r.saved});next.startGame();
+ assert.equal(next.state.completed,true);assert.equal(next.state.score,r.state.score);
+ assert.equal(next.elements.get('gameOverTitle').textContent,'Expedition Complete');
+ assert.equal(next.messages.some(m=>m.mode==='game_won'||m.payload?.mode==='game_won'),false);
+});

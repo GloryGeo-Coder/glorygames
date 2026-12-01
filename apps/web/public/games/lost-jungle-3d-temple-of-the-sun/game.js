@@ -217,6 +217,7 @@
     out.lives=clamp(Math.floor(Number(out.lives)||3),1,5);out.muted=!!out.muted;
     for(const key of ['musicVolume','effectsVolume'])out[key]=typeof raw[key]==='number'&&Number.isFinite(raw[key])?clamp(raw[key],0,1):stateDefaults()[key];
     out.started=false;out.paused=false;out.gameOver=false;out.completed=false;out.campaignVersion=24;
+    out.expeditionWon=raw.expeditionWon===true && out.levelIndex===LEVELS.length-1 && out.completedLevels===LEVELS.length;
     const trail = raw.trail;
     if (trail?.version !== 1 || trail.level !== out.levelIndex ||
         !Array.isArray(trail.items) || !Number.isInteger(trail.flag)) out.trail = null;
@@ -272,7 +273,11 @@
       state.trail = state.gameOver || state.completed || game.levelComplete || game.storyOpen ? null : captureTrail();
     }
     state.best=Math.max(state.best,state.score);
-    try{localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));localStorage.setItem(SAVE_KEY,JSON.stringify({...state,started:false,paused:false,gameOver:false,completed:false}));}catch{}
+    // The live result still displays the route just cleared. Reopening should continue beyond it.
+    const cleared = state.started && game.levelComplete;
+    const levelIndex = cleared ? Math.min(LEVELS.length-1,state.levelIndex+1) : state.levelIndex;
+    const expeditionWon = state.started ? state.completed || (cleared && state.levelIndex===LEVELS.length-1) : state.expeditionWon;
+    try{localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));localStorage.setItem(SAVE_KEY,JSON.stringify({...state,levelIndex,expeditionWon,started:false,paused:false,gameOver:false,completed:false}));}catch{}
   }
 
   async function loadAssets(){
@@ -363,9 +368,10 @@
 
   function startGame(){
     state=loadState();state.started=true;state.paused=false;state.completed=false;state.gameOver=false;
-    if (!state.trail) state.lives=Math.max(3,state.lives);
+    if (!state.trail && !state.expeditionWon) state.lives=Math.max(3,state.lives);
     for(const id of ['startOverlay','completeOverlay','gameOverOverlay','mapOverlay','pauseOverlay'])document.getElementById(id).classList.remove('active');
     ensureAudio();buildLevel();
+    if (state.expeditionWon) { triggerGameOver(true,false); return; }
     if (state.trail) {
       restoreTrail(state.trail);
       continueCutscene();
@@ -1033,7 +1039,7 @@
     saveState();
   }
 
-  function triggerGameOver(win=false) {
+  function triggerGameOver(win=false,reportScore=true) {
     resetInput();game.autoAdvanceQueued=false;
     state.gameOver = !win;
     state.completed = win;
@@ -1042,7 +1048,7 @@
     ui.gameOverTitle.textContent = win ? 'Expedition Complete' : 'Expedition Failed';
     ui.gameOverSummary.textContent = win ? `Final score: ${Math.floor(state.score)}.` : `Final score: ${Math.floor(state.score)}. Try again and master the jungle route.`;
     ui.gameOverOverlay.classList.add('active');
-    postScore(win ? 'game_won' : 'game_over');
+    if(reportScore)postScore(win ? 'game_won' : 'game_over');
   }
 
   function resetRun() {
@@ -1454,9 +1460,17 @@
       const btn = document.createElement('button');
       btn.className = `map-node ${unlocked ? 'unlocked' : 'locked'}`;
       btn.disabled = !unlocked;
-      btn.innerHTML = `<strong>${lv.id}. ${lv.title}</strong><small>${lv.chapter}<br>${lv.relicTarget} relics • ${lv.keyTarget} key(s)${lv.boss?' • '+(lv.bossTitle||lv.boss):''}</small>`;
+      const currentTrail = () => state.started && lv.id===currentLevel().id && !game.levelComplete && !state.gameOver && !state.completed;
+      if(currentTrail())btn.setAttribute('aria-current','step');
+      btn.innerHTML = `<strong>${lv.id}. ${lv.title}</strong><small>${currentTrail() ? (game.storyOpen?'Current briefing · ':'Resume current trail · ') : ''}${lv.chapter}<br>${lv.relicTarget} relics • ${lv.keyTarget} key(s)${lv.boss?' • '+(lv.bossTitle||lv.boss):''}</small>`;
       btn.addEventListener('click',()=>{
-        if(lv.id>state.unlockedLevel)return;state.started=true;game.onMap=false;
+        if(lv.id>state.unlockedLevel)return;
+        if(game.onMap && currentTrail()){
+          closeMap();
+          if(mapReturn==='pause')setPaused(false);
+          return;
+        }
+        state.started=true;state.completed=false;state.gameOver=false;game.onMap=false;
         state.levelIndex = lv.id - 1;
         ui.mapOverlay.classList.remove('active');
         state.paused = false;
