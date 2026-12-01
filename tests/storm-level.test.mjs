@@ -11,8 +11,8 @@ function ticks(state, duration, dist=4){const events=[];for(let i=0;i<duration/.
 
 test('World 3 retains the original islands and adds expedition detours',()=>{
  assert.deepEqual(w.islands.slice(0,4).map(i=>i.id),['entrance','spire','arena','relay']);
- assert.equal(w.islands.length,6);
- assert.equal(w.bridges.length,5);
+ assert.equal(w.islands.length,8);
+ assert.equal(w.bridges.length,7);
  assert.ok(w.bridges.every(bridge=>bridge.width>=2.5));
 });
 test('World 3 matches the authored island floor heights',()=>{
@@ -108,7 +108,7 @@ test('Portal requires relics AND defeated Golem',()=>{
  assert.equal(b.portalAvailable(2,3,g),false);
 });
 test('Crystal Caverns retains its layout and gains a Storm Citadel victory link',()=>{
- assert.equal(crystal.islands.length,6);
+ assert.equal(crystal.islands.length,8);
  assert.equal(crystal.relics.length,5);
  assert.ok(routes.includes('ui.nextWorldBtn.textContent = "Enter Storm Citadel";'));
  assert.ok(routes.includes('if (currentMode === "won") location.href = "../storm/";'));

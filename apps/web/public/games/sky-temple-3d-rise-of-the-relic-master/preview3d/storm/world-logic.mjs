@@ -1,3 +1,4 @@
+import { trails } from "../star-atlas.mjs";
 import { CAMPAIGN_DEPTH } from "../campaign-depth.mjs";
 /** Third world — Storm Citadel. Pure geometry and gameplay configuration. */
 export const GAME_SLUG = "sky-temple-3d-rise-of-the-relic-master";
@@ -14,12 +15,14 @@ export const islands = Object.freeze([
   { id: "spire", x: -5, y: -3, h: 2.6, r: 4.185 },
   { id: "arena", x: 7, y: 13, h: 4.2, r: 9.92 },
   { id: "relay", x: 19, y: -3, h: 3.6, r: 4.185 },
+  ...trails.storm.islands,
   ...CAMPAIGN_DEPTH.storm.islands,
 ]);
 export const bridges = Object.freeze([
   { id: "entrance-spire", from: [-11, -11.2, .2], to: [-7, -6.1, 2.6], width: 2.5 },
   { id: "spire-arena", from: [-2.4, -.5, 2.6], to: [2.8, 5.7, 4.2], width: 3.1 },
   { id: "arena-relay", from: [11.3, 6.4, 4.2], to: [17.3, .1, 3.6], width: 2.9 },
+  ...trails.storm.bridges,
   ...CAMPAIGN_DEPTH.storm.bridges,
 ]);
 export const relics = Object.freeze([

@@ -14,8 +14,8 @@ function tickBoss(state,duration,range=4){let events=[];for(let i=0;i<Math.ceil(
 
 test('Solar Sanctuary offers its own fourth-world island progression',()=>{
  assert.deepEqual(w.islands.slice(0,4).map(i=>i.id),['arrival','sun-terrace','temple-court','solar-crown']);
- assert.equal(w.islands.length,6);
- assert.equal(w.bridges.length,5);
+ assert.equal(w.islands.length,8);
+ assert.equal(w.bridges.length,7);
  assert.ok(w.bridges.every(bridge=>bridge.width>=3));
  assert.deepEqual(w.islands.slice(0,4).map(i=>i.h),[.45,1.75,3.15,4.05]);
 });

@@ -6,9 +6,9 @@ import {
   canEnterPortal, distance2,
 } from '../apps/web/public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/world-logic.mjs';
 
-test('all seven island surfaces and five bridges exist', () => {
-  assert.equal(islands.length, 7);
-  assert.equal(bridges.length, 5);
+test('all nine island surfaces and seven bridges exist', () => {
+  assert.equal(islands.length, 9);
+  assert.equal(bridges.length, 7);
   assert.equal(relics.length, 5);
   assert.equal(checkpoints.length, 3);
 });
@@ -31,7 +31,7 @@ test('the bridge walking surface has smooth, rising heights', () => {
   }
 });
 test('all main bridge endpoints overlap landable island surfaces', () => {
-  const names = [['arrival','middle'], ['middle','citadel'], ['citadel','exit'], ['middle','moonlit-orchard'], ['citadel','high-relic-observatory']];
+  const names = [['arrival','middle'], ['middle','citadel'], ['citadel','exit'], ['arrival','garden-atlas-terrace'], ['garden-atlas-terrace','garden-atlas-sanctum'], ['middle','moonlit-orchard'], ['citadel','high-relic-observatory']];
   for (let i=0;i<bridges.length;i++) {
     const b=bridges[i];
     for (let end=0; end<2; end++) {

@@ -1,3 +1,4 @@
+import { trails } from "../star-atlas.mjs";
 import { CAMPAIGN_DEPTH } from "../campaign-depth.mjs";
 /** Fourth world — Solar Sanctuary. Final campaign stage and collision configuration. */
 export const GAME_SLUG = "sky-temple-3d-rise-of-the-relic-master";
@@ -14,12 +15,14 @@ export const islands = Object.freeze([
   { id: "sun-terrace", x: -8, y: -1, h: 1.75, r: 5.25 },
   { id: "temple-court", x: 7, y: 13, h: 3.15, r: 10.0 },
   { id: "solar-crown", x: 20, y: 2, h: 4.05, r: 5.0 },
+  ...trails.solar.islands,
   ...CAMPAIGN_DEPTH.solar.islands,
 ]);
 export const bridges = Object.freeze([
   { id: "arrival-terrace", from: [-15,-9,.45], to: [-10,-4,1.75], width: 3.0 },
   { id: "terrace-temple", from: [-5,2,1.75], to: [1,6,3.15], width: 3.4 },
   { id: "temple-crown", from: [12,8,3.15], to: [17,5,4.05], width: 3.2 },
+  ...trails.solar.bridges,
   ...CAMPAIGN_DEPTH.solar.bridges,
 ]);
 export const relics = Object.freeze([

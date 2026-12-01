@@ -1,3 +1,4 @@
+import { trails } from "../star-atlas.mjs";
 import { CAMPAIGN_DEPTH } from "../campaign-depth.mjs";
 /** Pure, testable gameplay geometry and movement functions. No engine globals. */
 export const GAME_SLUG = "sky-temple-3d-rise-of-the-relic-master";
@@ -14,12 +15,14 @@ export const islands = [
   { id: "echo", x: -4, y: 0, h: 1.0, r: 4.42 },
   { id: "shrine", x: 9, y: 12, h: 2.4, r: 6.51 },
   { id: "treasure", x: 17, y: -6, h: 3.8, r: 4.34 },
+  ...trails.crystal.islands,
   ...CAMPAIGN_DEPTH.crystal.islands,
 ];
 export const bridges = [
   { id: "entrance-echo", from: [-10,-8,.2], to: [-7,-3,1.0], width: 3.1 },
   { id: "echo-shrine", from: [-1,3,1.0], to: [5,8,2.4], width: 3.0 },
   { id: "shrine-treasure", from: [11,7.5,2.4], to: [14.9,-2.4,3.8], width: 3.1 },
+  ...trails.crystal.bridges,
   ...CAMPAIGN_DEPTH.crystal.bridges,
 ];
 export const relics = [

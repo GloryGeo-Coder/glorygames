@@ -1460,7 +1460,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Adventure",
     "summary": "Explore four 3D worlds, collect five relics in each and defeat their Guardians using jumps, gliding and relic blasts, with world music and saved checkpoints.",
     "overview": [
-      "Sky Temple 3D: Rise of the Relic Master is a browser adventure across floating islands, crystal caverns, stormy citadels and a sunlit sanctuary. Recover ancient relics and face a Guardian in each world.",
+      "Sky Temple 3D: Rise of the Relic Master is a browser adventure across floating islands, crystal caverns, stormy citadels and a sunlit sanctuary. Recover ancient relics and face a Guardian in each world. For a second route, take the arch to the left of each arrival island. Cross the light-lined bridges to the Wind Harp, Echo Choir, Storm Conductor and Sun Dial. Jump through the raised rings, blast the resonators or stand on the charging seals as instructed. The world chooser records each of the twelve seals on this device.",
       "Select Play Game to open the campaign in a new tab with the whole window available. Each world includes exploration music, Guardian music, sound effects and saved checkpoints."
     ],
     "story": [
