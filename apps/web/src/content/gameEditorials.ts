@@ -1015,12 +1015,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "The route runs through the metro, a corrupted data tunnel and the reactor bridge. Security drones and collapsing systems stand between the courier and the Apex uplink, where restoring the signal can bring the city’s lights back."
     ],
     "howToPlay": [
-      "Begin a run and observe the next obstacles and pickup locations.",
+      "In Skyline Warmup, start in the middle lane and follow the gold trail as it moves one lane at a time. Collect 12 energy orbs before the distance bar fills to earn the mission bonus.",
       "Swipe or drag to steer your hover vehicle from side to side.",
       "Tap to jump an obstacle when moving around it is not the safest option.",
       "Collect energy orbs and other useful pickups when the path is clear.",
       "Use a charged boost when it will help, while staying alert to what follows the acceleration.",
-      "Continue for as long as the game allows and use the resulting score as a target for another run."
+      "At the Metro Surge briefing, choose Continue to keep riding. You can also close the game here and choose Resume Metro Surge on your next visit."
     ],
     "desktop": [
       "Use the arrow keys or A and D to change lanes, Space or W to jump, and Shift or B to boost. Drag or click also works."
@@ -1045,7 +1045,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "progression": [
       "Advance through five zones by reaching each distance checkpoint. Pursue energy, boost, combo, survival and data-shard objectives for rewards, then complete Apex Night Run to restore the core.",
-      "Boosts can help you cover distance quickly, but choosing the right moment matters. Watch the charge indicator and the hazards ahead before accelerating."
+      "Each new district saves its entry score, lives, rewards and boost charge in this browser. Pause to keep your exact spot while the game stays open. Closing mid-district returns you to its entrance. Restart begins a new campaign."
     ],
     "tips": [
       "Look ahead to the next two obstacles so one dodge does not place you in front of another.",

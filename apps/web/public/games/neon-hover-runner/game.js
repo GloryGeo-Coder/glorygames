@@ -34,6 +34,8 @@
 
   const GAME_SLUG = "neon-hover-runner";
   const BEST_KEY = "gg_neon_hover_runner_best_v3";
+  const CHECKPOINT_KEY = "gg_neon_hover_runner_zone_v1";
+  const WARMUP_LANES = [2, 3, 2, 1, 2];
   const LANES = [-0.8, -0.4, 0, 0.4, 0.8];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -163,6 +165,8 @@
   let missionProgress = 0;
   let missionComplete = false;
   let zoneIndex = 0;
+  let warmupTrains = 0;
+  let checkpoint = readCheckpoint();
   let zoneDistance = 0;
   let zoneStartScore = 0;
   let zoneStartTime = 0;
@@ -205,6 +209,54 @@
     return LEVELS[Math.min(zoneIndex, LEVELS.length - 1)];
   }
 
+  function readCheckpoint() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CHECKPOINT_KEY));
+      if (!c || !Number.isInteger(c.zone) || c.zone < 1 || c.zone >= LEVELS.length ||
+          !Number.isInteger(c.lives) || c.lives < 1 || c.lives > 5 ||
+          !Number.isSafeInteger(c.rewards) || c.rewards < 0 ||
+          !Number.isFinite(c.score) || c.score < 0 || !Number.isFinite(c.distance) || c.distance <= 0 ||
+          !Number.isFinite(c.charge) || c.charge < 0 || c.charge > 1 ||
+          !Number.isSafeInteger(c.combo) || c.combo < 0 ||
+          ![c.boost, c.shield, c.magnet, c.comboTime].every(t => Number.isFinite(t) && t >= 0 && t <= 7)) return null;
+      return c;
+    } catch { return null; }
+  }
+
+  function saveBest() {
+    try {
+      const previous = Number(localStorage.getItem(BEST_KEY));
+      best = Math.max(Math.floor(score), best, Number.isFinite(previous) ? previous : 0);
+      localStorage.setItem(BEST_KEY, String(best));
+    } catch {}
+  }
+
+  function saveZoneEntry() {
+    checkpoint = {zone: zoneIndex, score, lives, rewards, distance: totalDistance, charge: boostMeter,
+      boost: boostTimer, shield: shieldTimer, magnet: magnetTimer, combo, comboTime: comboTimer};
+    try { localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint)); } catch {}
+    saveBest();
+  }
+
+  function forgetCheckpoint() {
+    checkpoint = null;
+    try { localStorage.removeItem(CHECKPOINT_KEY); } catch {}
+  }
+
+  function applyEntry(entry) {
+    zoneIndex = entry?.zone ?? 0;
+    score = entry?.score ?? 0;
+    lives = entry?.lives ?? 3;
+    rewards = entry?.rewards ?? 0;
+    distance = totalDistance = entry?.distance ?? 0;
+    boostMeter = entry?.charge ?? 0;
+    boostTimer = entry?.boost ?? 0;
+    shieldTimer = entry?.shield ?? 0;
+    magnetTimer = entry?.magnet ?? 0;
+    combo = entry?.combo ?? 0;
+    comboTimer = entry?.comboTime ?? 0;
+  }
+
   function zoneProgressRatio() {
     return clamp(zoneDistance / currentLevel().goal, 0, 1);
   }
@@ -241,7 +293,8 @@
   function setPanel(title, text, show = true) {
     if (refs.panelTitle) refs.panelTitle.textContent = title;
     if (refs.panelText) refs.panelText.textContent = text;
-    if (refs.btnStart) refs.btnStart.textContent = running && !dead ? "Continue" : "Start Run";
+    if (refs.btnStart) refs.btnStart.textContent = running && !dead ? "Continue" :
+      checkpoint ? "Resume " + LEVELS[checkpoint.zone].name : "Start Run";
     if (refs.panel) refs.panel.style.display = show ? "flex" : "none";
   }
 
@@ -495,23 +548,37 @@
     const level = currentLevel();
     const count = Math.random() < level.spawn.doubleChance ? 2 : 1;
     const used = new Set();
-    for (let i = 0; i < count; i++) {
-      let laneIndex = (Math.random() * level.lanes) | 0;
-      while (used.has(laneIndex)) laneIndex = (Math.random() * level.lanes) | 0;
-      used.add(laneIndex);
+    if (zoneIndex === 0) {
+      used.add(warmupLane(warmupTrains));
+      used.add(warmupLane(Math.max(0, warmupTrains - 1)));
+    }
+    const available = LANES.map((_, i) => i).filter(i => i < level.lanes && !used.has(i));
+    for (let i = 0; i < count && available.length; i++) {
+      const [laneIndex] = available.splice(Math.floor(Math.random() * available.length), 1);
       const roll = Math.random();
       const kind = roll < 0.45 ? "barrier" : roll < 0.8 ? "mine" : "drone";
       spawnObject("obstacle", kind, laneIndex);
     }
   }
 
+  function warmupLane(train) {
+    return WARMUP_LANES[Math.floor(train / 2) % WARMUP_LANES.length];
+  }
+
   function spawnPickupPattern() {
     const level = currentLevel();
+    if (zoneIndex === 0) {
+      const lane = warmupLane(warmupTrains++);
+      for (const progress of [-0.08, -0.13, -0.18]) spawnObject("pickup", "orb", lane, progress);
+      if (warmupTrains % 3 === 0) {
+        spawnObject("pickup", choose(["shield", "boost", "magnet"]), lane < 2 ? lane + 1 : lane - 1);
+      }
+      return;
+    }
     const laneIndex = (Math.random() * level.lanes) | 0;
     const roll = Math.random();
     let kind = "orb";
-    if (zoneIndex === 0) kind = roll < 0.62 ? "orb" : roll < 0.80 ? "boost" : roll < 0.92 ? "shield" : "magnet";
-    else if (zoneIndex < 4) kind = roll < 0.48 ? "orb" : roll < 0.65 ? "shard" : roll < 0.80 ? "boost" : roll < 0.92 ? "shield" : "magnet";
+    if (zoneIndex < 4) kind = roll < 0.48 ? "orb" : roll < 0.65 ? "shard" : roll < 0.80 ? "boost" : roll < 0.92 ? "shield" : "magnet";
     else kind = roll < 0.42 ? "orb" : roll < 0.68 ? "shard" : roll < 0.82 ? "boost" : roll < 0.92 ? "shield" : "magnet";
     spawnObject("pickup", kind, laneIndex);
     if (Math.random() < 0.35) {
@@ -548,7 +615,7 @@
       const gain = 30 + Math.min(140, combo * 8);
       score += gain;
       boostMeter = clamp(boostMeter + 0.035, 0, 1);
-      missionProgress += 1;
+      if (currentLevel().missionType === "orbs") missionProgress += 1;
       addFloater(x, y, `+${gain}`, "#ffd76d", 19);
       addParticles(x, y, "rgba(255,215,109,.95)", 14, 210);
       sfx("pickup");
@@ -621,7 +688,9 @@
       zoneDistance = 0;
       spawnTimer = 0;
       pickupTimer = 0;
+      state.objects.length = 0;
       resetMission();
+      saveZoneEntry();
       screenShake = 8;
       addFloater(W * 0.5, H * 0.28, `ZONE ${zoneIndex + 1}`, "#ffffff", 28);
       addParticles(W * 0.5, H * 0.28, "rgba(69,220,255,.9)", 26, 280);
@@ -632,6 +701,7 @@
       updateHUD();
     } else if (!storyComplete) {
       storyComplete = true;
+      forgetCheckpoint();
       rewards += missionComplete ? 1 : 0;
       score += 750;
       sfx("zone");
@@ -640,6 +710,7 @@
   }
 
   function changeLane(dir) {
+    if (!running || paused || dead) return;
     const player = state.player;
     const next = clamp(player.laneTarget + dir, 0, LANES.length - 1);
     if (next !== player.laneTarget) {
@@ -668,27 +739,17 @@
     sfx("jump");
   }
 
-  function resetGame() {
+  function resetGame(entry = null) {
     running = true;
     paused = false;
     dead = false;
     storyComplete = false;
-    score = 0;
-    lives = 3;
-    rewards = 0;
-    distance = 0;
-    totalDistance = 0;
+    applyEntry(entry);
     speed = 1;
-    boostMeter = 0;
-    boostTimer = 0;
-    shieldTimer = 0;
-    magnetTimer = 0;
-    combo = 0;
-    comboTimer = 0;
     screenShake = 0;
     missionProgress = 0;
     missionComplete = false;
-    zoneIndex = 0;
+    warmupTrains = 0;
     zoneDistance = 0;
     lastSafeLifeCount = lives;
     spawnTimer = 0;
@@ -719,10 +780,11 @@
     dead = true;
     stopMusic();
     best = Math.max(best, Math.floor(score));
-    try { localStorage.setItem(BEST_KEY, String(best)); } catch {}
+    saveBest();
     sfx("gameover");
     ggScore("game_over");
-    const text = `${reason}\n\nScore: ${Math.floor(score)}\nBest: ${Math.floor(best)}\nRewards earned: ${rewards}\nZone reached: ${Math.min(zoneIndex + 1, LEVELS.length)} / ${LEVELS.length}\n\nTap Start Run or Restart to go again.`;
+    const next = checkpoint ? "Resume from your district checkpoint, or choose Restart for a new campaign." : "Choose Start Run to ride again.";
+    const text = `${reason}\n\nScore: ${Math.floor(score)}\nBest: ${Math.floor(best)}\nRewards earned: ${rewards}\nZone reached: ${Math.min(zoneIndex + 1, LEVELS.length)} / ${LEVELS.length}\n\n${next}`;
     setPanel(dead && storyComplete ? "Campaign Complete" : "Run Over", text, true);
     updateHUD();
   }
@@ -745,7 +807,7 @@
     ev.preventDefault();
     ensureAudio();
     if (!running || dead) {
-      resetGame();
+      resetGame(checkpoint);
       return;
     }
     if (paused) {
@@ -1361,7 +1423,7 @@
     paused = !paused;
     if (paused) {
       stopMusic();
-      setPanel("Paused", "Tap Start Run, Pause again, or the game screen to continue.\n\nChange lanes quickly, jump over barriers, and use boost when your meter is ready.", true);
+      setPanel("Paused", "Choose Continue to keep riding from here. Reopening the game takes you back to the start of your latest district.", true);
     } else {
       hidePanel();
       startMusic();
@@ -1371,7 +1433,7 @@
 
   refs.btnStart?.addEventListener("click", () => {
     ensureAudio();
-    if (!running || dead) resetGame();
+    if (!running || dead) resetGame(checkpoint);
     else {
       paused = false;
       hidePanel();
@@ -1383,12 +1445,14 @@
   refs.btnOverlay?.addEventListener("click", () => {
     paused = running && !dead ? true : paused;
     stopMusic();
-    setPanel("How to Play", "Swipe left and right to shift lanes.\nTap to jump over barriers.\nSwipe up or press Shift to trigger boost.\nCollect orbs, shards, shields, magnets, and boosts.\nComplete each zone mission to earn extra rewards.", true);
+    setPanel("How to Play", "Follow the gold trail in Skyline Warmup. Collect 12 orbs for the mission reward before the distance bar fills.\n\nUse Left/Right or A/D to steer and Space to jump. On touch, swipe sideways to steer and tap to jump. Swipe up or press Shift to boost at 34% charge.\n\nEach new district saves a checkpoint in this browser. Restart clears it.", true);
   });
 
   refs.uiPause?.addEventListener("click", togglePause);
   refs.uiRestart?.addEventListener("click", () => {
     ensureAudio();
+    saveBest();
+    forgetCheckpoint();
     resetGame();
   });
   refs.uiMute?.addEventListener("click", () => {
@@ -1419,11 +1483,12 @@
       if (muted) stopMusic();
       else if (running && !paused) startMusic();
     }
-    if (type === "GG_RESTART") resetGame();
+    if (type === "GG_RESTART") { saveBest(); forgetCheckpoint(); resetGame(); }
   });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      if (running) saveBest();
       if (running && !dead && !paused) { paused = true; setPanel("Paused", "Your run is paused. Press Continue when you are ready to ride.", true); }
       stopMusic();
     } else {
@@ -1435,7 +1500,10 @@
     resize();
     makeStars();
     await loadAssets();
-    setPanel("Neon Hover Runner", STORY[0] + "\n\nRide through five districts, collect the signal and reach the Apex uplink before the blackout spreads.\n\nTap Start Run to begin.", true);
+    applyEntry(checkpoint);
+    setPanel("Neon Hover Runner", checkpoint
+      ? "District checkpoint: " + LEVELS[checkpoint.zone].name + ". Resume with " + checkpoint.lives + " lives and " + checkpoint.rewards + " rewards."
+      : STORY[0] + "\n\nFollow the gold trail and collect 12 orbs before the first distance bar fills. Each new district saves a checkpoint.\n\nTap Start Run to begin.", true);
     updateHUD();
     try { window.GG?.setSlug?.(GAME_SLUG); } catch {}
     requestAnimationFrame(loop);
