@@ -90,7 +90,15 @@ async function solve(page,mi,si,first=false){
     }
     if(shots){fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,'recovery-wire-board.png')});}
   }
-  await page.getByRole('button',{name:e.answers[0],exact:true}).click();await page.locator('#finishLab').click();
+  await page.getByRole('button',{name:e.answers[0],exact:true}).click();
+  if(mi===0&&si===0){
+    const readings=await page.locator('#trialHistory li').allTextContents();
+    await page.reload();await begin(page);await page.locator('#interactAdventure').click();
+    assert.deepEqual(await page.locator('#trialHistory li').allTextContents(),readings);
+    assert.equal(await page.getByRole('button',{name:e.answers[0],exact:true}).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#finishLab').isVisible(),true);
+  }
+  await page.locator('#finishLab').click();
   assert.match(await page.locator('#missionStats').textContent(),new RegExp(`${si+1}/3 repairs`));
 }
 (async()=>{

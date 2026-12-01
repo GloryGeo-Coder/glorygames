@@ -84,9 +84,13 @@
     return clamp(Math.round((Number(value)-e.min)/e.step)*e.step+e.min,e.min,e.max);
   }
   function cleanLab(e,l={}) {
-    return {value:normalizeValue(e,l.value??e.initial),closed:l.closed!==false,
-      prediction:Number.isInteger(l.prediction)&&l.prediction>=0&&l.prediction<e.predictions.length?l.prediction:null,
-      trials:Array.isArray(l.trials)?l.trials.slice(-6).filter(t=>t&&typeof t==='object').map(t=>({value:normalizeValue(e,t.value),closed:t.closed!==false})):[],
+    const trials=Array.isArray(l.trials)?l.trials.slice(-6).filter(t=>t&&typeof t==='object').map(t=>({value:normalizeValue(e,t.value),closed:t.closed!==false})):[];
+    const value=normalizeValue(e,l.value??e.initial),closed=l.closed!==false,last=trials.at(-1);
+    const prediction=Number.isInteger(l.prediction)&&l.prediction>=0&&l.prediction<e.predictions.length?l.prediction:null;
+    // Older saves have readings but no step marker. Only the last matching setup supplies current evidence.
+    const hasReading=!!(prediction!==null&&last&&last.value===value&&last.closed===closed&&l.hasReading!==false);
+    const answer=hasReading&&Number.isInteger(l.answer)&&l.answer>=0&&l.answer<e.answers.length?l.answer:null;
+    return {value,closed,prediction,trials,hasReading,answer,
       hint:!!l.hint,hintLevel:Math.floor(clamp(l.hintLevel??(l.hint?1:0),0,2))};
   }
   function comparisonReady(e,l) {return !e.needsComparison||new Set(l.trials.map(t=>JSON.stringify(e.type==='circuit'?[t.value,t.closed]:[t.value]))).size>=2;}

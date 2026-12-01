@@ -86,9 +86,12 @@
     $('runTest').disabled=l.prediction===null;renderHint();
     $('testResult').textContent=lesson.needsComparison?'Choose a prediction. Compare two different equipment settings, then meet the target and explain your evidence.':'Choose a prediction, adjust the equipment and test your idea.';$('testResult').className='';
     $('reflectStep').hidden=true;$('finishLab').hidden=true;$('reflectionFeedback').textContent='';
-    renderEquipment();history();visual();open('labDialog');
+    renderEquipment();history();visual();
+    if(l.hasReading)showReading(l,A.simulate(m,index,l.value,l.closed));
+    else if(l.prediction!==null)$('testResult').textContent='Your prediction and equipment setting are saved. Run an experiment to collect evidence.';
+    open('labDialog');
   }
-  function resetTest(){tested=false;explained=false;$('reflectStep').hidden=true;$('finishLab').hidden=true;$('testResult').textContent='Equipment changed. Run a new experiment to collect evidence.';$('testResult').className='';visual();checkpoint();}
+  function resetTest(){const l=labState();l.hasReading=false;l.answer=null;tested=false;explained=false;$('reflectStep').hidden=true;$('finishLab').hidden=true;$('testResult').textContent='Equipment changed. Run a new experiment to collect evidence.';$('testResult').className='';visual();checkpoint();}
   function renderEquipment(){
     const l=labState(),box=$('equipment');box.replaceChildren();box.className='equipment';
     if(lesson.type==='grid'){renderWireBoard(box);return;}
@@ -131,13 +134,33 @@
   }
   function runTest(){
     const l=labState();if(l.prediction===null)return;
-    const r=A.simulate(m,activeLab,l.value,l.closed);l.trials.push({value:l.value,closed:l.closed});l.trials=l.trials.slice(-6);tested=r.success&&A.comparisonReady(lesson,l);explained=false;
+    const r=A.simulate(m,activeLab,l.value,l.closed);l.trials.push({value:l.value,closed:l.closed});l.trials=l.trials.slice(-6);l.hasReading=true;l.answer=null;
+    showReading(l,r);history();visual(true);checkpoint();
+    if(lesson.type==='sound-wavelength')audio.effect('signal',l.value);else if(lesson.type==='amplitude')audio.amplitude(l.value);else audio.effect(lesson.grade===10?(['charge-sharing','charge-flow','equivalent-resistance','energy-per-charge','em-link'].includes(lesson.type)?'electric':'test'):lesson.grade===9?(['forces','gravity-place','gravity-mass','magnet'].includes(lesson.type)?'force':'power'):lesson.grade===8?(['charge','network','branch','coil'].includes(lesson.type)?'electric':'optical'):lesson.grade===7?(lesson.type==='convection'?'flow':'thermal'):lesson.type==='sound'?'signal':'test',r.output);
+  }
+  function showReading(l,r){
+    tested=r.success&&A.comparisonReady(lesson,l);explained=false;
     $('finishLab').hidden=true;$('reflectionFeedback').textContent='';
     $('testResult').textContent=`Observed: ${A.observation(lesson,r)}. ${r.detail} ${tested?'Target reached. Explain the evidence below.':r.success?'Target reached. Compare another equipment setting before explaining your evidence.':'Target not reached yet. Adjust one factor and test again.'}`;
-    $('testResult').className=r.success?'success':'';history();visual(true);checkpoint();
-    if(lesson.type==='sound-wavelength')audio.effect('signal',l.value);else if(lesson.type==='amplitude')audio.amplitude(l.value);else audio.effect(lesson.grade===10?(['charge-sharing','charge-flow','equivalent-resistance','energy-per-charge','em-link'].includes(lesson.type)?'electric':'test'):lesson.grade===9?(['forces','gravity-place','gravity-mass','magnet'].includes(lesson.type)?'force':'power'):lesson.grade===8?(['charge','network','branch','coil'].includes(lesson.type)?'electric':'optical'):lesson.grade===7?(lesson.type==='convection'?'flow':'thermal'):lesson.type==='sound'?'signal':'test',r.output);
+    $('testResult').className=r.success?'success':'';
     $('reflectStep').hidden=!tested;
-    if(tested){$('reflectionQuestion').textContent=lesson.question;$('reflectionAnswers').replaceChildren();A.shuffled(lesson.answers,lesson.correct).forEach(answer=>{const b=document.createElement('button');b.textContent=answer.text;b.onclick=()=>{explained=answer.correct;$('reflectionFeedback').textContent=answer.correct?lesson.explanation:`Look again at your evidence. ${lesson.hint}`;$('reflectionFeedback').className=answer.correct?'success':'';$('finishLab').hidden=!answer.correct;};$('reflectionAnswers').append(b);});}
+    if(!tested)return;
+    $('reflectionQuestion').textContent=lesson.question;
+    const answers=$('reflectionAnswers');answers.replaceChildren();
+    function select(index){
+      explained=index===lesson.correct;
+      $('testResult').textContent=`Observed: ${A.observation(lesson,r)}. ${r.detail} ${explained?'Target reached. Your explanation is saved. Apply the repair when ready.':'Target reached. Explain the evidence below.'}`;
+      $('reflectionFeedback').textContent=explained?lesson.explanation:`Look again at your evidence. ${lesson.hint}`;
+      $('reflectionFeedback').className=explained?'success':'';
+      $('finishLab').hidden=!explained;
+      for(const b of answers.children)b.setAttribute('aria-pressed',String(Number(b.dataset.answer)===index));
+    }
+    for(const answer of A.shuffled(lesson.answers,lesson.correct)){
+      const b=document.createElement('button'),index=lesson.answers.indexOf(answer.text);
+      b.textContent=answer.text;b.dataset.answer=index;b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{l.answer=index;select(index);checkpoint();};answers.append(b);
+    }
+    if(l.answer!==null)select(l.answer);
   }
   function applyRepair(){
     if(!tested||!explained)return;player.cheer=1.1;sprites?.hero.set('celebrate',true);sprites?.pip.set('cheer',true);cp.solved.push(activeLab);A.recordRepair(profile,m,activeLab);checkpoint();close('labDialog');audio.effect('repair');hud();notice(`Repair ${cp.solved.length}/3 complete. ${cp.solved.length===3?'The district relay is ready ahead.':'Follow the route to the next station.'}`);

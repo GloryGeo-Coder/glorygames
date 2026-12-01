@@ -125,3 +125,17 @@ test('progressive hints are bounded and chapter two has distinct concepts at eac
   assert.notEqual(A.hint(A.missions[5],0,1),A.hint(A.missions[5],0,2));
   assert.equal(A.isUnlocked(p,100),false);assert.equal(A.isUnlocked(p,-1),false);
 });
+
+test('bench saves carry a reflection only with the latest matching measurement',()=>{
+  const e=A.experiment(0,0),trial={value:3,closed:true};
+  const legacy={...trial,prediction:0,trials:[trial]};
+  assert.equal(A.cleanLab(e,legacy).hasReading,true);
+  assert.equal(A.cleanLab(e,legacy).answer,null);
+  const answered={...legacy,answer:e.correct};
+  assert.equal(A.cleanLab(e,answered).answer,e.correct);
+  for(const change of [{value:4},{closed:false},{trials:[]},{prediction:null},{hasReading:false}]){
+    const l=A.cleanLab(e,{...answered,...change});
+    assert.equal(l.hasReading,false);assert.equal(l.answer,null);
+  }
+  assert.equal(A.cleanLab(e,{...answered,answer:999}).answer,null);
+});
