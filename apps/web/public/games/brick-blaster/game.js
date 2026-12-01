@@ -373,7 +373,11 @@
     showPanel(missionIndex === 4 ? "Neon Grid restored" : "Mission complete", `${ending}\nScore: ${Math.floor(score)} · ${"★".repeat(livesLost === 0 ? 3 : livesLost === 1 ? 2 : 1)}\nBest: ${progress.best[missionIndex]} · Best stars: ${"★".repeat(progress.stars[missionIndex])}`, missionIndex < 4 ? "Next Mission" : "Replay Mission");
   }
   function advanceFromPanel() {
-    if (missionCleared) { if (missionIndex < 4) missionIndex++; resetGame(); }
+    if (missionCleared && missionIndex < campaignRules.missions.length - 1) {
+      selectMission(missionIndex + 1);
+      return;
+    }
+    if (missionCleared) resetGame();
     if (gameOver) resetGame(); if (!running) startGame(); else if (paused) setPaused(false);
   }
   function isPlaying() { return running && !paused && !gameOver && !GG_PAUSED && !document.hidden; }
@@ -511,7 +515,7 @@
   window.addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
   btnStart?.addEventListener("click", advanceFromPanel);
   $("btnClassic").addEventListener("click", () => { if (gameMode !== "classic") { gameMode = "classic"; resetGame(); } });
-  $("btnCampaign").addEventListener("click", () => { if (gameMode !== "campaign") selectMission(missionIndex); });
+  $("btnCampaign").addEventListener("click", () => { if (gameMode !== "campaign") selectMission(progress.unlocked - 1); });
   for (let i = 0; i < 5; i++) $("mission" + i).addEventListener("click", () => selectMission(i));
   $("sceneryMode").addEventListener("change", () => { if (["grid", "illustrated"].includes($("sceneryMode").value)) prefs.scenery = $("sceneryMode").value; savePrefs(); syncSettings(); });
   function openOverlay() { if (running) setPaused(true); try { window.GG?.openOverlay?.(); } catch (_) {} }

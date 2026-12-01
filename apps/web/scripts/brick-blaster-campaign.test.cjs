@@ -14,6 +14,20 @@ test('locked missions are rejected by the actual launch path and locked map butt
 
 test('relays switch once and protected cores reject fireballs and explosions without score',()=>{const c=mission(1),core=by(c,'core')[0],relays=by(c,'relay'),hp=core.hp;assert.equal(c.hitBrick(core,2).forceBounce,true);assert.equal(core.hp,hp);assert.equal(c.drain().length,0);const x=by(c,'explode')[0];c.hitBrick(x,1);assert.equal(core.hp,hp);for(const relay of relays){c.hitBrick(relay);c.hitBrick(relay);}assert.equal(c.relays,3);assert.ok(relays.every(b=>b.active&&!c.solid(b)));hitAll(c,'core');assert.ok(c.complete());assert.ok(c.bricks.some(b=>b.type==='normal'));});
 
+test('Circuit Reroute counts surviving tiles after the third relay drops the shield', () => {
+  const c = mission(1);
+  const [left, right] = by(c, 'core');
+  hitAll(c, 'relay');
+  assert.match(c.status(), /Core tiles left: 2/);
+  c.hitBrick(left, 1);
+  assert.match(c.status(), /Core tiles left: 2/);
+  c.hitBrick(left, 1);
+  assert.match(c.status(), /Core tiles left: 1/);
+  assert.equal(c.complete(), false);
+  c.hitBrick(right, 2);
+  assert.equal(c.complete(), true);
+});
+
 test('explosion chains rescue each pod once and cannot double-count removed objectives',()=>{const c=mission(2),pods=by(c,'pod');for(const b of by(c,'explode'))c.hitBrick(b);for(const b of pods)c.hitBrick(b,10);assert.equal(c.rescued,3);for(const b of pods)c.hitBrick(b,10);assert.equal(c.rescued,3);assert.ok(c.complete());assert.equal(c.drain().filter(e=>e.label.startsWith('Rescue')).length,3);});
 
 test('the repair drone uses four charges, heals only surviving armour and never revives a tile',()=>{const c=mission(3),armour=by(c,'heavy')[0],removed=by(c,'heavy')[1];c.hitBrick(removed,10);const count=c.bricks.length;for(let i=0;i<4;i++){armour.hp=1;c.update(5.1,{x:195,y:615,w:100,h:15});assert.equal(armour.hp,2);}assert.equal(c.repairsRemaining,0);armour.hp=1;c.update(10,{x:195,y:615,w:100,h:15});assert.equal(armour.hp,1);assert.equal(c.bricks.length,count);assert.ok(!c.bricks.includes(removed));});
@@ -28,7 +42,7 @@ test('phase three fires a visible two-shot volley and waiting balls suspend atta
 
 for(const [w,h] of [[320,390],[390,650],[844,235],[640,170],[1366,600],[3840,1990]])test(`all five mission layouts keep objectives and actors clear of the paddle at ${w}x${h}`,()=>{for(let i=0;i<5;i++){const c=mission(i,w,h);for(const b of c.bricks){assert.ok(b.x>=0&&b.x+b.w<=w+.001);assert.ok(b.y+b.h<h*.45);assert.ok(b.h>=5);}for(const a of c.enemies){assert.ok(a.x>=0&&a.x+a.w<w);assert.ok(a.y+a.h<h*.7);assert.ok(a.y>Math.max(...c.bricks.map(b=>b.y+b.h)));}assert.ok(c.bricks.every(b=>Number.isFinite(b.x)));}});
 
-test('mission success saves stars, unlocks the next mission and stops score updates after the win',()=>{const saved=new Map(),r=boot({saved}),c=startCampaign(r);for(const b of [...c.bricks])c.hitBrick(b,10);r.probe.campaignEvents();r.step(.01);assert.ok(r.probe.state.missionCleared);assert.equal(r.probe.progress.unlocked,2);assert.equal(r.probe.progress.stars[0],3);const score=r.probe.state.score;r.step(30);assert.equal(r.probe.state.score,score);const again=boot({saved});assert.equal(again.probe.progress.unlocked,2);again.elements.get('btnCampaign').click();assert.ok(!again.elements.get('mission1').disabled);r.elements.get('btnStart').click();assert.equal(r.probe.state.missionIndex,1);assert.equal(r.probe.state.level,2);assert.equal(r.probe.state.score,0);assert.equal(r.probe.state.lives,3);assert.ok(r.probe.state.running);});
+test('mission success saves stars, unlocks the next mission and stops score updates after the win',()=>{const saved=new Map(),r=boot({saved}),c=startCampaign(r);for(const b of [...c.bricks])c.hitBrick(b,10);r.probe.campaignEvents();r.step(.01);assert.ok(r.probe.state.missionCleared);assert.equal(r.probe.progress.unlocked,2);assert.equal(r.probe.progress.stars[0],3);const score=r.probe.state.score;r.step(30);assert.equal(r.probe.state.score,score);const again=boot({saved});assert.equal(again.probe.progress.unlocked,2);again.elements.get('btnCampaign').click();assert.equal(again.probe.state.missionIndex,1);again.elements.get('mission0').click();assert.equal(again.probe.state.missionIndex,0);r.elements.get('btnStart').click();assert.equal(r.probe.state.missionIndex,1);assert.equal(r.probe.state.level,2);assert.equal(r.probe.state.score,0);assert.equal(r.probe.state.lives,3);assert.equal(r.probe.state.running,false);assert.match(r.elements.get('panelText').textContent,/each violet core tile twice/);r.elements.get('btnStart').click();assert.ok(r.probe.state.running);});
 
 test('stars count actual lives lost even after catching extra lives; retries retain saved progress',()=>{const r=boot(),c=startCampaign(r);r.probe.applyPowerUp('L');r.probe.balls.splice(0);r.step(.01);assert.equal(r.probe.state.livesLost,1);for(const b of [...c.bricks])c.hitBrick(b,10);r.step(.01);assert.equal(r.probe.progress.stars[0],2);r.elements.get('btnRestart').click();assert.equal(r.probe.progress.unlocked,2);assert.equal(r.probe.state.livesLost,0);assert.ok(!r.probe.state.missionCleared);});
 

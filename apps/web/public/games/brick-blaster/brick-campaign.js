@@ -3,7 +3,7 @@
   "use strict";
   const missions = [
     { title: "Breach the Grid", goal: "Clear the barrier", story: "The Nexus has sealed Neon Grid. Pilot your breaker rig through the canal barrier. Orange charges blast neighbouring tiles; gold caches release a power-up.", map: ["NNHNNHNN", "NXN..NXN", "NBNNNNBN", ".NN..NN."] },
-    { title: "Circuit Reroute", goal: "Activate 3 relays, then break the core", story: "The city has gone dark. Hit each yellow relay once to restore power, then break the violet core. Its shield blocks every attack until all three relays are active.", map: ["..HCCH..", "NN....NN", ".R.XR.R.", "NHN..NHN"] },
+    { title: "Circuit Reroute", goal: "Activate 3 relays, then break both core tiles", story: "The city has gone dark. Hit each yellow relay once to restore power, then hit each violet core tile twice. Its shield blocks every attack until all three relays are active.", map: ["..HCCH..", "NN....NN", ".R.XR.R.", "NHN..NHN"] },
     { title: "Skybridge Evac", goal: "Free 3 repair drones", story: "Three repair drones are trapped above the canal. Break their green rescue pods before the bridge closes. You only need the pods; the remaining tiles are optional.", map: ["NNHNNHNN", ".P..P.P.", "HXN..NXH", "NNB..BNN"] },
     { title: "Sentinel Sweep", goal: "Defeat both drones, then break the core", story: "A Sentinel guards the signal core while a repair drone patches armour. Return the ball into both drones. Amber aiming lines warn of a shot: dodge it to avoid a brief paddle jam. Repairs are limited.", map: ["...CC...", "HNN..NNH", "NXH..HXN", ".NB..BN."] },
     { title: "The Grid Warden", goal: "Break 2 generators, then defeat the Warden", story: "The Warden controls the last uplink. Break both blue generators to lower its shield. Aim at the glowing central eye; in phase two, wait for the green opening. Avoid its telegraphed pulses and restore the city.", map: ["H......H", ".G....G.", "NX....XN", ".HB..BH."] }
@@ -89,9 +89,9 @@
     function status() {
       if (resolved) return "Mission complete";
       if (index === 0) return `Barrier · ${bricks.length} tiles left`;
-      if (index === 1) return relays < 3 ? `Relays ${relays}/3 · Core shielded` : `Power restored · Break the core`;
+      if (index === 1) return relays < 3 ? `Relays ${relays}/3 · Core shielded` : `Power restored · Core tiles left: ${bricks.filter(b => b.type === "core").length}`;
       if (index === 2) return `Repair drones rescued ${rescued}/3`;
-      if (index === 3) return enemies.some(a => a.hp > 0) ? `Patrol ${enemies.filter(a => a.hp > 0).length}/2 · Core shielded` : "Patrol cleared · Break the core";
+      if (index === 3) return enemies.some(a => a.hp > 0) ? `Patrol ${enemies.filter(a => a.hp > 0).length}/2 · Core shielded` : `Patrol cleared · Core tiles left: ${bricks.filter(b => b.type === "core").length}`;
       const a = enemies[0]; return shielded() ? `Generators ${2 - bricks.filter(b => b.type === "generator").length}/2 · Warden shielded` : `Warden ${a.hp}/18 · Phase ${phase(a)} · ${open(a) ? "Eye open" : "Eye closed"}`;
     }
     function draw(ctx, reducedMotion) {

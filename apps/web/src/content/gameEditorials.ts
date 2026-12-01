@@ -141,7 +141,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "Complete the five Neon Grid missions in order. Best scores, unlocks and one-to-three-star results save on the same browser when storage is available. Fewer lives lost earns a stronger star result.",
+      "Complete the five Neon Grid missions in order. Finish a mission to save its best score, stars and the next unlock in this browser. Reopen Neon Grid to start at the newest unlocked mission or choose an earlier one to replay. Leaving midway restarts that mission from the beginning. Lose fewer lives to earn more stars.",
       "In Classic Arcade, clearing a board earns a score bonus and restores one life up to the six-life limit. Choose Continue to start the next board. Closing the game ends that run. On reopening, Classic starts at level one with three lives and zero points. Your steering, sound and background settings carry over in the same browser."
     ],
     "tips": [
