@@ -1493,7 +1493,9 @@
     if(game.onMap)return;mapReturn=game.storyOpen?'story':game.levelComplete?'complete':state.gameOver||state.completed?'over':state.paused?'pause':'play';
     resetInput();state.paused=true;game.onMap=true;stopMusic();
     for(const id of ['cutsceneOverlay','completeOverlay','gameOverOverlay','pauseOverlay'])document.getElementById(id).classList.remove('active');
-    renderMap();ui.mapOverlay.classList.add('active');document.getElementById('closeMapBtn').focus();
+    renderMap();ui.mapOverlay.classList.add('active');
+    const destination = game.levelComplete ? Math.min(state.levelIndex+1,state.unlockedLevel-1) : state.levelIndex;
+    ui.mapGrid.children[destination].focus();
   }
   function closeMap(){
     game.onMap=false;ui.mapOverlay.classList.remove('active');resetInput();
