@@ -91,7 +91,7 @@ async function solve(page,mi,si,first=false){
     if(shots){fs.mkdirSync(shots,{recursive:true});await page.screenshot({path:path.join(shots,'recovery-wire-board.png')});}
   }
   await page.getByRole('button',{name:e.answers[0],exact:true}).click();
-  if(mi===0&&si===0){
+  if(first){
     const readings=await page.locator('#trialHistory li').allTextContents();
     await page.reload();await begin(page);await page.locator('#interactAdventure').click();
     assert.deepEqual(await page.locator('#trialHistory li').allTextContents(),readings);
