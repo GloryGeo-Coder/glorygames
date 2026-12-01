@@ -267,3 +267,29 @@ test('a stale pointer cancellation must not clear a different active touch',asyn
  r.emit('pointerdown',{clientX:60,clientY:60,pointerId:21});r.emit('pointercancel',{pointerId:21});assert.equal(r.probe.state.pointerId,22);
  r.emit('pointercancel',{pointerId:22});assert.equal(r.probe.state.pointerId,null);
 });
+
+test('replaying a completed mission preserves both unfinished checkpoints across a reload',()=>{
+  const legacy = freshSave();
+  delete legacy.checkpoints;
+  legacy.unlocked = 1;
+  legacy.stars.workshop = 3;
+  legacy.results.workshop = {score:900};
+  legacy.session = L.fresh('lunch');
+  L.act(legacy.session,'select',5); L.act(legacy.session,'route','paper');
+  const save = L.normalize(legacy);
+  const replay = L.enterMission(save,'workshop');
+  L.act(replay,'select',0); L.act(replay,'route','paper');
+  const loaded = L.normalize(JSON.parse(JSON.stringify(save)));
+  assert.deepEqual(L.enterMission(loaded,'lunch'),save.checkpoints.lunch);
+  assert.equal(L.enterMission(loaded,'lunch'),loaded.session);
+  assert.equal(L.enterMission(loaded,L.missions[2].id),null);
+  assert.deepEqual(L.enterMission(loaded,'workshop'),replay);
+  assert.deepEqual(loaded.stars,{workshop:3});
+  assert.deepEqual(loaded.results,{workshop:{score:900}});
+});
+test('checkpoint loading rejects locked, mismatched and duplicate active entries',()=>{
+  const save = freshSave();
+  save.unlocked=1; save.stars.workshop=2; save.session=L.fresh('workshop');
+  save.checkpoints={workshop:L.fresh('workshop'),lunch:L.fresh('workshop'),[L.missions[2].id]:L.fresh(L.missions[2].id)};
+  assert.deepEqual(L.normalize(save).checkpoints,{});
+});

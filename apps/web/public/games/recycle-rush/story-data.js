@@ -1686,7 +1686,7 @@
     return (value.selected === null || ids.includes(value.selected) && !value.done.includes(value.selected)) && typeof value.complete === 'boolean' && (!value.complete || !P.isBattle(value.mission) || !value.play || value.play.bossHits === 3) && (!value.complete || value.stop === m.sets.length - 1 && value.done.length === ids.length);
   }
   function normalize(raw) {
-    const out = { version: 1, unlocked: 0, stars: {}, results: {}, session: null, practice: false };
+    const out = { version: 1, unlocked: 0, stars: {}, results: {}, session: null, checkpoints: {}, practice: false };
     if (!raw || raw.version !== 1) return out;
     out.unlocked = integer(raw.unlocked, missions.length) ? raw.unlocked : 0;
     missions.forEach(m => {
@@ -1698,8 +1698,33 @@
     while (contiguous < missions.length && out.stars[missions[contiguous].id]) contiguous++;
     out.unlocked = Math.min(out.unlocked, contiguous);
     out.practice = raw.practice === true;
-    if (validSession(raw.session) && missions.findIndex(m => m.id === raw.session.mission) <= out.unlocked) { out.session = clone(raw.session); P.hydrate(out.session); const p = progress(out.session); out.session.play.energy = Math.max(out.session.play.energy, p.done - out.session.play.bossHits * 6); }
+    for (const m of missions.slice(0, out.unlocked + 1)) {
+      const saved = raw.checkpoints?.[m.id];
+      if (saved?.mission === m.id && !saved.complete && validSession(saved)) out.checkpoints[m.id] = restoreSession(saved);
+    }
+    if (validSession(raw.session) && missions.findIndex(m => m.id === raw.session.mission) <= out.unlocked) {
+      out.session = restoreSession(raw.session);
+      delete out.checkpoints[out.session.mission];
+    }
     return out;
+  }
+  function restoreSession(raw) {
+    const session = clone(raw);
+    P.hydrate(session);
+    session.play.energy = Math.max(session.play.energy, progress(session).done - session.play.bossHits * 6);
+    return session;
+  }
+  function enterMission(save, id) {
+    const position = missions.findIndex(m => m.id === id);
+    if (position < 0 || position > save.unlocked) return null;
+    const current = save.session;
+    if (current && !current.complete) {
+      if (current.mission === id) return current;
+      save.checkpoints[current.mission] = current;
+    }
+    save.session = save.checkpoints[id] || fresh(id);
+    delete save.checkpoints[id];
+    return save.session;
   }
   function selectedItem(session) {
     const m = missions.find(m => m.id === session.mission);
@@ -1835,5 +1860,5 @@
     const done = m.sets.slice(0, session.stop).reduce((n, s) => n + s.length, 0) + session.done.length;
     return { done, total, fraction: done / total };
   }
-  return { SAVE_KEY, SOURCES, routes, items, preparations, play: P, dispatch: D, orders: O, missions, fresh, normalize, validSession, requestReady, orderReady, dispatchReady, selectedItem, act, nextStop, retryStop, finish, progress };
+  return { SAVE_KEY, SOURCES, routes, items, preparations, play: P, dispatch: D, orders: O, missions, fresh, normalize, enterMission, validSession, requestReady, orderReady, dispatchReady, selectedItem, act, nextStop, retryStop, finish, progress };
 });
