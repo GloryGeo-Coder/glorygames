@@ -118,21 +118,26 @@
     document.getElementById('dispatch-brief').textContent=missions[index].intro;
     journalTools(token);
     const btn = document.getElementById('continue');
-    btn.firstChild.textContent = checkpoint && index === resume ? 'Continue mission ' : completed ? 'Continue exploring ' : 'Start exploring ';
+    if (checkpoint && index === resume) {
+      btn.firstChild.textContent = checkpoint.reviewPending === true ? 'Review discovery ' : 'Continue mission ';
+    } else btn.firstChild.textContent = completed ? 'Continue exploring ' : 'Start exploring ';
     btn.addEventListener('click', () => { if (token === viewToken) begin(index, true); });
   }
-  let index = 0, task = 0, item = 0, mistakes = 0;
+  let index = 0, task = 0, item = 0, mistakes = 0, reviewPending = false;
   function begin(i, resume) {
     if (!unlocked(i)) return;
-    index = i; task = 0; item = 0; mistakes = 0; currentTheme = i + (grade - 4) * 5; tuneStep = 0;
+    index = i; task = 0; item = 0; mistakes = 0; reviewPending = false; currentTheme = i + (grade - 4) * 5; tuneStep = 0;
     const cp = state.checkpoints[grade];
     if (resume && cp && cp.mission === missions[i].id && Number.isInteger(cp.task) && cp.task >= 0 && cp.task < missions[i].tasks.length) {
       task = cp.task; item = Number.isInteger(cp.item) && cp.item >= 0 && cp.item < (missions[i].tasks[task].items?.length || missions[i].tasks[task].order?.length || 1) ? cp.item : 0;
       mistakes = Number.isInteger(cp.mistakes) && cp.mistakes >= 0 ? cp.mistakes : 0;
+      const investigation = missions[i].tasks[task];
+      const lastItem = (investigation.items?.length || investigation.order?.length || 1) - 1;
+      reviewPending = cp.reviewPending === true && item === lastItem;
       renderTask();
     } else intro();
   }
-  function checkpoint() { state.checkpoints[grade] = {mission:missions[index].id, task, item, mistakes}; save(); }
+  function checkpoint() { state.checkpoints[grade] = {mission:missions[index].id, task, item, mistakes, reviewPending}; save(); }
   function intro() {
     const token = ++viewToken;
     const m = missions[index];
@@ -155,7 +160,7 @@
   }
   function renderTask() {
     const token = ++viewToken;
-    let answered = false;
+    let answered = reviewPending;
     checkpoint();
     const m = missions[index], t = m.tasks[task], sorted = t.kind === 'sort', sequence = t.kind === 'sequence', current = sorted ? t.items[item] : null;
     app.innerHTML = `<section class="mission-shell"><div class="mission-nav"><button class="back" id="back">← Field journal</button><span>GRADE ${grade} · MISSION ${index+1} / ${missions.length}</span></div><div class="task-layout"><aside class="field-card ${m.theme}">${scene(m, 'field-scene')}<p class="eyebrow">${m.place}</p><h2>${m.title}</h2><p>${m.learn}</p><button class="secondary field-scan" id="task-survey">Open field scanner</button><div class="steps">${m.tasks.map((_,i)=>`<span class="${i<task?'done':i===task?'active':''}">${i<task?'✓':i+1}</span>`).join('')}</div></aside><div class="question-card"><div class="question-top"><span>INVESTIGATION ${task+1} / ${m.tasks.length}</span><span>${sorted ? `DISCOVERY ${item+1} / ${t.items.length}` : sequence ? `STEP ${item+1} / ${t.order.length}` : 'THINK IT THROUGH'}</span></div><h1>${t.prompt}</h1>${sorted ? `${specimenCard(current.name)}<p class="choose-label">Drag the sample to a group, or tap a group.</p>` : sequence ? `<div class="sequence-trail" aria-live="polite">${item ? t.order.slice(0,item).join(' → ') : 'Begin your sequence'}<div class="sequence-slots" aria-hidden="true">${t.order.map((_,i)=>'<i class="'+(i<item?'filled':i===item?'current':'')+'"></i>').join('')}</div></div><p class="choose-label">Choose the next step</p>` : ''}<div class="choices" id="choices"></div><button class="hint" id="hint"><img class="pip-badge" src="assets/portraits/pip.webp" alt="">Ask Pip for a hint</button><p class="hint-text" id="hint-text" hidden></p><div id="feedback" class="feedback" aria-live="polite"></div></div></div></section>`;
@@ -163,9 +168,14 @@
     document.getElementById('task-survey').onclick=()=>{if(token===viewToken && !answered)survey(m.id,m.place,renderTask,'Return to investigation →');};
     const choices = sorted ? t.groups : t.options;
     choices.forEach((label, n) => { const b = document.createElement('button'); b.className = 'choice'; b.type='button'; b.textContent=label; if(sequence && t.order.slice(0,item).includes(label) && !t.order.slice(item).includes(label)) b.disabled=true; b.onclick=()=>{ if (token !== viewToken || answered) return; const correct = sorted ? label === current.group : sequence ? label === t.order[item] : n === t.answer; if (correct) answered = true; answer(correct); }; document.getElementById('choices').append(b); });
-    if (sorted) bindSample(document.getElementById('specimen'),token);
+    if (sorted && !answered) bindSample(document.getElementById('specimen'),token);
     document.getElementById('hint').onclick = () => { if (token !== viewToken) return; document.getElementById('hint-text').textContent = `Pip: ${t.hint}`; document.getElementById('hint-text').hidden = false; };
-    app.focus({preventScroll:true});
+    if (reviewPending) {
+      showRecordedDiscovery();
+      const feedback = document.getElementById('feedback');
+      feedback.tabIndex = -1;
+      feedback.focus();
+    } else app.focus({preventScroll:true});
   }
   function bindSample(sample, token) {
     let held=null, startX=0, startY=0, over=null;
@@ -201,10 +211,30 @@
     const t = missions[index].tasks[task], feedback = document.getElementById('feedback');
     if (!correct) { mistakes++; checkpoint(); tone(180,.16,.04,'triangle'); feedback.className='feedback retry'; feedback.textContent='Not quite. Pip’s clue: '+t.hint; return; }
     tone(660,.16,.05); setTimeout(()=>tone(880,.22,.04),120);
-    document.getElementById('task-survey').disabled=true;
-    for (const b of document.querySelectorAll('#choices button')) b.disabled = true;
-    if ((t.kind === 'sort' && item < t.items.length-1) || (t.kind === 'sequence' && item < t.order.length-1)) { item++; checkpoint(); feedback.className='feedback success'; feedback.innerHTML=`<strong>${t.kind === 'sort' ? 'Great match!' : 'Step recorded!'}</strong> <button class="next" id="next">${t.kind === 'sort' ? 'Next discovery' : 'Next step'} →</button>`; document.getElementById('next').onclick=once(renderTask); }
-    else { feedback.className='feedback success'; feedback.innerHTML=`<strong>Discovery recorded!</strong><p>${t.explain}</p><button class="next" id="next">${task < missions[index].tasks.length-1 ? 'Next investigation' : 'Complete mission'} →</button>`; document.getElementById('next').onclick=once(()=>{ task++; item=0; if(task < missions[index].tasks.length) renderTask(); else complete(); }); }
+    if ((t.kind === 'sort' && item < t.items.length-1) || (t.kind === 'sequence' && item < t.order.length-1)) { lockChoices(); item++; checkpoint(); feedback.className='feedback success'; feedback.innerHTML=`<strong>${t.kind === 'sort' ? 'Great match!' : 'Step recorded!'}</strong> <button class="next" id="next">${t.kind === 'sort' ? 'Next discovery' : 'Next step'} →</button>`; document.getElementById('next').onclick=once(renderTask); }
+    else {
+      reviewPending = true;
+      checkpoint();
+      showRecordedDiscovery();
+    }
+  }
+  function lockChoices() {
+    document.getElementById('task-survey').disabled = true;
+    for (const button of document.querySelectorAll('#choices button')) button.disabled = true;
+  }
+  function showRecordedDiscovery() {
+    const token = viewToken, m = missions[index], t = m.tasks[task];
+    lockChoices();
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback success';
+    feedback.innerHTML = '<strong>Discovery recorded!</strong><p>'+t.explain+'</p><button class="next" id="next">'+(task < m.tasks.length-1 ? 'Next investigation' : 'Complete mission')+' →</button>';
+    document.getElementById('next').onclick = () => {
+      if (token !== viewToken || !reviewPending) return;
+      reviewPending = false;
+      task++;
+      item = 0;
+      if (task < m.tasks.length) renderTask(); else complete();
+    };
   }
   function complete() {
     const token = ++viewToken;

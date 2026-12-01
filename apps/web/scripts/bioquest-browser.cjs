@@ -48,7 +48,18 @@ async function campaign(page, grade) {
       await page.locator('#hint').click();
       assert.equal(await page.locator('#hint-text').isVisible(), true);
       const labels = t.kind === 'sort' ? t.items.map(i => i.group) : t.kind === 'sequence' ? t.order : [t.options[t.answer]];
-      for (const label of labels) await answer(page, label);
+      for (const [position,label] of labels.entries()) {
+        if (grade === 4 && mi === 0 && position === labels.length-1) {
+          await page.getByRole('button',{name:label,exact:true}).click();
+          const explanation = await page.locator('#feedback.success').innerText();
+          await page.reload();
+          assert.match(await page.locator('#continue').textContent(),/Review discovery/);
+          await page.locator('#continue').click();
+          assert.equal(await page.locator('#feedback.success').innerText(),explanation);
+          assert.equal(await page.locator('#choices button:enabled').count(),0);
+          await page.locator('#next').click();
+        } else await answer(page,label);
+      }
     }
     assert.equal(await page.locator('.complete').count(), 1);
     if (grade === 10 && mi === missions.length - 1) await screenshot(page, `finale-${page.viewportSize().width}x${page.viewportSize().height}`);
