@@ -1,4 +1,4 @@
-/* A stationary, seamless sky. Only nearby stars/debris advance along the flight axis. */
+/* Stationary sector panoramas, animated mid-distance scenery and forward star parallax. */
 (() => {
   'use strict';
   const vertex = `precision highp float;
@@ -17,6 +17,17 @@
     uniform sampler2D skyTexture;
     uniform vec2 viewportSize;
     uniform vec2 imageSize;
+    uniform sampler2D scenerySheet;
+    uniform vec4 farPose, nearPose, tileOpacity;
+    vec3 atmosphere(vec3 base, vec2 screen, vec4 pose, float tile, float opacity){
+      vec2 d=(screen-pose.xy)*viewportSize/(min(viewportSize.x,viewportSize.y)*pose.z);
+      float c=cos(pose.w), s=sin(pose.w);
+      vec2 local=vec2(c*d.x+s*d.y,-s*d.x+c*d.y)+.5;
+      if(min(local.x,local.y)<=0. || max(local.x,local.y)>=1.)return base;
+      vec2 atlas=(vec2(mod(tile,4.),floor(tile/4.))+local)/vec2(4.,2.);
+      vec4 ink=texture2D(scenerySheet,vec2(atlas.x,1.-atlas.y));
+      return mix(base,ink.rgb,ink.a*opacity);
+    }
     void main(){
       vec2 viewport=max(viewportSize,vec2(1.));
       float screenAspect=viewport.x/viewport.y;
@@ -24,6 +35,9 @@
       vec2 crop=vec2(min(1.,screenAspect/artAspect),min(1.,artAspect/screenAspect));
       vec2 uv=(gl_FragCoord.xy/viewport-.5)*crop+.5;
       gl_FragColor=vec4(texture2D(skyTexture,uv).rgb,1.);
+      vec2 screen=vec2(gl_FragCoord.x/viewport.x,1.-gl_FragCoord.y/viewport.y);
+      gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,farPose,tileOpacity.x,tileOpacity.y);
+      gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,nearPose,tileOpacity.z,tileOpacity.w);
     }`;
   const SKIES=Object.freeze([
   {
@@ -105,30 +119,46 @@
     const width=Math.min(iw,w*scale),height=Math.min(ih,h*scale);
     return {x:Math.max(0,(iw-width)/2),y:Math.max(0,(ih-height)/2),width,height};
   }
+  const planetVertex = `precision highp float;
+    attribute vec3 position;
+    uniform mat4 world,worldViewProjection;
+    varying vec3 vDirection,vWorldNormal;
+    void main(){
+      vDirection=position;vWorldNormal=mat3(world)*normalize(position);
+      gl_Position=worldViewProjection*vec4(position,1.);
+    }`;
   const planetFragment = `precision highp float;
-    varying vec3 vDirection;
+    varying vec3 vDirection,vWorldNormal;
     uniform vec3 surfaceHue;
     uniform float ice;
     ${noise}
-    void main(){vec3 n=normalize(vDirection);float terrain=fbm(n*5.2);
-      float detail=fbm(n*22.);float bands=smoothstep(.38,.62,terrain+detail*.12);
-      vec3 land=mix(surfaceHue*.26,surfaceHue*1.15,bands);
-      land=mix(land,vec3(.68,.85,.94),ice*smoothstep(.46,.72,terrain));
-      float clouds=smoothstep(.58,.75,fbm(n*8.+4.));land=mix(land,vec3(.7,.8,.89),clouds*.55);
-      float sun=max(0.,dot(n,normalize(vec3(-.65,.5,-.9))));
-      vec3 lit=land*(.035+sun*.92);float limb=pow(1.-abs(n.z),3.);
-      lit+=surfaceHue*limb*.17*smoothstep(-.3,.3,dot(n,vec3(-.5,.3,-1.)));
-      gl_FragColor=vec4(lit,1.);}`;
+    void main(){
+      vec3 n=normalize(vDirection),wn=normalize(vWorldNormal);
+      float continent=fbm(n*3.8),relief=fbm(n*16.);
+      float coast=smoothstep(.42,.59,continent+relief*.09);
+      vec3 water=mix(vec3(.018,.052,.11),surfaceHue*.48,relief);
+      vec3 terrain=mix(surfaceHue*.44,surfaceHue*.87+vec3(.09,.06,.04),relief);
+      vec3 surface=mix(water,terrain,coast);
+      surface=mix(surface,vec3(.62,.78,.84),smoothstep(.66,1.,abs(n.y)+ice*.2)*(.42+.45*ice));
+      float clouds=smoothstep(.49,.68,fbm(n*7.+vec3(n.y*2.,3.,1.)));
+      surface=mix(surface,vec3(.78,.81,.84),clouds*.63);
+      vec3 sun=normalize(vec3(-.7,.58,-.76));float daylight=dot(wn,sun);
+      vec3 lit=surface*(.14+.99*max(daylight,0.));
+      float gloss=pow(max(dot(reflect(-sun,wn),vec3(0.,0.,-1.)),0.),22.);
+      lit+=vec3(.37,.32,.24)*gloss*(1.-coast)*(1.-clouds);
+      float rim=pow(1.-abs(wn.z),2.8)*smoothstep(-.46,.6,daylight);
+      gl_FragColor=vec4(lit+mix(surfaceHue,vec3(.7,.86,1.),.4)*rim*.55,1.);
+    }`;
 
   function create(B,scene){
     B.Effect.ShadersStore.starfallSkyVertexShader=vertex;
     B.Effect.ShadersStore.starfallSkyFragmentShader=fragment;
-    B.Effect.ShadersStore.starfallPlanetVertexShader=vertex;
+    B.Effect.ShadersStore.starfallPlanetVertexShader=planetVertex;
     B.Effect.ShadersStore.starfallPlanetFragmentShader=planetFragment;
     const sky=B.MeshBuilder.CreateSphere('Infinite Starfall sky',{diameter:600,segments:16},scene);
     sky.infiniteDistance=true;sky.isPickable=false;sky.alwaysSelectAsActiveMesh=true;sky.applyFog=false;
     const material=new B.ShaderMaterial('Starfall artwork',scene,'starfallSky',{
-      attributes:['position'],uniforms:['worldViewProjection','viewportSize','imageSize'],samplers:['skyTexture']
+      attributes:['position'],uniforms:['worldViewProjection','viewportSize','imageSize','farPose','nearPose','tileOpacity'],samplers:['skyTexture','scenerySheet']
     });
     material.backFaceCulling=false;material.disableDepthWrite=true;sky.material=material;
     // A sky-sized glow source can bleach the whole image. Background pixels never enter bloom.
@@ -136,13 +166,27 @@
     const fallback=new B.RawTexture(new Uint8Array([5,9,23,255]),1,1,B.Engine.TEXTUREFORMAT_RGBA,scene,false,false,B.Texture.NEAREST_SAMPLINGMODE);
     material.setTexture('skyTexture',fallback);material.setVector2('imageSize',new B.Vector2(16,9));
     let texture=fallback,pending=null,currentSector=-1,generation=0,disposed=false;
+    const sheet=new B.DynamicTexture('Sector scenery',window.StarfallScenery.paintSheet(),scene,false,B.Texture.BILINEAR_SAMPLINGMODE);
+    sheet.wrapU=sheet.wrapV=B.Texture.CLAMP_ADDRESSMODE;
+    sheet.update(true);
+    material.setTexture('scenerySheet',sheet);
+    const farVector=new B.Vector4(),nearVector=new B.Vector4(),tiles=new B.Vector4();
+    let flightTime=0;
+    function updateScenery(){
+      const index=Math.max(0,currentSector);
+      const far=window.StarfallScenery.pose(index,0,flightTime),near=window.StarfallScenery.pose(index,1,flightTime);
+      material.setVector4('farPose',farVector.set(far.x,far.y,far.size,far.angle));
+      material.setVector4('nearPose',nearVector.set(near.x,near.y,near.size,near.angle));
+      material.setVector4('tileOpacity',tiles.set(far.tile,far.alpha,near.tile,near.alpha));
+    }
+    function advance(dt){flightTime+=dt;updateScenery();}
     function viewport(){
       material.setVector2('viewportSize',new B.Vector2(scene.getEngine().getRenderWidth(),scene.getEngine().getRenderHeight()));
     }
     material.onBindObservable.add(viewport);viewport();
     function theme(index){
       const i=Math.max(0,Math.min(SKIES.length-1,Math.floor(Number(index)||0)));
-      if(i===currentSector)return;currentSector=i;const token=++generation;
+      if(i===currentSector)return;currentSector=i;flightTime=0;updateScenery();const token=++generation;
       pending?.dispose();pending=null;
       const candidate=new B.Texture(sector(i).file,scene,false,true,B.Texture.TRILINEAR_SAMPLINGMODE,undefined,()=>{
         if(token!==generation||disposed)return;
@@ -163,7 +207,7 @@
     }
     function planet(mesh,hue,icy=false){
       const mat=new B.ShaderMaterial(mesh.name+' surface',scene,'starfallPlanet',{
-        attributes:['position'],uniforms:['worldViewProjection','surfaceHue','ice']
+        attributes:['position'],uniforms:['world','worldViewProjection','surfaceHue','ice']
       });
       mat.setColor3('surfaceHue',B.Color3.FromHexString(hue));mat.setFloat('ice',icy?1:0);mesh.material=mat;
       mat.onError=()=>{if(scene.isDisposed||mesh.isDisposed())return;
@@ -171,16 +215,18 @@
       };
     }
     theme(0,'#36dfff');
-    scene.onDisposeObservable.add(()=>{disposed=true;++generation;pending?.dispose();if(texture!==fallback)texture.dispose();fallback.dispose();});
-    return {sky,material,theme,planet,viewport,get texture(){return texture;},get pending(){return pending;}};
+    scene.onDisposeObservable.add(()=>{disposed=true;++generation;pending?.dispose();if(texture!==fallback)texture.dispose();fallback.dispose();sheet.dispose();});
+    return {sky,material,theme,planet,viewport,advance,get texture(){return texture;},get pending(){return pending;}};
   }
 
   // The compatibility sky is cached at viewport size, never tiled, blended with other posters or scrolled.
   function canvasSky(){
+    const sheet=window.StarfallScenery.paintSheet();
+    let flightTime=0;
     let canvas=null,key='',imageKey=-1,image=null;
     function draw(ctx,w,h,index,hue){
       const asset=sector(index);
-      if(imageKey!==asset.file){image=new Image();image.decoding='async';image.src=asset.file;imageKey=asset.file;}
+      if(imageKey!==asset.file){flightTime=0;image=new Image();image.decoding='async';image.src=asset.file;imageKey=asset.file;}
       const next=[w,h,index,hue].join(':');
       if(next!==key){
         canvas=document.createElement('canvas');const scale=Math.min(1,1536/Math.max(w,h));
@@ -209,8 +255,15 @@
         const crop=coverRect(image.naturalWidth,image.naturalHeight,w,h);
         ctx.drawImage(image,crop.x,crop.y,crop.width,crop.height,0,0,w,h);
       }
+      for(let layer=0;layer<2;layer++){
+        const pose=window.StarfallScenery.pose(SKIES.indexOf(asset),layer,flightTime);
+        const diameter=pose.size*Math.min(w,h);
+        ctx.save();ctx.translate(pose.x*w,pose.y*h);ctx.rotate(pose.angle);ctx.globalAlpha=pose.alpha;
+        ctx.drawImage(sheet,(pose.tile%4)*256,Math.floor(pose.tile/4)*256,256,256,-diameter/2,-diameter/2,diameter,diameter);
+        ctx.restore();
+      }
     }
-    return {draw};
+    return {draw,advance(dt){flightTime+=dt;}};
   }
   function advanceStars(stars,dt,boost=false){
     for(const star of stars){star.z-=dt*(boost?42:18);if(star.z<1)star.z+=120;}
