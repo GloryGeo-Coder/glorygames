@@ -26,23 +26,66 @@
       return true;
     }
     function clearDecor(){while(decor.length)decor.pop().dispose();}
+    // Modelled on the two aft reactor outlets of the Pathfinder GLB.
+    function thrusters(root,scale){
+      const blue=new B.StandardMaterial('Ion exhaust sheath',scene);
+      blue.disableLighting=true;blue.emissiveColor=B.Color3.FromHexString('#598dff');blue.alpha=.43;
+      const white=new B.StandardMaterial('Ion exhaust core',scene);
+      white.disableLighting=true;white.emissiveColor=B.Color3.FromHexString('#a7ecff');white.alpha=.93;
+      const mount=new B.TransformNode('Pathfinder exhaust',scene);mount.parent=root;
+      mount.position.set(0,.015*scale,-1.83*scale);mount.scaling.setAll(scale);
+      for(const [radius,length,mat] of [[.185,1.06,blue],[.095,.70,white]]){
+        const pair=[-.59,.59].map(x=>{
+          const jet=B.MeshBuilder.CreateCylinder('Ion jet',{diameterTop:0,diameterBottom:radius*2,height:length,tessellation:10},scene);
+          jet.position.set(x,0,-length*.5);jet.rotation.x=-Math.PI/2;jet.material=mat;return jet;
+        });
+        const mesh=B.Mesh.MergeMeshes(pair,true);mesh.parent=mount;mesh.isPickable=false;
+      }
+      return mount;
+    }
     async function theme(index){
       const token=++generation;clearDecor();
+      // A neutral fill preserves object colours while the directional rim reflects each sector.
+      const lightPairs=[
+        ['#ffe7c6','#78baff'],['#ffd7ae','#b1a3ee'],['#fae0ff','#8ee0fb'],
+        ['#ffd4bc','#b9b8ff'],['#daefff','#85cec9'],['#ffd6bc','#a3bedf'],
+      ];
+      const [sun,edge]=lightPairs[index%lightPairs.length];
+      key.diffuse=B.Color3.FromHexString(sun);rim.diffuse=B.Color3.FromHexString(edge);
       const kind=[3,7,10,11,17].includes(index)?'boss':'ring';const asset=await load(kind);
       if(!asset||disposed||token!==generation)return;
       const root=new B.TransformNode('Distant sector landmark',scene);root.position.set(index%2?22:-20,7,155);root.rotation.y=Math.PI;root.scaling.setAll(kind==='boss'?3.8:2.4);decor.push(root);void attach(root,kind);
       const rock=await load(index%4===0?'ice':'rock');if(!rock||disposed||token!==generation)return;
-      for(let i=0;i<(quality.compact?6:12);i++){
-        const r=new B.TransformNode('Asteroid horizon',scene);r.position.set((i%2?1:-1)*(15+(i%4)*4),-7+(i%5)*4,32+i*13);r.scaling.setAll(1.8+(i%3)*.8);decor.push(r);void attach(r,index%4===0?'ice':'rock');
+      const count=quality.compact ? 5 : 9;
+      for(let i=0;i<count;i++){
+        const r=new B.TransformNode('Asteroid horizon',scene),phase=i*2.39996+index*.75;
+        r.metadata={orbit:{phase,depth:60+i*11,side:i%2?1:-1,height:Math.sin(phase)*.33+.08}};
+        const radius=1.15+(i*7%5)*.24;
+        r.scaling.set(radius*1.18,radius*(i%2 ? .68 : .93),radius*.84);
+        r.rotation.set(phase*.37,phase*.61,phase*.19);
+        positionHorizon(r);decor.push(r);void attach(r,index%4===0?'ice':'rock');
       }
+    }
+    function positionHorizon(root){
+      const orbit=root.metadata.orbit,camera=scene.activeCamera;
+      const depth=orbit.depth+Math.sin(orbit.phase)*5;
+      const halfHeight=(depth-camera.position.z)*Math.tan(camera.fov/2);
+      const halfWidth=halfHeight*scene.getEngine().getRenderWidth()/Math.max(1,scene.getEngine().getRenderHeight());
+      root.position.set(orbit.side*(.66+.16*Math.cos(orbit.phase))*halfWidth,
+        (orbit.height+.07*Math.sin(orbit.phase))*halfHeight,depth);
     }
     function update(dt,state){
       if(state.status!=='playing')return;
-      decor.forEach(root=>{if(root.name==='Asteroid horizon'){root.position.z-=dt*(state.input.boost?22:11);root.rotation.y+=dt*.09;if(root.position.z<-12)root.position.z+=190;}});
+      for(const root of decor){
+        const orbit=root.metadata?.orbit;
+        if(!orbit)continue;
+        orbit.phase+=dt*(state.input.boost ? .17 : .085);
+        positionHorizon(root);root.rotation.y+=dt*.13;
+      }
     }
     function dispose(){if(disposed)return;disposed=true;++generation;clearDecor();glow?.dispose();containers.forEach(c=>c.dispose());containers.clear();key.dispose();rim.dispose();roots.clear();}
     scene.onDisposeObservable.add(dispose);
-    return {attach,theme,update,dispose,containers,pending,roots,quality,load};
+    return {attach,thrusters,theme,update,dispose,containers,pending,roots,quality,load};
   }
   window.Starfall3D=Object.freeze({create,FILES});
 })();

@@ -47,7 +47,7 @@ test('compatibility flight covers the whole viewport and redraws never move its 
  r.startGameFallback();const before=JSON.stringify(r.fb.stars);r.drawFallback();r.drawFallback();
  assert.equal(JSON.stringify(r.fb.stars),before);
  const calls=r.elements.get('renderCanvas').context.calls;
- const panorama=calls.filter(c=>c[0]==='drawImage'&&c.length===10).at(-1);
+ const panorama=calls.filter(c=>c[0]==='drawImage'&&c.length===10&&c[1] instanceof Image).at(-1);
  assert.ok(panorama);assert.deepEqual(panorama.slice(-4),[0,0,390,844]);
  assert.ok(panorama[2]>=0&&panorama[3]>=0&&panorama[4]<=2048&&panorama[5]<=1024);
  r.updateFallback(.02);assert.notEqual(JSON.stringify(r.fb.stars),before);
@@ -111,10 +111,30 @@ test('every sector uses one covering image on phones, desktop and ultrawide scre
  const ctx=r.elements.get('renderCanvas').getContext('2d');
  for(let i=0;i<18;i++)for(const [width,height] of [[390,844],[1280,720],[2560,720]]){
   ctx.calls.length=0;r.fallbackSky.draw(ctx,width,height,i,r.LEVELS[i].hue);
-  const call=ctx.calls.filter(c=>c[0]==='drawImage'&&c.length===10).at(-1);
+  const call=ctx.calls.filter(c=>c[0]==='drawImage'&&c.length===10&&c[1] instanceof Image).at(-1);
   assert.equal(call[1].src,S.sector(i).file);assert.deepEqual(call.slice(-4),[0,0,width,height]);
   const crop=S.coverRect(1672,941,width,height);
   assert.ok(crop.x>=0&&crop.y>=0);assert.ok(crop.x+crop.width<=1672.001&&crop.y+crop.height<=941.001);
   assert.ok(Math.abs(crop.width/crop.height-width/height)<.0001);
  }
+});
+
+test('each sector has two distinct scenery layers and the sky clock respects pause and reduced motion',async()=>{
+ const r=boot();await wait();
+ const snapshot=()=>r.space.material._vectors4.farPose.asArray();
+ const pairs=new Set();
+ for(let i=0;i<18;i++){
+   const near=window.StarfallScenery.pose(i,1,0),far=window.StarfallScenery.pose(i,0,0);
+   assert.notEqual(near.tile,far.tile);
+   pairs.add([far.tile,near.tile].join('/'));
+   assert.notDeepEqual(near,window.StarfallScenery.pose(i,1,2));
+ }
+ assert.equal(pairs.size,18);
+ r.startGame();const start=snapshot();r.step(.03);assert.notDeepEqual(snapshot(),start);
+ r.elements.get('pauseBtn').click();const paused=snapshot();r.step(.1);assert.deepEqual(snapshot(),paused);
+ r.elements.get('resumeBtn').click();r.quality.reducedMotion=true;
+ const star=r.pools.stars[0].position.clone();r.step(.1);assert.deepEqual(snapshot(),paused);assert.ok(star.equals(r.pools.stars[0].position));
+ r.quality.reducedMotion=false;r.step(.03);assert.notDeepEqual(snapshot(),paused);
+ const mount=r.scene.getTransformNodeByName('Pathfinder exhaust');assert.equal(mount.getChildMeshes().length,2);
+ await close(r);
 });

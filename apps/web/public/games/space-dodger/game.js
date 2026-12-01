@@ -318,7 +318,9 @@
     const mute=()=>{settings.muted=!settings.muted;mix();if(!settings.muted&&state.status!=='paused')adapter.ensure();};
     function menu(){transitionRemaining=0;transitionTarget=-1;state.status='menu';resetFlightInput();adapter.menu?.();refreshCampaignMenu();ui.startOverlay.classList.remove('hidden');ui.gameOverOverlay.classList.add('hidden');$('pauseOverlay').classList.add('hidden');updateFlightHud();}
     inputControls=systems.bindInput({window,document,canvas:ui.canvas,getState:()=>state,ensureAudio:adapter.ensure,onPause:pause,onMute:mute,onPlasma:adapter.plasma,onPointer:adapter.pointer});
-    ui.startBtn.addEventListener('click',()=>{resetFlightInput();adapter.ensure();adapter.start();});
+    ui.startBtn.addEventListener('click',()=>{resetFlightInput();$('pauseBtn').textContent='\u2161';adapter.ensure();adapter.start();});
+    ui.startBtn.textContent='Launch Mission';
+    ui.startBtn.disabled=false;
     ui.retryBtn.addEventListener('click',()=>{resetFlightInput();adapter.ensure();adapter.retry();});
     ui.restartBtn.addEventListener('click',()=>{$('sectorSelect').value='0';adapter.ensure();adapter.start();});
     ui.howBtn.addEventListener('click',()=>ui.help.classList.toggle('visible'));
@@ -738,7 +740,10 @@
     function updateFallback(dt) {
       if(state.status==='transition'){transitionRemaining-=dt;if(transitionRemaining<=0&&transitionTarget>=0){const next=transitionTarget;state.levelIndex=next;resetRunStats();state.status='playing';campaign.enter(next,state);refreshCampaignMenu();showToastFallback(`Sector ${next+1} · ${currentLevel().name}`);}updateFlightHud();return;}
       if (state.status !== "playing") return;
-      if(!quality.reducedMotion)window.StarfallSpace.advanceStars(fb.stars,dt,state.input.boost);
+      if(!quality.reducedMotion){
+        window.StarfallSpace.advanceStars(fb.stars,dt,state.input.boost);
+        fallbackSky.advance(dt);
+      }
       inputControls?.sync();
 
       const lvl = currentLevel();
@@ -1101,16 +1106,14 @@
       const lean = clamp(ship.vx / 850, -0.28, 0.28);
       ctx.rotate(lean);
       const frame = Math.abs(lean) > 0.16 ? (lean > 0 ? 1 : 2) : (state.input.boost ? 3 : 0);
+      const jetLength=state.input.boost && state.boostEnergy>2 ? 30 : 16;
+      for(const x of [-13,13]){
+        const plume=ctx.createLinearGradient(x,28,x,30+jetLength);
+        plume.addColorStop(0,'#defaff');plume.addColorStop(.30,'#65c8ff');plume.addColorStop(1,'rgba(91,102,255,0)');
+        ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(x-3.8,28);
+        ctx.lineTo(x+3.8,28);ctx.lineTo(x,30+jetLength);ctx.closePath();ctx.fill();
+      }
       if (drawFallbackSprite(fallbackSprites.player, frame, 0, 0, 116, 116, Math.PI, "#36dfff", 26)) {
-        // ctx.fillStyle = state.input.boost ? "#ffd44a" : "#36dfff";
-        // ctx.shadowColor = ctx.fillStyle;
-        // ctx.shadowBlur = 18;
-        // ctx.beginPath();
-        // ctx.moveTo(-14, 42);
-        // ctx.lineTo(0, 72 + Math.sin(performance.now() * 0.02) * 12);
-        // ctx.lineTo(14, 42);
-        // ctx.closePath();
-        // ctx.fill();
         ctx.restore();
         return;
       }
@@ -1253,7 +1256,7 @@
   };
 
   let playerRoot;
-  let engineTrail;
+  let engineTrail, exhaustMount;
   let starParent;
   let tunnelParent;
   const space = window.StarfallSpace.create(BABYLON,scene);
@@ -1405,7 +1408,9 @@
     trail.start();
 
     playerRoot = root;
-    void presentation.attach(root,'player',quality.compact?.85:1);
+    const modelScale=quality.compact ? .85 : 1;
+    void presentation.attach(root,'player',modelScale);
+    exhaustMount=presentation.thrusters(root,modelScale);
     engineTrail = trail;
     root.position.set(0, 0, 0);
     playerSprite = createAssetSprite("player", "playerShipSprite", root.position, 3.9);
@@ -1458,7 +1463,7 @@
         ring.rotation.z = Math.PI * 0.08;
         ring.parent = planetParent;
         ring.isPickable = false;
-        planetMeshes.push({ mesh: ring, spin: 0, ring: true });
+        planetMeshes.push({ mesh: ring, spin: 0, ring: true, mat: cfg.mat });
       }
     }
 
@@ -1626,6 +1631,11 @@
     void presentation.theme(index);
     const hue = LEVELS[index]?.hue || "#36dfff";
     space.theme(index,hue);
+    // One companion body per vista leaves the painting and the flight lane legible.
+    const companions=['planetIce','planetRed','planetViolet','planetBlue','planetIce','planetRed',
+      'planetViolet','planetIce','planetRed','planetViolet','planetIce','planetBlue',
+      'planetBlue','planetViolet','planetRed','planetBlue','planetViolet','planetIce'];
+    for(const body of planetMeshes)body.mesh.setEnabled(body.mat===companions[index]);
     scene.clearColor = new BABYLON.Color4(.002,.004,.012,1);
     scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
     scene.fogDensity = 0.0012;
@@ -2205,6 +2215,8 @@
 
   function updatePlayer(dt) {
     const boost = state.input.boost && state.boostEnergy > 2 ? 1.75 : 1;
+    const jetLength=boost>1 ? 1.72 : .84;
+    exhaustMount.scaling.z=exhaustMount.scaling.x*jetLength;
     const accel = 18 * boost;
     state.motion.x += state.input.x * accel * dt;
     state.motion.y += state.input.y * accel * dt;
@@ -2538,6 +2550,7 @@
   }
 
   function updateWorld(dt) {
+    if(quality.reducedMotion)return;
     presentation.update(dt,state);
     for (const star of pools.stars) {
       star.position.z -= ((state.input.boost ? 44 : 24) + state.levelIndex * 1.1) * dt;
@@ -2611,6 +2624,7 @@
     if (state.status === "playing") {
       inputControls?.sync();
       updateTimers(dt);
+      if(!quality.reducedMotion)space.advance(dt);
       updatePlayer(dt);
       updateSpawns(dt);
       updateObjects(dt);
