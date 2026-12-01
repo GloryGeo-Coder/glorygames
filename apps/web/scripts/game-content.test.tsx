@@ -33,6 +33,20 @@ test("all 24 public catalog summaries and information-page summaries agree", () 
   }
 });
 
+test("every game renders its own first objective, tip and return instructions in the guide introduction", () => {
+  const seen = new Set<string>();
+  for (const [slug, guide] of Object.entries(GAME_EDITORIALS)) {
+    const { objective, tip, save } = guide.opening;
+    for (const sentence of [objective, tip, save]) {
+      assert.ok(sentence.trim() && !seen.has(sentence), slug);
+      seen.add(sentence);
+    }
+    const html = renderToStaticMarkup(<GameEditorial slug={slug} title={slug} />);
+    const paragraph = renderToStaticMarkup(<p>{objective} {tip} {save}</p>);
+    assert.ok(html.slice(0, html.indexOf("<article")).includes(paragraph), slug);
+  }
+});
+
 test("published progression facts match the implemented finite paths and continuous modes", () => {
   const facts: Record<string, RegExp[]> = {
     "brick-blaster": [/five|5/i, /Neon Grid/, /Classic Arcade/],

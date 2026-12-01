@@ -5,6 +5,7 @@ export type GameEditorial = {
   category: string;
   sponsor?: string;
   summary: string;
+  opening: { objective: string; tip: string; save: string };
   overview: string[];
   story: string[];
   howToPlay: string[];
@@ -19,6 +20,11 @@ export type GameEditorial = {
 
 export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   "brick-playground-3d": {
+    "opening": {
+      "objective": "Start in Free Build and make a house your character can walk into.",
+      "tip": "Leave a gap for the doorway. Check the translucent brick preview before placing it, then switch to Play and try the entrance yourself.",
+      "save": "Reopen Free Build in this browser to find your bricks where you left them. Bridge the Gap keeps its challenge progress separately."
+    },
     "category": "Simulation",
     "summary": "Build a settlement across 64 city blocks. Lay streets, place homes and shops from blueprints, and move up to eight households into the streets you build. Follow residents to a spaza or community hall, then drive your own workshop buggy on delivery rounds with up to two drop-offs in any order. Supply a spaza, add a shopkeeper and reopen each settlement day as residents return for their shopping. Other worlds include bridge challenges and a working drawbridge.",
     "overview": [
@@ -83,6 +89,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
 },
   "bioquest-guardians-of-life": {
+    "opening": {
+      "objective": "Open the Grade 4 field journal and help Pip scan the flowering protea in The Garden Awakens.",
+      "tip": "Read the clue before sorting a specimen. You can tap its group name if dragging it into place feels awkward.",
+      "save": "Return to the same grade to pick up your investigation. The journal keeps your field note, and finishing the garden unlocks The Plant Workshop."
+    },
     category: "Educational",
     summary: "Join Nala and Pip in 35 untimed Grades 4–10 biology missions across the nature reserve and Living Archive. Survey illustrated locations, sort specimens and collect field notes as you investigate plants, ecosystems, cells and body systems.",
     overview: ["Explore the living world through 35 untimed missions and 105 investigations. Move Pip’s scanner through 35 illustrated locations, collect field notes and investigate close-ups of a pollinator, leaf cells and a fossil. Sort specimens and build sequences to restore the research centre.", "Seven independent learning paths explore selected Grades 4–10 biology topics from South Africa’s Natural Sciences and Technology, Natural Sciences and Life Sciences curricula."],
@@ -97,6 +108,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     learning: ["Selected Grades 4–10 CAPS biology topics: living things, plants, habitats, skeletons, photosynthesis, nutrients, ecosystems, food webs, life cycles, classification, flowering-plant reproduction, cells, body systems, human reproduction, biomolecules, membrane transport, mitosis, plant transport and fossil evidence."]
   },
   "brick-blaster": {
+    "opening": {
+      "objective": "Choose Neon Grid and clear the barrier in Breach the Grid to unlock Circuit Reroute.",
+      "tip": "Aim at an orange charge when it has other bricks beside it. Its blast can clear several tiles in one hit.",
+      "save": "Finished missions keep their best score and stars. Reopen Neon Grid for your newest unlocked mission. A half-cleared board starts over."
+    },
     "category": "Arcade",
     "summary": "Restore Neon Grid through five missions with interactive bricks, rescue drones, enemies and the Grid Warden, or chase high scores in Classic Arcade.",
     "overview": [
@@ -171,6 +187,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "bubble-pop-arena": {
+    "opening": {
+      "objective": "Start a timed round and chain your first group of bubbles before they disappear.",
+      "tip": "Drag through a cluster in one stroke, but lift your finger before a red bomb. Hitting it breaks the combo and costs 30 points.",
+      "save": "Closing the tab ends the round. Reopen at Wave 1 with your personal best and sound choice intact."
+    },
     "category": "Casual",
     "summary": "Pop and drag through a continuous score attack across six changing arenas. Chain combos, collect time, freeze and bonus bubbles, and avoid bombs.",
     "overview": [
@@ -240,6 +261,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "city-quest-rise-of-the-guardian": {
+    "opening": {
+      "objective": "Find the mentor on Rooftop Dawn and fill the keepsake counter to open the glowing exit.",
+      "tip": "Coins, taxi tokens and badges each count once. Check the counter before making the jump to the gate.",
+      "save": "Continue returns you to your saved beacon with the keepsakes you collected. Finish the rooftop to unlock Main Street Dash."
+    },
     "category": "Adventure",
     "summary": "Explore 25 township platforming levels with animated characters, NPC missions, shooting enemies and drones, moving platforms, bosses and Amapiano-inspired music.",
     "overview": [
@@ -315,6 +341,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "climate-rescue-quest": {
+    "opening": {
+      "objective": "In Urban Eco Start, catch 18 eco-items, including three recyclables, and survive for 40 seconds.",
+      "tip": "Watch the recycling counter as well as the total. Use Magnet when several useful items are falling together.",
+      "save": "Once Region Restored appears, your stars and Solar Valley unlock are saved. Reopening midway through a region starts a fresh run there."
+    },
     "category": "Educational",
     "summary": "Restore the environment across 25 animated climate missions and five boss encounters, with nature-inspired level music, touch controls and saved progress.",
     "overview": [
@@ -384,6 +415,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "cyber-shield-academy": {
+    "opening": {
+      "objective": "After Orientation, open the mission brief for Recon Without Trespass and complete its four terminal objectives.",
+      "tip": "Switch between Mission and Terminal to check the next task. A mistyped command gives feedback and you can enter it again.",
+      "save": "Reopen the chapter to see the objectives already recorded, along with your evidence and command history."
+    },
     "category": "Educational",
     "summary": "Solve 16 fictional cybersecurity investigations with saved checkpoints, chapter retries, evidence-led choices, progressive hints and untimed practice.",
     "overview": [
@@ -466,6 +502,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "fruit-slice": {
+    "opening": {
+      "objective": "In First Slice, cut 13 fruit and score 270 points before the 50 seconds run out.",
+      "tip": "Wait for two apples to cross, then cut through both in one swipe for a combo. The opening trial has no bombs.",
+      "save": "Finish the trial to save its stars and unlock Orange Orbit in this browser."
+    },
     "category": "Arcade",
     "summary": "Slice animated fruit through 25 sunset trials or Endless Arcade, build combos and frenzy, avoid bombs and enjoy original stage music.",
     "overview": [
@@ -534,6 +575,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "high-spead-racer": {
+    "opening": {
+      "objective": "Choose Career and beat your rival through the rain in First Green.",
+      "tip": "Look several cars ahead before changing lanes. Spend Nitro on an open straight so traffic cannot cut the burst short.",
+      "save": "Finishing the job keeps your earnings, reputation and next job. Leaving during a race puts you back on its starting grid."
+    },
     "category": "Racing",
     "summary": "Rebuild your family garage in High Speed Racer: City of Legends through six career jobs, twelve arcade streets, 3D cars, reactive rivals and recoverable collisions.",
     "overview": [
@@ -614,6 +660,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "kasi-quest": {
+    "opening": {
+      "objective": "Meet Lebo on Warm-Up Rooftops. Gather 18 coins and four kasi items, defeat five foes, then take on Spaza Guard to open the gate.",
+      "tip": "Touch the flag on the way so a missed jump costs a life without sending you back to Lebo.",
+      "save": "Reopen the campaign in this browser to return to your checkpoint with your remaining lives. A gate you opened stays open."
+    },
     "category": "Adventure",
     "summary": "Explore 20 longer township campaign levels with animated heroes and enemies, shooting drones, NPC missions, collectibles, upgrades, bosses and a daily challenge.",
     "overview": [
@@ -688,6 +739,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "lost-jungle-3d-temple-of-the-sun": {
+    "opening": {
+      "objective": "Head right towards the first Sun Relic. Jump the first gap to reach the flag, then cross the second and climb onto the raised bank.",
+      "tip": "Walk into the relic and check the counter before turning back. The expedition map shows which route you are on.",
+      "save": "Reopen at your last flag with collected relics, coins and lives intact. Walking past a collected relic again earns no extra credit."
+    },
     "category": "Adventure",
     "summary": "Follow Ari through 25 long 2D jungle levels and five story chapters to recover the Sun Seals, find a missing mentor and restore the Temple of the Sun.",
     "overview": [
@@ -759,6 +815,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "map-master-africa": {
+    "opening": {
+      "objective": "Open The Missing Map Key in Grade 4 and identify the cross in square C2 of the town plan.",
+      "tip": "Look up the open-book symbol in the key to find the school. Read the north arrow before following directions across the grid.",
+      "save": "Reopen the same grade to return to your current task with earlier results and stars saved."
+    },
     "category": "Educational",
     "summary": "Practise Grades 4–10 geography through 84 missions and 504 campaign tasks, with 56 alternate revision activities, world and province atlases, and printable learning summaries.",
     "overview": [
@@ -878,6 +939,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "math-sprint-arena": {
+    "opening": {
+      "objective": "Choose Grade 4 Adventure and help Pi-Bot build the target number in Place Value Power.",
+      "tip": "Read the heading above each column before using its plus or minus button. Check answer when the digits match the target.",
+      "save": "Return to the same grade and mode to recover your unfinished answer and hint. Finishing all five activities unlocks Number Line Bridge."
+    },
     "category": "Educational",
     "summary": "Explore Grades 4–10 through seven independent maths paths: 140 untimed missions, 1 400 Adventure and practice activities, visual tools, saved checkpoints and focused revision, plus a 52-level Sprint.",
     "overview": [
@@ -1004,6 +1070,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "neon-hover-runner": {
+    "opening": {
+      "objective": "Follow the gold trail through Skyline Warmup and collect 12 energy orbs before the distance bar fills.",
+      "tip": "Begin in the middle lane. Follow the trail one lane at a time so a wide swipe does not carry you past the next orb.",
+      "save": "Crossing into Metro Surge saves its entry score, lives and rewards. Close halfway through the district and you return to its entrance."
+    },
     "category": "Racing",
     "summary": "Carry the last backup signal through five neon districts, evade security drones and restore the city’s lights with help from engineer Aya.",
     "overview": [
@@ -1074,6 +1145,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "neon-orb-defender": {
+    "opening": {
+      "objective": "Start Base Perimeter Breach, gather five energy cells, defeat at least 24 enemies and take down the Gatekeeper Sentry.",
+      "tip": "Stay low to catch drifting cells. When the Sentry arrives in wave three, face it and hold Fire between its low volleys.",
+      "save": "Complete the defence to keep your stars and unlock Hangar Recovery on the campaign map."
+    },
     "category": "Defense",
     "summary": "Defend Fort Nova across 25 missions, with 15 robot and drone types, a boss in every mission, animated supplies, reserve lives and original level music.",
     "overview": [
@@ -1146,6 +1222,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "physics-force-lab": {
+    "opening": {
+      "objective": "At the first repair bench, send the medical supplies trolley into the bay between 4.5 and 5.5 metres.",
+      "tip": "Keep the trolley and track the same while changing the push. Compare the stopping distances before choosing your explanation.",
+      "save": "Return to the bench with your recorded trial and selected explanation. Apply the repair to make it count towards the district."
+    },
     "category": "Educational",
     "summary": "Join Newtonia and Pip to restore Nova through 30 untimed missions and 90 investigations covering selected Grades 4–10 physics topics, with saved discoveries, 55 revision checks and 12 animated action labs.",
     "overview": [
@@ -1253,6 +1334,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "recycle-rush": {
+    "opening": {
+      "objective": "Start Wake the Workshop in Story. Clear the school courtyard by sending each item to the right destination.",
+      "tip": "Inspect the item card before picking a bin. The dry newspaper goes to paper and the banana peel goes to compost, even when they land side by side.",
+      "save": "Continue the story mission to recover its area, task count and score. Visiting Arcade keeps that story checkpoint available."
+    },
     "category": "Educational",
     "summary": "Restore Verdale with Circuit through 25 untimed story missions and 450 recovery tasks, plus 20 arcade missions with animated bosses, material cards and power-ups.",
     "overview": [
@@ -1343,6 +1429,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "science-lab-dash": {
+    "opening": {
+      "objective": "Inspect the shape scanner at the first investigation bench and test two different samples.",
+      "tip": "Record a prediction first. Compare the two observations in the table, then choose the explanation your results support.",
+      "save": "Reopen Adventure to recover the bench, selected sample and recorded trials. Restoring the room unlocks The Cold-Room Trail."
+    },
     "category": "Educational",
     "summary": "Restore Nova Science Academy through 35 untimed adventure missions and 105 investigations covering selected Grades 4–10 chemistry topics, with animated characters, saved evidence and an element guide, plus the original 20-mission science dash.",
     "overview": [
@@ -1457,6 +1548,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "sky-temple-3d-rise-of-the-relic-master": {
+    "opening": {
+      "objective": "From the arrival island in Sky Garden, head for the Dawn Relic near the first bridge.",
+      "tip": "Line up with the bridge before moving out. Once you reach the relic, check that it appears in your counter before exploring farther.",
+      "save": "Continue in the same browser to return to your checkpoint with the Dawn Relic and its points still recorded."
+    },
     "category": "Adventure",
     "summary": "Explore four 3D worlds, collect five relics in each and defeat their Guardians using jumps, gliding and relic blasts, with world music and saved checkpoints.",
     "overview": [
@@ -1526,6 +1622,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "space-dodger": {
+    "opening": {
+      "objective": "Fly through Launch Corridor and collect eight star cores in the opening asteroid lane.",
+      "tip": "Make small steering corrections as the rocks drift past. Save Boost for a gap you can already see.",
+      "save": "Finish the sector to keep its medal. On your next visit, Continue takes you into Meteor Scar."
+    },
     "category": "Adventure",
     "summary": "Pilot a GLB spacecraft through 18 story sectors with cinematic space backgrounds, rescue and escort objectives, reactive bosses, saved checkpoints and separate audio controls.",
     "overview": [
@@ -1592,6 +1693,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "space-pilot-platformer": {
+    "opening": {
+      "objective": "On Asterion, reach the first ORBIT link and restore it. There are three links to bring online before facing Meteor Driller.",
+      "tip": "Stand beside the device and hold Fire or the E key until the interaction ring fills. A quick shot alone leaves the link offline.",
+      "save": "Reopen the chapter at your saved checkpoint with restored links and collected cores. Reaching the mission exit unlocks The Silent Shipyard."
+    },
     "category": "Adventure",
     "summary": "Join Pilot Nova across 30 Starfall Rift missions in six worlds, rescue the expedition, restore the portal network and face the NOVA-X Commander, with saved checkpoints, original level music and the separate eight-mission route.",
     "overview": [
@@ -1702,6 +1808,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "stack-tower": {
+    "opening": {
+      "objective": "Build ten floors above Harbour Heights to reach Cloud Gardens.",
+      "tip": "Watch the moving block against the edge of the one below. Drop when their edges line up to keep the next landing surface wide.",
+      "save": "A new visit starts a fresh tower. Your best height, unlocked styles and completed challenges stay in this browser."
+    },
     "category": "Puzzle",
     "summary": "Build through three skylines, take on daily and timed construction challenges, and unlock tower styles.",
     "overview": [
@@ -1740,6 +1851,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "swipe-racer": {
+    "opening": {
+      "objective": "Pick Harbour Duel to race Kai through Breakwater and Crane Row, or choose Frostline Pass to chase Mara up the mountain.",
+      "tip": "Drive between the two gold posts to earn Boost. On Frostline, coast over clean ice before spending the charge on a clear stretch.",
+      "save": "Each course keeps its own fastest finish in this browser. You can set a personal best even when your rival wins."
+    },
     "category": "Racing",
     "summary": "Race Kai through Harbour Duel or chase Mara up Frostline Pass. Steer through gold gates, coast across ice to earn Boost, and beat your best time on each course.",
     "overview": [
@@ -1802,6 +1918,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ]
   },
   "word-dash": {
+    "opening": {
+      "objective": "Launch Letter Salvage and clear six targets in the opening sector, including its beacon word.",
+      "tip": "Type or tap the first letter to lock onto a word comet, then finish its letters in order before it reaches your shield.",
+      "save": "Continue flight restores your sector, salvaged target count, score and shield. Incoming targets are dealt afresh, so an unfinished spelling starts over."
+    },
     "category": "Word & Trivia",
     "summary": "Shoot loose letters and spell drifting word comets to power four orbital beacons. Each correct key fires a bolt. Salvage checkpoints let you return to the same sector.",
     "overview": [
