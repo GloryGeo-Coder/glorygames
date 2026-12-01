@@ -26,7 +26,7 @@
   </header>
   <main id="learningHome" class="academy-home">
     <section class="welcome-panel">
-      <label class="grade-picker" for="gradeSelect">Learning grade <select id="gradeSelect"><option value="4">Grade 4 · Number City</option><option value="5">Grade 5 · Discovery District</option><option value="6">Grade 6 · Innovation Harbour</option><option value="7">Grade 7 · Research Ridge</option><option value="8">Grade 8 · Skyline Lab</option><option value="9">Grade 9 · Horizon Station</option><option value="10">Grade 10 · Infinity Summit</option></select></label>
+      <label class="grade-picker" for="gradeSelect">Learning grade <select id="gradeSelect" disabled><option value="4">Grade 4 · Number City</option><option value="5">Grade 5 · Discovery District</option><option value="6">Grade 6 · Innovation Harbour</option><option value="7">Grade 7 · Research Ridge</option><option value="8">Grade 8 · Skyline Lab</option><option value="9">Grade 9 · Horizon Station</option><option value="10">Grade 10 · Infinity Summit</option></select></label>
       <p class="eyebrow" id="pathEyebrow">Grade 4 · Number City</p>
       <h1>Small steps.<br /><span>Big discoveries.</span></h1>
       <p id="pathIntroduction">Join Pi-Bot to restore Number City. Build numbers, power engines and repair bridges through maths.</p>
@@ -35,10 +35,10 @@
         <img class="bot-floating" src="./assets/sprites/bot/bot-wave.png" alt="" />
       </div>
       <div class="mode-actions">
-        <button id="adventureStart" class="primary">Start Adventure</button>
-        <button id="learnStart">Learn &amp; Practise</button>
-        <button id="reviewStart">Review with Pi-Bot</button>
-        <button id="sprintStart">Play Sprint · 52 levels</button>
+        <button id="adventureStart" disabled class="primary">Loading adventure…</button>
+        <button id="learnStart" disabled>Learn &amp; Practise</button>
+        <button id="reviewStart" disabled>Review with Pi-Bot</button>
+        <button id="sprintStart" disabled>Play Sprint · 52 levels</button>
       </div>
       <p id="reviewFocus" class="mode-note">Review revisits skills you have practised.</p>
       <p class="mode-note">Adventure, Learn and Review are untimed. Sprint is an optional timed challenge.</p>
@@ -183,8 +183,8 @@
   <script src="./learning-grade8-tools.js?v=4.7"></script>
   <script src="./learning-grade9-tools.js?v=4.7"></script>
   <script src="./learning-grade10-tools.js?v=4.7"></script>
-  <script src="./learning-tools.js?v=4.7"></script>
-  <script src="./learning-ui.js?v=4.7"></script>
+  <script src="./learning-tools.js?v=4.8"></script>
+  <script src="./learning-ui.js?v=4.8"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

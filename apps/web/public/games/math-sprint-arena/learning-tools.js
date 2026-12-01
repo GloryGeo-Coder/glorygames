@@ -106,6 +106,6 @@
     }
     return true;
   }
-  const essential=t=>window.MathGrade10Tools?.essential(t)||window.MathGrade9Tools?.essential(t)||window.MathGrade8Tools?.essential(t)||window.MathGrade7Tools?.essential(t)||window.MathGrade6Tools?.essential(t)||['shape','ruler','mass','jug','elapsed','tally','chart','growing','solid','areaGrid','volume'].includes(t.kind)||(t.kind==='choice'&&(!!t.shape||!!t.bars||t.angle!==undefined));
+  const essential=t=>window.MathGrade10Tools?.essential(t)||window.MathGrade9Tools?.essential(t)||window.MathGrade8Tools?.essential(t)||window.MathGrade7Tools?.essential(t)||window.MathGrade6Tools?.essential(t)||['line','shape','ruler','mass','jug','elapsed','tally','chart','growing','solid','areaGrid','volume'].includes(t.kind)||(t.kind==='choice'&&(!!t.shape||!!t.bars||t.angle!==undefined));
   window.MathLearningTools={renderResponse,draw,essential};
 })();
