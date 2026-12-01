@@ -78,3 +78,21 @@ test('a deterministic driver can earn all six jobs through full driving, includi
   assert.ok(attempts.every(x=>x.time>15&&x.time<120));
  } finally {Math.random=originalRandom;await close(r);}
 });
+
+test('garage selects the newly unlocked job or an interrupted replay, including after reload',async()=>{
+  saved.clear();elements.get('routeSelect').value='career';
+  const r=boot();await wait();
+  elements.get('driverName').value='Alex';r.launchCareer();r.state.mode='running';
+  r.rivalCars.forEach(car=>car.progress=r.state.levelDistance-20);
+  r.advanceLevel();r.returnToMenu();
+  assert.equal(elements.get('jobTitle').textContent,'Precious Cargo');
+  selectJob(0);r.launchCareer();assert.equal(r.career.data.acceptedJob,'first-green');
+  await close(r);
+  const reopened=boot();await wait();
+  assert.equal(reopened.career.garageJob(),0);
+  assert.equal(elements.get('jobTitle').textContent,'First Green');
+  assert.match(elements.get('careerStartBtn').textContent,/restart job from grid/i);
+  assert.equal(reopened.career.data.reputation,45);
+  assert.equal(reopened.career.unlocked(2),false);
+  await close(reopened);
+});
