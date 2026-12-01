@@ -62,7 +62,7 @@ function boot({ compact = true, saved = new Map(), failStorage = false, start = 
     CyberCampaign: require(path.join(root, 'cyber-campaign.js')), CyberProgress: require(path.join(root, 'cyber-progress.js')),
     localStorage: { getItem(key) { if (failStorage) throw Error('blocked'); return saved.get(key) || null; }, setItem(key, value) { if (failStorage) throw Error('blocked'); saved.set(key, value); }, removeItem(key) { saved.delete(key); } } });
   win.parent = win; win.visualViewport.height = 844;
-  const source = readFileSync(path.join(root, 'game.js'), 'utf8').replace('  setup();\n  bind();', '  globalThis.__chapters = chapters; setup();\n  bind();');
+  const source = readFileSync(path.join(root, 'game.js'), 'utf8').replace(/  setup\(\);\r?\n  bind\(\);/, '  globalThis.__chapters = chapters; setup();\n  bind();');
   const context = { document: doc, window: win,
     setInterval(fn, delay) { timers.push({ fn, delay }); return timers.length; }, clearInterval() {} };
   vm.runInNewContext(source, context);

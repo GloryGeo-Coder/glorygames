@@ -47,7 +47,24 @@ const server = http.createServer((req, res) => {
       const noOverflow = async () => {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1), `${width}x${height}: page overflow`);
       };
-      await page.goto(`http://127.0.0.1:${server.address().port}/games/cyber-shield-academy/?scores=0`);
+      const gameUrl = `http://127.0.0.1:${server.address().port}/games/cyber-shield-academy/?scores=0`;
+      if (width === 320) {
+        let releaseScript;
+        const delay = new Promise(resolve => { releaseScript = resolve; });
+        await page.route('**/cyber-shield-academy/game.js*', async route => { await delay; await route.continue(); });
+        const navigation = page.goto(gameUrl);
+        try {
+          await page.locator('#overlayStartBtn').waitFor();
+          assert.equal(await page.locator('#overlayStartBtn').isDisabled(), true);
+          assert.equal(await page.locator('#overlayPracticeBtn').isDisabled(), true);
+          assert.match(await page.locator('#resumeSummary').innerText(), /Checking/);
+        } finally { releaseScript(); }
+        await navigation;
+        assert.equal(await page.locator('#overlayStartBtn').isEnabled(), true);
+        assert.equal(await page.locator('#overlayPracticeBtn').isEnabled(), true);
+      } else {
+        await page.goto(gameUrl);
+      }
       await page.waitForFunction(() => window.__wgaGameTab);
       await page.screenshot({ path: path.join(output, `${width}-${height}-welcome.png`) });
       await bounds('#overlayStartBtn'); await bounds('#overlayPracticeBtn');
@@ -74,20 +91,6 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#cmdInput').evaluate(el => el === document.activeElement), false);
       await activate('#previousBtn'); assert.equal(await page.locator('#cmdInput').inputValue(), 'ls');
       await activate('#nextBtn'); assert.equal(await page.locator('#cmdInput').inputValue(), '');
-      if (width === 390) {
-        const strip = await page.locator('.command-help').boundingBox();
-        const cdp = await context.newCDPSession(page);
-        const y = strip.y + strip.height / 2;
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 340, y }] });
-        for (let x = 300; x >= 60; x -= 40) {
-          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
-        }
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await page.waitForFunction(() => document.querySelector('.command-help').scrollLeft > 30);
-        await cdp.detach();
-        await page.waitForTimeout(200); // Let touch-scroll momentum finish before the next gesture.
-        await page.locator('#completeBtn').scrollIntoViewIfNeeded();
-      }
       await activate('#caseActions summary');
       await page.screenshot({ path: path.join(output, `${width}-${height}-controls.png`) });
       assert.equal(await page.locator('#caseActions').evaluate(el => el.open), true);
@@ -168,6 +171,18 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('#scoreValue').textContent(), '0');
         await page.reload(); await page.waitForFunction(() => window.__wgaGameTab); await activate('#overlayStartBtn');
         assert.equal(await page.locator('#levelValue').textContent(), '1');
+      }
+      if (width === 390) {
+        const strip = await page.locator('.command-help').boundingBox();
+        const cdp = await context.newCDPSession(page);
+        const y = strip.y + strip.height / 2;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 340, y }] });
+        for (let x = 300; x >= 60; x -= 40) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForFunction(() => document.querySelector('.command-help').scrollLeft > 30);
+        await cdp.detach();
       }
       await noOverflow(); await page.screenshot({ path: path.join(output, `${width}-${height}-play.png`) });
       assert.deepEqual(errors, [], `${width}x${height}: browser errors`);

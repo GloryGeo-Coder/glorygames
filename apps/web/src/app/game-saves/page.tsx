@@ -3,6 +3,12 @@ export const metadata = {title:"Game Saves & Resume | WebGameArena", description
 export default function Saves(){
   return <article className="container section"><Link href="/games">← Games</Link><h1>Game Saves &amp; Resume</h1>
     <p>Return with the same browser profile on the same device. Clearing site data or ending a private browsing session can erase a local save.</p>
+    <h2>Neon Hover Runner</h2><p>Reach the Metro Surge briefing and you can leave straight away. Choose <strong>Resume Metro Surge</strong> when you return. You start at the district entrance with the score, lives, rewards and boost charge you brought into it. To take a break halfway down the road, use Pause and leave the tab open. Restart clears the district checkpoint.</p>
+    <Link href="/play/neon-hover-runner">Open Neon Hover Runner</Link>
+    <h2>Bubble Pop Arena</h2><p>Your best score saves as you pop. A bomb costs 30 points from the current round. If you close the game in Cosmic Drift, the next round opens in Coral Kingdom with 45 seconds, your previous best on the scoreboard and your sound settings in place.</p>
+    <Link href="/play/bubble-pop-arena">Open Bubble Pop Arena</Link>
+    <h2>Cyber Shield Academy</h2><p>Choose <strong>Continue Investigation</strong> to return to your case. We closed chapter two with two of its four objectives complete. Both were still checked when we came back. If you want to solve the chapter again, open Case controls and choose <strong>Retry Chapter</strong>. This resets the current chapter’s work and points and keeps the earlier chapter complete.</p>
+    <Link href="/play/cyber-shield-academy">Open Cyber Shield Academy</Link>
     <h2>Math Sprint Arena</h2><p>Choose the same grade and select <strong>Continue Adventure</strong>. In Grade 4, we returned to puzzle two of Place Value Power after leaving. After finishing all five puzzles and starting Number Line Bridge, we closed the tab and returned to the first puzzle of that mission.</p>
     <Link href="/play/math-sprint-arena">Open Math Sprint Arena</Link>
     <h2>Science Lab Dash</h2><p>Finish the first mission before leaving. When you reopen the game, choose <strong>Continue adventure</strong>. Our return visit opened mission two, The Cold-Room Trail, with its own investigation counters.</p>
