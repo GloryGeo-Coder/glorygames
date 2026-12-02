@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getGamesFromDatabase } from "@/lib/gamesDb";
 import { DailyChallengeWidget } from "@/components/DailyChallengeWidget";
 import { GameThumb } from "@/components/GameThumb";
+import { WelcomeArcade } from "@/components/WelcomeArcade";
 import { getFallbackGames } from "@/lib/fallbackGames";
 
 export const dynamic = "force-dynamic";
@@ -178,13 +179,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <section className="homeWelcome" aria-labelledby="home-welcome-title">
-        <div className="container homeWelcomePanel">
-          <h1 id="home-welcome-title">Play fast, fun and educational games built for your browser.</h1>
-          <p>Play as a guest on your phone or computer. Try a quick arcade challenge, race a new course or settle into a story campaign. Each game’s guide covers the controls, your first objective and what saves when you return.</p>
-          <a className="cta" href="#game-library">Explore the games <span aria-hidden="true">↓</span></a>
-        </div>
-      </section>
+      <WelcomeArcade gameCount={gameCount} />
 
       <section className="homeSpotlight" aria-labelledby="featured-game">
         <div className="container">
