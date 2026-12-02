@@ -1875,6 +1875,28 @@ button, input{ font:inherit; }
   box-shadow: 0 26px 75px rgba(0, 0, 0, 0.30);
 }
 
+.cataloguePreviewMedia { position: relative; flex: none; }
+.cataloguePreviewMedia > a, .cataloguePreviewBody { display: block; color: inherit; text-decoration: none; }
+.cataloguePreviewBody { flex: 1; }
+.catalogueClip { pointer-events: none; position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: cover; background: #101728; }
+.cataloguePreviewButton, .cataloguePreviewDialog button, .cataloguePreviewDialog footer a {
+  min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #9a9bb7;
+  font: inherit; font-weight: 700; color: #fff; background: #17192fea; cursor: pointer;
+}
+.cataloguePreviewButton { position: absolute; z-index: 5; bottom: 6px; right: 8px; font-size: .85rem; }
+.cataloguePreviewDialog { position: fixed; inset: 0; margin: auto; width: min(940px, 96vw); height: min(780px, 94dvh);
+  max-width: 100vw; max-height: 100dvh; box-sizing: border-box; overflow: hidden; padding: 0; border: 1px solid #797995; border-radius: 16px; color: #fff; background: #101323; }
+.cataloguePreviewDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.cataloguePreviewDialog::backdrop { background: #070918d9; }
+.cataloguePreviewDialog header, .cataloguePreviewDialog footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; }
+.cataloguePreviewDialog header small { display: block; color: #c5c5d1; font-size: .77rem; }
+.cataloguePreviewDialog header button { flex: none; white-space: nowrap; }
+.cataloguePreviewDialog iframe { display: block; width: 100%; height: 100%; border: 0; }
+.cataloguePreviewDialog footer { justify-content: flex-end; }
+.cataloguePreviewDialog footer a { display: inline-flex; align-items: center; text-decoration: none; color: #182318; background: #ddfa91; }
+.cataloguePracticeStage { position: relative; min-height: 0; }
+.cataloguePracticeStage > p { position: absolute; inset: 0; display: grid; place-items: center; }
+
 .featuredGameCard {
   grid-column: span 2;
   background:

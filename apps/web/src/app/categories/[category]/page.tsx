@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GameThumb } from "@/components/GameThumb";
+import { CatalogueCard } from "@/components/CatalogueCard";
 import { getGameEditorial } from "@/content/gameEditorials";
 
 // The deployed Worker has no persistent incremental-cache binding for SSG
@@ -262,17 +263,17 @@ export default async function CategoryHubPage({
             {hub.games.map((game) => {
               const details = getGameEditorial(game.slug);
               return (
-                <Link href={gamePagePath(game.slug)} key={game.slug} className="tile">
+                <CatalogueCard slug={game.slug} title={game.title} key={game.slug} className="tile" art={
                   <div className="thumb thumbWrap" style={{ position: "relative", overflow: "hidden" }}>
                     <GameThumb slug={game.slug} title={game.title} />
-                  </div>
+                  </div>}>
                   <div className="tileBody">
                     <h3 className="tileTitle">{game.title}</h3>
                     <p className="tileDesc">{game.whyPlay}</p>
                     {details ? <p className="muted" style={{ marginTop: 8 }}>{details.summary}</p> : null}
                     <div className="tileActions"><span className="playBtn">Play game →</span></div>
                   </div>
-                </Link>
+                </CatalogueCard>
               );
             })}
           </div>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getGamesFromDatabase } from "@/lib/gamesDb";
 import { DailyChallengeWidget } from "@/components/DailyChallengeWidget";
 import { GameThumb } from "@/components/GameThumb";
+import { CatalogueCard } from "@/components/CatalogueCard";
 import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
 import { DailyPickRollover } from "@/components/DailyPickRollover";
 import { WelcomeArcade } from "@/components/WelcomeArcade";
@@ -233,14 +234,13 @@ export default async function HomePage() {
 
           <div className="popularGamesGrid">
             {playNowGames.map((g, index) => (
-              <Link
+              <CatalogueCard
                 key={g.id}
-                href={gamePagePath(g.slug)}
+                slug={g.slug} title={g.title}
                 className={`popularGameCard ${
                   index === 0 ? "featuredGameCard" : ""
                 }`}
-                aria-label={`Play ${g.title}`}
-              >
+                art={
                 <div className="popularThumb">
                   <GameThumb slug={g.slug} title={g.title} />
 
@@ -253,7 +253,8 @@ export default async function HomePage() {
                       Featured
                     </span>
                   ) : null}
-                </div>
+                </div>}
+              >
 
                 <div className="popularGameBody">
                   <div className="popularGameTitle">{g.title}</div>
@@ -278,7 +279,7 @@ export default async function HomePage() {
                     <span className="popularMeta">Instant browser play</span>
                   </div>
                 </div>
-              </Link>
+              </CatalogueCard>
             ))}
 
             {!playNowGames.length ? (

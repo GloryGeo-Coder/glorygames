@@ -4,6 +4,12 @@ const path = require("path");
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
+  // The isolated practice window can read these public game assets with no credentials.
+  async headers() {
+    return ["/games/sky-temple-3d-rise-of-the-relic-master/preview3d/:path*", "/games/brick-blaster/game.json"].map(source => ({
+      source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+    }));
+  },
   async rewrites() {
     return { beforeFiles: [{ source: "/play/brick-playground-3d", destination: "/play/brick-playground-3d.html" }] };
   },

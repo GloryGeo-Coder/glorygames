@@ -71,7 +71,8 @@
   // Platform bridge
   // ----------------------------
   let GG_PAUSED = false;
-  let GG_MUTED = false;
+  const cataloguePreview = document.documentElement?.dataset?.cataloguePreview !== undefined;
+  let GG_MUTED = cataloguePreview;
   let lastBridgeScoreAt = 0;
 
   function targetOrigin() {
@@ -87,6 +88,7 @@
   }
 
   function postScore(mode = "live", extra = {}) {
+    if (cataloguePreview) return;
     const cleanScore = Math.max(0, Math.floor(score));
     const payload = {
       gameSlug: GAME_SLUG,
