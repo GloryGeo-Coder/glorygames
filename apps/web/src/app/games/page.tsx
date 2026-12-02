@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GameThumb } from "@/components/GameThumb";
 import { CatalogueCard } from "@/components/CatalogueCard";
+import { ResumeCards } from "@/components/ResumeCards";
 import { getFallbackGames } from "@/lib/fallbackGames";
 import { getGamesFromDatabase, isPublicGameSlug } from "@/lib/gamesDb";
 import { catalogGame } from "@/lib/gameCatalog";
@@ -281,6 +282,7 @@ export default async function GamesPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      {!q && !category && <ResumeCards />}
       <div className="container">
         <section className="section">
           <div className="sectionTitle">

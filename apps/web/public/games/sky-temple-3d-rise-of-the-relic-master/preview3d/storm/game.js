@@ -498,6 +498,7 @@ async function loadGame() {
     ui.loadTrack.hidden = true;
     setMode("menu");
     showSaveOptions();
+    if (URL_OPTIONS.get("resume") === "1" && (savedSnapshot || progressStore.hasUnlockedStart())) ui.primaryBtn.click();
   } catch (err) {
     console.error("[SkyTemple3D] Scene initialization failed", err);
     const failure = describeCampaignLoadError(err);

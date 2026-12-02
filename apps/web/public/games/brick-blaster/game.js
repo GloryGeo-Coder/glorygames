@@ -1031,7 +1031,15 @@
   // ----------------------------
   loadMeta();
   resize();
-  resetGame();
+  if (new URLSearchParams(location.search).get("resume") === "1" && progress.unlocked > 1 &&
+      !progress.stars[progress.unlocked - 1] && selectMission(progress.unlocked - 1)) {
+    // The standalone controls and mission HUD both change the phone canvas size at boot.
+    window.addEventListener("load", () => requestAnimationFrame(() => {
+      if (running || gameMode !== "campaign") return;
+      resize();
+      startGame();
+    }), { once: true });
+  } else resetGame();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(queueResize).observe(canvas.parentElement);
   requestAnimationFrame(loop);
 })();

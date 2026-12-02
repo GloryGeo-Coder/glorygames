@@ -12,6 +12,7 @@ import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
 import { DailyPickRollover } from "@/components/DailyPickRollover";
 import { WelcomeArcade } from "@/components/WelcomeArcade";
 import { ArcadePassport } from "@/components/ArcadePassport";
+import { ResumeCards } from "@/components/ResumeCards";
 import { getFallbackGames } from "@/lib/fallbackGames";
 
 export const dynamic = "force-dynamic";
@@ -217,6 +218,7 @@ export default async function HomePage() {
         </section>
       )}
 
+      <ResumeCards />
       {/* GAME GRID */}
       <section className="section popularGamesSection">
         <div className="container">

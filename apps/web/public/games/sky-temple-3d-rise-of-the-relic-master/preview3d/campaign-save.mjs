@@ -16,6 +16,36 @@ export const CAMPAIGN_WORLD_PATHS = Object.freeze({
 });
 const PREFIX = "wga_skytemple_progress_v1";
 const LAST_WORLD_KEY = `${PREFIX}:last-world`;
+const unlockKeys = {
+  crystal: "wga_skytemple_skygarden_complete",
+  storm: "wga_skytemple_crystal_complete",
+  solar: "wga_skytemple_storm_complete",
+};
+
+function hasUnlockedStart(storage, world) {
+  return Boolean(unlockKeys[world]) && storageRead(storage, unlockKeys[world]) === "1";
+}
+
+export function resumableWorld(storage) {
+  const last = storageRead(storage, LAST_WORLD_KEY);
+  let mostRecent = null;
+  for (const world of CAMPAIGN_WORLD_IDS) {
+    const raw = storageRead(storage, `${PREFIX}:${world}`);
+    if (!raw || raw.length > 15000) continue;
+    let save;
+    try { save = JSON.parse(raw); } catch { continue; }
+    if (save?.world !== world || save.version !== CAMPAIGN_SAVE_VERSION ||
+        typeof save.checkpointId !== "string" || !Array.isArray(save.relicIds) || !Number.isFinite(save.score)) continue;
+    const candidate = { world, score: cleanNumber(save.score, 0, 0, 2000000), savedAt: cleanNumber(save.savedAt, 0, 0, 9999999999999) };
+    if (world === last) return candidate;
+    if (!mostRecent || candidate.savedAt > mostRecent.savedAt) mostRecent = candidate;
+  }
+  if (CAMPAIGN_WORLD_IDS.includes(last) && hasUnlockedStart(storage, last)) return { world: last, score: null };
+  if (mostRecent) return mostRecent;
+  if (storageRead(storage, "wga_skytemple_solar_complete") === "1") return null;
+  const unlocked = [...CAMPAIGN_WORLD_IDS].reverse().find(world => hasUnlockedStart(storage, world));
+  return unlocked ? { world: unlocked, score: null } : null;
+}
 export const CAMPAIGN_SAVE_INTERVAL_SECONDS = 8;
 
 function getStorage(provided) {
@@ -77,6 +107,7 @@ export function createCampaignSave({world, relicIds, checkpointIds, enemyIds, gu
   return {
     key,
     available: Boolean(store),
+    hasUnlockedStart() { return hasUnlockedStart(store, world); },
     load() {
       const data = storageRead(store, key);
       if (!data || data.length > 15000) return null;

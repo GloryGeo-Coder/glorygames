@@ -1732,6 +1732,14 @@ button, input{ font:inherit; }
 }
 
 .arcadePassport { margin-top: 18px; }
+.resumeSection h2 { margin: 0 0 12px; }
+.resumeSection ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.resumeSection a { display: grid; grid-template-columns: 58px 1fr; column-gap: 12px; align-items: center; height: 100%; padding: 12px; border: 1px solid #58516d; border-radius: 14px; color: #f8f4ff; background: #211e34; text-decoration: none; }
+.resumeSection a:hover, .resumeSection a:focus-visible { border-color: #d6f293; }
+.resumeArt { grid-row: span 2; position: relative; overflow: hidden; height: 72px; border-radius: 8px; }
+.resumeCopy { display: grid; gap: 2px; }
+.resumeCopy b, .resumeCopy small { font-size: .8rem; color: #d5cfe2; }
+.resumeAction { margin-top: 5px; color: #ddfa91; font-weight: 750; font-size: .88rem; }
 .arcadePassport h3 { margin: 0; font-size: 1rem; color: #faf7ff; }
 .dailyChallengeIntro .arcadePassport p { margin: 3px 0 0; }
 .passportHeader { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 8px; }

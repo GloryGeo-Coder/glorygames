@@ -278,15 +278,10 @@
     const value = savedStars?.[n];
     if (Number.isInteger(value) && value >= 1 && value <= 3) stars[n] = value;
   }
-  // Migrate actual completions from the eight-stage campaign without touching its economy.
-  const legacyUnlocked = Math.min(LEVEL_COUNT, Math.max(0, ...Object.keys(stars).map(Number)) + 1);
-  const progress = safeJsonGet(PROGRESS_KEY, {});
-  let unlockedLevel = Math.max(legacyUnlocked,
-    Number.isInteger(progress?.unlocked) ? clamp(progress.unlocked, 1, LEVEL_COUNT) : 1);
+  const campaignSave = window.KasiCampaignProgress.read(safeJsonGet(PROGRESS_KEY, {}), stars, safeJsonGet(RUN_KEY, null), LEVEL_COUNT);
+  let unlockedLevel = campaignSave.unlocked;
   let checkpoint = null;
-  let pendingRun = safeJsonGet(RUN_KEY, null);
-  if (pendingRun?.version !== 1 || !Number.isInteger(pendingRun.level) ||
-      pendingRun.level < 1 || pendingRun.level > unlockedLevel) pendingRun = null;
+  let pendingRun = campaignSave.run;
   let timeGrace = 0;
   let dailyBestStore = safeJsonGet(DAILY_KEY, {});
   let upgrades = Object.assign({ fireRate: 0, shield: 0, doubleJump: 0, extraLife: 0 }, safeJsonGet(UPGRADES_KEY, {}));
@@ -2362,11 +2357,17 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     best = Number(safeGet(BEST_KEY, "0")) || 0;
     wallet = Number(safeGet(WALLET_KEY, "0")) || 0;
     await loadAssetsOptional();
-    try {
-      await loadLevel(pendingRun?.level || unlockedLevel);
-      resetLevelState({ resetScore: true });
-      if (pendingRun) btnStart.textContent = "Continue campaign";
-    } catch (e) { console.warn(e); }
+    currentLevel = pendingRun?.level || unlockedLevel;
+    if (new URLSearchParams(location.search).get("resume") === "1" && campaignSave.canContinue) {
+      setLoading(false);
+      await startOrRestart();
+    } else {
+      try {
+        await loadLevel(currentLevel);
+        resetLevelState({ resetScore: true });
+        if (pendingRun) btnStart.textContent = "Continue campaign";
+      } catch (e) { console.warn(e); }
+    }
     buildLevelGrid();
     setLoading(false);
     syncPlayUI();
