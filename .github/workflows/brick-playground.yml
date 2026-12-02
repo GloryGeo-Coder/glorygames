@@ -117,7 +117,9 @@ jobs:
       - run: npm ci --prefix apps/web --ignore-scripts --no-audit --no-fund
       - name: Package the Cloudflare Worker without deploying
         working-directory: apps/web
-        run: node_modules/.bin/opennextjs-cloudflare build
+        run: |
+          node_modules/.bin/opennextjs-cloudflare build
+          node_modules/.bin/opennextjs-cloudflare populateCache local
       - name: Verify local Worker routes and asset headers
         working-directory: apps/web
         env:

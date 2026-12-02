@@ -179,7 +179,7 @@ button, input{ font:inherit; }
   gap:10px;
   margin: 0 0 12px;
 }
-.sectionTitle h2{
+.sectionTitle h2, .sectionTitle .libraryHeading{
   margin:0;
   font-size: 18px;
   letter-spacing:.2px;

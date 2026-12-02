@@ -6,9 +6,7 @@ import { GameThumb } from "@/components/GameThumb";
 import { CatalogueCard } from "@/components/CatalogueCard";
 import { getGameEditorial } from "@/content/gameEditorials";
 
-// The deployed Worker has no persistent incremental-cache binding for SSG
-// parameter routes. Render these small public hubs on request instead.
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const SITE_URL = "https://webgamearena.com";
 
@@ -167,6 +165,10 @@ const HUBS: Record<string, Hub> = {
 };
 
 export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Object.keys(HUBS).map(category => ({ category }));
+}
 
 export async function generateMetadata({
   params,
