@@ -10,7 +10,7 @@ import { GameThumb } from "@/components/GameThumb";
 import { CatalogueCard } from "@/components/CatalogueCard";
 import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
 import { DailyPickRollover } from "@/components/DailyPickRollover";
-import { WelcomeArcade } from "@/components/WelcomeArcade";
+import { FuturePlay } from "@/components/FuturePlay";
 import { ArcadePassport } from "@/components/ArcadePassport";
 import { ResumeCards } from "@/components/ResumeCards";
 import { getFallbackGames } from "@/lib/fallbackGames";
@@ -179,7 +179,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <WelcomeArcade gameCount={gameCount} />
+      <FuturePlay games={games} playHref={featuredGame ? gamePagePath(featuredGame.slug) : "/games"} />
 
       <DailyPickRollover utcDay={utcDay} />
       {featuredGame && (
