@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CatalogueCard } from "@/components/CatalogueCard";
 import { GameThumb } from "@/components/GameThumb";
 import { gamePagePath } from "@/lib/gamePaths";
 
@@ -66,10 +67,10 @@ export function FuturePlay({ playHref, games }: { playHref: string; games: { slu
     <nav className="futureCategories futureWidth" aria-label="Discover games by interest">{categories.map(c => <Link key={c.href} href={c.href}><Icon name={c.icon} />{c.label}</Link>)}</nav>
     {featured.length > 0 && <section className="futureShelf futureWidth" aria-labelledby="future-featured">
       <div className="futureShelfHeading"><h2 id="future-featured"><Icon name="pad" />Featured games</h2><Link href="/games">Browse all games <span aria-hidden="true">→</span></Link></div>
-      <div className="futureCards">{featured.map(([slug,title,tip]) => <Link className="futureCard" key={slug} href={gamePagePath(slug)}>
-        <div className="futureThumb"><GameThumb slug={slug} title="" /></div>
+      <div className="futureCards">{featured.map(([slug,title,tip]) => <CatalogueCard className="futureCard" key={slug} slug={slug} title={title} art={
+        <div className="futureThumb"><GameThumb slug={slug} title="" /></div>}>
         <div className="futureCardCopy"><h3>{title}</h3><p>{tip}</p></div>
-      </Link>)}</div>
+      </CatalogueCard>)}</div>
     </section>}
   </div>;
 }
