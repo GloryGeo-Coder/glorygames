@@ -10,6 +10,7 @@ import { GameThumb } from "@/components/GameThumb";
 import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
 import { DailyPickRollover } from "@/components/DailyPickRollover";
 import { WelcomeArcade } from "@/components/WelcomeArcade";
+import { ArcadePassport } from "@/components/ArcadePassport";
 import { getFallbackGames } from "@/lib/fallbackGames";
 
 export const dynamic = "force-dynamic";
@@ -188,17 +189,16 @@ export default async function HomePage() {
 
                 <h2 id="featured-game">Try {featuredGame.title}.</h2>
 
-                <p>{getGameEditorial(featuredGame.slug)?.opening.objective || featuredGame.description}</p>
-
-                <div className="dailyChallengeActions">
-                  <Link className="cta" href={gamePagePath(featuredGame.slug)}>
-                    Play featured game →
-                  </Link>
-
-                  <Link className="pill" href="/games">
-                    Browse more games
-                  </Link>
-                </div>
+                <ArcadePassport
+                  slug={featuredGame.slug}
+                  utcDay={utcDay}
+                  objective={getGameEditorial(featuredGame.slug)?.opening.objective || featuredGame.description || "Play a round of today’s featured game."}
+                >
+                  <div className="dailyChallengeActions">
+                    <Link className="cta" href={gamePagePath(featuredGame.slug)}>Play featured game →</Link>
+                    <Link className="pill" href="/games">Browse more games</Link>
+                  </div>
+                </ArcadePassport>
               </div>
 
               <div className="dailyChallengeWidgetWrap">

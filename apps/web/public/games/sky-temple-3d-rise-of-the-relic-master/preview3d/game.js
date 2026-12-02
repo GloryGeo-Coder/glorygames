@@ -853,6 +853,7 @@ function collectRelics() {
     if (relicSet.has(relic.id)) continue;
     if (Math.hypot(hero.x - relic.x, hero.y - relic.y) < 1.25 && Math.abs(hero.h - (relic.initialY - 1.5)) < 2.1) {
       relicSet.add(relic.id);
+      if (relic.id === "relic-dawn") window.WgaPassport?.award("sky-temple-3d-rise-of-the-relic-master");
       relic.marker.setEnabled(false);
       score += 150;
       soundCue('relic');

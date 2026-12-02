@@ -1678,6 +1678,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
   }
 
   function updateGameplay(dt) {
+    const firstGateLocked = mode === "campaign" && currentLevel === 1 && !objectiveComplete();
     levelTime += dt;
     totalRunTime += dt;
     if (comboTimer > 0) comboTimer = Math.max(0, comboTimer - dt);
@@ -1689,6 +1690,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     updateBosses(dt);
     updateProjectiles(dt);
     handleEnemyPlayerCollisions();
+    if (firstGateLocked && currentLevel === 1 && objectiveComplete()) window.WgaPassport?.award(GAME_SLUG);
     updateNpcs();
     updateFloatingText(dt);
     updateActorAnimations(dt);
@@ -1717,6 +1719,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
 
   async function completeLevel() {
     if (paused || !running || !objectiveComplete()) return;
+    if (mode === "campaign" && currentLevel === 1) window.WgaPassport?.award(GAME_SLUG);
     paused = true;
     resetInput();
     const starCount = calcStars();

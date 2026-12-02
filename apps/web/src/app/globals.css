@@ -1731,6 +1731,25 @@ button, input{ font:inherit; }
   margin-top: 22px;
 }
 
+.arcadePassport { margin-top: 18px; }
+.arcadePassport h3 { margin: 0; font-size: 1rem; color: #faf7ff; }
+.dailyChallengeIntro .arcadePassport p { margin: 3px 0 0; }
+.passportHeader { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 8px; }
+.passportHeader span, .missionDone { color: #ddf79b; font-size: .84rem; }
+.passportStamps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.passportStamps li { flex: 1 1 78px; min-width: 0; }
+.passportStamps a { display: grid; justify-items: center; text-align: center; height: 100%; padding: 8px 3px; border: 1px dashed #858096; border-radius: 10px; color: #e9e3ed; }
+.passportStamps b { font-size: .82rem; }
+.passportStamps small { font-size: .72rem; }
+.passportSeal { font-size: 1.35rem; filter: grayscale(1); opacity: .72; }
+.passportStamps [data-earned="true"] a { border-style: solid; border-color: #c8e390; background: #26352f; color: #eeffcb; }
+.passportStamps [data-earned="true"] .passportSeal { filter: none; opacity: 1; }
+.dailyChallengeIntro .passportNote { font-size: .78rem; margin-top: 7px; }
+.passportJournal { min-height: 44px; border: 0; padding: 0; background: transparent; color: #e6eebc; font: inherit; font-size: .88rem; text-decoration: underline; cursor: pointer; }
+.passportGuide { margin-top: 3px; font-size: .83rem; }
+.passportGuide summary { width: fit-content; cursor: pointer; padding-block: .7rem; }
+.passportGuide ul { padding-left: 1.2rem; line-height: 1.5; }
+
 .dailyChallengeWidgetWrap {
   position: relative;
   z-index: 1;
