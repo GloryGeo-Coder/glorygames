@@ -291,13 +291,13 @@ export default async function GamesPage({
                 🎮 Game Library
               </div>
 
-              <h2>
+              <h1 className="libraryHeading">
                 {category
                   ? `${categoryLabel(category)} Games`
                   : q
                     ? `Search results for “${q}”`
                     : "Browse Games"}
-              </h2>
+              </h1>
 
               <p>
                 {category ? CATEGORY_DESCRIPTIONS[category] : "Discover original browser games across racing, arcade, adventures, physics, geography, environmental learning, puzzles, word games and more. Choose a category that matches the kind of challenge you enjoy."}

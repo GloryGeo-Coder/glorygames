@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import PlayClient from "./play-client";
 import GameEditorial from "@/components/GameEditorial";
 import { getGameEditorial } from "@/content/gameEditorials";
+import { GAME_CATALOG } from "@/lib/gameCatalog";
 import { GameThumb } from "@/components/GameThumb";
 import { SKY_TEMPLE } from "@/lib/skyTempleLaunch";
 import { getFallbackGameBySlug, getRelatedFallbackGames } from "@/lib/fallbackGames";
@@ -16,7 +17,11 @@ import {
   isPublicGameSlug,
 } from "@/lib/gamesDb";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return Object.keys(GAME_CATALOG).filter(slug => slug !== "brick-playground-3d").map(slug => ({ slug }));
+}
 
 const SITE_URL = "https://webgamearena.com";
 

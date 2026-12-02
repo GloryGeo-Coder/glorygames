@@ -27,3 +27,4 @@ jobs:
         working-directory: apps/web
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - run: node --test tests/launch/prerendered-guides.test.mjs

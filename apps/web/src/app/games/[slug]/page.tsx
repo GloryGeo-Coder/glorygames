@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { GameThumb } from "@/components/GameThumb";
 import GameEditorial from "@/components/GameEditorial";
 import { getGameEditorial } from "@/content/gameEditorials";
+import { GAME_CATALOG } from "@/lib/gameCatalog";
 import { getFallbackGameBySlug, getRelatedFallbackGames } from "@/lib/fallbackGames";
 import {
   getGameFromDatabase,
@@ -17,7 +18,11 @@ import {
   isPublicGameSlug,
 } from "@/lib/gamesDb";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return Object.keys(GAME_CATALOG).map(slug => ({ slug }));
+}
 
 const SITE_URL = "https://webgamearena.com";
 
