@@ -1,0 +1,129 @@
+/* Future Play shared site colours. The games keep their own art direction. */
+:root {
+  --bg0: #032622;
+  --bg1: #031f1d;
+  --text: #fff9e9;
+  --muted: #c3ded3;
+  --stroke: #367567;
+  --gold: #ffdf75;
+}
+body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50rem), #032622; color: var(--text); }
+.wgaHeader { background: #032b26; border-bottom: 1px solid #287366; }
+.wgaHeader .wgaHeaderInner, .wgaHeader.isScrolled .wgaHeaderInner, .wgaHeader.isPlayRoute .wgaHeaderInner {
+  width: min(1400px, 94%); background: transparent; border: 0; border-radius: 0; backdrop-filter: none; box-shadow: none; padding: 0;
+}
+.arenaMark { width: 51px; height: 44px; object-fit: contain; }
+.wgaBrandText strong { font-size: clamp(18px, 1.65vw, 27px); letter-spacing: -.055em; }
+.wgaBrandText strong span { color: #57e6b6; }
+.wgaDesktopNav a { color: #edf6e9; }
+.wgaDesktopNav a.active, .wgaMobileNav [aria-current="page"] {
+  color: #ffe79a; background: #464526; box-shadow: inset 0 0 0 1px #d4ba62;
+}
+.wgaMobileNav { background: #043c33; }
+.cta, .playBtn, .futurePlayButton { color: #332400; border-color: #ffe58e; background: linear-gradient(180deg, #ffedab, #ffd05b 60%, #f5b431); }
+.wgaDesktopActions .cta, .wgaMobileAuth .cta { color: #eafff4; background: #105246; border: 1px solid #69bea3; box-shadow: none; }
+.heroCard, .tile, .popularGameCard, .dailyChallengeShell, .resumeCard { background: linear-gradient(145deg,#114b40,#062e2a); border-color: #357e6d; }
+.heroCard::before, .dailyChallengeShell::before { background: radial-gradient(ellipse at 85% 0, #2b90772a, transparent 60%); }
+.dailyChallengeWidgetWrap, .siteFooter { background: #052e29; }
+.futureWidth { width: min(1400px, 92%); margin-inline: auto; }
+.futureOpening { background: linear-gradient(#063c35 60%,#032622); }
+.futureHero { position: relative; isolation: isolate; overflow: hidden; background: #042f28; display: grid; align-content: center; min-height: clamp(345px,29vw,530px); }
+.futureArt, .futureArt img, .futureHero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.futureArt { z-index: -2; overflow: hidden; pointer-events: none; }
+.futureArt img { object-fit: cover; object-position: 50% 49%; }
+.futureHero::after { content: ""; z-index: -1; background: linear-gradient(90deg,#002821e8 0%,#002821bd 22%,#00282154 43%,transparent 61%); }
+.futureCopy { padding-block: clamp(28px,3vw,50px) 50px; }
+.futureLabel { display: inline-flex; align-items: center; gap: .45rem; padding: 6px 12px; border: 1px solid #8fa979; border-radius: 100px; background: #073e30d9; font-size: .8rem; font-weight: 750; }
+.futureLabel svg { width: 15px; height: 15px; color: var(--gold); fill: currentColor; }
+.futureCopy h1 { margin: 12px 0 8px; font-size: clamp(2.75rem,4.8vw,5.75rem); line-height: 1.02; letter-spacing: -.06em; font-weight: 850; color: #fffced; text-shadow: 0 2px 8px #04282080; }
+.futureCopy h1 em { color: var(--gold); }
+.futureCopy p { max-width: 35ch; margin: 0 0 20px; font-size: clamp(1rem,1.24vw,1.27rem); line-height: 1.45; color: #f4fbef; text-wrap: pretty; }
+.futurePlayButton { display: inline-flex; align-items: center; justify-content: center; gap: 20px; min-height: 47px; padding: 10px 25px; font-size: 1.1rem; font-weight: 850; border-radius: 999px; box-shadow: inset 0 1px 2px #fffbd3, 0 3px 17px #e9bd3129; }
+.futurePlayButton:hover { filter: brightness(1.08); }
+.futureWave { position: absolute; width: 110%; height: 32px; left: -5%; bottom: -1px; pointer-events: none; }
+.arenaMotionControl, .arenaLight, .arenaFireflies { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .futureArt img { transform-origin: 72% 52%; animation: arenaApproach 24s ease-in-out infinite alternate; }
+  .arenaLight {
+    display: block; position: absolute; inset: -15% -6% -10% 47%;
+    background: linear-gradient(113deg, transparent 32%, #fff1b82b 39%, transparent 45%, #fff6c61a 49%, transparent 54%);
+    animation: arenaSun 12s ease-in-out infinite alternate;
+  }
+  .arenaFireflies { display: block; position: absolute; inset: 0; }
+  .arenaFireflies i {
+    position: absolute; left: 42%; bottom: 8%; width: 4px; height: 4px;
+    border-radius: 50%; background: #fff2ac; box-shadow: 0 0 6px 2px #ffd76699;
+    animation: arenaDrift 8s ease-in-out infinite;
+  }
+  .arenaFireflies i:nth-child(2) { left: 48%; bottom: 23%; animation-delay: -4s; }
+  .arenaFireflies i:nth-child(3) { left: 63%; bottom: 13%; animation-delay: -2s; }
+  .arenaFireflies i:nth-child(4) { left: 77%; bottom: 30%; animation-delay: -6s; }
+  .arenaFireflies i:nth-child(5) { left: 86%; bottom: 16%; animation-delay: -3s; }
+  .futureWave { animation: futureTide 10s ease-in-out infinite alternate; }
+  .futureWave path:first-child { animation: arenaSwell 7s ease-in-out infinite alternate; }
+  @keyframes arenaApproach { to { transform: scale(1.035); } }
+  @keyframes arenaSun { from { opacity: .3; transform: translateX(-4%); } to { opacity: .95; transform: translateX(4%); } }
+  @keyframes arenaDrift {
+    0% { opacity: 0; transform: translate(0,8px); }
+    25% { opacity: .82; }
+    65% { opacity: .62; transform: translate(11px,-12px); }
+    100% { opacity: 0; transform: translate(5px,-35px); }
+  }
+  @keyframes futureTide { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+  @keyframes arenaSwell { to { transform: translate(2%,6px); } }
+  .arenaMotionControl {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 12px;
+    position: absolute; z-index: 1; bottom: 19px; right: max(4%,calc((100% - 1400px)/2));
+    border: 1px solid #afdacc; border-radius: 24px; color: #fff9e9; background: #06352ef0;
+    font-size: .78rem; font-weight: 700; cursor: pointer;
+  }
+  .arenaMotionControl input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .arenaMotionControl:has(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .arenaMotionIcon { width: 9px; height: 10px; border-inline: 3px solid currentColor; }
+  .arenaMotionControl:has(:checked) .arenaMotionIcon { border: 0; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
+  .arenaMotionResume, .arenaMotionControl:has(:checked) .arenaMotionPause { display: none; }
+  .arenaMotionControl:has(:checked) .arenaMotionResume { display: inline; }
+  .futureHero:has(.arenaMotionControl input:checked) :is(.futureArt img,.arenaLight,.arenaFireflies i,.futureWave,.futureWave path) {
+    animation-play-state: paused;
+  }
+}
+.futureCategories { display: grid; grid-template-columns: repeat(5,1fr); gap: clamp(6px,1vw,15px); padding-block: 5px 16px; }
+.futureCategories a { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 52px; padding: 8px; text-align: center; border: 1px solid #4d9f86; border-radius: 14px; background: linear-gradient(160deg,#15624f,#084032); font-weight: 750; font-size: clamp(.8rem,1.05vw,1rem); }
+.futureCategories svg, .futureShelfHeading svg { color: var(--gold); flex-shrink: 0; }
+.futureCategories a:hover, .futureCard:hover { border-color: var(--gold); background-color: #105947; }
+.futureShelf { padding: 14px 0 26px; }
+.futureShelfHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.futureShelfHeading h2 { display: flex; gap: 10px; align-items: center; margin: 0; font-size: clamp(1.4rem,2.1vw,2rem); line-height: 1.12; letter-spacing: -.04em; }
+.futureShelfHeading h2 svg { width: 1.12em; height: 1.12em; }
+.futureShelfHeading a { color: var(--gold); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.futureCards { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: clamp(8px,1vw,16px); }
+.futureCard { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #399482; border-radius: 15px; background: linear-gradient(155deg,#104e41,#07362f); }
+.futureThumb { position: relative; aspect-ratio: 1.64; width: 100%; background: #062d26; border-bottom: 1px solid #418977; }
+.futureCardCopy { padding: 11px 12px 14px; }
+.futureCard h3 { margin: 0; font-size: clamp(.95rem,1.15vw,1.2rem); letter-spacing: -.025em; line-height: 1.16; }
+.futureCard p { margin: 4px 0 0; color: #d8e9d9; font-size: .81rem; line-height: 1.38; }
+.futureOpening a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 950px) { .futureCards { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 660px) {
+  .futureWidth { width: 92%; }
+  .arenaMark { width: 41px; height: 36px; }
+  .futureHero { min-height: 0; display: flex; flex-direction: column; }
+  .futureHero::after { display: none; }
+  .futureArt { position: relative; order: 2; height: auto; aspect-ratio: 2.55; width: 100%; }
+  .futureArt::after { position: absolute; content: ""; inset: 0; background: linear-gradient(#042f28,transparent 28%); }
+  .futureArt img { object-position: 50% 54%; }
+  .futureCopy { padding: 19px 0 0; }
+  .futureCopy h1 { font-size: clamp(2.05rem,8.5vw,3.45rem); margin: 9px 0 6px; }
+  .futureCopy p { font-size: .91rem; max-width: 45ch; margin-bottom: 12px; }
+  .futurePlayButton { padding: 8px 20px; min-height: 44px; font-size: 1rem; }
+  .futureWave { height: 16px; }
+  .futureCategories { display: flex; overflow-x: auto; padding: 4px 1px 10px; scroll-snap-type: x proximity; }
+  .futureCategories a { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; scroll-snap-align: start; }
+  .futureCategories svg { width: 19px; height: 19px; }
+  .futureCards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .futureShelf { padding: 4px 0 12px; }
+  .futureShelfHeading { margin-bottom: 7px; }
+  .futureShelfHeading a { font-size: .85rem; }
+  .futureShelfHeading h2 { font-size: 1.32rem; gap: 6px; }
+  .futureCardCopy { padding: 9px 10px 11px; }
+}

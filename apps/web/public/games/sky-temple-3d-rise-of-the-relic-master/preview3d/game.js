@@ -466,6 +466,7 @@ async function loadGame() {
     ui.loadTrack.hidden = true;
     setMode("menu");
     showSaveOptions();
+    if (URL_OPTIONS.get("resume") === "1" && (savedSnapshot || progressStore.hasUnlockedStart())) ui.primaryBtn.click();
   } catch (err) {
     console.error("[SkyTemple3D] Scene initialization failed", err);
     const failure = describeCampaignLoadError(err);
@@ -853,6 +854,7 @@ function collectRelics() {
     if (relicSet.has(relic.id)) continue;
     if (Math.hypot(hero.x - relic.x, hero.y - relic.y) < 1.25 && Math.abs(hero.h - (relic.initialY - 1.5)) < 2.1) {
       relicSet.add(relic.id);
+      if (relic.id === "relic-dawn") window.WgaPassport?.award("sky-temple-3d-rise-of-the-relic-master");
       relic.marker.setEnabled(false);
       score += 150;
       soundCue('relic');

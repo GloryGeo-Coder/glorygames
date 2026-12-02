@@ -1,0 +1,11 @@
+.arcadeStampNotice {
+  position: fixed; z-index: 1000; inset: max(.8rem, env(safe-area-inset-top)) auto auto 50%;
+  transform: translateX(-50%); max-width: 94vw; width: max-content; box-sizing: border-box;
+  padding: .65rem 1rem; border: 1px solid #d9ed9a; border-radius: 2rem;
+  background: #192329; color: #efffc6; font: 700 .9rem/1.35 system-ui, sans-serif;
+  text-align: center; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arcadeStampNotice { animation: passport-imprint .25s ease-out; }
+  @keyframes passport-imprint { from { opacity: 0; transform: translateX(-50%) scale(1.08); } }
+}

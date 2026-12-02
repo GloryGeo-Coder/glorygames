@@ -1,10 +1,11 @@
 // apps/web/src/app/games/page.tsx
 
 import DiscoveryLinks from "@/components/DiscoveryLinks";
-import { gamePagePath } from "@/lib/gamePaths";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GameThumb } from "@/components/GameThumb";
+import { CatalogueCard } from "@/components/CatalogueCard";
+import { ResumeCards } from "@/components/ResumeCards";
 import { getFallbackGames } from "@/lib/fallbackGames";
 import { getGamesFromDatabase, isPublicGameSlug } from "@/lib/gamesDb";
 import { catalogGame } from "@/lib/gameCatalog";
@@ -281,6 +282,7 @@ export default async function GamesPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      {!q && !category && <ResumeCards />}
       <div className="container">
         <section className="section">
           <div className="sectionTitle">
@@ -425,7 +427,7 @@ export default async function GamesPage({
               const tags = (g.tags || []).slice(0, 3);
 
               return (
-                <Link key={g.id} href={gamePagePath(g.slug)} className="tile">
+                <CatalogueCard key={g.id} slug={g.slug} title={g.title} className="tile" art={
                   <div
                     className={`thumb ${thumbVariant}`}
                     style={{ position: "relative", overflow: "hidden" }}
@@ -446,8 +448,7 @@ export default async function GamesPage({
                     >
                       {categoryLabel(g.category)}
                     </span>
-                  </div>
-
+                  </div>}>
                   <div className="tileBody">
                     <div className="tileTitle">{g.title}</div>
 
@@ -475,7 +476,7 @@ export default async function GamesPage({
                       <span className="playBtn">Play →</span>
                     </div>
                   </div>
-                </Link>
+                </CatalogueCard>
               );
             })}
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 type InfoSection = {
   title: string;
   body: string | string[];
+  links?: { href: string; label: string; detail: string }[];
 };
 
 type InfoPageProps = {
@@ -76,6 +77,13 @@ export default function InfoPage({
                   </div>
                 ) : (
                   <p>{section.body}</p>
+                )}
+                {section.links && (
+                  <ul className="infoGuideLinks">
+                    {section.links.map(({ href, label, detail }) => (
+                      <li key={href}><Link href={href}>{label}</Link> — {detail}</li>
+                    ))}
+                  </ul>
                 )}
               </article>
             ))}

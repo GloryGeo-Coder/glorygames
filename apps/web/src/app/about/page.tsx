@@ -35,20 +35,21 @@ export default function AboutPage() {
       eyebrow="About WebGameArena"
       title="Choose a game, learn its controls and start playing."
       description="WebGameArena brings browser games, game-specific guides and public scoreboards together. Browse by category, read the controls and open a game on your phone, tablet or desktop."
-      updated="22 November 2026"
+      updated="2 December 2026"
       cta={{
         label: "Browse Games",
         href: "/games",
       }}
       sections={[
         { title: "Built and maintained by Glory Mulopo", body: "WebGameArena is a browser-game project built and maintained by Glory Mulopo. Game-specific sponsorships are identified in the relevant game guide. Use Contact Us for support, game-content questions or ownership concerns." },
-        { title: "Choose a game before you start", body: [
-          "Game pages explain the premise, objectives, controls, progression, local saves and practical tips for that title. Educational guides also identify their learning themes and relevant source links where provided.",
-          "Choose a category or search the library for a title or topic. Read the game’s mobile and desktop controls before starting; games vary in pace, difficulty and subject matter."
+        { title: "Find a game that fits your session", body: "Each collection guide explains what you do in the games and how to get started.", links: [
+          { href: "/categories/educational", label: "Explore a learning topic", detail: "Compare maths, geography, science and environmental challenges." },
+          { href: "/categories/adventure", label: "Follow a story", detail: "Explore a township, jungle or temple and work towards the next mission." },
+          { href: "/categories/arcade", label: "Try a short challenge", detail: "Practise timing with fruit slicing or paddle control with brick breaking." },
         ] },
         { title: "Open the game and keep the guide nearby", body: [
           "Play Game opens a dedicated game tab. The information page remains available for instructions, scores and chat. Brick Playground opens its full-window workshop, while Sky Temple opens its campaign launch.",
-          "Sound and fullscreen controls depend on the game and browser. Start them from the game’s own controls where available. No app-store installation is required."
+          "Open a game in your browser without installing an app. Its guide lists the touch or keyboard controls for your phone, tablet or computer. Sound and fullscreen options vary by browser."
         ] },
         { title: "Progress, scores and community", body: [
           "Games that support local saves keep progress on this browser and device. Clearing site data can remove those saves. Local progress is separate from an account or a public score.",

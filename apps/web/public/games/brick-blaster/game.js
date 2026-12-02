@@ -71,7 +71,8 @@
   // Platform bridge
   // ----------------------------
   let GG_PAUSED = false;
-  let GG_MUTED = false;
+  const cataloguePreview = document.documentElement?.dataset?.cataloguePreview !== undefined;
+  let GG_MUTED = cataloguePreview;
   let lastBridgeScoreAt = 0;
 
   function targetOrigin() {
@@ -87,6 +88,7 @@
   }
 
   function postScore(mode = "live", extra = {}) {
+    if (cataloguePreview) return;
     const cleanScore = Math.max(0, Math.floor(score));
     const payload = {
       gameSlug: GAME_SLUG,
@@ -365,6 +367,7 @@
   }
   function finishMission() {
     if (!campaign || missionCleared) return;
+    if (missionIndex === 0) window.WgaPassport?.award("brick-blaster");
     missionCleared = true; campaign.resolve(); resetInput(); stopSounds(); running = false; paused = false; drops = [];
     score += 350 + (missionIndex + 1) * 100; progress = campaignRules.record(progress, missionIndex, score, livesLost);
     try { localStorage.setItem(campaignRules.SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
@@ -452,6 +455,7 @@
   }
 
   function nextLevel() {
+    if (level === 1) window.WgaPassport?.award("brick-blaster");
     resetInput();
     level += 1;
     lives = Math.min(6, lives + 1);
@@ -1027,7 +1031,15 @@
   // ----------------------------
   loadMeta();
   resize();
-  resetGame();
+  if (new URLSearchParams(location.search).get("resume") === "1" && progress.unlocked > 1 &&
+      !progress.stars[progress.unlocked - 1] && selectMission(progress.unlocked - 1)) {
+    // The standalone controls and mission HUD both change the phone canvas size at boot.
+    window.addEventListener("load", () => requestAnimationFrame(() => {
+      if (running || gameMode !== "campaign") return;
+      resize();
+      startGame();
+    }), { once: true });
+  } else resetGame();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(queueResize).observe(canvas.parentElement);
   requestAnimationFrame(loop);
 })();

@@ -56,7 +56,7 @@ async function boot({ width = 1280, height = 720, saved = new Map(), failAssets 
   const win = new Element(); Object.assign(win, { innerWidth:width, innerHeight:height, devicePixelRatio:2, visualViewport:new Element(), location:{ origin:'https://webgamearena.com' }, setInterval:() => 1,
     setTimeout, clearTimeout, matchMedia:() => ({matches:false,addEventListener(){}}) });
   win.parent = win; win.postMessage = (message, origin) => messages.push({ message, origin });
-  const sandbox = { window:win, document:doc, console, performance:{ now:() => clock },
+  const sandbox = { window:win, location:win.location, URLSearchParams, document:doc, console, performance:{ now:() => clock },
     CanvasRenderingContext2D: Context, localStorage:{ getItem:k => saved.get(k) ?? null, setItem:(k,v) => saved.set(k,String(v)) },
     requestAnimationFrame:fn => { frames.push(fn); },
     fetch: async url => { const p = path.join(root, url); return { ok:!failLevels, status:failLevels ? 503 : 200, json:async () => JSON.parse(fs.readFileSync(p, 'utf8')) }; },
@@ -79,6 +79,7 @@ async function boot({ width = 1280, height = 720, saved = new Map(), failAssets 
   const images = new Map();
   if (nativeCanvas) { const draw = ctx.drawImage.bind(ctx); ctx.drawImage = (img,...args) => draw(images.get(img) || img,...args); }
   const context = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'campaign-progress.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-presentation.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-enemies.js'), 'utf8'), context);
   if (!noAnimation) {

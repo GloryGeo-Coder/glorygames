@@ -12,7 +12,7 @@ const navLinks = [
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/community", label: "Community" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function SiteHeader() {
@@ -104,6 +104,10 @@ export default function SiteHeader() {
 
   const activePath = pathname || "/";
 
+  function currentLink(href: string) {
+    return activePath === href || (href === "/games" && activePath.startsWith("/play/")) || (href !== "/" && activePath.startsWith(href + "/"));
+  }
+
   const authControls = user ? (
     <>
       <span className="wgaUserPill" title={user.email}>
@@ -146,11 +150,10 @@ export default function SiteHeader() {
     >
       <div className="wgaHeaderInner">
         <Link className="wgaBrand" href="/" aria-label="WebGameArena home">
-          <span className="wgaBrandIcon">W</span>
+          <img className="arenaMark" src="/future-play/arena-mark.webp" alt="" width="53" height="44" />
 
           <span className="wgaBrandText">
-            <strong>WebGameArena</strong>
-            <small>Free browser games</small>
+            <strong>WebGame<span>Arena</span></strong>
           </span>
         </Link>
 
@@ -159,7 +162,8 @@ export default function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className={activePath === link.href ? "active" : ""}
+              aria-current={currentLink(link.href) ? "page" : undefined}
+              className={currentLink(link.href) ? "active" : ""}
             >
               {link.label}
             </Link>
@@ -189,7 +193,7 @@ export default function SiteHeader() {
       <div id="wga-mobile-navigation" className="wgaMobilePanel" hidden={!menuOpen}>
         <nav className="wgaMobileNav" aria-label="Mobile navigation">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <Link key={link.href} href={link.href} aria-current={currentLink(link.href) ? "page" : undefined}>
               {link.label}
             </Link>
           ))}

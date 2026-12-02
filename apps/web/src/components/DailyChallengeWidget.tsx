@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { gamePagePath } from "@/lib/gamePaths";
 import { PUBLIC_SCORE_SUBMISSIONS_ENABLED } from "@/lib/launchPolicy";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 
@@ -127,7 +128,7 @@ function ActiveDailyChallengeWidget({
         </div>
 
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <Link className="pill" href={`/play/${gameSlug}`}>
+          <Link className="pill" href={gamePagePath(gameSlug)}>
             Play
           </Link>
 
@@ -218,5 +219,5 @@ function ActiveDailyChallengeWidget({
 }
 
 export function DailyChallengeWidget(props: { gameSlug: string; title: string }) {
-  return PUBLIC_SCORE_SUBMISSIONS_ENABLED ? <ActiveDailyChallengeWidget {...props} /> : <div className="heroCard" style={{padding:18}}><strong>Play today’s featured game</strong><p>Online score submissions are paused. Play for fun and keep progress on this device.</p><Link className="cta" href={`/play/${props.gameSlug}`}>Play {props.title}</Link></div>;
+  return PUBLIC_SCORE_SUBMISSIONS_ENABLED ? <ActiveDailyChallengeWidget {...props} /> : <div className="heroCard" style={{padding:18}}><strong>Play today’s featured game</strong><p>Online score submissions are paused. Play for fun and keep progress on this device.</p><Link className="cta" href={gamePagePath(props.gameSlug)}>Play {props.title}</Link></div>;
 }
