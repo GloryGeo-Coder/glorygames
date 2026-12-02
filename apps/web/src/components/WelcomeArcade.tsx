@@ -24,12 +24,14 @@ const worlds = [
 
 export function WelcomeArcade({ gameCount }: { gameCount: number }) {
   const [selected, setSelected] = useState(0);
+  const [motionPaused, setMotionPaused] = useState(false);
   const world = worlds[selected];
 
   return (
     <section className="homeWelcome" aria-labelledby="home-welcome-title">
-      <div className="container welcomeCabinet">
+      <div className="container welcomeCabinet" data-world={world.choice} data-motion-paused={motionPaused}>
         <div className="welcomeMarquee">
+          <div className="welcomeOrbitPlane" aria-hidden="true"><i /><i /><i /></div>
           <h1 id="home-welcome-title">Play fast, fun and educational games <em>built for your browser.</em></h1>
           <p>Drop into a quick arcade round or settle into a story campaign. Play as a guest, with a guide to the controls and what saves when you return.</p>
           <a href="#game-library">Browse all {gameCount} games <span aria-hidden="true">↓</span></a>
@@ -37,6 +39,10 @@ export function WelcomeArcade({ gameCount }: { gameCount: number }) {
         <div className="worldSelector">
           <div className="worldScreen" id="welcome-world">
             <img key={world.art} className="worldArt" src={world.art} alt="" />
+            <button className="worldMotion" type="button" onClick={() => setMotionPaused(!motionPaused)}>
+              <span aria-hidden="true">{motionPaused ? "▶" : "Ⅱ"}</span>
+              {motionPaused ? "Resume motion" : "Pause motion"}
+            </button>
             <div className="worldCaption">
               <div aria-live="polite" aria-atomic="true">
                 <h2>{world.title}</h2>
