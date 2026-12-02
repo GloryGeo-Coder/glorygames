@@ -6,9 +6,10 @@ import { gameThumbnailSources } from "@/lib/gameThumbnails";
 type Props = {
   slug: string;
   title?: string;
+  fit?: "cover" | "contain";
 };
 
-export function GameThumb({ slug, title = "Game" }: Props) {
+export function GameThumb({ slug, title = "Game", fit = "cover" }: Props) {
   const sources = useMemo(() => gameThumbnailSources(slug), [slug]);
 
   const [i, setI] = useState(0);
@@ -48,7 +49,7 @@ export function GameThumb({ slug, title = "Game" }: Props) {
         inset: 0,
         width: "100%",
         height: "100%",
-        objectFit: "cover",
+        objectFit: fit,
         display: "block",
       }}
       onError={() => {

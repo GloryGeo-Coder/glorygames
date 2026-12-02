@@ -30,8 +30,8 @@ export function WelcomeArcade({ gameCount }: { gameCount: number }) {
     <section className="homeWelcome" aria-labelledby="home-welcome-title">
       <div className="container welcomeCabinet">
         <div className="welcomeMarquee">
-          <h1 id="home-welcome-title">Pick a world. <br /><em>Press play.</em></h1>
-          <p>Fast, fun and educational games built for your browser. Play as a guest, from quick arcade rounds to story campaigns. Each guide shows the controls and what saves.</p>
+          <h1 id="home-welcome-title">Play fast, fun and educational games <em>built for your browser.</em></h1>
+          <p>Drop into a quick arcade round or settle into a story campaign. Play as a guest, with a guide to the controls and what saves when you return.</p>
           <a href="#game-library">Browse all {gameCount} games <span aria-hidden="true">↓</span></a>
         </div>
         <div className="worldSelector">

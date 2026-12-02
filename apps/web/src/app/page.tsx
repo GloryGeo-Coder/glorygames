@@ -7,6 +7,8 @@ import Link from "next/link";
 import { getGamesFromDatabase } from "@/lib/gamesDb";
 import { DailyChallengeWidget } from "@/components/DailyChallengeWidget";
 import { GameThumb } from "@/components/GameThumb";
+import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
+import { DailyPickRollover } from "@/components/DailyPickRollover";
 import { WelcomeArcade } from "@/components/WelcomeArcade";
 import { getFallbackGames } from "@/lib/fallbackGames";
 
@@ -146,16 +148,11 @@ async function getGames(): Promise<HomeGame[]> {
 export default async function HomePage() {
   const games = await getGames();
 
-  const featuredGame =
-    games.find((g) => g.slug === "kasi-quest") ||
-    games.find((g) => g.slug === "fruit-slice") ||
-    games[0];
-
-  const featuredSlug = featuredGame?.slug || "fruit-slice";
-  const featuredTitle = featuredGame?.title || "Fruit Slice";
-
-  // Important: show all games from Neon on the homepage.
-  const playNowGames = games;
+  const utcDay = Math.floor(Date.now() / DAY_MS);
+  const featuredGame = dailyFeaturedGame(games, utcDay);
+  const playNowGames = featuredGame
+    ? [featuredGame, ...games.filter(game => game.slug !== featuredGame.slug)]
+    : games;
   const gameCount = games.length;
 
   const jsonLd = {
@@ -181,25 +178,43 @@ export default async function HomePage() {
 
       <WelcomeArcade gameCount={gameCount} />
 
-      <section className="homeSpotlight" aria-labelledby="featured-game">
-        <div className="container">
-          <div className="homeSpotlightPanel">
-            <div className="homeSpotlightCopy">
-              <p className="homeSpotlightLabel">Featured game</p>
-              <h2 id="featured-game">{featuredTitle}</h2>
-              <p className="homeSpotlightObjective">
-                {getGameEditorial(featuredSlug)?.opening.objective || featuredGame?.description}
-              </p>
-              <div className="homeSpotlightActions">
-                <Link className="cta" href={gamePagePath(featuredSlug)}>Play {featuredTitle}</Link>
+      <DailyPickRollover utcDay={utcDay} />
+      {featuredGame && (
+        <section className="section dailyChallengeSection" aria-labelledby="featured-game">
+          <div className="container">
+            <div className="dailyChallengeShell">
+              <div className="dailyChallengeIntro">
+                <div className="badge dailyBadge">🎮 Today’s pick</div>
+
+                <h2 id="featured-game">Try {featuredGame.title}.</h2>
+
+                <p>{getGameEditorial(featuredGame.slug)?.opening.objective || featuredGame.description}</p>
+
+                <div className="dailyChallengeActions">
+                  <Link className="cta" href={gamePagePath(featuredGame.slug)}>
+                    Play featured game →
+                  </Link>
+
+                  <Link className="pill" href="/games">
+                    Browse more games
+                  </Link>
+                </div>
+              </div>
+
+              <div className="dailyChallengeWidgetWrap">
+                <div className="dailyPickArt">
+                  <GameThumb key={featuredGame.slug} slug={featuredGame.slug} title={featuredGame.title} fit="contain" />
+                </div>
+                <DailyChallengeWidget
+                  key={featuredGame.slug}
+                  gameSlug={featuredGame.slug}
+                  title={featuredGame.title}
+                />
               </div>
             </div>
-            <div className="homeSpotlightArt" aria-hidden="true">
-              <GameThumb slug={featuredSlug} title={featuredTitle} />
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* GAME GRID */}
       <section className="section popularGamesSection">
@@ -283,37 +298,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* DAILY CHALLENGE */}
-      <section className="section dailyChallengeSection">
-        <div className="container">
-          <div className="dailyChallengeShell">
-            <div className="dailyChallengeIntro">
-              <div className="badge dailyBadge">🎮 Today’s pick</div>
-
-              <h2>Try {featuredTitle}.</h2>
-
-              <p>{getGameEditorial(featuredSlug)?.opening.objective || featuredGame?.description}</p>
-
-              <div className="dailyChallengeActions">
-                <Link className="cta" href={`/play/${featuredSlug}`}>
-                  Play featured game →
-                </Link>
-
-                <Link className="pill" href="/games">
-                  Browse more games
-                </Link>
-              </div>
-            </div>
-
-            <div className="dailyChallengeWidgetWrap">
-              <DailyChallengeWidget
-                gameSlug={featuredSlug}
-                title={featuredTitle}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
