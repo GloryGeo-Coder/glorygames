@@ -38,17 +38,30 @@ export function FuturePlay({ playHref, games }: { playHref: string; games: { slu
   const featured = picks.filter(([slug]) => available.has(slug));
   return <div className="futureOpening">
     <section className="futureHero" aria-labelledby="future-title">
-      <picture className="futureArt">
+      <div className="futureArt" aria-hidden="true">
+        <picture>
         <source media="(max-width: 660px)" srcSet="/future-play/arena-world-mobile.webp" />
         <img src="/future-play/arena-world.webp" alt="" fetchPriority="high" width="1920" height="640" />
-      </picture>
+        </picture>
+        <div className="arenaLight" />
+        <div className="arenaFireflies"><i /><i /><i /><i /><i /></div>
+      </div>
       <div className="futureCopy futureWidth">
         <div className="futureLabel"><Icon name="spark" /> Future Play</div>
         <h1 id="future-title">Play. Learn. <em>Explore.</em></h1>
         <p>Race a mountain pass, build your own town or hunt for a lost relic. Your next adventure starts in your browser.</p>
         <Link className="futurePlayButton" href={playHref}>Play now <span aria-hidden="true">→</span></Link>
       </div>
-      <svg className="futureWave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-60 35 Q110 8 300 32 T680 38 T1000 25 T1500 25 V65 H-60Z" fill="#063c35"/><path d="M-60 35 Q110 8 300 32 T680 38 T1000 25 T1500 25" fill="none" stroke="#77eac7" strokeWidth="1.8"/></svg>
+      <label className="arenaMotionControl">
+        <input type="checkbox" aria-label="Pause banner animation" />
+        <span className="arenaMotionIcon" aria-hidden="true" />
+        <span className="arenaMotionPause">Pause motion</span>
+        <span className="arenaMotionResume">Resume motion</span>
+      </label>
+      <svg className="futureWave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-60 26 Q120 8 325 27 T700 30 T1060 24 T1500 17 V65 H-60Z" fill="#49efd2" fillOpacity=".28" />
+        <path d="M-60 35 Q110 8 300 32 T680 38 T1000 25 T1500 25 V65 H-60Z" fill="#063c35" stroke="#77eac7" strokeWidth="1.8" />
+      </svg>
     </section>
     <nav className="futureCategories futureWidth" aria-label="Discover games by interest">{categories.map(c => <Link key={c.href} href={c.href}><Icon name={c.icon} />{c.label}</Link>)}</nav>
     {featured.length > 0 && <section className="futureShelf futureWidth" aria-labelledby="future-featured">
