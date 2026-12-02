@@ -1516,7 +1516,32 @@ button, input{ font:inherit; }
 .infoGuideLinks li + li { margin-top: .5rem; }
 .infoGuideLinks a { text-decoration: underline; text-underline-offset: .18em; }
 
-.homeSpotlight { padding: clamp(12px, 3vw, 32px) 0 0; }
+.homeWelcome { padding-top: clamp(12px, 2vw, 24px); }
+.homeWelcomePanel {
+  padding: clamp(18px, 3.8vw, 46px);
+  border: 1px solid rgba(149, 186, 218, .24);
+  border-radius: 22px;
+  background: linear-gradient(90deg, #111d35 12%, rgba(17, 29, 53, .95) 44%, rgba(17, 29, 53, .30)),
+    url("/games/stack-tower/assets/backgrounds/skyline-aurora.webp") center 58% / cover, #111d35;
+}
+.homeWelcomePanel h1 {
+  max-width: 23ch;
+  margin: 0;
+  font-size: clamp(1.75rem, 4.1vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.homeWelcomePanel p { max-width: 57ch; margin: 12px 0 16px; font-size: 1rem; line-height: 1.5; }
+.homeWelcomePanel .cta { display: inline-flex; gap: .5em; align-items: center; min-height: 44px; }
+@media (max-width: 680px) {
+  .homeWelcomePanel {
+    background-image: linear-gradient(105deg, rgba(13, 24, 44, .97) 10%, rgba(13, 24, 44, .83)),
+      url("/games/stack-tower/assets/backgrounds/skyline-aurora.webp");
+  }
+  .homeWelcomePanel p { font-size: .9375rem; line-height: 1.45; }
+}
+.homeSpotlight { padding: clamp(12px, 2vw, 24px) 0 0; }
 .homeSpotlightPanel {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1528,7 +1553,7 @@ button, input{ font:inherit; }
 }
 .homeSpotlightCopy { align-self: center; padding: clamp(18px, 4vw, 54px); }
 .homeSpotlightLabel { margin: 0 0 8px; color: #7dd3fc; font-weight: 700; }
-.homeSpotlightCopy h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1.04; }
+.homeSpotlightCopy h2 { margin: 0; font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.04; }
 .homeSpotlightObjective { margin: 12px 0 18px; max-width: 50ch; line-height: 1.5; }
 .homeSpotlightActions, .homeGenres { display: flex; flex-wrap: wrap; gap: 8px; }
 .homeSpotlightActions a, .homeGenres a {

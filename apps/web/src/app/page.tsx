@@ -178,18 +178,25 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      <section className="homeWelcome" aria-labelledby="home-welcome-title">
+        <div className="container homeWelcomePanel">
+          <h1 id="home-welcome-title">Play fast, fun and educational games built for your browser.</h1>
+          <p>Play as a guest on your phone or computer. Try a quick arcade challenge, race a new course or settle into a story campaign. Each game’s guide covers the controls, your first objective and what saves when you return.</p>
+          <a className="cta" href="#game-library">Explore the games <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
       <section className="homeSpotlight" aria-labelledby="featured-game">
         <div className="container">
           <div className="homeSpotlightPanel">
             <div className="homeSpotlightCopy">
               <p className="homeSpotlightLabel">Featured game</p>
-              <h1 id="featured-game">{featuredTitle}</h1>
+              <h2 id="featured-game">{featuredTitle}</h2>
               <p className="homeSpotlightObjective">
                 {getGameEditorial(featuredSlug)?.opening.objective || featuredGame?.description}
               </p>
               <div className="homeSpotlightActions">
                 <Link className="cta" href={gamePagePath(featuredSlug)}>Play {featuredTitle}</Link>
-                <a className="pill" href="#game-library">Browse games ↓</a>
               </div>
             </div>
             <div className="homeSpotlightArt" aria-hidden="true">
