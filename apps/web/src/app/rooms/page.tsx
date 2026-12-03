@@ -4,7 +4,7 @@ import "./rooms.css";
 export const metadata = {
   title: "Multiplayer Rooms | WebGameArena",
   description:
-    "Invite friends with a room code and race for the highest score in five minutes.",
+    "Invite friends with a room code for a single match or a rotating individual or team championship with live standings and a final podium.",
   robots: { index: false, follow: true },
 };
 export default function Page() {

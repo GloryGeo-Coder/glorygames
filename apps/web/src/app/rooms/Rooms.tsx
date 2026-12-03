@@ -13,6 +13,17 @@ import {
 } from "@/lib/rooms.mjs";
 import { parseGameScore } from "../../../public/games/_shared/game-tab-score.mjs";
 
+import { balanced, partyDuration, teams } from "@/lib/party.mjs";
+import {
+  Format,
+  Podium,
+  RouteStrip,
+  Rules,
+  Totals,
+  title,
+  type Mode,
+  type Party,
+} from "./Party";
 type Game = keyof typeof games;
 type Player = { seat: number; rank: number; score: number; left: boolean };
 type Room = {
@@ -25,6 +36,7 @@ type Room = {
   now: number;
   me: number;
   players: Player[];
+  party?: Party;
 };
 type Seat = { code: string; player: string; expires: number };
 const key = "wga_rooms_v1";
@@ -66,6 +78,8 @@ async function request(action: string, seat: Seat, extra: object = {}) {
   return data;
 }
 export default function Rooms() {
+  const [mode, setMode] = useState<Mode>("single");
+  const [count, setCount] = useState(3);
   const [room, setRoom] = useState<Room | null>(null),
     [game, setGame] = useState<Game>("word-dash"),
     [code, setCode] = useState(""),
@@ -146,7 +160,11 @@ export default function Rooms() {
         player: crypto.randomUUID().replaceAll("-", ""),
         expires: 0,
       };
-      const next: Room = await request(action, seat, { slug: game });
+      const next: Room = await request(action, seat, {
+        slug: game,
+        mode,
+        count,
+      });
       const joined = {
         ...seat,
         code: next.code,
@@ -288,7 +306,7 @@ export default function Rooms() {
       if (!r || (document.hidden && !pending.current)) return;
       const time = Date.now(),
         stage = phase(r, time + offset.current);
-      const delay = stage === "final" ? 5000 : 2000;
+      const delay = stage === "final" ? (r.now < r.end ? 1000 : 5000) : 2000;
       if (time - last >= delay - 100) {
         last = time;
         void sync();
@@ -312,10 +330,24 @@ export default function Rooms() {
   useEffect(() => {
     if (playing) frame.current?.scrollIntoView({ block: "start" });
   }, [playing]);
+  const wasPlaying = useRef(false);
+  useEffect(() => {
+    if (wasPlaying.current && !playing)
+      document.querySelector(".roomStage")?.scrollIntoView({ block: "start" });
+    wasPlaying.current = playing;
+  }, [playing]);
   const stage = room ? phase(room, now) : "",
     host = room?.me === 0,
     leader = room?.players[0],
     mine = room?.players.find((p) => p.seat === room.me);
+  const settling = !!room && stage === "final" && room.now < room.end;
+  const party = room?.party,
+    team = party?.mode === "teams";
+  const index = party?.history.length ?? 0;
+  const nextGame = party && !party.ended ? party.order[index + 1] : undefined;
+  const myTeam = party?.totals.find((p) => p.id === room?.me)?.team ?? 0;
+  const uneven = team && !balanced(party!.totals);
+  const needed = party ? (partyDuration + 3000) * party.order.length : 303000;
   const winners = room?.players.filter((p) => p.rank === 1) || [];
   const url = room ? location.origin + "/rooms#join=" + room.code : "";
   async function invite(useShare: boolean) {
@@ -357,14 +389,15 @@ export default function Rooms() {
         <>
           <header className="roomIntro">
             <div className="maKicker">
-              2–8 friends · Five minutes · No account
+              2–8 friends · Single matches and parties · No account
             </div>
             <h1>
               Multiplayer <em>rooms</em>
             </h1>
             <p>
-              Pick a game, invite your friends and race the clock. Everyone
-              plays their own run while the scores update together.
+              Race friends in one game or play a whole championship. Join Team
+              Sun or Team Tide, collect points across games and climb the final
+              podium.
             </p>
           </header>
           {alerts}
@@ -383,7 +416,7 @@ export default function Rooms() {
                 <GameThumb slug={game} key={game} title="" />
               </div>
               <label>
-                Choose a game
+                {mode === "single" ? "Choose a game" : "Opening game"}
                 <select
                   value={game}
                   onChange={(e) => setGame(e.target.value as Game)}
@@ -395,6 +428,7 @@ export default function Rooms() {
                   ))}
                 </select>
               </label>
+              <Format {...{ mode, setMode, count, setCount, game }} />
               <button
                 className="primary"
                 disabled={!ready || busy}
@@ -453,9 +487,9 @@ export default function Rooms() {
                 sharing.
               </p>
               <p>
-                Room players see your assigned nickname and best score. Rooms
-                expire after one hour. Scores stay off public rankings. Games
-                can still keep local saves and achievements.
+                Room players see your assigned nickname, team, scores and
+                points. Rooms expire after one hour. Scores stay off public
+                rankings. Games can still keep local saves and achievements.
               </p>
             </section>
           </div>
@@ -465,8 +499,15 @@ export default function Rooms() {
           <header className="roomTop">
             <div>
               <div className="maKicker">
-                Round {room.round} · {host ? "You host" : "Guest"} ·{" "}
-                {names[room.me]}
+                {party
+                  ? title(party.mode) +
+                    " · Game " +
+                    (index + 1) +
+                    " of " +
+                    party.order.length
+                  : "Round " + room.round}{" "}
+                · {host ? "You host" : "Guest"} · {names[room.me]}
+                {team ? " · Team " + teams[myTeam] : ""}
               </div>
               <h1>{games[room.slug]}</h1>
             </div>
@@ -475,6 +516,7 @@ export default function Rooms() {
               <strong>{pretty(room.code)}</strong>
             </div>
           </header>
+          {party && stage !== "playing" && <RouteStrip party={party} />}
           {offline && (
             <p role="alert">
               Reconnecting… Standings may be behind. Only scores received before
@@ -533,11 +575,31 @@ export default function Rooms() {
                     Keep the code private. Anyone with it can join before the
                     round starts.
                   </p>
-                  <p>
-                    Everyone gets five minutes. Your highest reported score
-                    wins. Ties share a place. Agree on the same mode and level
-                    if the game offers a choice.
-                  </p>
+                  {team && (
+                    <button
+                      onClick={() =>
+                        document.getElementById("standings")?.scrollIntoView()
+                      }
+                    >
+                      Choose teams
+                    </button>
+                  )}
+                  {party ? (
+                    <>
+                      <Rules teamsMode={team} />
+                      <p>
+                        Agree on the same mode and level. The roster locks when
+                        the first game starts. Leaving keeps earned points in
+                        the standings.
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      Everyone gets five minutes. Your highest reported score
+                      wins. Ties share a place. Agree on the same mode and level
+                      if the game offers a choice.
+                    </p>
+                  )}
                   {host ? (
                     <>
                       <button
@@ -545,16 +607,17 @@ export default function Rooms() {
                         disabled={
                           busy ||
                           room.players.length < 2 ||
-                          room.expires - now < 303000
+                          uneven ||
+                          room.expires - now < needed
                         }
                         onClick={() => act("start")}
                       >
-                        Start round
+                        {party ? "Start championship" : "Start round"}
                       </button>
                       {room.players.length < 2 && (
                         <p>Waiting for another player.</p>
                       )}
-                      {room.expires - now < 303000 && (
+                      {room.expires - now < needed && (
                         <p>Create a fresh room for another full round.</p>
                       )}
                     </>
@@ -593,7 +656,76 @@ export default function Rooms() {
                   )}
                 </>
               )}
-              {stage === "final" && (
+              {settling && (
+                <p role="status">Checking the final scores with the room…</p>
+              )}
+              {!settling && stage === "final" && party && (
+                <>
+                  {nextGame ? (
+                    <>
+                      <div className="maKicker">
+                        Game {index + 1} complete · Points awarded
+                      </div>
+                      <h2>Next up · {games[nextGame]}</h2>
+                      <div className="roomCover">
+                        <GameThumb slug={nextGame} title="" />
+                      </div>
+                      {host ? (
+                        <div className="roomButtons">
+                          <button
+                            className="primary"
+                            disabled={
+                              busy || room.expires - now < partyDuration + 3000
+                            }
+                            onClick={() => act("next")}
+                          >
+                            Start next game
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => setConfirm("endParty")}
+                          >
+                            Finish championship early
+                          </button>
+                        </div>
+                      ) : (
+                        <p>
+                          Check the standings while the host gets the next game
+                          ready.
+                        </p>
+                      )}
+                      {room.expires - now < partyDuration + 3000 && (
+                        <p>
+                          Time is running out. The host can finish now to see
+                          the podium.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <Podium
+                        rows={team ? party.sides : party.totals}
+                        team={team}
+                      />
+                      {host ? (
+                        <button
+                          className="primary"
+                          disabled={busy}
+                          onClick={() => act("rematch")}
+                        >
+                          New championship
+                        </button>
+                      ) : (
+                        <p>
+                          The host can open a new championship. Save a
+                          screenshot before the scores reset.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+              {!settling && stage === "final" && !party && (
                 <>
                   <div className="maKicker">
                     Final result · Round {room.round}
@@ -629,9 +761,40 @@ export default function Rooms() {
             <section id="standings">
               <div className="maKicker">
                 {room.players.length} / 8 players ·{" "}
-                {stage === "final" ? "Final" : "Room only"}
+                {stage === "final" && !settling ? "Final" : "Room only"}
               </div>
-              <h2>{stage === "lobby" ? "In the lobby" : "Live standings"}</h2>
+              {party && stage !== "lobby" && (
+                <Totals
+                  party={party}
+                  me={room.me}
+                  live={
+                    settling || stage === "playing" || stage === "countdown"
+                  }
+                />
+              )}
+              {team && stage === "lobby" && (
+                <>
+                  <h2>Team {teams[myTeam]}</h2>
+                  <button disabled={busy} onClick={() => act("switch")}>
+                    Switch to {teams[1 - myTeam]}
+                  </button>
+                  {uneven && (
+                    <p>
+                      Put at least one friend on each team. Team sizes can
+                      differ by one.
+                    </p>
+                  )}
+                </>
+              )}
+              <h2>
+                {stage === "lobby"
+                  ? "In the lobby"
+                  : party
+                    ? games[room.slug] + " scores"
+                    : stage === "final"
+                      ? "Final standings"
+                      : "Live standings"}
+              </h2>
               <ol>
                 {room.players.map((p) => (
                   <li key={p.seat} data-me={p.seat === room.me}>
@@ -640,6 +803,11 @@ export default function Rooms() {
                       {names[p.seat]}
                       {p.seat === room.me ? " · You" : ""}
                       <small>
+                        {team
+                          ? teams[
+                              party!.totals.find((t) => t.id === p.seat)!.team
+                            ] + " · "
+                          : ""}
                         {p.left ? "Left" : p.seat === 0 ? "Host" : "Player"}
                       </small>
                     </span>
@@ -675,14 +843,19 @@ export default function Rooms() {
               <p>
                 {confirm === "close"
                   ? "Close this room for everyone and clear its standings?"
-                  : confirm === "finish"
-                    ? "End the round now for everyone?"
-                    : "Leave your place? Your current round score stays until the rematch."}
+                  : confirm === "endParty"
+                    ? "Skip the remaining games and award the podium using points earned so far?"
+                    : confirm === "finish"
+                      ? "End the round now for everyone?"
+                      : party
+                        ? "Leave the championship? Once play begins, your points stay on the board and you cannot rejoin until the next championship."
+                        : "Leave your place? Your current round score stays until the rematch."}
               </p>
               <div className="roomButtons">
                 <button onClick={() => setConfirm("")}>Cancel</button>
                 <button disabled={busy} onClick={() => act(confirm)}>
-                  Confirm {confirm}
+                  Confirm{" "}
+                  {confirm === "endParty" ? "finish championship" : confirm}
                 </button>
               </div>
             </dialog>

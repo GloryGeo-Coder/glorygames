@@ -94,6 +94,8 @@ export async function handleRooms(req, env) {
     ).join("");
     const result = await env.ARCADE_ROOMS.getByName(code).act(key, {
       action: body.action,
+      mode: body.mode,
+      count: body.count,
       slug: body.slug,
       round: body.round,
       score: body.score,

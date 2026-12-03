@@ -1,3 +1,4 @@
+import "./party-cases.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { change } from "../rooms/state.mjs";
