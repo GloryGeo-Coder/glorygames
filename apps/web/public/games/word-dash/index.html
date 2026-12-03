@@ -7,7 +7,7 @@
 </head>
 <body>
 <main class="cockpit">
-  <header><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Word Dash <b>/</b> Letter Salvage</span></div><div class="toolbar"><button id="sound" aria-pressed="false">Sound off</button><button id="pause" disabled>Pause</button></div></header>
+  <header><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Word Dash <b>/</b> Letter Salvage</span></div><div class="toolbar"><button id="sound" disabled aria-pressed="false">Sound off</button><button id="pause" disabled>Pause</button></div></header>
   <section class="scope" aria-label="Orbital salvage flight deck">
     <canvas id="space" aria-hidden="true"></canvas>
     <div class="readings"><span id="sector"></span><span>Score <b id="score">0</b></span><span>Shield <b id="shield">3/3</b></span></div>
@@ -15,16 +15,16 @@
     <div id="barrier" aria-hidden="true"></div>
     <div id="panel" class="overlay">
       <div class="sheet"><span class="kicker" id="eyebrow">WORD DASH</span><h1 id="title">Letter<br><em>Salvage</em></h1><p id="brief"></p>
-      <div class="commands"><button id="btnStart" class="launch">Launch flight</button><button id="info">How to play</button></div>
+      <div class="commands"><button id="btnStart" class="launch" disabled>Loading flight...</button><button id="info" disabled>How to play</button></div>
       <small id="record"></small></div>
     </div>
   </section>
   <section class="console" aria-label="Flight controls">
-    <div class="strip"><div><small>Salvaged</small><b id="quota">0 / 6</b></div><p id="signal" role="status">Ready for launch.</p></div>
+    <div class="strip"><div><small>Salvaged</small><b id="quota">0 / 6</b></div><p id="signal" role="status">Preparing flight controls.</p></div>
     <div id="keys" aria-label="On-screen keyboard"></div>
   </section>
 </main>
 <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
-  <script src="./vocabulary.js"></script><script src="./flight-art.js?v=3"></script><script src="./game.js?v=3&passport=2"></script><script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
+  <script src="./vocabulary.js"></script><script src="./flight-art.js?v=3"></script><script src="./game.js?v=4&passport=2"></script><script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body></html>

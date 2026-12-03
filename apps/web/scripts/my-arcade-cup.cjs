@@ -21,6 +21,22 @@ module.exports = async function cupRun(browser, base, mobile, live = false) {
       Date.now = () => now() + offset;
     });
     const hit = l => mobile ? l.tap() : l.click();
+    // Hold the runtime response to reproduce an early tap on a slow connection.
+    for (const slug of ["word-dash","swipe-racer"]) {
+      const slow = await context.newPage();
+      let release;
+      const gate = new Promise(resolve=>{release=resolve});
+      await slow.route("**/games/"+slug+"/game.js?*",async route=>{await gate;await route.continue()});
+      try {
+        await slow.goto(base+"/games/"+slug+"/index.html",{waitUntil:"commit"});
+        const start = slow.locator("#btnStart");
+        await start.waitFor();
+        assert(await start.isDisabled(),slug+" must wait for its input handlers");
+        assert.match(await start.innerText(),/Loading/);
+        release();
+        await slow.locator("#btnStart:enabled").waitFor();
+      } finally { release(); await slow.close(); }
+    }
     const p = await context.newPage();
     const cup = p.locator("#weekly-cup");
     await p.goto(base + "/my-arcade#weekly-cup", {waitUntil:"domcontentloaded"});

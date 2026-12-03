@@ -159,6 +159,9 @@
     art.draw(mode==='paused'?0:dt,flight?.sector??0,mode==='intro'||mode==='help',targets);
     requestAnimationFrame(frame);
   }
-  intro();requestAnimationFrame(frame);
+  intro();
+  for (const id of ['btnStart', 'info', 'sound']) $(id).disabled = false;
+  status('Ready for launch.');
+  requestAnimationFrame(frame);
 })();
 
