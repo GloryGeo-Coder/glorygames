@@ -1,4 +1,4 @@
-import {GAME_START_BUTTONS,encodeMatch,decodeMatch,compare,readMatch,startMatch,recordMatch,matches} from "../public/games/_shared/friend-match.mjs";
+import {arenaHistory,rememberScore,receiveResult,rivalries,recordFor,GAME_START_BUTTONS,encodeMatch,decodeMatch,compare,readMatch,startMatch,recordMatch,matches} from "../public/games/_shared/friend-match.mjs";
 import {mountGameTab} from "../public/games/_shared/game-tab.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -155,4 +155,43 @@ test("all supported game bridges isolate challenge runs from public writes and n
   assert.deepEqual(calls,[]);
   win.__wgaGameTab.scoreBridge.dispose();
  }
+});
+
+test("a returned result belongs to its original browser, deduplicates and only improves",()=>{
+ const a=device(),b=device(),observer=device(),slug="word-dash",id="a".repeat(32);
+ startMatch(a,id,slug,1,null);recordMatch(a,id,slug,30);
+ const host=readMatch(a,id);rememberScore(a,slug,host);
+ assert(!encodeMatch(slug,host).includes(id));
+ startMatch(b,id,slug,1,host);
+ const reply=score=>{recordMatch(b,id,slug,score);return decodeMatch(encodeMatch(slug,host,readMatch(b,id)))};
+ const first=reply(10);
+ assert(!receiveResult(observer,first));
+ assert(!receiveResult(a,{...first,slug:"brick-blaster"}));
+ assert(!receiveResult(a,{...first,host:{...first.host,score:31}}));
+ assert(receiveResult(a,first));assert(!receiveResult(a,first));
+ assert.equal(arenaHistory(a)[0].outcome,"win");
+ assert.equal(arenaHistory(b)[0].outcome,"loss");
+ const rematch={slug,host:first.reply,reply:{name:1,score:12,ref:"c".repeat(32)}};
+ assert(receiveResult(b,rematch));
+ assert(!receiveResult(b,rematch));
+ assert(receiveResult(a,reply(30)));assert.equal(arenaHistory(a)[0].outcome,"draw");
+ assert(receiveResult(a,reply(40)));assert(!receiveResult(a,first));
+ assert.deepEqual(recordFor(arenaHistory(a)),{win:0,loss:1,draw:0});
+ assert.deepEqual(recordFor(arenaHistory(b)),{win:1,loss:1,draw:0});
+ const another={...first,reply:{...first.reply,ref:"f".repeat(32)}};
+ assert(receiveResult(a,another));
+ assert.equal(rivalries(arenaHistory(a))[0].count,2);
+ assert.equal(decodeMatch(encodeMatch(slug,host)+".1.30."+host.ref),null);
+ assert(!receiveResult(a,decodeMatch("#duel=1.word-dash.1.30.1.40")));
+});
+test("same-device results count once, history is bounded and survives attempt expiry",()=>{
+ const s=device(),slug="word-dash",host={name:1,score:10,ref:"a".repeat(32)};
+ rememberScore(s,slug,host);
+ for(let i=0;i<101;i++){
+  const id=i.toString(16).padStart(32,"0");
+  startMatch(s,id,slug,2,host,i+1);recordMatch(s,id,slug,15);
+  assert(!receiveResult(s,decodeMatch(encodeMatch(slug,host,readMatch(s,id)))));
+ }
+ assert.equal(matches(s).length,12);
+ assert.deepEqual(recordFor(arenaHistory(s)),{win:100,loss:0,draw:0});
 });

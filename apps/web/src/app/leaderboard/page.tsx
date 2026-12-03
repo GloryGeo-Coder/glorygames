@@ -49,7 +49,7 @@ export default async function LeaderboardPage() {
             </p>
           </div>
 
-          <Link className="cta" href="/my-arcade#friends">Challenge a friend</Link>
+          <Link className="cta" href="/challenge-arena">Challenge a friend</Link>
           <Link className="pill" href="/games">
             Browse games →
           </Link>
