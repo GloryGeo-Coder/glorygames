@@ -3047,3 +3047,8 @@ button, input{ font:inherit; }
 .weeklyCupLink small { display:block; color:#e2f8ef; font-weight:500; }
 .weeklyCupLink span:first-child { font-size:1.7rem; }
 .weeklyCupLink span:last-child { margin-left:auto; }
+
+.resumeSection li a { background:#0b3c36; border-color:#397b6d; grid-template-columns:clamp(76px,23vw,104px) minmax(0,1fr); overflow-wrap:anywhere; }
+.resumeSection .resumeAction { grid-column:2; color:#ffdf75; }
+.resumeSection .resumeCopy :is(b,small) { color:#cfede4; line-height:1.4; }
+.resumeSection a.resumeAll { display:inline-flex; align-items:center; min-height:44px; background:transparent; color:#ffdf75; }

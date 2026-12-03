@@ -3,6 +3,10 @@ export const metadata = {title:"Game Saves & Resume | WebGameArena", description
 export default function Saves(){
   return <article className="container section"><Link href="/games">← Games</Link><h1>Game Saves &amp; Resume</h1>
     <p>Return with the same browser profile on the same device. Clearing site data or ending a private browsing session can erase a local save.</p>
+    <h2>Continue playing on this device</h2>
+    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest and Recycle Rush Story. The home page shows up to three, with recently opened games first when history is on.</p>
+    <p>In <Link href="/games">Browse Games</Link>, open Filters and sorting on a phone, then choose Continue playing under My Arcade. Surprise Me can pick one of those saves. If the game opens its menu, choose the button named on the card.</p>
+    <p>City Quest returns to a beacon and Lost Jungle to a flag. Climate Rescue Quest opens the newest unlocked region at its entrance. Recycle Rush keeps your place in the Story mission. A high score alone won’t create a Continue card.</p>
     <h2>Neon Hover Runner</h2><p>Reach the Metro Surge briefing and you can leave straight away. Choose <strong>Resume Metro Surge</strong> when you return. You start at the district entrance with the score, lives, rewards and boost charge you brought into it. To take a break halfway down the road, use Pause and leave the tab open. Restart clears the district checkpoint.</p>
     <Link href="/play/neon-hover-runner">Open Neon Hover Runner</Link>
     <h2>Bubble Pop Arena</h2><p>Your best score saves as you pop. A bomb costs 30 points from the current round. If you close the game in Cosmic Drift, the next round opens in Coral Kingdom with 45 seconds, your previous best on the scoreboard and your sound settings in place.</p>

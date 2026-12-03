@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CatalogueCard } from "@/components/CatalogueCard";
 import { GameThumb } from "@/components/GameThumb";
 import { useArcade } from "@/components/GuestArcade";
-import { ResumeCards } from "@/components/ResumeCards";
+import { ResumeList, useResumeCards } from "@/components/ResumeCards";
 import { gamePagePath } from "@/lib/gamePaths";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import {
@@ -69,13 +69,20 @@ function Facts({ game }: { game: Game }) {
   );
 }
 
-function Surprise({ games }: { games: Game[] }) {
+function Surprise({
+  games,
+  cards,
+}: {
+  games: Game[];
+  cards: ReturnType<typeof useResumeCards>;
+}) {
   const titleId = useId();
   const pick = useRef(makePicker());
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [slug, setSlug] = useState("");
   const game = games.find((g) => g.slug === slug);
+  const saved = cards.find((c) => c.slug === slug);
   const draw = () => setSlug(pick.current(games.map((g) => g.slug)));
   useEffect(() => {
     const el = dialog.current;
@@ -153,17 +160,27 @@ function Surprise({ games }: { games: Game[] }) {
                   Your pick · {categoryLabel(game.category || "Arcade")}
                 </small>
                 <h2 id={titleId}>{game.title}</h2>
-                <Facts game={game} />
-                <p>{profile(slug)?.goal || game.description}</p>
+                {saved ? (
+                  <p>
+                    <strong>{saved.title}</strong>
+                    <br />
+                    {saved.detail}
+                  </p>
+                ) : (
+                  <>
+                    <Facts game={game} />
+                    <p>{profile(slug)?.goal || game.description}</p>
+                  </>
+                )}
               </div>
               <a
                 className={styles.gold}
                 data-arcade-launch={slug}
-                href={gameLaunchPath(slug)}
+                href={saved?.href || gameLaunchPath(slug)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Play now ↗
+                {saved ? "Continue" : "Play now"} ↗
               </a>
               <div className={styles.actions}>
                 <a href={gamePagePath(slug)}>Game guide</a>
@@ -192,6 +209,7 @@ export default function GameFinder({
   const headingId = useId(),
     optionsId = useId();
   const [expanded, setExpanded] = useState(false);
+  const cards = useResumeCards();
   const missing = useMissingBadges();
   const [f, setFilters] = useState(initial);
   const [personal, setPersonal] = useState("");
@@ -207,13 +225,15 @@ export default function GameFinder({
   if (f.category && !categories.includes(f.category))
     categories.push(f.category);
   const results = matches(games, f).filter((g) =>
-    active === "favourites"
-      ? library.favourites.includes(g.slug)
-      : active === "recent"
-        ? !library.recent.includes(g.slug)
-        : active === "badges"
-          ? missing?.includes(g.slug)
-          : true,
+    active === "saved"
+      ? cards.some((c) => c.slug === g.slug)
+      : active === "favourites"
+        ? library.favourites.includes(g.slug)
+        : active === "recent"
+          ? !library.recent.includes(g.slug)
+          : active === "badges"
+            ? missing?.includes(g.slug)
+            : true,
   );
 
   useEffect(() => {
@@ -264,7 +284,7 @@ export default function GameFinder({
 
   return (
     <>
-      {!hasFilters && <ResumeCards />}
+      {!hasFilters && <ResumeList compact cards={cards} />}
       <div className={"container " + styles.finder}>
         <section aria-labelledby={headingId}>
           <div className={styles.panel}>
@@ -277,7 +297,12 @@ export default function GameFinder({
                   Browse Games
                 </h1>
               </div>
-              {ready && <Surprise games={results} />}
+              {ready && (
+                <Surprise
+                  games={results}
+                  cards={active === "saved" ? cards : []}
+                />
+              )}
             </div>
             <p>
               Difficulty and time are estimates for the first goal on each card.
@@ -347,6 +372,9 @@ export default function GameFinder({
                       <option value="recent" disabled={!library.remember}>
                         Outside my last 8
                       </option>
+                      <option value="saved">
+                        Continue playing ({cards.length})
+                      </option>
                       <option value="badges" disabled={!missing}>
                         Badges to earn
                       </option>
@@ -373,6 +401,7 @@ export default function GameFinder({
                   f.save && saves[f.save],
                   active === "favourites" && "My favourites",
                   active === "recent" && "Outside my last 8",
+                  active === "saved" && "Continue playing",
                   active === "badges" && "Badges to earn",
                   f.sort && order[f.sort],
                 ]
@@ -394,40 +423,55 @@ export default function GameFinder({
           </div>
           {!results.length && (
             <p>
-              {active === "favourites" && !library.favourites.length
-                ? "Tap the heart on a game to add it to your favourites on this device."
-                : "No games match this combination. Try a different time or clear a filter."}
+              {active === "saved" && !cards.length ? (
+                <>
+                  No Continue cards on this device yet.{" "}
+                  <a href="/game-saves">See which games support them</a>.
+                </>
+              ) : active === "favourites" && !library.favourites.length ? (
+                "Tap the heart on a game to add it to your favourites on this device."
+              ) : (
+                "No games match this combination. Try a different time or clear a filter."
+              )}
             </p>
           )}
-          <div className="grid">
-            {results.map((g) => (
-              <CatalogueCard
-                key={g.slug}
-                slug={g.slug}
-                title={g.title}
-                className="tile"
-                art={
-                  <div className="thumb">
-                    <GameThumb slug={g.slug} title={g.title} />
+          {active === "saved" ? (
+            <ResumeList
+              cards={results.flatMap((g) =>
+                cards.filter((c) => c.slug === g.slug),
+              )}
+            />
+          ) : (
+            <div className="grid">
+              {results.map((g) => (
+                <CatalogueCard
+                  key={g.slug}
+                  slug={g.slug}
+                  title={g.title}
+                  className="tile"
+                  art={
+                    <div className="thumb">
+                      <GameThumb slug={g.slug} title={g.title} />
+                    </div>
+                  }
+                >
+                  <div className="tileBody">
+                    <small className={styles.kicker}>
+                      {categoryLabel(g.category || "arcade")}
+                    </small>
+                    <div className="tileTitle">{g.title}</div>
+                    <Facts game={g} />
+                    <div className={styles.goal}>
+                      {profile(g.slug)?.goal || g.description}
+                    </div>
+                    <div className="tileActions">
+                      <span className="playBtn">Play →</span>
+                    </div>
                   </div>
-                }
-              >
-                <div className="tileBody">
-                  <small className={styles.kicker}>
-                    {categoryLabel(g.category || "arcade")}
-                  </small>
-                  <div className="tileTitle">{g.title}</div>
-                  <Facts game={g} />
-                  <div className={styles.goal}>
-                    {profile(g.slug)?.goal || g.description}
-                  </div>
-                  <div className="tileActions">
-                    <span className="playBtn">Play →</span>
-                  </div>
-                </div>
-              </CatalogueCard>
-            ))}
-          </div>
+                </CatalogueCard>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </>
