@@ -8,6 +8,7 @@ import { PUBLIC_CHAT_ENABLED } from "@/lib/launchPolicy";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import SkyTempleLaunch from "@/components/SkyTempleLaunch";
 import { SKY_TEMPLE } from "@/lib/skyTempleLaunch";
+import { Favourite } from "@/components/GuestArcade";
 import GameLaunch from "@/components/GameLaunch";
 import { subscribeGameTabScores } from "@/lib/gameTabScores";
 
@@ -235,7 +236,7 @@ export default function PlayClient({ slug, title }: Props) {
             <b>{title}</b>
             <span className="ggMuted">{isSkyTemple ? "Four-world adventure" : `• Live: ${liveScore}`}</span>
           </div>
-
+          <Favourite slug={slug} title={title} />
         </div>
 
         <div className="ggStageInner" id="gameMount">

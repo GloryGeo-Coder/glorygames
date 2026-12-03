@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { isResumeKey, readResumeCards } from "@/lib/resumeCards.mjs";
 import { GameThumb } from "./GameThumb";
 
-export function ResumeCards() {
+export function useResumeCards() {
   const [cards, setCards] = useState<ReturnType<typeof readResumeCards>>([]);
   useEffect(() => {
     function refresh() {
@@ -22,12 +22,20 @@ export function ResumeCards() {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
+  return cards;
+}
+
+export function ResumeCards() {
+  return <ResumeList cards={useResumeCards()} />;
+}
+
+export function ResumeList({ cards }: { cards: ReturnType<typeof readResumeCards> }) {
   if (!cards.length) return null;
 
   return <section className="section container resumeSection" aria-labelledby="resume-heading">
     <h2 id="resume-heading">Continue playing</h2>
     <ul>{cards.map(card => <li key={card.slug}>
-      <a href={card.href} aria-label={`Continue ${card.game}: ${card.title}. ${card.detail}`}>
+      <a data-arcade-launch={card.slug} href={card.href} aria-label={`Continue ${card.game}: ${card.title}. ${card.detail}`}>
         <span className="resumeArt"><GameThumb slug={card.slug} title="" /></span>
         <span className="resumeCopy"><b>{card.game}</b><strong>{card.title}</strong><small>{card.detail}</small></span>
         <span className="resumeAction">Continue →</span>

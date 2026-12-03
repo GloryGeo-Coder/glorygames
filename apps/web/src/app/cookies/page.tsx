@@ -30,8 +30,12 @@ export default function CookiePolicyPage() {
       eyebrow="Cookie Policy"
       title="How WebGameArena may use cookies."
       description="This Cookie Policy explains how WebGameArena may use cookies and similar technologies to support login sessions, preferences, analytics, security, advertising and platform improvement."
-      updated="21 November 2026"
+      updated="3 December 2026"
       sections={[
+        { title: "My Arcade on this device", body: [
+          "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
+          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics."
+        ] },
         ...(ANALYTICS_ENABLED ? [{ title: "Optional Google Analytics cookies and your choice", body: [
           "We use basic consent mode: Google Analytics is not loaded and sends no consent ping before an adult confirms they are 18 or over, using this browser themselves and chooses Allow analytics. Continue without analytics or Close leaves analytics off and does not block games. The advertising consent categories remain denied.",
           "After opt-in, this property's _ga and _ga_SVTR9HMDJ2 cookies support visitor/session measurement. Google receives identifiers, filtered page views and IP/browser/device request information, potentially outside South Africa. We configure host-only cookies with a one-hour lifetime and no activity-based extension. These identifiers are personal data, not proof of anonymity. Progress/preferences and the essential one-hour sign-in cookie are separate from optional analytics.",

@@ -1,0 +1,44 @@
+.myArcade { width:min(1152px,92%); margin:22px auto 48px; color:#fff9e9; }
+.myArcade .maHero { border-radius:24px; padding:clamp(24px,4vw,54px); overflow:hidden; border:1px solid #508f7e;
+ background:linear-gradient(90deg,#042925 4%,#03342fee 33%,#003e3510 72%),url('/future-play/arena-world.webp') center right/cover no-repeat; }
+.maKicker { color:#ffdf75; font-size:.78rem; text-transform:uppercase; font-weight:800; letter-spacing:.12em; }
+.myArcade h1 { margin:10px 0; font-size:clamp(2.6rem,6vw,5rem); line-height:1; letter-spacing:-.045em; }
+.myArcade p, .myArcade aside { color:#cce3da; line-height:1.55; max-width:72ch; margin:7px 0 12px; }
+.myArcade .maHero p { max-width:min(420px,48%); color:white; font-size:1.07rem; margin-bottom:20px; }
+.maNav,.maControls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0; }
+.maNav a,.maControls button,.maControls label { display:inline-flex; align-items:center; min-height:44px; gap:8px; border:1px solid #467f70; background:#073b33; padding:8px 14px; border-radius:24px; font:inherit; color:inherit; cursor:pointer; }
+.maControls input { accent-color:#ffdf75; width:19px; height:19px; margin:0; }
+.maNav b,.myArcade p a,.myArcade section > a,.myArcade aside a { color:#ffdf75; }
+.myArcade p a,.myArcade aside a { text-decoration:underline; }
+.myArcade [id] { scroll-margin-top:96px; }
+.myArcade section,.myArcade .resumeSection,.myArcade aside { width:100%; padding:23px 0; margin:0; border-bottom:1px solid #31665b; }
+.myArcade h2 { margin:0 0 10px; font-size:clamp(1.4rem,3vw,1.85rem); letter-spacing:-.025em; }
+.myArcade .resumeSection a { background:#10483e; border-color:#52867b; }
+.myArcade .resumeAction { color:#ffdf75; }
+.maGrid,.maStamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; list-style:none; margin:16px 0 0; padding:0; }
+.maGrid li { position:relative; }
+.maGrid li > a,.maStamps a { display:block; height:100%; overflow:hidden; border-radius:18px; border:1px solid #428578; background:linear-gradient(145deg,#105447,#062e2a); }
+.maArt { display:block; position:relative; aspect-ratio:1.9; overflow:hidden; background:#083530; }
+.maCopy { display:grid; gap:6px; padding:14px; }
+.myArcade strong { display:block; font-size:1.05rem; line-height:1.23; }
+.maGrid small,.maStamps small { color:#c8e7dd; font-size:.85rem; }
+.maStamps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.maStamps a { display:flex; gap:14px; align-items:flex-start; padding:18px; color:#d7eee6; line-height:1.4; font-size:.94rem; }
+.maStamps strong { margin:5px 0; color:#fff9e9; }
+.maSeal { display:grid; place-items:center; flex:none; width:52px; height:52px; border:3px double #8caeaa; background:#052421; border-radius:50%; font-size:25px; filter:grayscale(1); }
+.maStamps [data-earned=true] .maSeal { filter:none; border-color:#ffdf75; box-shadow:0 0 18px #ffd66e38; }
+.maStamps [data-earned=true] small { color:#ffdf75; }
+.myArcade a:hover,.maControls button:hover { border-color:#ffdf75; }
+@media(max-width:900px) {
+ .maGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .maStamps { grid-template-columns:1fr; }
+}
+@media(max-width:620px) {
+ .myArcade .maHero { padding:24px 18px 104px; background:linear-gradient(#032923 6%,#042925ef 49%,#03292310 89%),url('/future-play/arena-world-mobile.webp') center bottom/cover; }
+ .myArcade .maHero p { max-width:100%; margin-bottom:10px; font-size:.98rem; }
+ .maNav a { padding:6px 10px; font-size:.9rem; }
+ .maGrid { gap:10px; }
+ .maArt { aspect-ratio:1.35; }
+ .maCopy { padding:10px; overflow-wrap:anywhere; }
+ .maCopy strong { font-size:.96rem; }
+}

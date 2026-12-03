@@ -63,7 +63,7 @@ export default function GameEditorial({ slug, title }: Props) {
             {guide.opening.objective} {guide.opening.tip} {guide.opening.save}
           </p>
         </div>
-        <a className="pill" href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} (opens in a new tab)`}>
+        <a className="pill" data-arcade-launch={slug} href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} (opens in a new tab)`}>
           Play {title} →
         </a>
       </div>

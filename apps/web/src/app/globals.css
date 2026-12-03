@@ -2662,7 +2662,7 @@ button, input{ font:inherit; }
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1130px) {
   :root {
     --wga-header-height: 66px;
   }
@@ -3020,3 +3020,22 @@ button, input{ font:inherit; }
 .board p, .board h2 { overflow-wrap:anywhere; }
 .boardBody { white-space:pre-line; }
 .updateShot { display:block; width:100%; height:auto; margin:1rem 0; border-radius:.5rem; }
+
+/* Keep the heart independent of the full-card link and its hover preview. */
+.arcadeTile { position: relative; min-width: 0; }
+.arcadeTile > a { height: 100%; }
+.arcadeTile > .tile { display: block; }
+.arcadeTile:has(> .tile) { grid-column: span 3; }
+.arcadeTile:has(> .featuredGameCard) { grid-column: span 2; }
+@media (max-width:1100px) { .arcadeTile:has(> .tile) { grid-column: span 4; } }
+@media (max-width:720px) { .arcadeTile:has(> .tile) { grid-column: span 2; } }
+@media (max-width:560px) { .arcadeTile:has(> .featuredGameCard) { grid-column: span 1; } }
+.arcadeHeart { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; border:1px solid #7ac9b2; background:#052c28; color:white; border-radius:24px; padding:8px 14px; font:inherit; font-weight:700; cursor:pointer; }
+.arcadeHeart.compact { position:absolute; z-index:5; top:7px; right:7px; width:44px; padding:0; background:#04231fee; box-shadow:0 2px 9px #0005; }
+.arcadeHeart[aria-pressed=true], .arcadeHeart:hover { border-color:#ffdc72; color:#ffdc72; }
+.arcadeHeart:focus-visible, .myArcade :focus-visible { outline:3px solid #ffdc72; outline-offset:2px; }
+.arcadeWarning { position:fixed; z-index:10000; bottom:12px; left:5%; right:5%; margin:auto; max-width:440px; background:#fff4c7; color:#222; padding:14px; border-radius:12px; }
+.wgaHeader .wgaMobileNav { max-height:calc(100dvh - 78px); overflow:auto; }
+.ggStageTopBar:has(.arcadeHeart) { flex-wrap:wrap; }
+.arcadeTile .popularFeaturedBadge { top:auto; bottom:10px; }
+.arcadeTile .thumb > .badge,.arcadeTile .popularCategoryBadge { max-width:calc(100% - 65px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

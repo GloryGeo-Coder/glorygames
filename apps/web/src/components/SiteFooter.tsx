@@ -7,6 +7,7 @@ const footerGroups = [
     title: "Play",
     links: [
       { label: "All Games", href: "/games" },
+      { label: "My Arcade", href: "/my-arcade" },
       { label: "Leaderboard", href: "/leaderboard" },
       { label: "Arcade Games", href: "/categories/arcade" },
       { label: "Adventure Games", href: "/categories/adventure" },
