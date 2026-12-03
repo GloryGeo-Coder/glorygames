@@ -5,7 +5,7 @@ import type { Badge } from "./badgeCard";
 import { dates, trophy } from "./WeeklyCup";
 import { weekLabel, type Portrait, type Rewards } from "./useRewards";
 
-function Face({ item }: { item: Portrait }) {
+export function Face({ item }: { item: Portrait }) {
   return (
     <span
       aria-hidden="true"

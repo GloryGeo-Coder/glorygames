@@ -4,10 +4,11 @@ import MyArcade from "./MyArcade";
 import "./arcade.css";
 import "./cup.css";
 import "./rewards.css";
+import "./profile.css";
 
 export const metadata: Metadata = {
   title: "My Arcade | WebGameArena",
-  description: "Return to saved games, collect passport stamps and find your next game on this device.",
+  description: "Customise your player profile, showcase achievements, share a player card and return to saved games on this device.",
   robots: { index: false, follow: true },
 };
 export default function Page() {

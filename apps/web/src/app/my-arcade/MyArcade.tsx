@@ -11,6 +11,7 @@ import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
+import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
 import { Identity, StreakPanel, Cabinet } from "./Rewards";
 
@@ -18,10 +19,10 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
   const { library, ready, change } = useArcade();
   const { favourites, recent, remember } = library;
   const cards = useResumeCards();
-  const {state,choose,message}=useRewards();
+  const {state,choose,message,saveProfile}=useRewards();
   const loaded=ready && !!state;
   useEffect(()=>{
-    if(loaded && ["#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
+    if(loaded && ["#profile","#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   },[loaded]);
@@ -46,6 +47,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
     </header>
     {!ready || !state ? <p role="status">Opening your arcade…</p> : <>
       <nav aria-label="My Arcade sections" className="maNav">
+        <a href="#profile">Player profile</a>
         <a href="#saves">Saves <b>{cards.length}</b></a>
         <a href="#weekly-cup">Weekly Cup</a>
         <a href="#cabinet">Trophy cabinet</a>
@@ -58,6 +60,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       <div id="saves">{cards.length ? <ResumeList cards={cards} /> :
         <section><h2>Saved progress</h2><p>Continue cards appear when one of eight supported games has a return point in this browser. Other games keep progress inside the game.</p>
         <Link href="/game-saves">How saves work →</Link></section>}</div>
+      <PlayerProfile state={state} save={saveProfile}/>
       <StreakPanel state={state}/>
       <WeeklyCup state={state}/>
       <Cabinet state={state} choose={choose} message={message}/>
