@@ -48,7 +48,7 @@ export async function badgeCard(badge: Badge) {
     ctx!.fillText(text, 540, y, 950);
   }
   line(badge.icon, 85, 609);
-  line("â˜…   ARCADE PASSPORT   â˜…", 36, 721, "#ffe083");
+  line("\u2605   ARCADE PASSPORT   \u2605", 36, 721, "#ffe083");
   line(badge.name, 82, 805);
   line("Unlocked in " + badge.game, 44, 882, "#c5ffed");
   line("webgamearena.com", 38, 1010, "#ffe083");
