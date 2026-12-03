@@ -87,6 +87,45 @@ async function run(width,height) {
   assert.equal(await p.locator("#saves li").count(),2);
   assert.equal(await p.getByLabel("Remember launches").isChecked(),false);
   assert.ok(!outside.some(h=>/doubleclick|googlesyndication|google-analytics/.test(h)));
+  await p.evaluate(()=>localStorage.removeItem("wga.word-dash.salvage.v1"));
+  await go("/games/word-dash/index.html");
+  await p.emulateMedia({reducedMotion:mobile?"reduce":"no-preference"});
+  await click(p.getByRole("button",{name:"Launch flight",exact:true}));
+  const key="wga_arcade_passport_v1:word-dash";
+  const shoot=async letter=>mobile?click(p.locator(".key").filter({hasText:new RegExp("^"+letter+"$")})):p.keyboard.press(letter.toLowerCase());
+  await shoot(await p.locator(".contact.single").first().textContent());
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null);
+  const word=await p.locator(".contact:not(.single)").first().textContent();
+  for(const letter of word) await shoot(letter);
+  const medal=p.locator(".arcadeStampNotice");
+  await medal.waitFor();
+  assert.match(await medal.innerText(),/Signal Scribe/);
+  assert.equal(await medal.evaluate(el=>getComputedStyle(el).animationName==="none"),mobile);
+  await p.close();
+  p=await context.newPage();
+  await p.addInitScript(()=>{
+    Object.defineProperties(navigator,{
+      canShare:{value:data=>!!data.files?.length},
+      share:{value:async data=>{window.sent={url:data.url,file:data.files?.[0]?.type,text:data.text};throw new DOMException("Cancelled","AbortError")}},
+      clipboard:{value:{writeText:async text=>{window.copied=text}}}
+    });
+  });
+  await go("/my-arcade");
+  await p.getByRole("button",{name:"Share Signal Scribe"}).waitFor();
+  assert.equal(await p.locator(".maStamps li").count(),24);
+  assert.equal(await p.locator(".maStamps button").count(),2);
+  await click(p.getByRole("button",{name:"Share Signal Scribe"}));
+  await p.locator(".badgeDialog img").evaluate(el=>el.decode());
+  assert.equal(await p.locator(".badgeDialog img").evaluate(el=>el.naturalWidth),1080);
+  await click(p.getByRole("button",{name:"Copy caption"}));
+  await click(p.getByRole("button",{name:"Share to apps"}));
+  const shared=await p.evaluate(()=>({sent:window.sent,copy:window.copied}));
+  assert.equal(shared.sent.file,"image/png");
+  assert.equal(shared.sent.url,"https://webgamearena.com/play/word-dash");
+  assert.equal(shared.copy,shared.sent.text+" "+shared.sent.url);
+  assert.equal(await p.locator(".badgeDialog").isVisible(),true);
+  await click(p.getByRole("button",{name:"Close",exact:true}));
+  await fit();
   await context.close();
   const fresh=await browser.newContext({viewport:{width,height}});
   await fresh.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());

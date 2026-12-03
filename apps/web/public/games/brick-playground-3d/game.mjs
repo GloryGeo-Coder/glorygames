@@ -466,7 +466,7 @@ function start() {
     if (!canPlace(p, moving ? selected : null)) return;
     change(moving ? data.pieces.map((b) => (b.id === selected ? p : b)) : [...data.pieces, p]);
     music.snap();
-    if (moving) select(selected);
+    if (!moving) globalThis.WgaPassport?.award("brick-playground-3d"); if (moving) select(selected);
     else {
       adjustHeight();
       refresh();

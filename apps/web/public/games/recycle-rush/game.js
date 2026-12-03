@@ -558,7 +558,7 @@
     }
     const correct = selected && selected.cat === item.cat;
     if(correct){
-      state.sorted++; state.combo++; state.maxCombo = Math.max(state.maxCombo, state.combo); state.intensity = clamp(state.intensity + .08,0,1.4);
+      state.sorted++; globalThis.WgaPassport?.award("recycle-rush");  state.combo++; state.maxCombo = Math.max(state.maxCombo, state.combo); state.intensity = clamp(state.intensity + .08,0,1.4);
       const mult = state.doubleTime > 0 ? 2 : 1;
       const comboBonus = Math.min(15, state.combo) * 8;
       state.score += (100 + comboBonus) * mult;

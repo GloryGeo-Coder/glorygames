@@ -134,7 +134,7 @@
  function sliceObject(o,ax,ay,bx,by){
   if(o.sliced||!game.running||game.paused||game.phase!=='play')return;o.sliced=true;
   if(o.kind==='bomb'){particles(o.x,o.y,'#ff735b',38,340);endRound(false,'Bomb hit');return;}
-  const windowSeconds=game.mode==='endless'?.9:1;game.combo=game.elapsed-game.lastCut<=windowSeconds?game.combo+1:1;game.lastCut=game.elapsed;game.stats.bestCombo=Math.max(game.stats.bestCombo,game.combo);
+  const windowSeconds=game.mode==='endless'?.9:1;game.combo=game.elapsed-game.lastCut<=windowSeconds?game.combo+1:1;game.lastCut=game.elapsed; if (game.combo >= 3) globalThis.WgaPassport?.award("fruit-slice"); game.stats.bestCombo=Math.max(game.stats.bestCombo,game.combo);
   const angle=Math.atan2(by-ay,bx-ax);
   for(const side of [-1,1])boundedPush(game.halves,{key:o.key,x:o.x,y:o.y,r:o.r,side,vx:o.vx*.18+Math.cos(angle+Math.PI/2*side)*140,vy:o.vy*.12-80,rot:o.rot,vr:side*3,age:0,life:1.05},64);
   particles(o.x,o.y,o.golden?'#ffd166':o.tint,o.golden?24:16,260);boundedPush(game.splashes,{x:o.x,y:o.y,r:o.r,color:o.golden?'#ffd166':o.tint,age:0,life:.35},24);sfx(o.golden?'gold':game.combo>=3?'combo':'slice');

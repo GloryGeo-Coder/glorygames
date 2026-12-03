@@ -367,7 +367,7 @@
   }
   function finishMission() {
     if (!campaign || missionCleared) return;
-    if (missionIndex === 0) window.WgaPassport?.award("brick-blaster");
+    window.WgaPassport?.award("brick-blaster");
     missionCleared = true; campaign.resolve(); resetInput(); stopSounds(); running = false; paused = false; drops = [];
     score += 350 + (missionIndex + 1) * 100; progress = campaignRules.record(progress, missionIndex, score, livesLost);
     try { localStorage.setItem(campaignRules.SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
@@ -455,7 +455,7 @@
   }
 
   function nextLevel() {
-    if (level === 1) window.WgaPassport?.award("brick-blaster");
+    window.WgaPassport?.award("brick-blaster");
     resetInput();
     level += 1;
     lives = Math.min(6, lives + 1);

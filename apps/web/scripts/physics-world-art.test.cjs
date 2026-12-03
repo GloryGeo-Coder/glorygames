@@ -32,6 +32,6 @@ test('reduced motion suppresses atmosphere and every loaded background covers th
   W.background(ctx,'workshop.webp',390,600,2,false);assert.equal(specks,7);
 });
 test('both modes load world art before their runtime and avoid eagerly loading all illustrated backgrounds',()=>{
-  for(const [entry,script]of [['index.html','adventure.js'],['original-labs.html','game.js']]){const html=fs.readFileSync(path.join(root,entry),'utf8');assert.ok(html.indexOf('world-art.js')<html.indexOf(`src="./${script}"`));}
+  for(const [entry,script]of [['index.html','adventure.js'],['original-labs.html','game.js']]){const html=fs.readFileSync(path.join(root,entry),'utf8');assert.ok(html.indexOf('world-art.js')<html.indexOf(`src="./${script}${script==="adventure.js"?"?passport=2":""}"`));}
   const js=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.ok(js.includes('...(worldArt?[]:ASSETS.backgrounds)'));assert.ok(fs.readFileSync(path.join(root,'adventure.js'),'utf8').includes('if(worldArt)worldArt.load(m.bg)'));
 });

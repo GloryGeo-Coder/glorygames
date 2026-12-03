@@ -1714,7 +1714,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
 
   async function completeLevel() {
     if (paused || !running || !objectiveComplete()) return;
-    if (mode === "campaign" && currentLevel === 1) window.WgaPassport?.award(GAME_SLUG);
+    if (mode === "campaign") window.WgaPassport?.award(GAME_SLUG);
     paused = true;
     resetInput();
     const starCount = calcStars();

@@ -34,7 +34,8 @@ export default function CookiePolicyPage() {
       sections={[
         { title: "My Arcade on this device", body: [
           "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
-          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics."
+          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics.",
+          "Each game records the day you last met its passport goal in this browser. This lets the site check the daily mission. If you choose to share, the card and caption describe the badge and game. The app or website you choose handles what you send under its own privacy settings. Check who can see your post."
         ] },
         ...(ANALYTICS_ENABLED ? [{ title: "Optional Google Analytics cookies and your choice", body: [
           "We use basic consent mode: Google Analytics is not loaded and sends no consent ping before an adult confirms they are 18 or over, using this browser themselves and chooses Allow analytics. Continue without analytics or Close leaves analytics off and does not block games. The advertising consent categories remain denied.",

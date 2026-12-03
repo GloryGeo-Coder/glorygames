@@ -496,7 +496,7 @@
       const timeBonus = Math.ceil(state.timeLeft * 4);
       const streakBonus = Math.min(250, state.streak * 18);
       const earned = 100 + timeBonus + streakBonus;
-      state.score += earned;
+      state.score += earned; globalThis.WgaPassport?.award("math-sprint-arena");
       state.xp += 25 + Math.floor(earned / 15);
       state.streak += 1;
       state.coins += 3 + Math.floor(state.streak / 3);

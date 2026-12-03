@@ -74,7 +74,7 @@
    if(!p.health){if(p.reserves){p.reserves--;state.revives++;p.health=45;p.invuln=2.5;state.enemyBullets.length=0;effect('emp',p.x+p.w/2,p.y+p.h/2,180*U);note('RESERVE LIFE',p.x,p.y);emit('sfx',{name:'shield'});}else fail('Your defender armour failed.');}
   }
   function damageOrb(amount){if(!active()||!level().orb||state.orb.invuln>0)return;state.orb.invuln=.35;state.orb.health=Math.max(0,state.orb.health-amount);emit('sfx',{name:'shield'});if(!state.orb.health)fail('The Neon Orb was destabilised.');}
-  function enemyDefeated(e){const i=state.enemies.indexOf(e);if(i<0)return;state.enemies.splice(i,1);state.mission.kills++;state.score+=e.score;particles(e.x+e.w/2,e.y+e.h/2,'#ff6ba6',10);effect('boom',e.x+e.w/2,e.y+e.h/2,Math.max(e.w,e.h)*1.4);if(random()<.15)spawnItem(choose(['energy','health','shield','emp','armor']),e.x);emit('sfx',{name:'boom'});}
+  function enemyDefeated(e){const i=state.enemies.indexOf(e);if(i<0)return;state.enemies.splice(i,1);state.mission.kills++; if (state.mission.kills >= 3) globalThis.WgaPassport?.award("neon-orb-defender"); state.score+=e.score;particles(e.x+e.w/2,e.y+e.h/2,'#ff6ba6',10);effect('boom',e.x+e.w/2,e.y+e.h/2,Math.max(e.w,e.h)*1.4);if(random()<.15)spawnItem(choose(['energy','health','shield','emp','armor']),e.x);emit('sfx',{name:'boom'});}
   function fireEnemy(e,boss=false){
    const x=e.x+e.w*.5,y=boss&&e.family==='goliath'?groundY()-18*U:e.y+e.h*.5,angle=boss&&e.family==='goliath'?(e.aim.x<x?Math.PI:0):Math.atan2(e.aim.y-y,e.aim.x-x),speed=Math.max(W*.27,255*U);
    const mortar=e.mortar||boss&&e.family==='weaver',count=mortar?1:boss?(e.family==='goliath'?2+e.phase:2+e.phase*1):(e.spread||1);

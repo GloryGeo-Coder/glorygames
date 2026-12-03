@@ -2105,7 +2105,7 @@
     const type = obj.type;
     if(type==='rescue'){state.rescues++;state.score+=350;sfx.power();setMentor('Escape pod secured. The Dawn Ark will carry these survivors home.');return;}
     if (type === "core") {
-      state.cores++;
+      state.cores++; globalThis.WgaPassport?.award("space-dodger");
       state.score += 120 + state.combo * 4;
       state.combo++;
       sfx.collect();

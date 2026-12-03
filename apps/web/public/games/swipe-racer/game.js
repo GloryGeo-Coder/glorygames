@@ -127,7 +127,7 @@ function step(dt){
   crossIce(prior);
   for(const [d,lane] of gates){
     if(prior<d&&r.dist>=d&&Math.abs(r.x-lanes[lane+1])<.28){
-      r.gates++;r.charges=Math.min(3,r.charges+1);message('GATE +1 BOOST');
+      r.gates++; globalThis.WgaPassport?.award("swipe-racer"); r.charges=Math.min(3,r.charges+1);message('GATE +1 BOOST');
     }
   }
   for(const [d,lane] of traffic){

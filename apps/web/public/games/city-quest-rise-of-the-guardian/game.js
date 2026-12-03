@@ -833,7 +833,7 @@
   function collectThings() {
     const box = {x:player.x,y:player.y,w:player.w,h:player.h};
     for (const c of game.coins) if (!c.taken && rectsIntersect(box,c)) {
-      c.taken = true; state.coins++; state.score += 50; addObjective();
+      c.taken = true; state.coins++; if (state.coins >= 5) globalThis.WgaPassport?.award("city-quest-rise-of-the-guardian");  state.score += 50; addObjective();
       addParticles(c.x+18,c.y+18,'#ffd36b'); sfx('coin'); syncUI(); postScore('live');
     }
     for (const t of game.tokens) if (!t.taken && rectsIntersect(box,t)) {

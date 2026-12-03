@@ -1079,7 +1079,7 @@
       if (dx * dx + dy * dy < 42 * 42) {
         dirty=true;
         c.taken = true;
-        state.cores += 1;
+        state.cores += 1; globalThis.WgaPassport?.award("space-pilot-platformer");
         state.score += 120;
         addParticle(c.x, c.y, "#ffd44a", 12);
         audio.collect();

@@ -8,22 +8,24 @@ type Stamp = { slug: string; game: string; name: string; icon: string; goal: str
 const { stamps, readStamp, prefix } = require("../../public/games/_shared/arcade-passport.js") as {
   stamps: Stamp[]; readStamp: (slug: string) => number | null; prefix: string;
 };
-const journalKey = prefix + "daily";
+
 
 export function ArcadePassport({ slug, objective, utcDay, children }: { slug: string; objective: string; utcDay: number; children: ReactNode }) {
   const [dates, setDates] = useState<Record<string, number | null>>({});
-  const [entry, setEntry] = useState("");
+
   const [available, setAvailable] = useState<boolean | null>(null);
   const featuredStamp = stamps.find(stamp => stamp.slug === slug);
-  const journalEntry = utcDay + "/" + slug;
-  const complete = featuredStamp ? dates[slug] === utcDay : entry === journalEntry;
+  const complete = dates[slug] === utcDay;
+  const preview = [featuredStamp, ...stamps.filter(s => s !== featuredStamp)
+    .sort((a, b) => (dates[b.slug] ?? -1) - (dates[a.slug] ?? -1))]
+    .filter((s): s is Stamp => !!s).slice(0, 3);
   const earned = stamps.filter(stamp => dates[stamp.slug] != null).length;
 
   useEffect(() => {
     function refresh() {
       try {
         setDates(Object.fromEntries(stamps.map(stamp => [stamp.slug, readStamp(stamp.slug)])));
-        setEntry(localStorage.getItem(journalKey) || "");
+
         setAvailable(true);
       } catch { setAvailable(false); }
     }
@@ -41,21 +43,16 @@ export function ArcadePassport({ slug, objective, utcDay, children }: { slug: st
     };
   }, []);
 
-  function markComplete() {
-    try { localStorage.setItem(journalKey, journalEntry); setEntry(journalEntry); }
-    catch { setAvailable(false); }
-  }
-
   return (
     <div className="arcadePassport">
       <h3>Daily mission</h3>
       <p>{featuredStamp?.goal || objective}</p>
       {complete ? <strong className="missionDone" role="status">✓ Mission complete today</strong>
-        : !featuredStamp && available && <button className="passportJournal" type="button" onClick={markComplete}>Mark my mission complete</button>}
+        : <small>Finish this goal in the game to earn credit automatically. A new mission starts at midnight UTC.</small>}
       {children}
       <div className="passportHeader"><h3>Arcade passport</h3><span aria-live="polite">{available && `${earned} / ${stamps.length} earned`}</span></div>
       <ul className="passportStamps">
-        {stamps.map(stamp => {
+        {preview.map(stamp => {
           const collected = dates[stamp.slug] != null;
           return <li key={stamp.slug} data-earned={collected}>
             <Link href={gamePagePath(stamp.slug)} aria-label={`${stamp.name}, ${stamp.game}. ${collected ? "Earned." : stamp.goal}`}>
@@ -66,9 +63,7 @@ export function ArcadePassport({ slug, objective, utcDay, children }: { slug: st
         })}
       </ul>
       <p className="passportNote">{available === false ? "Browser storage is unavailable. Passport stamps cannot be saved here." : "Earn these stamps any day. Your passport stays in this browser."}</p>
-      <details className="passportGuide"><summary>How to earn each stamp</summary><ul>{stamps.map(stamp =>
-        <li key={stamp.slug}><b>{stamp.game}</b> — {stamp.goal}</li>
-      )}</ul></details>
+      <Link className="passportCollectionLink" href="/my-arcade#passport">View all {stamps.length} badges and share rewards &rarr;</Link>
     </div>
   );
 }

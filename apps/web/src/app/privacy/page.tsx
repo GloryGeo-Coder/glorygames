@@ -35,7 +35,8 @@ export default function PrivacyPage() {
       sections={[
         { title: "My Arcade on this device", body: [
           "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
-          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics."
+          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics.",
+          "Each game records the day you last met its passport goal in this browser. This lets the site check the daily mission. If you choose to share, the card and caption describe the badge and game. The app or website you choose handles what you send under its own privacy settings. Check who can see your post."
         ] },
         ...(ANALYTICS_ENABLED ? [{ title: "Optional adult analytics", body: [
           "Google Analytics 4 is provided by Google under its standard service and data-processing terms. When you explicitly allow it, requests disclose your IP address and browser/device information to Google, and first-party cookies identify the browsing session. We send page views using fixed public-page titles and coarse game/collection paths. Query strings, fragments, referring URLs, account routes, chat text, scores, emails, account identifiers and form entries are excluded from our analytics events. This does not make analytics anonymous.",

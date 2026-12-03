@@ -213,7 +213,7 @@
     tone(660,.16,.05); setTimeout(()=>tone(880,.22,.04),120);
     if ((t.kind === 'sort' && item < t.items.length-1) || (t.kind === 'sequence' && item < t.order.length-1)) { lockChoices(); item++; checkpoint(); feedback.className='feedback success'; feedback.innerHTML=`<strong>${t.kind === 'sort' ? 'Great match!' : 'Step recorded!'}</strong> <button class="next" id="next">${t.kind === 'sort' ? 'Next discovery' : 'Next step'} →</button>`; document.getElementById('next').onclick=once(renderTask); }
     else {
-      reviewPending = true;
+      globalThis.WgaPassport?.award("bioquest-guardians-of-life"); reviewPending = true;
       checkpoint();
       showRecordedDiscovery();
     }

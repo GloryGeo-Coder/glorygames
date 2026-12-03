@@ -7,6 +7,7 @@ import { GameThumb } from "@/components/GameThumb";
 import { ResumeList, useResumeCards } from "@/components/ResumeCards";
 import { gamePagePath } from "@/lib/gamePaths";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
+import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
 const { stamps, readStamp } = require("../../../public/games/_shared/arcade-passport.js") as {
@@ -76,13 +77,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       </section>
       <section id="passport"><h2>Achievements</h2>
         <p>Arcade passport · {earned.length} of {stamps.length} stamps earned</p>
-        <ul className="maStamps">{stamps.map(s => <li key={s.slug}>
-          <Link href={gamePagePath(s.slug)} data-earned={earned.includes(s.slug)}>
-            <span className="maSeal" aria-hidden="true">{s.icon}</span>
-            <span><small>{earned.includes(s.slug) ? "✓ Earned" : "To unlock"} · {s.game}</small>
-            <strong>{s.name}</strong>{s.goal}</span>
-          </Link>
-        </li>)}</ul>
+        <BadgeCollection stamps={stamps} earned={earned} />
       </section>
       <section id="picks"><h2>Recommended for you</h2>
         {picks.length ? <><p>{picks[0].seed ? "Picked on this device using your games and progress." : "Start with one of these. Your picks change as you play or add favourites."}</p>
