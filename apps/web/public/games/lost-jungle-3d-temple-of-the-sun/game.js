@@ -691,7 +691,7 @@
   function collectRelic(it) {
     it.taken = true;
     game.relics++;
-    state.score += 350;
+    state.score += 350; globalThis.WgaPassport?.award("lost-jungle-3d-temple-of-the-sun");
     addChallengeProgress('relics',1);
     game.speech = `Sun Relic ${game.relics}/${currentLevel().relicTarget} recovered.`;
     game.speechTimer = 2;

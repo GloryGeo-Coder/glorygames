@@ -41,7 +41,7 @@
     if(intersects(it)){collect(it);s.items.splice(i,1);if(s.failed)return;}else if(it.y>H+it.h){s.items.splice(i,1);if(it.good&&!it.power){s.stats.missed++;s.chain=0;s.combo=1;}}
    }
    for(const list of[s.particles,s.floats])for(let i=list.length-1;i>=0;i--){const a=list[i];a.age+=dt;if(a.vx!==undefined){a.x+=a.vx*dt;a.y+=a.vy*dt;}else a.y-=20*dt;if(a.age>=a.life)list.splice(i,1);}
-   if(goals()){s.complete=true;s.started=false;s.keys={};s.target=null;const bonus=300+s.lives*120+s.combo*50;s.score+=bonus;const stars=s.hits===0&&s.lives===3?3:s.lives>=2&&s.hits<=2?2:1;emit('complete',{stars,bonus});}
+   if(goals()){s.complete=true; globalThis.WgaPassport?.award("climate-rescue-quest"); s.started=false;s.keys={};s.target=null;const bonus=300+s.lives*120+s.combo*50;s.score+=bonus;const stars=s.hits===0&&s.lives===3?3:s.lives>=2&&s.hits<=2?2:1;emit('complete',{stars,bonus});}
   }
   reset();return {state:s,player:p,level,start,reset,pause,aim,power,spawn,collect,playerHit,goals,goalText,step,resize,drain:()=>{const e=events;events=[];return e;},get W(){return W;},get H(){return H;},lanes};
  }

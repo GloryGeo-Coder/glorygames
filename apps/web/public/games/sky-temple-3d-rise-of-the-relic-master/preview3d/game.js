@@ -851,10 +851,12 @@ function endGame(won = false) {
 }
 function collectRelics() {
   for (const relic of relicObjects) {
-    if (relicSet.has(relic.id)) continue;
+    if (relicSet.has(relic.id) && relic.id !== "relic-dawn") continue;
     if (Math.hypot(hero.x - relic.x, hero.y - relic.y) < 1.25 && Math.abs(hero.h - (relic.initialY - 1.5)) < 2.1) {
-      relicSet.add(relic.id);
+      // A returning player may revisit Dawn without erasing the checkpoint or scoring twice.
       if (relic.id === "relic-dawn") window.WgaPassport?.award("sky-temple-3d-rise-of-the-relic-master");
+      if (relicSet.has(relic.id)) continue;
+      relicSet.add(relic.id);
       relic.marker.setEnabled(false);
       score += 150;
       soundCue('relic');

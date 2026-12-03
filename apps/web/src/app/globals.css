@@ -3039,3 +3039,5 @@ button, input{ font:inherit; }
 .ggStageTopBar:has(.arcadeHeart) { flex-wrap:wrap; }
 .arcadeTile .popularFeaturedBadge { top:auto; bottom:10px; }
 .arcadeTile .thumb > .badge,.arcadeTile .popularCategoryBadge { max-width:calc(100% - 65px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.passportCollectionLink { display:inline-flex; align-items:center; min-height:44px; color:#ffe183; text-decoration:underline; text-underline-offset:3px; }

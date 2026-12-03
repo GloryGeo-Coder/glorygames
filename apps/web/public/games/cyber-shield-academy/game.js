@@ -689,7 +689,7 @@
       if (files.includes(name) && !state.readFiles.includes(`${state.connected}:${name}`)) state.readFiles.push(`${state.connected}:${name}`);
       if (files.every(file => state.readFiles.includes(`${state.connected}:${file}`))) mark(key, 100);
     });
-    if (state.connected === 'local' && clean.endsWith('/briefing.txt')) mark('read_brief', 100);
+    if (state.connected === 'local' && clean.endsWith('/briefing.txt')) { mark('read_brief', 100); globalThis.WgaPassport?.award("cyber-shield-academy"); }
     if (state.connected === 'local' && clean.endsWith('/case_bit.txt')) mark('read_case', 120);
     if (state.connected === 'archive-node' && clean.endsWith('/logs/access.log')) mark('cat_logs', 100);
     if (state.connected === 'cipher-bay' && clean.endsWith('/cipher.txt')) mark('cat_cipher', 90);

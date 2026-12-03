@@ -163,7 +163,7 @@
     if(l.answer!==null)select(l.answer);
   }
   function applyRepair(){
-    if(!tested||!explained)return;player.cheer=1.1;sprites?.hero.set('celebrate',true);sprites?.pip.set('cheer',true);cp.solved.push(activeLab);A.recordRepair(profile,m,activeLab);checkpoint();close('labDialog');audio.effect('repair');hud();notice(`Repair ${cp.solved.length}/3 complete. ${cp.solved.length===3?'The district relay is ready ahead.':'Follow the route to the next station.'}`);
+    if(!tested||!explained)return;player.cheer=1.1;sprites?.hero.set('celebrate',true);sprites?.pip.set('cheer',true);cp.solved.push(activeLab); globalThis.WgaPassport?.award("physics-force-lab"); A.recordRepair(profile,m,activeLab);checkpoint();close('labDialog');audio.effect('repair');hud();notice(`Repair ${cp.solved.length}/3 complete. ${cp.solved.length===3?'The district relay is ready ahead.':'Follow the route to the next station.'}`);
   }
   function visual(animate=false){
     const l=labState(),r=A.simulate(m,activeLab,l.value,l.closed),v=$('labVisual'),color=lesson.color;

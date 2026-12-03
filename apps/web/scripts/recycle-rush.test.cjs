@@ -240,7 +240,7 @@ test('new arcade art provenance, entry references and budget cover 32 boss frame
  const A=require('../public/games/recycle-rush/arcade-art.js'),crypto=require('node:crypto'),dir=path.join(root,'assets/arcade'),manifest=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));let bytes=0;
  for(const[file,entry]of Object.entries(manifest.assets)){const data=fs.readFileSync(path.join(dir,file));assert.equal(data.toString('ascii',0,4),'RIFF');assert.equal(data.toString('ascii',8,12),'WEBP');assert.equal(data.length,entry.bytes);assert.equal(crypto.createHash('sha256').update(data).digest('hex'),entry.sha256);bytes+=data.length;}
  assert.equal(Object.keys(manifest.assets).length,10);assert.ok(bytes<1024*1024);assert.equal(manifest.assets['bosses-a.webp'].frames+manifest.assets['bosses-b.webp'].frames,32);for(const src of A.assetPaths)assert.ok(fs.existsSync(path.join(root,src)));
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(html.indexOf('arcade-art.js')<html.indexOf('src="game.js"'));assert.ok(html.includes('id="powerSlotText"'));const metadata=JSON.parse(fs.readFileSync(path.join(root,'game.json')));assert.equal(metadata.features.arcadeBossFrames,32);assert.equal(metadata.features.arcadeBosses,8);assert.equal(metadata.features.arcadePowerSprites,4);
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.ok(html.indexOf('arcade-art.js')<html.indexOf('src="game.js?passport=2"'));assert.ok(html.includes('id="powerSlotText"'));const metadata=JSON.parse(fs.readFileSync(path.join(root,'game.json')));assert.equal(metadata.features.arcadeBossFrames,32);assert.equal(metadata.features.arcadeBosses,8);assert.equal(metadata.features.arcadePowerSprites,4);
 });
 
 

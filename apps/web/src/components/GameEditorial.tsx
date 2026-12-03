@@ -24,6 +24,10 @@ const paragraphStyle = {
  * meaningful crawlable text without duplicating editorial logic.
  */
 export default function GameEditorial({ slug, title }: Props) {
+  const { stamps } = require("../../public/games/_shared/arcade-passport.js") as {
+    stamps: { slug: string; name: string; goal: string; icon: string }[];
+  };
+  const badge = stamps.find(item => item.slug === slug);
   const guide = getGameEditorial(slug);
   if (!guide) {
     return null;
@@ -62,6 +66,10 @@ export default function GameEditorial({ slug, title }: Props) {
           <p>
             {guide.opening.objective} {guide.opening.tip} {guide.opening.save}
           </p>
+          {badge && <p style={paragraphStyle}>
+            <strong><span aria-hidden="true">{badge.icon}</span> {badge.name}</strong> &middot; {badge.goal}{" "}
+            <a className="passportCollectionLink" href="/my-arcade#passport">Open Arcade Passport</a>
+          </p>}
         </div>
         <a className="pill" data-arcade-launch={slug} href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer" aria-label={`Play ${title} (opens in a new tab)`}>
           Play {title} →

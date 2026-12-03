@@ -107,7 +107,7 @@
     art.fire(t.x,t.y,complete);beep(complete);
     pulseKey?.classList.remove('fired');pulseKey=keyboard.get(letter);pulseKey?.classList.add('fired');
     if(!complete){label(t);status('Locked · '+t.word+' · next '+t.word[t.index]);return;}
-    flight.done++;const points=t.word.length*10+(t.core?100:0);flight.score+=points;
+    flight.done++; if (t.word.length > 1) globalThis.WgaPassport?.award("word-dash"); const points=t.word.length*10+(t.core?100:0);flight.score+=points;
     status(t.word+' +'+points+(words[t.word]?' · '+words[t.word]:''));
     erase(t);save();sync();
     if(flight.done===spec().goal){report();result();}else fillSky();

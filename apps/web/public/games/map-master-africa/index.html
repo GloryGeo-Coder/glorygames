@@ -99,7 +99,9 @@
  <section id="searchPanel" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="searchTitle"><div class="sheet compact-sheet"><h2 id="searchTitle">Find a place</h2><p id="searchNote">Choose a place to open its close-up.</p><label for="countrySearch">Search countries and territories</label><input id="countrySearch" type="search" placeholder="Search by place name" autocomplete="off" /><div id="searchResults" class="search-results"></div><label for="countrySelect">Or choose from the full atlas</label><select id="countrySelect"></select><div class="inline-actions"><button id="locateBtn" class="primary">Show on map</button><button id="selectCountryBtn">Select this place</button><button id="closeSearchBtn">Back</button></div></div></section>
  <section id="learningReportPanel" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="learningReportTitle"><div class="sheet report-sheet"><div class="eyebrow">YOUR LEARNING JOURNEY</div><h2 id="learningReportTitle">Learning summary</h2><p id="learningReportIntro"></p><p class="instruction">Tried counts tasks with a recorded answer or hint. On own counts your best independent campaign answers. Focus uses recent mistakes, hints and supported answers; an independent revision answer clears that task from focus. Campaign XP and unlocks stay separate.</p><div id="gradeReport" class="learning-table-wrap"></div><div class="report-controls"><label for="reportGradeSelect">Show topics for</label><select id="reportGradeSelect"></select></div><h3 id="reportTopicTitle"></h3><div id="topicReport" class="learning-table-wrap"></div><p class="instruction">These records describe practice on this browser, rather than school marks. Existing saves retain best campaign results; detailed recent-answer history begins when you use these learning tools.</p><p id="reportStorageNote" class="instruction"></p><div class="inline-actions report-controls"><button id="printReportBtn">Print summary</button><button id="closeReportBtn" class="primary">Back to atlas</button></div></div></section>
  <p id="liveStatus" class="sr-only" aria-live="polite"></p>
- <script defer src="/games/_shared/gg-sdk.js"></script>
+ <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
+  <script src="/games/_shared/arcade-passport.js?v=2"></script>
+  <script defer src="/games/_shared/gg-sdk.js"></script>
  <script defer src="./atlas-data.js"></script>
  <script defer src="./atlas-geometry.js"></script>
  <script defer src="./province-data.js"></script>
@@ -122,7 +124,7 @@
  <script defer src="./atlas-view.js?v=5.7.1"></script>
  <script defer src="./academy-audio.js?v=5.7.0"></script>
  <script defer src="./field-notes.js?v=5.7.0"></script>
- <script defer src="./game.js?v=5.7.1"></script>
+ <script defer src="./game.js?v=5.7.1&passport=2"></script>
  <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

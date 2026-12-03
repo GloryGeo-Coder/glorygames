@@ -610,7 +610,7 @@
   function collect(obj, x, y) {
     obj.hit = true;
     if (obj.kind === "orb") {
-      combo += 1;
+      combo += 1; globalThis.WgaPassport?.award("neon-hover-runner");
       comboTimer = 2.3;
       const gain = 30 + Math.min(140, combo * 8);
       score += gain;

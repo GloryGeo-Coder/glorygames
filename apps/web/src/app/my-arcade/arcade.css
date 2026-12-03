@@ -42,3 +42,30 @@
  .maCopy { padding:10px; overflow-wrap:anywhere; }
  .maCopy strong { font-size:.96rem; }
 }
+
+#passport progress { width:min(100%,28rem); height:12px; accent-color:#ffdb66; }
+.maStamps li { display:flex; flex-direction:column; border-radius:18px; border:1px solid #428578; background:linear-gradient(145deg,#105447,#062e2a); }
+.maStamps li:has([data-earned=true]) { border-color:#d6b85c; background:linear-gradient(140deg,#5d5320,#094337 44%,#062e2a); }
+.maStamps li > a { flex:1; height:auto; background:none; border:none; overflow-wrap:anywhere; }
+.maStamps strong { display:block; font-size:1.16rem; }
+.maStamps [data-earned=true] .maSeal { background:radial-gradient(#268375,#052421); }
+.badgeFilters,.shareActions,.shareHeading { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.badgeFilters button,.maStamps button,.badgeDialog button,.shareActions a {
+  min-height:44px; display:inline-flex; justify-content:center; align-items:center; padding:9px 16px;
+  border-radius:24px; border:1px solid #71a996; background:#05392f; color:#fff9e9; cursor:pointer; font:inherit;
+}
+.badgeFilters [aria-pressed=true],.shareActions > :first-child { color:#212009; background:#ffdf75; font-weight:750; }
+.maStamps button { margin:0 16px 16px; color:#ffe28a; border-color:#d6b85c; }
+.badgeDialog { margin:auto; width:min(480px,94vw); max-height:90dvh; overflow:auto; padding:18px; background:#042e28; color:#fff9e9; border:1px solid #ffdf75; border-radius:22px; }
+.badgeDialog::backdrop { background:#001716cf; }
+.shareHeading { justify-content:space-between; }
+.badgeDialog img { display:block; width:min(100%,38vh); height:auto; margin:12px auto; border-radius:12px; }
+.badgeDialog textarea { width:100%; box-sizing:border-box; min-height:7em; padding:10px; background:#021e1b; color:#fff; border:1px solid #548977; border-radius:10px; margin-bottom:10px; font:inherit; }
+.badgeDialog [role=status] { color:#ffe28a; margin-top:10px; }
+.badgeDialog p { font-size:.9rem; }
+.shareLinks { display:flex; flex-wrap:wrap; gap:12px; }
+.shareLinks a { color:#ffe28a; text-decoration:underline; display:inline-flex; align-items:center; min-height:44px; }
+
+.shareHeading { flex-wrap:nowrap; position:sticky; top:-18px; background:#042e28; padding:8px 0; }
+.shareHeading h2 { margin:0; font-size:clamp(1rem,4vw,1.4rem); }
+.badgeDialog textarea { min-height:8.5em; }

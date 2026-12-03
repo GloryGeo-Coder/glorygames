@@ -88,7 +88,7 @@
   function triggerFever(){feverTimer=5.5;feverMeter=1;addFloatingText(width*.5,height*.28,'FEVER!','#ffd5ff',28);audio.effect('fever');}
   function onPop(b){
     if(b.type==='bomb'){combo=0;comboWindow=0;feverMeter=Math.max(0,feverMeter-.35);score=Math.max(0,score-30);addFloatingText(b.x,b.y,'−30','#ff7b93',20);popParticles(b.x,b.y,bubbleColor('bomb'),24,b.r);audio.effect('bomb');return;}
-    pops++;combo++;comboWindow=1.2;feverMeter=clamp(feverMeter+.08,0,1);if(feverMeter>=1&&feverTimer<=0)triggerFever();
+    pops++;combo++; if (pops >= 5) globalThis.WgaPassport?.award("bubble-pop-arena"); comboWindow=1.2;feverMeter=clamp(feverMeter+.08,0,1);if(feverMeter>=1&&feverTimer<=0)triggerFever();
     let base=Math.round(10+b.r*.48);if(b.type==='time')base+=6;if(b.type==='freeze')base+=8;if(b.type==='bonus')base+=18;
     const gained=Math.round(base*multiplierForCombo(combo));score+=gained;popParticles(b.x,b.y,bubbleColor(b.type),b.type==='bonus'?22:14,b.r);addFloatingText(b.x,b.y,`+${gained}`,bubbleColor(b.type));
     if(b.type==='time'){timeLeft+=2.4;addFloatingText(b.x,b.y-22,'+2.4s','#ffe486');}

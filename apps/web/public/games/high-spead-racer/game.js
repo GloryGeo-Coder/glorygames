@@ -1662,7 +1662,7 @@
       const checkpointWithinLap = Math.floor((state.nextCheckpointDistance % lapLength) / checkpointSpacing()) + 1;
       const checkpointBonus = 220 + state.level * 65 + state.checkpointCombo * 45;
       state.checkpointCombo += 1;
-      state.passedCheckpoints += 1;
+      state.passedCheckpoints += 1; globalThis.WgaPassport?.award("high-spead-racer");
       state.checkpointIndex = Math.floor((state.nextCheckpointDistance % lapLength) / checkpointSpacing()) % state.checkpointCount;
       state.score += checkpointBonus;
       state.nitro = Math.min(100, state.nitro + 8);

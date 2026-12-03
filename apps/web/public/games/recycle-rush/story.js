@@ -85,7 +85,9 @@
   function action(kind, value) {
     if (!active || paused) return;
     if (kind !== 'select') clearTimeout(walkTimer);
+    const before = L.progress(session).done;
     const result = L.act(session, kind, value);
+    if (result.ok && L.progress(session).done > before) globalThis.WgaPassport?.award("recycle-rush");
     announce(result.text, result.kind);
     if (result.kind) { if (!['complete', 'checkpoint'].includes(result.kind)) sound.effect(result.kind); pose(result.kind === 'complete' ? 'celebrate' : result.kind === 'retry' ? 'worried' : result.kind); }
     if (kind === 'select' && result.ok) moveCircuit(value);

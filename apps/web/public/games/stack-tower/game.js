@@ -480,7 +480,7 @@
       just: 0.16,
     };
     state.stack.push(settled);
-    state.height += 1;
+    state.height += 1; if (state.height >= 5) globalThis.WgaPassport?.award("stack-tower");
     if (state.height > state.best) {
       const saved = readBest();
       state.best = Math.max(state.height, saved);
