@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./future-play.css";
+import { GuestArcade } from "@/components/GuestArcade";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import DailyChallengeBridge from "@/components/DailyChallengeBridge";
@@ -30,11 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>
-        <div className="appShell">
+        <GuestArcade><div className="appShell">
           <SiteHeader />
           <main className="main">{children}</main>
           <SiteFooter />
-        </div>
+        </div></GuestArcade>
 
         {PUBLIC_SCORE_SUBMISSIONS_ENABLED ? <DailyChallengeBridge /> : null}
         <AnalyticsChoices enabled={ANALYTICS_ENABLED} />

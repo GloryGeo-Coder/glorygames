@@ -9,7 +9,7 @@ export default function GameLaunch({ slug, title }: { slug: string; title: strin
       <div className={styles.content}>
         <p className={styles.label}>READY TO PLAY</p>
         <h1>{title}</h1>
-        <a className={styles.play} href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer">
+        <a className={styles.play} data-arcade-launch={slug} href={gameLaunchPath(slug)} target="_blank" rel="noopener noreferrer">
           <span aria-hidden="true">▶</span> Play Game
           <span className={styles.srOnly}> — opens in a new tab</span>
         </a>

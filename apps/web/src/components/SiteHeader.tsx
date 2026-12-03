@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/lib/useCurrentUser";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
+  { href: "/my-arcade", label: "My Arcade" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/community", label: "Community" },
   { href: "/about", label: "About" },

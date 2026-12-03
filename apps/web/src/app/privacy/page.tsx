@@ -31,8 +31,12 @@ export default function PrivacyPage() {
       eyebrow="Privacy Policy"
       title="Your privacy matters when you play."
       description="This Privacy Policy explains how WebGameArena may collect, use and protect information when players visit the website, create an account, play games, use chat features, interact with leaderboards, or view advertising."
-      updated="23 November 2026"
+      updated="3 December 2026"
       sections={[
+        { title: "My Arcade on this device", body: [
+          "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
+          "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics."
+        ] },
         ...(ANALYTICS_ENABLED ? [{ title: "Optional adult analytics", body: [
           "Google Analytics 4 is provided by Google under its standard service and data-processing terms. When you explicitly allow it, requests disclose your IP address and browser/device information to Google, and first-party cookies identify the browsing session. We send page views using fixed public-page titles and coarse game/collection paths. Query strings, fragments, referring URLs, account routes, chat text, scores, emails, account identifiers and form entries are excluded from our analytics events. This does not make analytics anonymous.",
           "Google may process information outside South Africa, including in the United States and other countries where Google and its subprocessors operate. Google signals, advertising personalization, enhanced measurement and Google Ads links are disabled for this setup. No optional analytics is required for play or sign-in.",

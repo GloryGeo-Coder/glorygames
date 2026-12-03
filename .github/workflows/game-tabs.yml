@@ -12,6 +12,7 @@ on:
       - 'apps/web/src/components/SiteHeader.tsx'
       - 'apps/web/src/app/globals.css'
       - 'apps/web/scripts/loading-keyboard-browser.cjs'
+      - 'apps/web/scripts/my-arcade*'
       - 'apps/web/scripts/game-content.test.tsx'
       - 'apps/web/src/lib/gameTabScores.ts'
       - 'apps/web/scripts/game-tab*'
@@ -30,6 +31,7 @@ on:
       - 'apps/web/src/components/SiteHeader.tsx'
       - 'apps/web/src/app/globals.css'
       - 'apps/web/scripts/loading-keyboard-browser.cjs'
+      - 'apps/web/scripts/my-arcade*'
       - 'apps/web/scripts/game-content.test.tsx'
       - 'apps/web/src/lib/gameTabScores.ts'
       - 'apps/web/scripts/game-tab*'
@@ -50,7 +52,7 @@ jobs:
       - working-directory: apps/web
         run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs
       - working-directory: apps/web
-        run: node --import tsx --test scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
+        run: node --import tsx --test scripts/my-arcade.test.ts scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
 
   loading-keyboard:
     runs-on: ubuntu-latest
@@ -76,4 +78,6 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
       - run: node scripts/loading-keyboard-browser.cjs
+        working-directory: apps/web
+      - run: node scripts/my-arcade-browser.cjs
         working-directory: apps/web

@@ -6,7 +6,7 @@ const sky = "sky-temple-3d-rise-of-the-relic-master";
 const kasiPrefix = "wga_kasi_quest_v3_";
 
 export function isResumeKey(key) {
-  return key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
+  return key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
     ["campaign", "campaign_run", "stars"].some(suffix => key === kasiPrefix + suffix);
 }
 
@@ -39,6 +39,18 @@ export function readResumeCards(storage) {
         ? `${run.lives} ${run.lives === 1 ? "life" : "lives"} · ${Math.floor(run.score).toLocaleString("en")} points`
         : "Next stage unlocked · Start at the entrance",
       href: "/games/kasi-quest/index.html?resume=1" });
+  }
+  const flight = read(storage, "wga.word-dash.salvage.v1");
+  const goals = [6, 8, 10, 12];
+  const goal = Number.isInteger(flight?.sector) && goals[flight.sector];
+  if (goal && Number.isInteger(flight.done) && flight.done >= 0 && flight.done <= goal &&
+      Number.isInteger(flight.hull) && flight.hull >= 0 && flight.hull <= 3 &&
+      Number.isSafeInteger(flight.base) && flight.base >= 0 && Number.isSafeInteger(flight.score) &&
+      flight.score >= flight.base && !(flight.sector === 3 && flight.done === goal)) {
+    const action = !flight.hull ? "Retry sector" : flight.done === goal ? "Next sector" : "Continue flight";
+    cards.push({ slug: "word-dash", game: "Word Dash", title: "Letter Salvage · Sector " + (flight.sector + 1),
+      detail: flight.done + " of " + goal + " targets · Choose " + action + " in the game",
+      href: "/games/word-dash/index.html" });
   }
   return cards;
 }

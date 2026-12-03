@@ -1,3 +1,4 @@
+import { Favourite } from "./GuestArcade";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GamePreviewCard } from "./GamePreviewCard";
@@ -11,6 +12,8 @@ export function CatalogueCard({ slug, title, className, art, children }: {
   const href = gamePagePath(slug);
   const clip = slug === SKY_TEMPLE.slug ? "sky-temple" : slug;
   return Object.hasOwn(GAME_CATALOG, slug)
-    ? <GamePreviewCard clip={clip} href={href} title={title} className={className} art={art}>{children}</GamePreviewCard>
+    ? <div className="arcadeTile"><GamePreviewCard clip={clip} href={href} title={title} className={className} art={art}>{children}</GamePreviewCard>
+        <Favourite compact slug={slug} title={title} />
+      </div>
     : <Link href={href} className={className} aria-label={`Play ${title}`}>{art}{children}</Link>;
 }
