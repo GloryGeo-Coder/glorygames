@@ -15,7 +15,7 @@ let server, browser;
     server.stdout.on('data', data => { if (data.toString().includes('Ready')) { clearTimeout(timer); resolve(); } });
     server.stderr.resume();
   });
-  browser = await chromium.launch({ headless: true, channel: 'chrome', chromiumSandbox: true });
+  browser = await chromium.launch(process.env.ARCADE_BROWSER ? { executablePath: process.env.ARCADE_BROWSER } : { headless: true, channel: 'chrome', chromiumSandbox: true });
   for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     await context.route('**/*', route => {
@@ -26,8 +26,9 @@ let server, browser;
     });
     const page = await context.newPage(), badThumbs = [];
     page.on('response', response => { if (/\/thumb\./.test(response.url()) && response.status() >= 400) badThumbs.push(response.status()); });
-    assert.equal((await page.goto(base + '/games')).status(), 200);
+    assert.equal((await page.goto(base + '/games', { waitUntil: 'domcontentloaded' })).status(), 200);
     // Next can retain a hidden streamed copy outside the rendered main.
+    await page.locator('main .arcadeHeart:enabled').first().waitFor();
     const previews = page.locator('main img[src*="/thumb."]');
     assert.equal(await previews.count(), 24);
     for (const img of await previews.all()) {
@@ -37,7 +38,8 @@ let server, browser;
     }
     assert.deepEqual(badThumbs, [], 'First-choice thumbnails must not require failed requests');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'Library fits viewport');
-    await page.goto(base + '/play/recycle-rush');
+    await page.goto(base + '/play/recycle-rush', { waitUntil: 'domcontentloaded' });
+    await page.locator('main .arcadeHeart:enabled').first().waitFor();
     const header = page.locator('.wgaHeader'), brand = page.locator('.wgaBrand');
     await page.waitForTimeout(1900);
     await brand.focus();
