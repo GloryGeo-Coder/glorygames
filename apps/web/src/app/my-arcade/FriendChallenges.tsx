@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { MatchCard } from "./MatchCard";
 import { GameThumb } from "@/components/GameThumb";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import { gamePagePath } from "@/lib/gamePaths";
@@ -8,6 +9,11 @@ import { stamps, type Rewards } from "./useRewards";
 import {
   GAME_START_BUTTONS,
   matchPrefix,
+  arenaPrefix,
+  arenaHistory,
+  rememberScore,
+  receiveResult,
+  opponent,
   matches,
   startMatch,
   encodeMatch,
@@ -15,9 +21,10 @@ import {
   compare,
 } from "../../../public/games/_shared/friend-match.mjs";
 
-type Side = { name: number; score: number };
+type Side = { ref?: string; name: number; score: number };
 type Invite = { slug: string; host: Side; reply: Side | null };
 type Attempt = {
+  ref?: string;
   id: string;
   slug: string;
   name: number;
@@ -31,13 +38,14 @@ type View =
   | { kind: "invite"; value: Invite }
   | { kind: "invalid" };
 // Version 1 links use the original 16-by-16 nickname order. Keep these lists stable.
-const nickname = (n: number) =>
+export const nickname = (n: number) =>
   adjectives[Math.floor(n / 16)] + " " + nouns[n % 16];
 const games = stamps
   .filter((g) => Object.hasOwn(GAME_START_BUTTONS, g.slug))
   .sort((a, b) => a.game.localeCompare(b.game, "en"));
 const number = (n: number) => n.toLocaleString("en");
 const title = (slug: string) => games.find((g) => g.slug === slug)!.game;
+export const gameTitle = title;
 const initial: View = { kind: "new", slug: "word-dash" };
 
 function ShareLink({
@@ -50,7 +58,7 @@ function ShareLink({
   reply: Side | null;
 }) {
   const url =
-    "https://webgamearena.com/my-arcade" + encodeMatch(slug, host, reply);
+    "https://webgamearena.com/challenge-arena" + encodeMatch(slug, host, reply);
   const text = reply
     ? nickname(host.name) +
       " " +
@@ -175,9 +183,18 @@ function Scoreboard({
   );
 }
 
-export function FriendChallenges({ state }: { state: Rewards }) {
+export function FriendChallenges({
+  state,
+  arena = false,
+}: {
+  state: Rewards;
+  arena?: boolean;
+}) {
   const { prefs } = profileFor(state, stamps, state.profile);
   const name = adjectives.indexOf(prefs.first) * 16 + nouns.indexOf(prefs.last);
+  const [historyRows, setHistoryRows] = useState<
+    ReturnType<typeof arenaHistory>
+  >([]);
   const [rows, setRows] = useState<Attempt[]>([]);
   const [view, setView] = useState<View>(initial);
   const [error, setError] = useState("");
@@ -186,6 +203,7 @@ export function FriendChallenges({ state }: { state: Rewards }) {
   function refresh() {
     try {
       setRows(matches(localStorage));
+      setHistoryRows(arenaHistory(localStorage));
       setBlocked(false);
     } catch {
       setBlocked(true);
@@ -207,12 +225,26 @@ export function FriendChallenges({ state }: { state: Rewards }) {
       }
       if (!hash.startsWith("#duel=")) return;
       const value = decodeMatch(hash);
+      if (value?.reply) {
+        try {
+          if (receiveResult(localStorage, value))
+            window.dispatchEvent(new Event("wga-arena"));
+          refresh();
+        } catch {
+          setBlocked(true);
+        }
+      }
       setView(value ? { kind: "invite", value } : { kind: "invalid" });
       setError("");
       panel.current?.scrollIntoView();
     }
     function storage(e: StorageEvent) {
-      if (!e.key || e.key.startsWith(matchPrefix)) refresh();
+      if (
+        !e.key ||
+        e.key.startsWith(matchPrefix) ||
+        e.key.startsWith(arenaPrefix)
+      )
+        refresh();
     }
     refresh();
     try {
@@ -260,12 +292,37 @@ export function FriendChallenges({ state }: { state: Rewards }) {
     invite?.slug ??
     row?.slug ??
     (view.kind === "new" ? view.slug : "word-dash");
-  const result = row?.score ? { name: row.name, score: row.score } : null;
+  const result = row?.score
+    ? { name: row.name, score: row.score, ref: row.ref }
+    : null;
   const host = invite?.host ?? row?.target ?? null;
   const reply = invite?.reply ?? result;
   const invalid = view.kind === "invalid" || (view.kind === "attempt" && !row);
-  const target =
-    host && reply && reply.score > host.score && invite ? reply : host;
+  useEffect(() => {
+    if (!row?.score) return;
+    try {
+      rememberScore(localStorage, row.slug, row);
+    } catch {
+      setBlocked(true);
+    }
+  }, [row]);
+  const best = host && reply && reply.score > host.score ? reply : host;
+  const recorded =
+    invite?.reply &&
+    historyRows.find(
+      (r) =>
+        r.slug === slug &&
+        r.reply.ref &&
+        r.reply.ref === invite.reply?.ref &&
+        r.reply.name === invite.reply.name &&
+        encodeMatch(slug, r.host) === encodeMatch(slug, invite.host),
+    );
+  const target = recorded ? opponent(recorded) : invite?.reply ? best : host;
+  const cardURL =
+    host && reply
+      ? "https://webgamearena.com/challenge-arena" +
+        encodeMatch(slug, host, reply)
+      : "";
   function launch() {
     try {
       const id = crypto.randomUUID().replaceAll("-", "");
@@ -299,6 +356,26 @@ export function FriendChallenges({ state }: { state: Rewards }) {
         Play a game, send your score link and ask a friend to beat it. They send
         a result link back so you can compare both scores and start a rematch.
       </p>
+      {!arena && (
+        <p>
+          <a href="/challenge-arena">Open Challenge Arena</a> for match history,
+          rivalries and victory cards.
+        </p>
+      )}
+      {invite?.reply && (
+        <p role="status">
+          {recorded
+            ? recorded.reply.score !== invite.reply.score
+              ? "This link shows a different score. Match history keeps the best recorded reply."
+              : "In your record. The best reply counts."
+            : "Viewing a shared result. Only recognised matches count on this browser."}{" "}
+          {arena ? (
+            <a href="#matches">Match history</a>
+          ) : (
+            <a href="/challenge-arena#matches">Match history</a>
+          )}
+        </p>
+      )}
       {invalid ? (
         <div role="status">
           <p>
@@ -353,7 +430,9 @@ export function FriendChallenges({ state }: { state: Rewards }) {
               {(!row || !result) && (
                 <p>
                   Playing as <b>{nickname(row?.name ?? name)}</b> ·{" "}
-                  <a href="#profile">Player profile</a>
+                  <a href={arena ? "/my-arcade#profile" : "#profile"}>
+                    Player profile
+                  </a>
                 </p>
               )}
               {invite?.reply && target && (
@@ -397,13 +476,23 @@ export function FriendChallenges({ state }: { state: Rewards }) {
               )}
             </div>
           </div>
-          {invite?.reply && target && (
+          {host && reply && (
+            <MatchCard
+              key={cardURL}
+              slug={slug}
+              game={title(slug)}
+              names={[nickname(host.name), nickname(reply.name)]}
+              scores={[host.score, reply.score]}
+              url={cardURL}
+            />
+          )}
+          {invite?.reply && best && (
             <details className="duelHistory">
               <summary>Invite someone to beat the top score</summary>
               <ShareLink
-                key={encodeMatch(slug, target)}
+                key={encodeMatch(slug, best)}
                 slug={slug}
-                host={target}
+                host={best}
                 reply={null}
               />
             </details>

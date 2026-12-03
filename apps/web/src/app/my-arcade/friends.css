@@ -172,3 +172,10 @@
     font-size: 0.94rem;
   }
 }
+
+.duels .matchCard{margin:16px 0;overflow-wrap:anywhere}
+.duels .matchCard>button{color:#052b27;background:#ffdf75;font-weight:800}
+.matchExport{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding:18px;margin-top:12px;border:1px solid #73b89e;border-radius:20px;background:#052e2d}
+.matchExport img{width:100%;height:auto;border-radius:14px}
+.matchExport summary{cursor:pointer;color:#ffdf75;padding:12px 0}
+@media(max-width:700px){.matchExport{grid-template-columns:minmax(0,1fr)}}
