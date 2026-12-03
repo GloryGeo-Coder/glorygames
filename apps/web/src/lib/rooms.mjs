@@ -32,7 +32,12 @@ export function phase(r, now) {
 }
 export function standings(players) {
   const sorted = Object.values(players)
-    .map(({ seat, score, left }) => ({ seat, score, left: !!left }))
+    .map(({ seat, score, left, ready }) => ({
+      seat,
+      score,
+      left: !!left,
+      ready: !!ready,
+    }))
     .sort((a, b) => b.score - a.score || a.seat - b.seat);
   let rank = 0;
   return sorted.map((p, i) => {

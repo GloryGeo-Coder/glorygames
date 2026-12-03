@@ -8,6 +8,10 @@ import {
 } from "../src/lib/rooms.mjs";
 import {
   balanced,
+  lengths,
+  teams,
+  validOrder,
+  validTeams,
   smallerTeam,
   partyDuration,
   results,
@@ -28,18 +32,36 @@ export function change(previous, key, body, now) {
     if (!Object.hasOwn(games, slug))
       return fail(400, "Choose an available game.");
     const mode = body.mode ?? "single";
-    if (
-      !["single", "solo", "teams"].includes(mode) ||
-      (mode !== "single" && ![3, 6].includes(body.count))
-    )
+    if (!["single", "solo", "teams"].includes(mode))
       return fail(400, "Choose a match format.");
+    const custom = body.order !== undefined;
+    const order = custom
+      ? body.order
+      : [3, 6].includes(body.count)
+        ? rotation(slug, body.count)
+        : [];
+    const labels = body.labels ?? teams,
+      seconds = body.seconds ?? 120;
+    if (
+      mode !== "single" &&
+      (!validOrder(order) || order[0] !== slug || !lengths.includes(seconds))
+    )
+      return fail(
+        400,
+        "Choose two to six different games and a listed round duration.",
+      );
+    if (mode === "teams" && !validTeams(labels))
+      return fail(400, "Choose two different team names.");
     room = {
       ...(mode === "single"
         ? {}
         : {
             party: {
               mode,
-              order: rotation(slug, body.count),
+              order,
+              custom,
+              seconds,
+              labels: mode === "teams" ? labels : teams,
               history: [],
               ended: false,
             },
@@ -56,6 +78,11 @@ export function change(previous, key, body, now) {
   if (!room || phase(room, now) === "expired") return missing();
   const stage = phase(room, now);
   const party = room.party;
+  const time = party
+    ? party.seconds
+      ? party.seconds * 1000
+      : partyDuration
+    : duration;
   const seats = () => Object.values(room.players);
   const board = () => results(party, seats(), standings(room.players));
   const more =
@@ -89,6 +116,7 @@ export function change(previous, key, body, now) {
       "score",
       "next",
       "switch",
+      "ready",
       "endParty",
     ].includes(action) &&
     round !== room.round
@@ -107,10 +135,20 @@ export function change(previous, key, body, now) {
         room.players["left-" + player.seat] = { ...player, left: true };
       delete room.players[key];
       return { status: 200, room, dirty: true, done: true };
+    case "ready":
+      if (
+        (stage !== "lobby" && !(stage === "final" && more)) ||
+        typeof body.ready !== "boolean"
+      )
+        return fail(409, "Ready checks open before the next game.");
+      player.ready = body.ready;
+      dirty = true;
+      break;
     case "switch":
       if (party?.mode !== "teams" || stage !== "lobby")
         return fail(409, "Choose teams before the first game.");
       player.team = 1 - player.team;
+      player.ready = false;
       dirty = true;
       break;
     case "start":
@@ -119,10 +157,7 @@ export function change(previous, key, body, now) {
       if (party?.mode === "teams" && !balanced(seats()))
         return fail(409, "Balance the teams before starting.");
       if (
-        now +
-          (party
-            ? (3000 + partyDuration) * party.order.length
-            : 3000 + duration) >
+        now + (party ? (3000 + time) * party.order.length : 3000 + duration) >
         room.expires
       )
         return fail(
@@ -130,7 +165,8 @@ export function change(previous, key, body, now) {
           "There is no time for another round. Create a new room.",
         );
       room.start = now + 3000;
-      room.end = room.start + (party ? partyDuration : duration);
+      for (const p of seats()) p.ready = false;
+      room.end = room.start + time;
       dirty = true;
       break;
     case "finish":
@@ -141,7 +177,7 @@ export function change(previous, key, body, now) {
     case "next":
       if (!more || stage !== "final")
         return fail(409, "Finish the current game first.");
-      if (now + 3000 + partyDuration > room.expires)
+      if (now + 3000 + time > room.expires)
         return fail(
           409,
           "There is no time for another game. Show the final podium.",
@@ -149,9 +185,12 @@ export function change(previous, key, body, now) {
       party.history.push(board().awards);
       room.slug = party.order[party.history.length];
       room.round++;
-      for (const p of seats()) p.score = 0;
+      for (const p of seats()) {
+        p.score = 0;
+        p.ready = false;
+      }
       room.start = now + 3000;
-      room.end = room.start + partyDuration;
+      room.end = room.start + time;
       dirty = true;
       break;
     case "endParty":
@@ -167,11 +206,18 @@ export function change(previous, key, body, now) {
       room.start = room.end = 0;
       for (const [id, p] of Object.entries(room.players)) {
         if (p.left) delete room.players[id];
-        else p.score = 0;
+        else {
+          p.score = 0;
+          p.ready = false;
+        }
       }
       if (party) {
-        room.slug = circuit[(circuit.indexOf(room.slug) + 1) % circuit.length];
-        party.order = rotation(room.slug, party.order.length);
+        if (!party.custom)
+          party.order = rotation(
+            circuit[(circuit.indexOf(room.slug) + 1) % circuit.length],
+            party.order.length,
+          );
+        room.slug = party.order[0];
         party.history = [];
         party.ended = false;
         seats()
