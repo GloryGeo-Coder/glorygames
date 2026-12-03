@@ -14,7 +14,7 @@
 .myArcade section,.myArcade .resumeSection,.myArcade aside { width:100%; padding:23px 0; margin:0; border-bottom:1px solid #31665b; }
 .myArcade h2 { margin:0 0 10px; font-size:clamp(1.4rem,3vw,1.85rem); letter-spacing:-.025em; }
 .myArcade .resumeSection a { background:#10483e; border-color:#52867b; }
-.myArcade .resumeAction { color:#ffdf75; }
+.myArcade .resumeAction { grid-column:2; color:#ffdf75; }
 .maGrid,.maStamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; list-style:none; margin:16px 0 0; padding:0; }
 .maGrid li { position:relative; }
 .maGrid li > a,.maStamps a { display:block; height:100%; overflow:hidden; border-radius:18px; border:1px solid #428578; background:linear-gradient(145deg,#105447,#062e2a); }

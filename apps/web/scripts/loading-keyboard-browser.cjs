@@ -27,7 +27,8 @@ let server, browser;
     const page = await context.newPage(), badThumbs = [];
     page.on('response', response => { if (/\/thumb\./.test(response.url()) && response.status() >= 400) badThumbs.push(response.status()); });
     assert.equal((await page.goto(base + '/games')).status(), 200);
-    const previews = page.locator('img[src*="/thumb."]');
+    // Next can retain a hidden streamed copy outside the rendered main.
+    const previews = page.locator('main img[src*="/thumb."]');
     assert.equal(await previews.count(), 24);
     for (const img of await previews.all()) {
       await img.scrollIntoViewIfNeeded();

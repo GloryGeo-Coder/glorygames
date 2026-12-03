@@ -3,7 +3,7 @@ const PRIMARY_FORMATS: Record<string, string> = {
   "brick-playground-3d": "webp",
   "bioquest-guardians-of-life": "webp",
   "brick-blaster": "svg",
-  "bubble-pop-arena": "svg",
+  "bubble-pop-arena": "webp",
   "city-quest-rise-of-the-guardian": "png",
   "climate-rescue-quest": "png",
   "cyber-shield-academy": "png",

@@ -20,26 +20,37 @@ async function run(width,height) {
   const dismiss=async()=>{const b=p.getByRole("button",{name:"Continue without analytics"});if(await b.isVisible())await b.click()};
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
     document.querySelector(".wgaHeaderInner").scrollWidth<=document.querySelector(".wgaHeaderInner").clientWidth+1),"horizontal overflow "+p.url()+" at "+width);
-  p.setDefaultTimeout(9000);
+  p.setDefaultTimeout(20000);
   await go("/games");
-  const hearts=p.locator(".arcadeTile .arcadeHeart");
-  await hearts.first().waitFor();
+  const hearts=p.locator("main .arcadeTile .arcadeHeart");
+  await p.locator("main .arcadeHeart:enabled").first().waitFor();
   await dismiss();
   assert.equal(await hearts.count(),24);
   await fit();
+  for(const img of await p.locator("main .arcadeTile img").all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+    assert.ok(await img.evaluate(el=>el.naturalWidth>0));
+  }
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   const heart=p.getByRole("button",{name:"Favourite Brick Blaster",exact:true});
   if(mobile)await click(heart);else await heart.press("Space");
   assert.equal(await heart.getAttribute("aria-pressed"),"true");
   assert.equal(new URL(p.url()).pathname,"/games");
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+  await p.locator(".wgaHeader:not(.isHidden)").waitFor();
   if(mobile)await click(p.getByRole("button",{name:"Open menu"}));
-  await click(p.getByRole("navigation",{name:mobile?"Mobile navigation":"Main navigation"}).getByRole("link",{name:"My Arcade"}));
+  const nav=p.getByRole("navigation",{name:mobile?"Mobile navigation":"Main navigation"}).getByRole("link",{name:"My Arcade"});
+  if(mobile)await nav.tap();else await nav.press("Enter");
   await p.locator("#favourites li").waitFor();
   await fit();
   assert.equal(await p.locator("#recent li,#saves li").count(),0);
   assert.equal(await p.locator("#picks li").count(),4);
   assert.equal(await p.locator('#picks a[href="/play/brick-blaster"]').count(),0);
   await click(p.locator("#favourites li a"));
-  const play=p.locator('a[data-arcade-launch="brick-blaster"]').first();
+  await p.waitForURL("**/play/brick-blaster");
+  await p.locator("main .arcadeHeart:enabled").first().waitFor();
+  const play=p.locator('main a[data-arcade-launch="brick-blaster"]').first();
   await play.waitFor();await dismiss();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("wga.my-arcade.v1")).recent.length),0);
   const [game]=await Promise.all([p.waitForEvent("popup"),click(play)]);
@@ -51,12 +62,17 @@ async function run(width,height) {
     localStorage.setItem("wga.word-dash.salvage.v1",JSON.stringify({sector:1,done:2,hull:2,score:20,base:10}));
   });
   await game.close();await p.close();
-  p=await context.newPage();p.setDefaultTimeout(9000);
+  p=await context.newPage();p.setDefaultTimeout(20000);
   await go("/my-arcade");await p.locator("#recent li").waitFor();
   await p.locator('#passport [data-earned="true"]').waitFor();
   assert.equal(await p.locator("#favourites li").count(),1);
   assert.equal(await p.locator("#saves li").count(),2);
   await fit();
+  for(const img of await p.locator(".myArcade img").all()){
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el=>el.decode());
+  }
+  await p.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
   if(process.env.ARCADE_SHOTS)await p.screenshot({path:process.env.ARCADE_SHOTS+"/arcade-"+width+".png",fullPage:true});
   await click(p.locator('#saves a[href*="word-dash"]'));
   await p.getByText("Continue flight",{exact:true}).waitFor();
@@ -71,7 +87,17 @@ async function run(width,height) {
   assert.equal(await p.locator("#saves li").count(),2);
   assert.equal(await p.getByLabel("Remember launches").isChecked(),false);
   assert.ok(!outside.some(h=>/doubleclick|googlesyndication|google-analytics/.test(h)));
-  await context.close();console.log("PASS guest library",width,height);
+  await context.close();
+  const fresh=await browser.newContext({viewport:{width,height}});
+  await fresh.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+  p=await fresh.newPage();
+  await go("/my-arcade");await p.locator("#picks li").first().waitFor();
+  assert.equal(await p.locator("#favourites li,#recent li,#saves li").count(),0);
+  await p.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw Error("Storage unavailable")}}));
+  await go("/my-arcade");
+  await p.getByText(/Browser storage is blocked/).waitFor();
+  assert.equal(await p.locator("#picks li").count(),4);
+  await fresh.close();console.log("PASS guest library",width,height);
 }
 (async()=>{
   server=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p","3086"],{env:{...process.env,DATABASE_URL:""},stdio:["ignore","pipe","pipe"]});

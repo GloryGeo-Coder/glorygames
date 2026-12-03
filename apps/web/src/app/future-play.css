@@ -7,7 +7,7 @@
   --stroke: #367567;
   --gold: #ffdf75;
 }
-body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50rem), #032622; color: var(--text); }
+body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50rem) no-repeat, #032622; color: var(--text); }
 .wgaHeader { background: #032b26; border-bottom: 1px solid #287366; }
 .wgaHeader .wgaHeaderInner, .wgaHeader.isScrolled .wgaHeaderInner, .wgaHeader.isPlayRoute .wgaHeaderInner {
   width: min(1400px, 94%); background: transparent; border: 0; border-radius: 0; backdrop-filter: none; box-shadow: none; padding: 0;
