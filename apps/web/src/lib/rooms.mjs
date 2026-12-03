@@ -20,8 +20,12 @@ export const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const codeOf = (s) =>
   typeof s === "string" ? s.toUpperCase().replace(/[\s-]/g, "") : "";
 export const validCode = (s) =>
-  typeof s === "string" && new RegExp("^[" + alphabet + "]{10}$").test(s);
-export const pretty = (s) => s.slice(0, 5) + "-" + s.slice(5);
+  typeof s === "string" &&
+  new RegExp("^(?:[" + alphabet + "]{10}|L[" + alphabet + "]{17})$").test(s);
+export const pretty = (s) =>
+  s.length === 18
+    ? s.match(/.{1,6}/g).join("-")
+    : s.slice(0, 5) + "-" + s.slice(5);
 export const duration = 300000,
   life = 3600000;
 export function phase(r, now) {

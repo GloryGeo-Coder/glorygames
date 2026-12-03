@@ -19,6 +19,8 @@
     linear-gradient(100deg, #03252afc 10%, #003c32e6 52%, #01292b55),
     url("/future-play/arena-world.webp") center right/cover;
 }
+.rooms .leagueReturn a,.rooms .roomStage a[href^="/leagues"]{color:var(--sun);font-weight:bold}
+.rooms .roomCode strong{overflow-wrap:anywhere}
 .roomIntro em,
 .roomCode strong,
 .roomCountdown strong,

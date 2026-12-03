@@ -13,6 +13,7 @@ import {
 } from "@/lib/rooms.mjs";
 import { parseGameScore } from "../../../public/games/_shared/game-tab-score.mjs";
 
+import { saved as leagueSeat } from "../leagues/book";
 import VictoryCard from "./VictoryCard";
 import { balanced, circuit, teams, validTeams } from "@/lib/party.mjs";
 import {
@@ -45,6 +46,7 @@ type Room = {
   me: number;
   players: Player[];
   party?: Party;
+  league?: { title: string; season: number; recorded: boolean };
 };
 type Seat = { code: string; player: string; expires: number };
 const key = "wga_rooms_v1";
@@ -168,7 +170,9 @@ export default function Rooms() {
       const old = list.find((s) => s.code === code);
       const seat = old || {
         code,
-        player: crypto.randomUUID().replaceAll("-", ""),
+        player:
+          (code.length === 18 ? leagueSeat(code.slice(0, 12))?.player : null) ??
+          crypto.randomUUID().replaceAll("-", ""),
         expires: 0,
       };
       const next: Room = await request(action, seat, {
@@ -405,6 +409,7 @@ export default function Rooms() {
   return (
     <div className="myArcade rooms">
       <nav className="maNav" aria-label="Multiplayer links">
+        <a href="/leagues">Team leagues</a>
         <a href="/my-arcade">← My Arcade</a>
         <a href="/challenge-arena">Challenge Arena</a>
         <a href="/tournaments">Weekly tournaments</a>
@@ -514,10 +519,11 @@ export default function Rooms() {
                 sharing.
               </p>
               <p>
-                Room players see your assigned nickname, team, ready status,
-                scores and points. Rooms expire after one hour. Scores stay off
-                public rankings. Games can still keep local saves and
-                achievements.
+                League match invites also give access to that league’s standings
+                and history. Room players see your assigned nickname, team,
+                ready status, scores and points. Rooms expire after one hour.
+                Scores stay off public rankings. Games can still keep local
+                saves and achievements.
               </p>
             </section>
           </div>
@@ -544,6 +550,17 @@ export default function Rooms() {
               <strong>{pretty(room.code)}</strong>
             </div>
           </header>
+          {room.league && (
+            <p className="leagueReturn">
+              <a href={"/leagues#" + room.code.slice(0, 12)}>
+                ← {room.league.title} · Season {room.league.season}
+              </a>{" "}
+              ·{" "}
+              {room.league.recorded
+                ? "Result saved in league history."
+                : "Complete the full lineup to record this match. Anyone with this invite can view the league."}
+            </p>
+          )}
           {party && stage !== "playing" && <RouteStrip party={party} />}
           {offline && (
             <p role="alert">
@@ -733,12 +750,14 @@ export default function Rooms() {
                           >
                             Start next game
                           </button>
-                          <button
-                            disabled={busy}
-                            onClick={() => setConfirm("endParty")}
-                          >
-                            Finish championship early
-                          </button>
+                          {!room.league && (
+                            <button
+                              disabled={busy}
+                              onClick={() => setConfirm("endParty")}
+                            >
+                              Finish championship early
+                            </button>
+                          )}
                         </div>
                       ) : (
                         <p>
@@ -748,8 +767,9 @@ export default function Rooms() {
                       )}
                       {room.expires - now < partyDuration + 3000 && (
                         <p>
-                          Time is running out. The host can finish now to see
-                          the podium.
+                          {room.league
+                            ? "There is no time to complete this fixture. Incomplete matches do not count."
+                            : "Time is running out. The host can finish now to see the podium."}
                         </p>
                       )}
                     </>
@@ -766,7 +786,13 @@ export default function Rooms() {
                         players={room.players}
                         game={room.slug}
                       />
-                      {host ? (
+                      {room.league ? (
+                        <p>
+                          <a href={"/leagues#" + room.code.slice(0, 12)}>
+                            View league standings and trophies →
+                          </a>
+                        </p>
+                      ) : host ? (
                         <button
                           className="primary"
                           disabled={busy}
@@ -911,7 +937,9 @@ export default function Rooms() {
             >
               <p>
                 {confirm === "close"
-                  ? "Close this room for everyone and clear its standings?"
+                  ? room.league
+                    ? "Close this match for everyone? Completed results stay in league history. Incomplete matches do not count."
+                    : "Close this room for everyone and clear its standings?"
                   : confirm === "endParty"
                     ? "Skip the remaining games and award the podium using points earned so far?"
                     : confirm === "finish"

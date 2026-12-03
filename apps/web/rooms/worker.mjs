@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { alphabet, codeOf, validCode } from "../src/lib/rooms.mjs";
+import { leagueChange, settle, wake } from "./league.mjs";
+import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
 import { change } from "./state.mjs";
 export class ArcadeRoom extends DurableObject {
   async act(key, body) {
@@ -17,7 +19,35 @@ export class ArcadeRoom extends DurableObject {
     }
     return result.done ? { done: true } : result.view;
   }
+  async league(key, body) {
+    const store = this.ctx.storage;
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const before = await store.get("league"),
+        oldWake = before ? wake(before) : 0;
+      const result = leagueChange(before, key, body, Date.now());
+      if (result.remove) {
+        await store.deleteAlarm();
+        await store.deleteAll();
+      } else if (result.dirty) {
+        const next = wake(result.state);
+        if (next !== oldWake) await store.setAlarm(next);
+        await store.put("league", result.state);
+      }
+      return result.value ?? result;
+    });
+  }
   async alarm() {
+    const l = await this.ctx.storage.get("league");
+    if (l) {
+      const now = Date.now();
+      if (now >= l.expires) {
+        await this.ctx.storage.deleteAll();
+        return;
+      }
+      if (settle(l, now)) await this.ctx.storage.put("league", l);
+      await this.ctx.storage.setAlarm(wake(l));
+      return;
+    }
     const room = await this.ctx.storage.get("room");
     if (room && room.expires > Date.now()) {
       await this.ctx.storage.setAlarm(room.expires);
@@ -26,6 +56,11 @@ export class ArcadeRoom extends DurableObject {
     await this.ctx.storage.deleteAll();
   }
 }
+const randomPart = (n) =>
+  Array.from(
+    crypto.getRandomValues(new Uint8Array(n)),
+    (b) => alphabet[b % 32],
+  ).join("");
 const reply = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -67,18 +102,23 @@ export async function handleRooms(req, env) {
   }
   if (typeof body?.player !== "string" || !/^[a-f0-9]{32}$/.test(body.player))
     return fail("Reopen the lobby.", 400);
+  const makeLeague = body.action === "leagueCreate";
   const create = body.action === "create";
   const code = create
     ? Array.from(
         crypto.getRandomValues(new Uint8Array(10)),
         (b) => alphabet[b % 32],
       ).join("")
-    : codeOf(body.code);
-  if (!validCode(code))
-    return fail("Enter the ten characters of your room code.", 400);
+    : makeLeague
+      ? "L" + randomPart(11)
+      : codeOf(body.code);
+  const isLeague = leagueCode(code),
+    match = fixtureCode(code);
+  if (!isLeague && !validCode(code))
+    return fail("Enter the full room or league code.", 400);
   try {
     const ip = req.headers.get("CF-Connecting-IP") || "local";
-    if (create || body.action === "join") {
+    if (create || makeLeague || body.action === "join") {
       const { success } = await env.ROOM_ENTRY_LIMIT.limit({ key: ip });
       if (!success)
         return fail("Too many room requests. Try again in a minute.", 429);
@@ -92,7 +132,7 @@ export async function handleRooms(req, env) {
       ),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
-    const result = await env.ARCADE_ROOMS.getByName(code).act(key, {
+    const fields = {
       action: body.action,
       mode: body.mode,
       count: body.count,
@@ -103,7 +143,24 @@ export async function handleRooms(req, env) {
       slug: body.slug,
       round: body.round,
       score: body.score,
-    });
+    };
+    const result =
+      isLeague || match
+        ? await env.ARCADE_ROOMS.getByName(
+            "league:" + code.slice(0, 12),
+          ).league(key, {
+            ...fields,
+            match: match ? code : null,
+            newCode: code + randomPart(6),
+            title: body.title,
+            teams: body.teams,
+            team: body.team,
+            crest: body.crest,
+            pair: body.pair,
+            revision: body.revision,
+            fixture: body.fixture,
+          })
+        : await env.ARCADE_ROOMS.getByName(code).act(key, fields);
     return result.error
       ? fail(result.error, result.status)
       : reply({ ...result, code });

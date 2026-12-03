@@ -1,0 +1,81 @@
+// Exercise real local SQLite storage across two independent Worker runtimes.
+// All identities and scores here belong to this isolated fixture.
+const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
+const { mkdtemp } = require("node:fs/promises");
+const { tmpdir } = require("node:os");
+const { join } = require("node:path");
+const runtime = require("./room-runtime.cjs");
+(async () => {
+  process.env.WGA_ROOM_STORAGE = await mkdtemp(join(tmpdir(), "wga-league-"));
+  const host = randomUUID().replaceAll("-", ""),
+    guest = randomUUID().replaceAll("-", "");
+  let mf = await runtime(),
+    code;
+  async function send(player, action, extra = {}) {
+    const response = await mf.dispatchFetch("https://league.test/api/rooms", {
+      method: "POST",
+      headers: {
+        origin: "https://league.test",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ player, action, code, ...extra }),
+    });
+    assert.equal(response.status, 200, action);
+    return await response.json();
+  }
+  try {
+    const created = await send(host, "leagueCreate", {
+      title: "Aurora League",
+      teams: [
+        { name: "Sun", crest: "🦁" },
+        { name: "Tide", crest: "🐬" },
+      ],
+    });
+    code = created.code;
+    const scheduled = await send(host, "leagueSchedule", {
+      revision: created.revision,
+      pair: [0, 1],
+      seconds: 60,
+      order: ["word-dash", "brick-blaster"],
+    });
+    const match = scheduled.fixture.code;
+    await send(guest, "join", { code: match });
+    for (const [round, slug] of [
+      [1, "word-dash"],
+      [2, "brick-blaster"],
+    ]) {
+      const r = await send(host, round === 1 ? "start" : "next", {
+        code: match,
+        round: 1,
+      });
+      await new Promise((resolve) =>
+        setTimeout(resolve, r.start - r.now + 100),
+      );
+      await send(host, "score", { code: match, round, slug, score: 25 });
+      await send(host, "finish", { code: match, round });
+    }
+    await send(host, "close", { code: match, round: 2 });
+    const before = await send(host, "leagueRead");
+    await send(host, "leagueEnd", { revision: before.revision });
+    await mf.dispose();
+    mf = await runtime();
+    const owner = await send(host, "leagueRead"),
+      visitor = await send(guest, "leagueRead");
+    assert(owner.owner && !visitor.owner);
+    assert.equal(owner.fixture, null);
+    assert(owner.seasons[0].closed);
+    assert.deepEqual(visitor.seasons, owner.seasons);
+    assert.equal(visitor.seasons[0].matches.length, 1);
+    assert.deepEqual(visitor.seasons[0].matches[0].scores, [20, 0]);
+    await send(host, "leagueDelete", { revision: owner.revision });
+    console.log(
+      "PASS closed season, exact result, host and guest views persisted through local Worker restart",
+    );
+  } finally {
+    await mf.dispose();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

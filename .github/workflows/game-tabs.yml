@@ -6,6 +6,8 @@ on:
       - 'apps/web/worker.mjs'
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
+      - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/lib/leagues.mjs'
       - 'apps/web/src/lib/rooms.mjs'
       - 'apps/web/src/lib/party.mjs'
       - 'apps/web/scripts/party-cases.mjs'
@@ -33,6 +35,8 @@ on:
       - 'apps/web/worker.mjs'
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
+      - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/lib/leagues.mjs'
       - 'apps/web/src/lib/rooms.mjs'
       - 'apps/web/src/lib/party.mjs'
       - 'apps/web/scripts/party-cases.mjs'
@@ -66,7 +70,7 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - working-directory: apps/web
-        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs
+        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs scripts/game-tab-leagues.test.mjs
       - working-directory: apps/web
         run: node --import tsx --test scripts/my-arcade.test.ts scripts/game-tab-podium.test.tsx scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
 
@@ -94,6 +98,8 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
       - run: node scripts/loading-keyboard-browser.cjs
+        working-directory: apps/web
+      - run: node scripts/room-league-restart.cjs
         working-directory: apps/web
       - run: node scripts/my-arcade-browser.cjs
         working-directory: apps/web
