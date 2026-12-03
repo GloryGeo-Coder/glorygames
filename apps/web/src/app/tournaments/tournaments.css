@@ -1,0 +1,180 @@
+.tournaments {
+  --sun: #ffdf75;
+  --ice: #93f8d3;
+}
+.tourHero,
+.tourClock,
+.tournaments .tourGrid section,
+.tourPodium > div {
+  border: 1px solid #4f9383;
+  border-radius: 24px;
+  background: linear-gradient(125deg, #084d41, #03232c);
+}
+.tourHero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(ellipse at top left, #1b6850, transparent 75%), #031d25;
+}
+.tourIntro {
+  padding: clamp(22px, 4vw, 50px);
+  align-self: center;
+}
+.tourIntro strong,
+.tourClock strong {
+  font-size: 1.45rem;
+  color: var(--ice);
+}
+.tournaments .tourHero h1 {
+  color: var(--sun);
+  margin: 14px 0 20px;
+}
+.tourCover {
+  position: relative;
+  min-height: 260px;
+}
+.tourCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tournaments button {
+  cursor: pointer;
+  border-radius: 24px;
+  padding: 10px 18px;
+  border: 1px solid #75b9a8;
+  font: inherit;
+  color: inherit;
+  background: #05352f;
+  min-height: 44px;
+}
+.tournaments button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.tournaments :is(button, a):focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+.tournaments button:hover,
+.tournaments .maNav a:hover {
+  border-color: var(--sun);
+}
+.tournaments .tourPlay,
+.tourPublish button {
+  background: linear-gradient(#ffeb98, #ffbd35);
+  font-weight: 850;
+  color: #12241c;
+  border-color: #ffda67;
+}
+.tourClock {
+  margin: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 26px;
+  background: linear-gradient(110deg, #093634, #124b46, #152734);
+}
+.tourClock time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  color: var(--sun);
+}
+.tourGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 16px;
+  align-items: start;
+}
+.tournaments .tourGrid section {
+  padding: clamp(16px, 3vw, 28px);
+  overflow-wrap: anywhere;
+}
+.tournaments small {
+  color: #c2dfd6;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.tourPublish {
+  padding: 16px;
+  background: #012420;
+  border-radius: 16px;
+  border: 1px solid #6acdae;
+}
+.tourPublish strong,
+.tourRanks li[data-rank="1"] b {
+  color: var(--sun);
+}
+.tourRanks {
+  padding: 0;
+  list-style: none;
+  max-height: 490px;
+  overflow: auto;
+}
+.tourRanks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 13px 8px;
+  border-bottom: 1px solid #437669;
+  font-variant-numeric: tabular-nums;
+}
+.tourRanks li[data-mine="true"] {
+  background: #07604b;
+  border-radius: 12px;
+}
+.tourRanks li strong {
+  color: var(--ice);
+}
+.tourPodium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.tourPodium > div {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 18px 8px;
+  gap: 5px;
+}
+.tourPodium span {
+  font-size: 3rem;
+}
+.tourPodium > div:first-child {
+  border-color: #dbb04f;
+  background: radial-gradient(ellipse at top, #685324, #09352f 80%);
+}
+@media (max-width: 740px) {
+  .tourHero,
+  .tourGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tourCover {
+    order: -1;
+    min-height: 0;
+    aspect-ratio: 2.15;
+  }
+  .tourClock {
+    padding: 18px;
+  }
+  .tourPodium {
+    gap: 5px;
+  }
+  .tourPodium > div {
+    border-radius: 15px;
+  }
+  .tourPodium small {
+    font-size: 0.78rem;
+  }
+  .tourRanks li {
+    font-size: 0.92rem;
+  }
+}

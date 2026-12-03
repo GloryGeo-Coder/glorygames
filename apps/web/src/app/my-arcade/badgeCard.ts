@@ -1,6 +1,6 @@
 import { gameThumbnailSources } from "@/lib/gameThumbnails";
 
-export type Badge = { slug: string; name: string; game: string; icon: string; goal: string; cup?: Badge[] };
+export type Badge = { slug: string; name: string; game: string; icon: string; goal: string; cup?: Badge[]; tournament?: number };
 
 // Only public game artwork and fixed catalogue copy go into the export.
 export async function badgeCard(badge: Badge) {
@@ -50,9 +50,9 @@ export async function badgeCard(badge: Badge) {
     ctx!.fillText(text, 540, y, 950);
   }
   line(badge.icon, 85, 609);
-  line(badge.cup ? "\u2605   WEEKLY ARCADE CUP   \u2605" : "\u2605   ARCADE PASSPORT   \u2605", 36, 721, "#ffe083");
+  line(badge.tournament ? "WEEKLY TOURNAMENT   /   EDITION "+badge.tournament : badge.cup ? "\u2605   WEEKLY ARCADE CUP   \u2605" : "\u2605   ARCADE PASSPORT   \u2605", 36, 721, "#ffe083");
   line(badge.name, 82, 805);
-  line(badge.cup ? badge.game : "Unlocked in " + badge.game, 44, 882, "#c5ffed");
+  line(badge.tournament ? badge.game+"   /   "+badge.goal : badge.cup ? badge.game : "Unlocked in " + badge.game, 44, 882, "#c5ffed");
   line("webgamearena.com", 38, 1010, "#ffe083");
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Export failed")), "image/png"));

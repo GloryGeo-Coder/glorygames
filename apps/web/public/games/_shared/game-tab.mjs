@@ -1,6 +1,7 @@
 import { createGameScoreTransport, createStandaloneScoreBridge } from './game-tab-score.mjs?v=1';
 
 import { GAME_START_BUTTONS, recordMatch } from './friend-match.mjs';
+import { recordRun } from './tournament.mjs';
 export { GAME_START_BUTTONS };
 
 export function bindGameFullscreen({ document: doc, window: win, host } = {}) {
@@ -52,10 +53,11 @@ export function mountGameTab(win = globalThis.window) {
   const transport = createGameScoreTransport({ window: win, slug });
   let storage = null; try { storage = win.localStorage; } catch {}
   const params = new URLSearchParams(win.location.search);
-  const friendly = params.has('duel');
+  const tournament = params.has('tournament');
+  const friendly = params.has('duel') || tournament;
   const originalTitle = doc.title;
   // Keep alternate routes in this game on the same local attempt.
-  if (friendly) {
+  if (friendly && !tournament) {
     for (const link of doc.querySelectorAll?.('a[href]') || []) {
       const url = new URL(link.href, win.location.href);
       if (url.origin !== win.location.origin || !url.pathname.startsWith('/games/' + slug + '/') || !url.pathname.endsWith('.html')) continue;
@@ -67,6 +69,10 @@ export function mountGameTab(win = globalThis.window) {
   const scoreBridge = createStandaloneScoreBridge({ slug, origin: win.location.origin, storage, networkEnabled: !friendly,
     fetcher: new URLSearchParams(win.location.search).get('scores') === '0' ? null : win.fetch?.bind(win),
     onScore: score => {
+      if (tournament) {
+        if (recordRun(storage,Number(params.get('tournament')),slug,score)) doc.title = score + ' points | Weekly tournament';
+        return;
+      }
       if (!friendly) return transport.emit(score);
       if (recordMatch(storage, params.get('duel'), slug, score)) doc.title = score + ' points | ' + originalTitle;
     }, onStatus: (score, status) => { if (!friendly) transport.emit(score, status); } });

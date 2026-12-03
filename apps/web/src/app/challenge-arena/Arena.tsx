@@ -73,6 +73,7 @@ export default function Arena() {
           <a href="#friends">Play a friend</a>
           <a href="#matches">Match history</a>
           <a href="#rivals">Rivalries</a>
+          <a href="/tournaments">Weekly tournaments</a>
         </nav>
       </header>
       {blocked && (

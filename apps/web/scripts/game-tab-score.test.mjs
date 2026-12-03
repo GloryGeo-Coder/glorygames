@@ -195,3 +195,51 @@ test("same-device results count once, history is bounded and survives attempt ex
  assert.equal(matches(s).length,12);
  assert.deepEqual(recordFor(arenaHistory(s)),{win:100,loss:0,draw:0});
 });
+
+import {edition,editionAt,countdown,trophy,aliasFor,aliasPattern,prepare,recordRun,localEntry} from "../public/games/_shared/tournament.mjs";
+test("weekly schedule turns over exactly at Monday UTC, with eight distinct games",()=>{
+ const games=new Set();
+ for(let n=1;n<=8;n++){
+  const e=edition(n);games.add(e.slug);
+  assert(Object.hasOwn(GAME_START_BUTTONS,e.slug));
+  assert.equal(new Date(e.start).getUTCDay(),1);
+  assert.equal(editionAt(e.end-1),n);assert.equal(editionAt(e.end),n+1);
+  assert.equal(edition(n+8).slug,e.slug);
+ }
+ assert.equal(games.size,8);
+ assert.equal(countdown(86400001),"1d 00:00:01");
+ assert.equal(countdown(-10),"0d 00:00:00");
+ assert.deepEqual([1,2,3,4].map(trophy),["Gold","Silver","Bronze","Finisher"]);
+});
+test("weekly nicknames are stable for the edition and change next week",async()=>{
+ const seed="b".repeat(32),name=await aliasFor(1,seed);
+ assert.match(name,new RegExp(aliasPattern));assert(!name.includes(seed));
+ assert.equal(name,await aliasFor(1,seed));assert.notEqual(name,await aliasFor(2,seed));
+ await assert.rejects(aliasFor(1,"Guest"));
+});
+test("a run must belong to the current game and week and improve the local best",()=>{
+ const s=device(),t=edition(1);
+ assert(!recordRun(s,1,t.slug,100,t.start));prepare(s,1,0);
+ assert(!recordRun(s,1,"brick-blaster",100,t.start));
+ assert(!recordRun(s,1,t.slug,100,t.start-1));
+ assert(!recordRun(s,1,t.slug,2000000001,t.start));
+ assert(recordRun(s,1,t.slug,100,t.end-1));
+ assert(!recordRun(s,1,t.slug,90,t.end-1));
+ assert(!recordRun(s,1,t.slug,200,t.end));
+ const e=localEntry(s,1);prepare(s,1,0);assert.deepEqual(localEntry(s,1),e);
+ assert.equal(e.best,100);assert.equal(e.alias,undefined);
+});
+test("each tournament game reports privately until explicit publication",async()=>{
+ for(let n=1;n<=8;n++){
+  const {slug,start}=edition(n),storage=device(),calls=[];
+  prepare(storage,n,start+100000-Date.now());
+  const doc=Object.assign(new EventTarget(),{documentElement:{dataset:{}},getElementById:()=>null});
+  const win=Object.assign(new EventTarget(),{document:doc,Event,localStorage:storage,location:{origin:"https://example.test",pathname:"/games/"+slug+"/index.html",search:"?scores=0&tournament="+n},fetch:async url=>{calls.push(url);return response()}});
+  win.self=win;win.top=win;mountGameTab(win);
+  win.GG.setScore(15);win.GG.endRound({score:82});win.GG.setScore(3);
+  await win.__wgaGameTab.scoreBridge.flush();
+  assert.equal(localEntry(storage,n).best,82,slug);
+  assert.equal(storage.getItem(STORAGE_PREFIX+slug),null);
+  assert.deepEqual(calls,[]);win.__wgaGameTab.scoreBridge.dispose();
+ }
+});
