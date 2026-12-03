@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { TournamentShelf } from "../tournaments/TournamentShelf";
 import { SeasonHistory } from "./Championship";
 import { ShareBadge } from "./BadgeCollection";
 import type { Badge } from "./badgeCard";
@@ -113,6 +114,7 @@ export function Cabinet({
       >
         <div className="maKicker">Your collection · On this device</div>
         <h2 id="cabinet-title">Trophy cabinet</h2>
+        <TournamentShelf/>
         <p aria-live="polite">
           {earned.length} of {items.length - 1} milestones · {shelf.length}{" "}
           Weekly {shelf.length === 1 ? "Cup" : "Cups"} · {state.earned.length}{" "}

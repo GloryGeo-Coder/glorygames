@@ -10,8 +10,8 @@ export function ShareBadge({ badge, close }: { badge: Badge; close: () => void }
   const captionBox = useRef<HTMLTextAreaElement>(null);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [message, setMessage] = useState("");
-  const url = "https://webgamearena.com" + (badge.cup ? "/my-arcade#weekly-cup" : gamePagePath(badge.slug));
-  const text = badge.cup ? "I won the " + badge.name + " Weekly Arcade Cup on WebGameArena! Try this week's three games." : "I earned " + badge.name + " in " + badge.game + " on WebGameArena! Can you earn it too?";
+  const url = "https://webgamearena.com" + (badge.tournament ? "/tournaments?week="+badge.tournament : badge.cup ? "/my-arcade#weekly-cup" : gamePagePath(badge.slug));
+  const text = badge.tournament ? "I earned "+badge.name+" in "+badge.game+" on WebGameArena! "+badge.goal+"." : badge.cup ? "I won the " + badge.name + " Weekly Arcade Cup on WebGameArena! Try this week's three games." : "I earned " + badge.name + " in " + badge.game + " on WebGameArena! Can you earn it too?";
   const caption = text + " " + url;
   useEffect(() => {
     const node = dialog.current!;
@@ -48,7 +48,7 @@ export function ShareBadge({ badge, close }: { badge: Badge; close: () => void }
       {image && <a download={image.file.name} href={image.url}>Save PNG</a>}
       <button onClick={copy}>Copy caption</button>
     </div>
-    <p>Share the public {badge.cup ? "cup" : "game"} link</p>
+    <p>Share the public {badge.tournament ? "tournament" : badge.cup ? "cup" : "game"} link</p>
     <div className="shareLinks">
       <a target="_blank" rel="noopener noreferrer" href={"https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url)}>Facebook</a>
       <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(caption)}>WhatsApp</a>

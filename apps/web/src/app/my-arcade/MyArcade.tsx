@@ -52,6 +52,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
         <a href="#profile">Player profile</a>
         <a href="#friends">Challenge a friend</a>
         <a href="/challenge-arena">Challenge Arena</a>
+        <a href="/tournaments">Weekly tournaments</a>
         <a href="#saves">Saves <b>{cards.length}</b></a>
         <a href="#championship">Championship <b>{state.season.now.done.length}/24</b></a>
         <a href="#weekly-cup">Weekly Cup</a>

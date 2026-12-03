@@ -69,3 +69,12 @@
 .shareHeading { flex-wrap:nowrap; position:sticky; top:-18px; background:#042e28; padding:8px 0; }
 .shareHeading h2 { margin:0; font-size:clamp(1rem,4vw,1.4rem); }
 .badgeDialog textarea { min-height:8.5em; }
+
+.myArcade .tournamentShelf { margin:20px 0; }
+.myArcade .weeklyPrizes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px; list-style:none; padding:0; }
+.myArcade .weeklyPrizes li { display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:#06362e;border:1px solid #659e90;line-height:1.6; }
+.myArcade .weeklyPrizes li[data-place="Gold"] { border-color:#ffdf75; }
+.myArcade .weeklyPrizes span { font-size:2.25rem; }
+.myArcade .weeklyPrizes a { color:#ffdf75;text-decoration:underline; }
+
+.myArcade .weeklyPrizes button {margin-top:10px;color:#ffdf75;background:#042e28;border:1px solid #659e90;border-radius:24px;min-height:44px;padding:8px 16px;cursor:pointer;font:inherit}
