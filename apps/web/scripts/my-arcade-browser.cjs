@@ -152,4 +152,5 @@ async function run(width,height) {
   for (const mobile of [false,true]) await require("./my-arcade-adventures.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-cup.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-rewards.cjs")(browser, base, mobile);
+  for (const mobile of [false,true]) await require("./my-arcade-profile.cjs")(browser, base, mobile);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server?.kill()});

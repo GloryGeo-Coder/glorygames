@@ -1,0 +1,231 @@
+.myArcade .player {
+  --mint: #a2fbe1;
+  --gold: #ffdf75;
+}
+.playerStage {
+  display: grid;
+  grid-template-columns: 130px minmax(165px, 1fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  padding: 18px;
+  border: 1px solid #578679;
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at 8% 30%, #167362, #053e3955 46%),
+    linear-gradient(148deg, #063a3a, #061d2c);
+}
+.playerPortrait {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  display: block;
+}
+.playerPortrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.playerPortrait .rewardFace {
+  position: absolute;
+  inset: 15%;
+  width: 70%;
+  box-shadow: none;
+}
+.myArcade .playerName h2 {
+  margin-bottom: 5px;
+  line-height: 1.1;
+}
+.playerName strong,
+.playerShowcase small,
+.playerPins small {
+  color: var(--gold);
+}
+.playerName a,
+.playerEnd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  color: var(--mint);
+}
+.player h3 {
+  margin: 16px 0 6px;
+}
+.playerShowcase h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.playerShowcase ol,
+.playerStyles {
+  list-style: none;
+  padding: 0;
+}
+.playerShowcase ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.playerShowcase li {
+  padding: 10px;
+  background: #021f25b8;
+  border: 1px solid #488877;
+  border-radius: 14px;
+  border-top: 2px solid var(--gold);
+}
+.playerShowcase span,
+.player small,
+.playerActions span {
+  color: #c4e7df;
+  font-size: 0.88rem;
+}
+.playerShowcase li small,
+.playerPins button small {
+  color: var(--gold);
+  font-weight: 750;
+}
+.playerShowcase strong,
+.playerPins strong {
+  margin: 4px 0;
+}
+.playerActions,
+.playerEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+.player :is(.playerActions, .playerEditor) button,
+.playerNames select {
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 15px;
+  border: 1px solid #619786;
+  background: #062d2a;
+  color: #fff9e9;
+  font: inherit;
+  cursor: pointer;
+}
+.player .playerActions button,
+.player .playerEnd button {
+  border-radius: 24px;
+  background: var(--gold);
+  color: #092825;
+  font-weight: 800;
+  padding-inline: 18px;
+}
+.playerEditor {
+  border: 1px solid #45786c;
+  border-radius: 17px;
+  padding: 0 16px;
+  background: #052e29;
+}
+.playerEditor summary {
+  padding: 14px 0;
+  cursor: pointer;
+  min-height: 48px;
+  font-weight: bold;
+  color: var(--mint);
+}
+.playerNames,
+.playerStyles,
+.playerPins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+}
+.playerNames select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.playerStyles li {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 7px;
+  padding: 12px;
+  background: #041f22;
+  border: 1px solid #316355;
+  border-radius: 16px;
+}
+.playerStylePreview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.playerStylePreview .playerPortrait {
+  width: 74px;
+  flex: none;
+}
+.player .playerEditor button[aria-pressed="true"] {
+  background: #13584d;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.player .playerEditor button:disabled {
+  cursor: default;
+  color: #c3cec9;
+  border-color: #46615c;
+  background: #122e2e;
+}
+.player .playerEditor button:enabled:hover,
+.player .playerActions button:hover {
+  border-color: white;
+  box-shadow: 0 0 0 1px white;
+}
+.playerPins button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.playerEnd {
+  justify-content: space-between;
+}
+.playerNotice:not(:empty) {
+  padding-top: 10px;
+  color: var(--gold);
+}
+.player :is(a, button, summary, select):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .playerStage {
+    grid-template-columns: 104px 1fr;
+    gap: 12px;
+  }
+  .playerShowcase {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 480px) {
+  .playerStage {
+    grid-template-columns: 78px minmax(0, 1fr);
+    padding: 12px;
+  }
+  .playerShowcase ol {
+    grid-template-columns: 1fr;
+  }
+  .playerName a {
+    font-size: 0.9rem;
+  }
+  .player .playerName h2 {
+    font-size: 1.3rem;
+  }
+  .playerEditor {
+    padding: 0 12px;
+  }
+  .playerShowcase li {
+    padding: 8px 12px;
+  }
+  .playerShowcase strong {
+    display: inline;
+    margin: 0 6px;
+  }
+  .playerShowcase span {
+    display: block;
+    margin-top: 3px;
+  }
+}

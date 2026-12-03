@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { DAY_MS } from "@/lib/dailyFeaturedGame";
+import type { Preferences } from "./profile";
 import type { Badge } from "./badgeCard";
 
 export type Edition = { start: number; name: string; games: Badge[] };
@@ -24,6 +25,7 @@ const passport =
     streak(day: number, shelf: Edition[]): Streak;
   };
 export const stamps = passport.stamps;
+const profileKey = passport.prefix + "profile";
 const avatarKey = passport.prefix + "avatar";
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -136,6 +138,7 @@ function snapshot(day: number) {
       recent: Array<boolean>(6).fill(false),
     },
     ...rewardsFor(0, 0, 0, null),
+    profile: null as string | null,
     saved: false,
   };
 
@@ -164,6 +167,7 @@ function snapshot(day: number) {
       cup,
       shelf,
       earned,
+      profile: localStorage.getItem(profileKey),
       streak,
       saved,
       ...rewardsFor(
@@ -224,6 +228,15 @@ export function useRewards() {
       );
     }
   }
-  return { state, choose, message };
+  function saveProfile(next: Preferences) {
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(next));
+      setState(snapshot(Math.floor(Date.now() / DAY_MS)));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return { state, choose, message, saveProfile };
 }
 export type Rewards = NonNullable<ReturnType<typeof useRewards>["state"]>;

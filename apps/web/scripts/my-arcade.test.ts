@@ -1,3 +1,7 @@
+import { profileFor, frameArt, styles } from "../src/app/my-arcade/profile";
+import { rewardsFor, stamps, type Rewards } from "../src/app/my-arcade/useRewards";
+import { caption } from "../src/app/my-arcade/playerCard";
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { changeLibrary as change, decodeLibrary, emptyLibrary, suggest } from "../src/lib/myArcade";
@@ -92,4 +96,38 @@ test("an unlocked stage uses its entrance, a broken neighbour does not hide it",
   assert.match(cards[3].detail,/Next Story Mission/);
   const legacy=await returns({gg_climate_rescue_quest_v2_save:{levelIndex:0,levelComplete:true},[storyKey]:{version:1,session:{}}});
   assert.equal(legacy[0].title,"Solar Valley");
+});
+
+function guest(count:number, best:number):Rewards {
+  const games=stamps.slice(0,3);
+  return { ...rewardsFor(count,best,0,null), profile:null, saved:true,
+    cup:{start:20787,name:"Signal Sprint",games,done:[]},shelf:[],
+    earned:stamps.slice(0,count).map(s=>s.slug),
+    streak:{start:20787,current:0,best,counted:false,recent:[]} };
+}
+test("each avatar milestone unlocks its own wearable frame and title",()=>{
+  const state=guest(24,4);
+  assert.equal(new Set(Object.values(styles).map(frameArt)).size,9);
+  for(const item of state.items){
+    const {prefs}=profileFor(state,stamps,JSON.stringify({frame:item.id,title:item.id}));
+    assert.equal(prefs.frame,item.id==="blaze"?"pixel":item.id);
+    assert.equal(prefs.title,prefs.frame);
+  }
+});
+test("malformed, private and unearned choices stay off shared cards",()=>{
+  const state=guest(1,0);
+  for(const raw of ["{","null",JSON.stringify({first:"private@example.com",last:"<html>",title:"sol",frame:"violet",pins:["medal/sol","cup:20787",null]})]){
+    const {card}=profileFor(state,stamps,raw);
+    assert.equal(card.name,"Lucky Comet");
+    assert.equal(card.title,"Arcade Rookie");
+    assert.equal(card.style,styles.pixel);
+    assert.deepEqual(card.pins,[]);
+    assert.doesNotMatch(caption(card),/@|private|html/);
+  }
+});
+test("pins are earned, unique and ordered, capped at three and rechecked when progress changes",()=>{
+  const ids=stamps.slice(0,4).map(s=>"stamp/"+s.slug);
+  const raw=JSON.stringify({pins:[ids[2],ids[2],"unknown",ids[1],ids[0],ids[3]]});
+  assert.deepEqual(profileFor(guest(4,0),stamps,raw).prefs.pins,[ids[2],ids[1],ids[0]]);
+  assert.deepEqual(profileFor(guest(1,0),stamps,raw).prefs.pins,[ids[0]]);
 });
