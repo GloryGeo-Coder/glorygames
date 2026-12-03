@@ -1,3 +1,4 @@
+import { prizes } from "./season";
 import type { Rewards } from "./useRewards";
 import type { Badge } from "./badgeCard";
 
@@ -49,10 +50,17 @@ export const styles = {
   violet: ["Dragonfire", "Keeper of the Flame", "#eccdff", "#994aff", "crown"],
   blaze: ["Victory", "Cup Champion", "#fff396", "#f27127", "stars"],
 } as const;
-export type Style = (typeof styles)[keyof typeof styles];
+export type Style = readonly [
+  string,
+  string,
+  string,
+  string,
+  (typeof styles)[keyof typeof styles][4],
+  number?,
+];
 export type Pin = {
   id: string;
-  kind: "Stamp" | "Medal" | "Cup";
+  kind: "Stamp" | "Medal" | "Cup" | "Season";
   name: string;
   detail: string;
 };
@@ -74,10 +82,15 @@ export function profileFor(
   } catch {
     /* An unreadable profile never invalidates rewards. */
   }
-  const choices = state.items.map((item) => ({
+  const regular = state.items.map((item) => ({
     ...item,
     style: styles[item.id],
   }));
+  const seasonal = [
+    ...prizes(state.season.now),
+    ...state.season.history.flatMap(prizes).filter((t) => t.unlocked),
+  ];
+  const choices = [...regular, ...seasonal];
   const owned = (id?: string) =>
     choices.find((c) => c.id === id && c.unlocked) ?? choices[0];
   const options: Pin[] = [
@@ -89,7 +102,15 @@ export function profileFor(
         name: s.name,
         detail: s.game,
       })),
-    ...choices
+    ...seasonal
+      .filter((t) => t.unlocked)
+      .map((t) => ({
+        id: t.id,
+        kind: "Season" as const,
+        name: t.title,
+        detail: t.goal + " / S" + t.id.split("/")[1],
+      })),
+    ...regular
       .filter((c) => c.target && c.unlocked)
       .map((c) => ({
         id: "medal/" + c.id,
@@ -134,7 +155,7 @@ export function profileFor(
 export type Card = ReturnType<typeof profileFor>["card"];
 
 // One vector frame is used both on screen and around the exported portrait.
-export function frameArt([, , light, deep, shape]: Style) {
+export function frameArt([, , light, deep, shape, season]: Style) {
   const ornament = {
     orbit:
       '<path d="M-76 13 Q-120 50 -77 43 Q-42 37 -27 29 M76 -13 Q120 -50 77 -43 Q42 -37 27 -29" fill="none" stroke-width="3"/><circle cx="79" cy="-41" r="6"/>',
@@ -175,6 +196,15 @@ export function frameArt([, , light, deep, shape]: Style) {
     crown:
       '<path d="M-31 -68 L-39 -92 L-17 -81 L0 -99 L17 -81 L39 -92 L31 -68Z"/><path d="M-19 74 L0 95 L19 74Z"/>',
   }[shape];
+  const ribbon = season
+    ? '<path d="M-40 64H40L31 92H-31Z" fill="#06292d" stroke="' +
+      light +
+      '" stroke-width="3"/><text x="0" y="85" fill="' +
+      light +
+      '" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20">S' +
+      season +
+      "</text>"
+    : "";
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-100 -100 200 200"><defs><linearGradient id="g" x2=".35" y2="1"><stop stop-color="' +
     light +
@@ -188,6 +218,8 @@ export function frameArt([, , light, deep, shape]: Style) {
     light +
     '" stroke-width="1.4">' +
     ornament +
-    "</g></svg>";
+    "</g>" +
+    ribbon +
+    "</svg>";
   return "data:image/svg+xml," + encodeURIComponent(svg);
 }

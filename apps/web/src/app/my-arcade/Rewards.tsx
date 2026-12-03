@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { SeasonHistory } from "./Championship";
 import { ShareBadge } from "./BadgeCollection";
 import type { Badge } from "./badgeCard";
 import { dates, trophy } from "./WeeklyCup";
@@ -157,6 +158,7 @@ export function Cabinet({
             {next.target - state.earned.length === 1 ? "stamp" : "stamps"}.
           </p>
         )}
+        <SeasonHistory state={state}/>
         <h3>Weekly Cups</h3>
         {!shelf.length ? (
           <p>

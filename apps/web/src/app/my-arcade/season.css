@@ -1,0 +1,258 @@
+.seasonBanner {
+  display: grid;
+  grid-template-columns: 1fr minmax(190px, 30%);
+  align-items: center;
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 24px;
+  border: 1px solid var(--shine);
+  background:
+    radial-gradient(
+      ellipse at 85% 40%,
+      color-mix(in srgb, var(--flare) 40%, transparent),
+      transparent 43%
+    ),
+    repeating-radial-gradient(
+      ellipse at 87% -100%,
+      transparent 0 40px,
+      #ffffff08 41px 42px
+    ),
+    linear-gradient(115deg, #022a26, #09243a);
+}
+.myArcade .seasonBanner h2 {
+  font-size: clamp(2.3rem, 6vw, 4.3rem);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  margin: 8px 0;
+}
+.season small,
+.seasonHistory small {
+  display: block;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #c8e7dd;
+}
+.seasonArt {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  justify-self: center;
+  filter: drop-shadow(0 6px 12px #0006);
+}
+.seasonBanner .seasonArt {
+  grid-column: 2;
+  grid-row: 1/4;
+}
+.seasonProgress {
+  display: grid;
+  gap: 6px;
+  color: var(--shine);
+}
+.seasonProgress progress {
+  width: 100%;
+  height: 16px;
+  accent-color: #ffcf50;
+}
+.season h3 {
+  margin: 22px 0 6px;
+}
+.seasonPrizes,
+.seasonGames,
+.seasonHistory,
+.roundSwitch {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.seasonPrizes,
+.roundSwitch {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.seasonPrizes li,
+.seasonGames li,
+.seasonHistory li,
+.roundSwitch button {
+  border: 1px solid #418073;
+  background: #062c2b;
+  color: #fff9e9;
+  border-radius: 17px;
+}
+.seasonPrizes li,
+.seasonHistory li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+.seasonPrizes span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  flex: none;
+}
+.seasonPrizes img {
+  width: 100%;
+}
+.seasonPrizes b {
+  position: absolute;
+  color: var(--shine);
+}
+.season li[data-won="true"] {
+  border-color: var(--shine);
+  background: linear-gradient(120deg, #19483d, #082e30);
+}
+.season li[data-won="true"] small {
+  color: var(--shine);
+}
+.roundSwitch {
+  margin-top: 26px;
+}
+.roundSwitch button {
+  cursor: pointer;
+  min-height: 56px;
+  padding: 10px;
+  font: inherit;
+  font-weight: bold;
+}
+.roundSwitch button[aria-pressed="true"] {
+  border-color: #ffde73;
+  color: #ffde73;
+  background: #254935;
+  box-shadow: inset 0 -3px #ffde73;
+}
+.roundSwitch button:disabled {
+  color: #b2c9c3;
+  background: #062320;
+  cursor: default;
+}
+.seasonGames {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.seasonGames li,
+.seasonCopy {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.seasonCover {
+  position: relative;
+  aspect-ratio: 2;
+}
+.seasonCopy {
+  padding: 16px;
+  flex: 1;
+}
+.seasonCopy h4 {
+  font-size: 1.18rem;
+  margin: 6px 0 0;
+}
+.seasonCopy div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: auto;
+}
+.seasonCopy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffdf75;
+  text-decoration: underline;
+}
+.seasonCopy a:first-child {
+  border-radius: 22px;
+  padding: 9px 20px;
+  background: #ffdf75;
+  color: #102e22;
+  font-weight: bold;
+  text-decoration: none;
+}
+.season :is(button, a):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.season :is(button:enabled, a):hover {
+  filter: brightness(1.2);
+  text-decoration: underline;
+}
+.seasonHistory {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+}
+.seasonHistory .seasonArt {
+  width: 90px;
+  flex: none;
+}
+.seasonHistory strong {
+  margin: 4px 0;
+  color: var(--shine);
+}
+@media (max-width: 900px) {
+  .seasonPrizes,
+  .seasonGames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .seasonBanner {
+    display: block;
+    position: relative;
+  }
+  .seasonBanner .seasonArt {
+    position: absolute;
+    top: 10px;
+    right: 7px;
+    width: 21%;
+  }
+  .seasonBanner .maKicker,
+  .myArcade .seasonBanner h2 {
+    max-width: 80%;
+  }
+  .seasonPrizes,
+  .roundSwitch {
+    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seasonPrizes li {
+    padding: 9px 3px;
+    gap: 3px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .seasonPrizes span {
+    width: 52px;
+  }
+  .seasonGames {
+    grid-template-columns: 1fr;
+  }
+  .seasonHistory .seasonArt {
+    width: 64px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seasonBanner .seasonArt {
+    animation: seasonLift 3s ease-in-out 1;
+  }
+}
+@keyframes seasonLift {
+  50% {
+    transform: translateY(-5px);
+    filter: drop-shadow(0 0 14px var(--flare));
+  }
+}
+
+.seasonJump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 46px;
+  margin-top: 16px;
+  padding: 10px 20px;
+  border-radius: 25px;
+  background: #ffdf75;
+  color: #102e22;
+  font-weight: 800;
+}

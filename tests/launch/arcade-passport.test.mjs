@@ -30,7 +30,7 @@ test("24 independent milestones persist across sessions and repeats only update 
   assert.equal(reopened.readStamp("brick-blaster"), firstDay + 1);
   assert.equal(reopened.readStamp("kasi-quest"), firstDay);
   assert.equal(notices.length, 24);
-  assert.equal(records.size, 26); // 24 stamps, one weekly trophy and one active week
+  assert.equal(records.size, 32); // 24 stamps, one weekly trophy, one active week and six season goals
   assert.equal(reopened.trophyShelf(firstDay).length, 1);
 });
 
@@ -176,4 +176,61 @@ test("dated legacy stamps and trophies count, including after a repeat replaces 
   passport.award("word-dash");
   assert.equal(browser(records).passport.streak(20801).current,3);
   assert.equal(passport.streak(20786).best,0);
+});
+
+test("four Monday rounds cover all 24 games once and include that week's Cup across rotations",()=>{
+  const {passport:p}=browser();
+  for(let i=0;i<12;i++){
+    const start=20787+28*i;
+    const s=p.championship(start).now;
+    assert.equal(s.number,i+1);
+    assert.equal(s.rounds.length,4);
+    assert.equal(new Set(s.rounds.flatMap(r=>r.games.map(g=>g.slug))).size,24);
+    s.rounds.forEach((r,j)=>{
+      assert.equal(r.start,start+7*j);
+      assert.equal(r.games.length,6);
+      for(const g of p.edition(r.start).games)assert(r.games.includes(g));
+    });
+    assert.equal(p.championship(start+27).now.start,start);
+    assert.equal(p.championship(start+28).now.start,start+28);
+  }
+});
+
+test("an early goal needs a replay, catch-up and repeat goals count once, season records survive rollover",()=>{
+  const records=new Map();
+  const {passport:p,context}=browser(records);
+  const start=20787,rounds=p.championship(start).now.rounds;
+  const play=(offset,slug)=>{context.Date.now=()=>(start+offset)*86400000;p.award(slug)};
+  const early=rounds[1].games[0].slug;
+  play(6,early);
+  assert.equal(p.championship(start+7).now.done.length,0);
+  play(7,early);play(8,early);
+  assert.equal(p.championship(start+8).now.done.length,1);
+  for(const r of rounds)for(const g of r.games)play(27,g.slug);
+  assert.equal(p.championship(start+27).now.done.length,24);
+  const next=p.championship(start+28).now;
+  assert.equal(next.done.length,0);
+  play(28,next.rounds[0].games[0].slug);
+  const opened=browser(records).passport.championship(start+28);
+  assert.equal(opened.now.done.length,1);
+  assert.equal(opened.history.length,1);
+  assert.equal(opened.history[0].done.length,24);
+});
+
+test("only qualifying dated evidence counts and a new replay preserves legacy seasonal credit",()=>{
+  const records=new Map();
+  const {passport:p,context}=browser(records);
+  const put=(k,v)=>records.set(p.prefix+k,String(v));
+  put("word-dash",20788);
+  put("brick-blaster",0);
+  put("season:20787:brick-blaster","bad");
+  put("season:20787:swipe-racer",20792);
+  put("season:20787:stack-tower",20787);
+  put("season:20787:unknown",20787);
+  put("season:20788:swipe-racer",20787);
+  assert.deepEqual([...p.championship(20788).now.done],["word-dash"]);
+  context.Date.now=()=>20842*86400000;
+  p.award("word-dash");
+  assert(p.championship(20842).history[0].done.includes("word-dash"));
+  assert(p.championship(20842).now.done.includes("word-dash"));
 });

@@ -5,6 +5,13 @@ import type { Preferences } from "./profile";
 import type { Badge } from "./badgeCard";
 
 export type Edition = { start: number; name: string; games: Badge[] };
+export type Season = {
+  start: number;
+  number: number;
+  name: string;
+  rounds: { start: number; games: Badge[] }[];
+  done: string[];
+};
 type Cup = Edition & { done: string[] };
 type Streak = {
   start: number;
@@ -15,6 +22,10 @@ type Streak = {
 };
 const passport =
   require("../../../public/games/_shared/arcade-passport.js") as {
+    championship(
+      day: number,
+      read?: boolean,
+    ): { day: number; now: Season; history: Season[] };
     prefix: string;
     stamps: Badge[];
     readStamp(slug: string): number | null;
@@ -138,6 +149,7 @@ function snapshot(day: number) {
       recent: Array<boolean>(6).fill(false),
     },
     ...rewardsFor(0, 0, 0, null),
+    season: passport.championship(day, false),
     profile: null as string | null,
     saved: false,
   };
@@ -167,6 +179,7 @@ function snapshot(day: number) {
       cup,
       shelf,
       earned,
+      season: passport.championship(day),
       profile: localStorage.getItem(profileKey),
       streak,
       saved,

@@ -60,6 +60,11 @@ export function ArcadePassport({ slug, objective, utcDay, children }: { slug: st
         <span>Weekly Arcade Cup <small>{cup.name} &middot; {available ? count === 3 ? "Cup won" : count + " of 3 goals" : "Three games this week"}</small></span>
         <span aria-hidden="true">&rarr;</span>
       </Link>
+      <Link className="weeklyCupLink" href="/my-arcade#championship">
+        <span aria-hidden="true">&#10022;</span>
+        <span>Arcade Championship <small>Four rounds, 24 games and exclusive player rewards</small></span>
+        <span aria-hidden="true">&rarr;</span>
+      </Link>
       <div className="passportHeader"><h3>Arcade passport</h3><span aria-live="polite">{available && `${earned} / ${stamps.length} earned`}</span></div>
       <ul className="passportStamps">
         {preview.map(stamp => {
