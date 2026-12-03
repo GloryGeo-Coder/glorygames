@@ -99,7 +99,13 @@ module.exports = async function league(base, host, guest, both) {
     await hit(host, /Sunset Cup · Host/);
     await h.getByText(/Season 2 · Host controls/i).waitFor();
     assert.equal(await h.locator(".fixtureResult").count(), 0);
+    // A new visit follows the invite from outside the app. Also exercise
+    // fragment navigation independently once the league list is interactive.
+    await g.goto("about:blank");
+    await g.goto(url);
+    await g.getByText(/Private league · Season 2/i).waitFor();
     await g.goto(home);
+    await g.getByRole("button", { name: /Sunset Cup · Guest/ }).waitFor();
     await g.goto(url);
     await g.getByText(/Private league · Season 2/i).waitFor();
     for (const [x, size] of [
@@ -125,11 +131,11 @@ module.exports = async function league(base, host, guest, both) {
     );
   } finally {
     if (url) {
-      await h.goto(home);
+      await h.goto("about:blank");
       await h.goto(url);
       await confirm("Delete league");
       await h.getByText("League deleted.").waitFor();
-      await g.goto(home);
+      await g.goto("about:blank");
       await g.goto(url);
       await g.getByText(/closed, expired or unavailable/).waitFor();
       console.log(
