@@ -235,6 +235,132 @@ body:has(.rooms .raceStrip) .wgaHeader {
   text-align: center;
   padding: 12px 4px;
 }
+.partyFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rooms .partyFields select {
+  padding-inline: 8px;
+}
+.rooms label.lineupChoice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.lineupChoice > span[aria-hidden] {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.lineupChoice > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+.rooms .lineupChoice select {
+  margin: 5px 0;
+}
+.rooms .teamName {
+  min-width: 0;
+  margin: 12px 0;
+  border-radius: 16px;
+  padding: 10px;
+  border: 1px solid var(--sun);
+}
+.teamName legend {
+  font-size: 1.12rem;
+  font-weight: 850;
+  color: var(--sun);
+  padding: 0 6px;
+}
+.rooms .teamName[data-team="1"] {
+  border-color: #7deaff;
+}
+.teamName[data-team="1"] legend {
+  color: #7deaff;
+}
+.readyBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #3c8e78;
+  border-radius: 18px;
+  background: #033832;
+}
+.readyBar > div {
+  margin-right: auto;
+}
+.readyBar b {
+  color: var(--sun);
+}
+.readyBar small,
+.readyMark {
+  display: block;
+}
+.readyMark {
+  font-weight: 800;
+  color: #ffe5a1;
+}
+.readyMark[data-ready="true"] {
+  color: var(--mint);
+}
+.rooms .readyBar [aria-pressed="true"] {
+  background: #9bf5ce;
+  color: #03281f;
+}
+.victoryExport {
+  padding: 16px;
+  margin: 18px 0;
+  border-radius: 18px;
+  border: 1px solid #478f7c;
+  background: #04242d;
+}
+.victoryExport img {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin: 16px auto;
+  border-radius: 16px;
+}
+.victoryExport a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid #6bbba3;
+  border-radius: 15px;
+  padding: 10px 15px;
+  color: var(--mint);
+  font-weight: bold;
+}
+.victoryExport textarea {
+  width: 100%;
+  min-height: 100px;
+  color: #fff;
+  background: #022626;
+  padding: 8px;
+}
+.victoryExport small {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 420px) {
+  .rooms .teamName .partyFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .rooms .teamName select {
+    margin-bottom: 6px;
+  }
+  .readyBar > div {
+    width: 100%;
+  }
+}
 .formatChoices span,
 .partySides strong,
 .partySteps span,

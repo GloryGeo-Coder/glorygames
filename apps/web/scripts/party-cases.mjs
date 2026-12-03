@@ -4,7 +4,7 @@ import { change } from "../rooms/state.mjs";
 import { phase, games } from "../src/lib/rooms.mjs";
 import { rotation } from "../src/lib/party.mjs";
 
-function fixture(mode = "teams", count = 3) {
+function fixture(mode = "teams", count = 3, options = {}) {
   let room,
     now = 100;
   function call(key, action, extra = {}) {
@@ -22,7 +22,7 @@ function fixture(mode = "teams", count = 3) {
     assert.equal(r.status, 200, r.error);
     return r.view;
   }
-  ok("a", "create", { mode, count });
+  ok("a", "create", { mode, count, ...options });
   ok("b", "join");
   return {
     call,
@@ -33,6 +33,63 @@ function fixture(mode = "teams", count = 3) {
     view: () => ok("a", "sync"),
   };
 }
+test("custom games, durations and names survive reconnect and rematch", () => {
+  for (const seconds of [60, 120, 180, 300]) {
+    const order = ["word-dash", "fruit-slice"],
+      labels = ["Wild Owls", "Solar Sharks"];
+    const { ok, time, view } = fixture("teams", 2, { order, labels, seconds });
+    let r = ok("a", "start");
+    assert.equal(r.end - r.start, seconds * 1000);
+    time(r.end);
+    r = ok("a", "next");
+    assert.equal(r.slug, order[1]);
+    assert.equal(r.end - r.start, seconds * 1000);
+    assert.deepEqual(ok("b", "join").party.labels, labels);
+    time(r.end);
+    r = ok("a", "rematch");
+    assert.deepEqual(r.party.order, order);
+    assert.equal(view().party.seconds, seconds);
+    assert.equal(r.slug, order[0]);
+  }
+});
+test("reject duplicate or unknown games, arbitrary names, identical teams and unsupported times", () => {
+  const body = {
+    action: "create",
+    mode: "teams",
+    slug: "word-dash",
+    order: ["word-dash", "brick-blaster"],
+  };
+  for (const extra of [
+    { order: ["word-dash"] },
+    { order: ["word-dash", "word-dash"] },
+    { order: ["word-dash", "missing"] },
+    { labels: ["Sun", "Sun"] },
+    { labels: ["My email", "Tide"] },
+    { seconds: 0 },
+    { seconds: 301 },
+    { seconds: "60" },
+  ]) {
+    assert.equal(change(null, "a", { ...body, ...extra }, 1).status, 400);
+  }
+});
+test("ready is per seat, advisory, and resets on team switch and every start", () => {
+  const { ok, call, time, view } = fixture();
+  const ready = () => view().players.map((p) => p.ready);
+  ok("b", "ready", { ready: true });
+  assert.deepEqual(ready(), [false, true]);
+  ok("b", "switch");
+  assert.deepEqual(ready(), [false, false]);
+  ok("b", "switch");
+  ok("a", "ready", { ready: true });
+  const r = ok("a", "start");
+  assert.deepEqual(ready(), [false, false]);
+  assert.equal(call("b", "ready", { ready: true }).status, 409);
+  time(r.end);
+  ok("b", "ready", { ready: true });
+  assert.deepEqual(ready(), [false, true]);
+  ok("a", "next");
+  assert.deepEqual(ready(), [false, false]);
+});
 test("all starting games rotate once, including wraparound", () => {
   for (const slug of Object.keys(games)) {
     const order = rotation(slug, 6);

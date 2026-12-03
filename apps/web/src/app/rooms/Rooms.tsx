@@ -13,9 +13,11 @@ import {
 } from "@/lib/rooms.mjs";
 import { parseGameScore } from "../../../public/games/_shared/game-tab-score.mjs";
 
-import { balanced, partyDuration, teams } from "@/lib/party.mjs";
+import VictoryCard from "./VictoryCard";
+import { balanced, circuit, teams, validTeams } from "@/lib/party.mjs";
 import {
   Format,
+  Setup,
   Podium,
   RouteStrip,
   Rules,
@@ -25,7 +27,13 @@ import {
   type Party,
 } from "./Party";
 type Game = keyof typeof games;
-type Player = { seat: number; rank: number; score: number; left: boolean };
+type Player = {
+  seat: number;
+  rank: number;
+  score: number;
+  left: boolean;
+  ready?: boolean;
+};
 type Room = {
   code: string;
   slug: Game;
@@ -80,8 +88,11 @@ async function request(action: string, seat: Seat, extra: object = {}) {
 export default function Rooms() {
   const [mode, setMode] = useState<Mode>("single");
   const [count, setCount] = useState(3);
+  const [order, setOrder] = useState<Game[]>(circuit as Game[]),
+    [seconds, setSeconds] = useState(120),
+    [labels, setLabels] = useState<string[]>(teams);
+  const game = order[0];
   const [room, setRoom] = useState<Room | null>(null),
-    [game, setGame] = useState<Game>("word-dash"),
     [code, setCode] = useState(""),
     [saved, setSaved] = useState<Seat[]>([]);
   const [now, setNow] = useState(0),
@@ -164,6 +175,9 @@ export default function Rooms() {
         slug: game,
         mode,
         count,
+        ...(mode !== "single"
+          ? { order: order.slice(0, count), seconds, labels }
+          : {}),
       });
       const joined = {
         ...seat,
@@ -238,7 +252,12 @@ export default function Rooms() {
     setError("");
     setNotice("");
     try {
-      const next = await request(action, seat, { round: r.round });
+      const next = await request(action, seat, {
+        round: r.round,
+        ...(action === "ready"
+          ? { ready: !r.players.find((p) => p.seat === r.me)?.ready }
+          : {}),
+      });
       if (next.done) {
         reset(true);
         setNotice(
@@ -347,6 +366,11 @@ export default function Rooms() {
   const nextGame = party && !party.ended ? party.order[index + 1] : undefined;
   const myTeam = party?.totals.find((p) => p.id === room?.me)?.team ?? 0;
   const uneven = team && !balanced(party!.totals);
+  const teamNames = party?.labels ?? teams;
+  const partyDuration = (party?.seconds ?? 120) * 1000;
+  const showReady =
+    stage === "lobby" || (!settling && stage === "final" && !!nextGame);
+  const here = room?.players.filter((p) => !p.left) ?? [];
   const needed = party ? (partyDuration + 3000) * party.order.length : 303000;
   const winners = room?.players.filter((p) => p.rank === 1) || [];
   const url = room ? location.origin + "/rooms#join=" + room.code : "";
@@ -395,9 +419,8 @@ export default function Rooms() {
               Multiplayer <em>rooms</em>
             </h1>
             <p>
-              Race friends in one game or play a whole championship. Join Team
-              Sun or Team Tide, collect points across games and climb the final
-              podium.
+              Race friends in one game or play a whole championship. Pick your
+              lineup, name your teams and share the final podium.
             </p>
           </header>
           {alerts}
@@ -412,26 +435,30 @@ export default function Rooms() {
             <section>
               <div className="maKicker">Host a match</div>
               <h2>Create a room</h2>
-              <div className="roomCover">
-                <GameThumb slug={game} key={game} title="" />
-              </div>
-              <label>
-                {mode === "single" ? "Choose a game" : "Opening game"}
-                <select
-                  value={game}
-                  onChange={(e) => setGame(e.target.value as Game)}
-                >
-                  {Object.entries(games).map(([slug, title]) => (
-                    <option key={slug} value={slug}>
-                      {title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Format {...{ mode, setMode, count, setCount, game }} />
+              <Format {...{ mode, setMode }} />
+              {mode === "single" && (
+                <div className="roomCover">
+                  <GameThumb slug={game} key={game} title="" />
+                </div>
+              )}
+              <Setup
+                {...{
+                  mode,
+                  order,
+                  setOrder,
+                  count,
+                  setCount,
+                  seconds,
+                  setSeconds,
+                  labels,
+                  setLabels,
+                }}
+              />
               <button
                 className="primary"
-                disabled={!ready || busy}
+                disabled={
+                  !ready || busy || (mode === "teams" && !validTeams(labels))
+                }
                 onClick={() => enter("create", "")}
               >
                 Create room →
@@ -487,9 +514,10 @@ export default function Rooms() {
                 sharing.
               </p>
               <p>
-                Room players see your assigned nickname, team, scores and
-                points. Rooms expire after one hour. Scores stay off public
-                rankings. Games can still keep local saves and achievements.
+                Room players see your assigned nickname, team, ready status,
+                scores and points. Rooms expire after one hour. Scores stay off
+                public rankings. Games can still keep local saves and
+                achievements.
               </p>
             </section>
           </div>
@@ -507,7 +535,7 @@ export default function Rooms() {
                     party.order.length
                   : "Round " + room.round}{" "}
                 · {host ? "You host" : "Guest"} · {names[room.me]}
-                {team ? " · Team " + teams[myTeam] : ""}
+                {team ? " · Team " + teamNames[myTeam] : ""}
               </div>
               <h1>{games[room.slug]}</h1>
             </div>
@@ -524,6 +552,30 @@ export default function Rooms() {
             </p>
           )}
           {alerts}
+          {showReady && (
+            <div className="readyBar">
+              <div>
+                <b role="status">
+                  {here.filter((p) => p.ready).length} of {here.length} ready
+                </b>
+                <small>The host can start at any time.</small>
+              </div>
+              <button
+                aria-pressed={!!mine?.ready}
+                disabled={busy}
+                onClick={() => act("ready")}
+              >
+                {mine?.ready ? "✓ Ready · Undo" : "I’m ready"}
+              </button>
+              <button
+                onClick={() =>
+                  document.getElementById("standings")?.scrollIntoView()
+                }
+              >
+                View players
+              </button>
+            </div>
+          )}
           {stage === "playing" && (
             <div className="raceStrip">
               <time role="timer">{clock(room.end - now)}</time>
@@ -586,7 +638,7 @@ export default function Rooms() {
                   )}
                   {party ? (
                     <>
-                      <Rules teamsMode={team} />
+                      <Rules teamsMode={team} seconds={party.seconds} />
                       <p>
                         Agree on the same mode and level. The roster locks when
                         the first game starts. Leaving keeps earned points in
@@ -706,6 +758,13 @@ export default function Rooms() {
                       <Podium
                         rows={team ? party.sides : party.totals}
                         team={team}
+                        labels={teamNames}
+                      />
+                      <VictoryCard
+                        key={room.code + ":" + room.round}
+                        party={party}
+                        players={room.players}
+                        game={room.slug}
                       />
                       {host ? (
                         <button
@@ -717,8 +776,8 @@ export default function Rooms() {
                         </button>
                       ) : (
                         <p>
-                          The host can open a new championship. Save a
-                          screenshot before the scores reset.
+                          The host can open a new championship. Save your card
+                          before the scores reset.
                         </p>
                       )}
                     </>
@@ -743,6 +802,11 @@ export default function Rooms() {
                       {fmt(winners[0].score)} points
                     </p>
                   )}
+                  <VictoryCard
+                    key={room.code + ":" + room.round}
+                    players={room.players}
+                    game={room.slug}
+                  />
                   {host ? (
                     <button
                       className="primary"
@@ -774,9 +838,9 @@ export default function Rooms() {
               )}
               {team && stage === "lobby" && (
                 <>
-                  <h2>Team {teams[myTeam]}</h2>
+                  <h2>Team {teamNames[myTeam]}</h2>
                   <button disabled={busy} onClick={() => act("switch")}>
-                    Switch to {teams[1 - myTeam]}
+                    Switch to {teamNames[1 - myTeam]}
                   </button>
                   {uneven && (
                     <p>
@@ -804,11 +868,16 @@ export default function Rooms() {
                       {p.seat === room.me ? " · You" : ""}
                       <small>
                         {team
-                          ? teams[
+                          ? teamNames[
                               party!.totals.find((t) => t.id === p.seat)!.team
                             ] + " · "
                           : ""}
                         {p.left ? "Left" : p.seat === 0 ? "Host" : "Player"}
+                        {showReady && !p.left && (
+                          <span className="readyMark" data-ready={!!p.ready}>
+                            {p.ready ? "✓ Ready" : "Waiting"}
+                          </span>
+                        )}
                       </small>
                     </span>
                     <strong>{fmt(p.score)}</strong>

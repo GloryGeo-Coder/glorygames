@@ -1,5 +1,12 @@
 import { games, names } from "@/lib/rooms.mjs";
-import { prizes, teams, rotation } from "@/lib/party.mjs";
+import {
+  prizes,
+  teams,
+  lengths,
+  pick,
+  prefixes,
+  mascots,
+} from "@/lib/party.mjs";
 import { GameThumb } from "@/components/GameThumb";
 
 type Game = keyof typeof games;
@@ -8,6 +15,8 @@ type Row = { id: number; rank: number; points: number };
 export type Party = {
   mode: "solo" | "teams";
   order: Game[];
+  labels?: string[];
+  seconds?: number;
   history: Record<number, number>[];
   ended: boolean;
   awards: Record<number, number>;
@@ -26,65 +35,186 @@ export const title = (m: Mode) =>
 export function Format({
   mode,
   setMode,
-  count,
-  setCount,
-  game,
 }: {
   mode: Mode;
   setMode: (m: Mode) => void;
-  count: number;
-  setCount: (n: number) => void;
-  game: Game;
 }) {
   return (
+    <div className="formatChoices" role="group" aria-label="Match format">
+      {(["single", "solo", "teams"] as const).map((m, i) => (
+        <button
+          type="button"
+          key={m}
+          aria-pressed={mode === m}
+          onClick={() => setMode(m)}
+        >
+          <span aria-hidden="true">{["⚡", "🏆", "🤝"][i]}</span>
+          {["Single", "Party", "Teams"][i]}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function Setup({
+  mode,
+  order,
+  setOrder,
+  count,
+  setCount,
+  seconds,
+  setSeconds,
+  labels,
+  setLabels,
+}: {
+  mode: Mode;
+  order: Game[];
+  setOrder: (a: Game[]) => void;
+  count: number;
+  setCount: (n: number) => void;
+  seconds: number;
+  setSeconds: (n: number) => void;
+  labels: string[];
+  setLabels: (a: string[]) => void;
+}) {
+  const party = mode !== "single";
+  return (
     <>
-      <div className="formatChoices" role="group" aria-label="Match format">
-        {(["single", "solo", "teams"] as const).map((m, i) => (
-          <button
-            type="button"
-            key={m}
-            aria-pressed={mode === m}
-            onClick={() => setMode(m)}
-          >
-            <span aria-hidden="true">{["⚡", "🏆", "🤝"][i]}</span>
-            {["Single", "Party", "Teams"][i]}
-          </button>
-        ))}
-      </div>
-      {mode === "single" ? (
-        <p>One game, five minutes. Highest score wins.</p>
-      ) : (
+      {party && (
         <>
-          <h3>{title(mode)}</h3>
-          <label>
-            Championship length
-            <select
-              value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
-            >
-              <option value={3}>3 games · 6 minutes of play</option>
-              <option value={6}>6 games · 12 minutes of play</option>
-            </select>
-          </label>
-          <Rules teamsMode={mode === "teams"} />
+          <div className="partyFields">
+            <label>
+              Games
+              <select value={count} onChange={(e) => setCount(+e.target.value)}>
+                {[2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {n} games
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Round duration
+              <select
+                value={seconds}
+                onChange={(e) => setSeconds(+e.target.value)}
+              >
+                {lengths.map((s) => (
+                  <option key={s} value={s}>
+                    {s / 60} min
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="maKicker">
+            Your lineup · {(count * seconds) / 60} minutes of play
+          </div>
           <p>
-            Lineup ·{" "}
-            {rotation(game, count)
-              .map((s: Game) => games[s])
-              .join(" → ")}
+            Choose the games in order. Picking a game already in the lineup
+            swaps their places.
           </p>
         </>
+      )}
+      {order.slice(0, party ? count : 1).map((slug, i) => (
+        <label className="lineupChoice" key={i}>
+          {party && (
+            <span aria-hidden="true">
+              <GameThumb slug={slug} title="" />
+            </span>
+          )}
+          <span>
+            {party ? "Game " + (i + 1) : "Choose a game"}
+            <select
+              value={slug}
+              onChange={(e) => setOrder(pick(order, i, e.target.value))}
+            >
+              {Object.entries(games).map(([s, t]) => (
+                <option key={s} value={s}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+      ))}
+      {mode === "teams" && (
+        <>
+          <h3>Name your teams</h3>
+          <p>
+            Mix a nickname and mascot. These names appear in the room and on
+            victory cards.
+          </p>
+          {labels.map((label, i) => {
+            const parts = label.split(" "),
+              mascot = parts.pop()!,
+              prefix = parts[0] || "";
+            const update = (p: string, m: string) =>
+              setLabels(
+                labels.map((old, j) =>
+                  i === j ? [p, m].filter(Boolean).join(" ") : old,
+                ),
+              );
+            return (
+              <fieldset className="teamName" key={i} data-team={i}>
+                <legend>Team {label}</legend>
+                <div className="partyFields">
+                  <label>
+                    Nickname
+                    <select
+                      aria-label={"Team " + (i + 1) + " nickname"}
+                      value={prefix}
+                      onChange={(e) => update(e.target.value, mascot)}
+                    >
+                      {prefixes.map((p) => (
+                        <option key={p} value={p}>
+                          {p || "None"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Mascot
+                    <select
+                      aria-label={"Team " + (i + 1) + " mascot"}
+                      value={mascot}
+                      onChange={(e) => update(prefix, e.target.value)}
+                    >
+                      {mascots.map((m) => (
+                        <option key={m}>{m}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+            );
+          })}
+          {labels[0] === labels[1] && (
+            <p role="alert">Give the teams different names.</p>
+          )}
+        </>
+      )}
+      {party ? (
+        <Rules teamsMode={mode === "teams"} seconds={seconds} />
+      ) : (
+        <p>One game, five minutes. Highest score wins.</p>
       )}
     </>
   );
 }
-export function Rules({ teamsMode }: { teamsMode: boolean }) {
+export function Rules({
+  teamsMode,
+  seconds = 120,
+}: {
+  teamsMode: boolean;
+  seconds?: number;
+}) {
   return (
     <p>
-      Play two minutes per game. Places earn {prizes.join(", ")} points. Ties
-      share a place. No score earns zero.{" "}
+      Play {seconds / 60} {seconds === 60 ? "minute" : "minutes"} per game.
+      Places earn {prizes.join(", ")} points. Ties share a place. No score earns
+      zero.{" "}
       {teamsMode
-        ? "Sun and Tide compete on average points per starting player. Switch teams before the first game."
+        ? "Teams compete on average points per starting player. Switch teams before the first game."
         : "Most points across the games wins."}{" "}
       The host starts each game.
     </p>
@@ -143,11 +273,13 @@ function Cup() {
 export function Podium({
   rows,
   team = false,
+  labels = teams,
 }: {
   rows: Row[];
   team?: boolean;
+  labels?: string[];
 }) {
-  const label = (id: number) => (team ? "Team " + teams[id] : names[id]);
+  const label = (id: number) => (team ? "Team " + labels[id] : names[id]);
   const winners = rows.filter((r) => r.rank === 1);
   return (
     <div className="partyPodium">
@@ -205,7 +337,7 @@ export function Totals({
             <div key={s.id} data-team={s.id}>
               <b>
                 {s.rank ? "#" + s.rank + " " : ""}
-                {teams[s.id]}
+                {(p.labels ?? teams)[s.id]}
               </b>
               <strong>{points(s.points)} pts</strong>
               <small>
@@ -223,8 +355,8 @@ export function Totals({
               {names[t.id]}
               {t.id === me ? " · You" : ""}
               <small>
-                {p.sides.length ? teams[t.team] + " · " : ""}+{t.earned} this
-                game{t.left ? " · Left" : ""}
+                {p.sides.length ? (p.labels ?? teams)[t.team] + " · " : ""}+
+                {t.earned} this game{t.left ? " · Left" : ""}
               </small>
             </span>
             <strong>{t.points} pts</strong>
