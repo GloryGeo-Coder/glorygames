@@ -1,18 +1,7 @@
 import { createGameScoreTransport, createStandaloneScoreBridge } from './game-tab-score.mjs?v=1';
 
-// Explicitly excludes Sky Temple: its existing campaign/launcher stays separate.
-export const GAME_START_BUTTONS = {
-  'brick-blaster': 'btnStart', 'bubble-pop-arena': 'btnStart',
-  'city-quest-rise-of-the-guardian': 'playBtn', 'climate-rescue-quest': 'playBtn',
-  'cyber-shield-academy': 'overlayStartBtn', 'fruit-slice': 'btnStart',
-  'high-spead-racer': 'startBtn', 'kasi-quest': 'btnStart',
-  'lost-jungle-3d-temple-of-the-sun': 'playBtn', 'map-master-africa': 'startBtn',
-  'math-sprint-arena': 'startBtn', 'neon-hover-runner': 'btnStart',
-  'neon-orb-defender': 'startBtn', 'physics-force-lab': 'startBtn',
-  'recycle-rush': 'startNextBtn', 'science-lab-dash': 'overlayPrimary',
-  'space-dodger': 'startBtn', 'space-pilot-platformer': 'startBtn',
-  'stack-tower': 'btnStart', 'swipe-racer': 'btnStart', 'word-dash': 'btnStart',
-};
+import { GAME_START_BUTTONS, recordMatch } from './friend-match.mjs';
+export { GAME_START_BUTTONS };
 
 export function bindGameFullscreen({ document: doc, window: win, host } = {}) {
   const root = doc.documentElement;
@@ -62,9 +51,25 @@ export function mountGameTab(win = globalThis.window) {
   doc.documentElement.dataset.wgaTab = slug;
   const transport = createGameScoreTransport({ window: win, slug });
   let storage = null; try { storage = win.localStorage; } catch {}
-  const scoreBridge = createStandaloneScoreBridge({ slug, origin: win.location.origin, storage, networkEnabled: true,
+  const params = new URLSearchParams(win.location.search);
+  const friendly = params.has('duel');
+  const originalTitle = doc.title;
+  // Keep alternate routes in this game on the same local attempt.
+  if (friendly) {
+    for (const link of doc.querySelectorAll?.('a[href]') || []) {
+      const url = new URL(link.href, win.location.href);
+      if (url.origin !== win.location.origin || !url.pathname.startsWith('/games/' + slug + '/') || !url.pathname.endsWith('.html')) continue;
+      url.searchParams.set('scores', '0');
+      url.searchParams.set('duel', params.get('duel'));
+      link.href = url.href;
+    }
+  }
+  const scoreBridge = createStandaloneScoreBridge({ slug, origin: win.location.origin, storage, networkEnabled: !friendly,
     fetcher: new URLSearchParams(win.location.search).get('scores') === '0' ? null : win.fetch?.bind(win),
-    onScore: score => transport.emit(score), onStatus: (score, status) => transport.emit(score, status) });
+    onScore: score => {
+      if (!friendly) return transport.emit(score);
+      if (recordMatch(storage, params.get('duel'), slug, score)) doc.title = score + ' points | ' + originalTitle;
+    }, onStatus: (score, status) => { if (!friendly) transport.emit(score, status); } });
   const message = event => { if (event.source === win && event.origin === win.location.origin) scoreBridge.report(event.data); };
   win.addEventListener('message', message);
   const GG = win.GG = win.GG || {};
@@ -84,7 +89,8 @@ export function mountGameTab(win = globalThis.window) {
   win.addEventListener('focus', focus); win.addEventListener('pagehide', hide); win.addEventListener('pageshow', shown);
   doc.addEventListener('visibilitychange', hidden);
   win.__wgaGameTab = { slug, scoreBridge, fullscreen };
-  transport.emit(0); void scoreBridge.connect();
+  if (!friendly) transport.emit(0);
+  void scoreBridge.connect();
   // Existing games keep ownership of their canvas resolution and resize logic.
   win.dispatchEvent(new win.Event('resize'));
 }

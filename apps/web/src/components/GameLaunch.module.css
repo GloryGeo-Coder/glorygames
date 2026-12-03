@@ -11,3 +11,6 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 560px) { .art { flex-basis: 170px; } .content { padding: 4px 18px 22px; } .play { width: 100%; } }
 @media (orientation: landscape) and (max-height: 650px) { .launch { flex-direction: row; } .art { flex: 1 1 40%; min-height: 100%; } .content { flex: 1 1 60%; padding: 18px; } .content h1 { font-size: 1.3rem; } }
+.challenge { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; color:#ffdf75; text-decoration:underline; font-weight:700; }
+.challenge:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+@media(max-width:560px) { .challenge { width:100%; } }
