@@ -182,7 +182,7 @@ export function PlayerProfile({
             </ol>
           ) : (
             <p>
-              Pick up to three earned stamps, medals or cups to display here and
+              Pick up to three earned stamps, medals, cups or season rewards to display here and
               on your player card.
             </p>
           )}
@@ -228,7 +228,7 @@ export function PlayerProfile({
           Frames and titles
         </h3>
         <p>
-          Each avatar milestone unlocks a matching pair. Mix any two unlocked
+          Avatar milestones and championship tiers unlock matching pairs. Mix any two unlocked
           pieces.
         </p>
         <ul className="playerStyles">

@@ -100,7 +100,7 @@ test("an unlocked stage uses its entrance, a broken neighbour does not hide it",
 
 function guest(count:number, best:number):Rewards {
   const games=stamps.slice(0,3);
-  return { ...rewardsFor(count,best,0,null), profile:null, saved:true,
+  return { ...rewardsFor(count,best,0,null), profile:null, saved:true, season:{day:20787,now:{start:20787,number:1,name:"Solar Circuit",rounds:[],done:[]},history:[]},
     cup:{start:20787,name:"Signal Sprint",games,done:[]},shelf:[],
     earned:stamps.slice(0,count).map(s=>s.slug),
     streak:{start:20787,current:0,best,counted:false,recent:[]} };
@@ -130,4 +130,26 @@ test("pins are earned, unique and ordered, capped at three and rechecked when pr
   const raw=JSON.stringify({pins:[ids[2],ids[2],"unknown",ids[1],ids[0],ids[3]]});
   assert.deepEqual(profileFor(guest(4,0),stamps,raw).prefs.pins,[ids[2],ids[1],ids[0]]);
   assert.deepEqual(profileFor(guest(1,0),stamps,raw).prefs.pins,[ids[0]]);
+});
+
+test("season rewards unlock at exact thresholds, remain wearable and cannot be claimed for another season",()=>{
+  const state=guest(0,0);
+  for(const n of [3,9,16,24]){
+    const key="season/1/"+n;
+    const raw=JSON.stringify({title:key,frame:key,pins:[key]});
+    state.season.now.done=stamps.slice(0,n-1).map(s=>s.slug);
+    assert.equal(profileFor(state,stamps,raw).prefs.title,"pixel");
+    assert.equal(profileFor(state,stamps,raw).card.pins.length,0);
+    state.season.now.done.push(stamps[n-1].slug);
+    const earned=profileFor(state,stamps,raw);
+    assert.equal(earned.prefs.frame,key);
+    assert.equal(earned.card.pins[0].kind,"Season");
+    assert.match(decodeURIComponent(frameArt(earned.card.style)),/>S1</);
+  }
+  state.season.history=[state.season.now];
+  state.season.now={...state.season.now,number:2,start:20815,name:"Aurora Run",done:[]};
+  const old=profileFor(state,stamps,JSON.stringify({title:"season/1/24",frame:"season/2/24",pins:["season/1/24"]}));
+  assert.match(old.card.title,/Solar Grandmaster/);
+  assert.equal(old.prefs.frame,"pixel");
+  assert.equal(old.card.pins.length,1);
 });

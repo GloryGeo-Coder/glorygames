@@ -11,6 +11,7 @@ import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
+import { Championship } from "./Championship";
 import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
 import { Identity, StreakPanel, Cabinet } from "./Rewards";
@@ -22,7 +23,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
   const {state,choose,message,saveProfile}=useRewards();
   const loaded=ready && !!state;
   useEffect(()=>{
-    if(loaded && ["#profile","#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
+    if(loaded && ["#season-rounds","#championship","#season-history","#profile","#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   },[loaded]);
@@ -49,6 +50,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       <nav aria-label="My Arcade sections" className="maNav">
         <a href="#profile">Player profile</a>
         <a href="#saves">Saves <b>{cards.length}</b></a>
+        <a href="#championship">Championship <b>{state.season.now.done.length}/24</b></a>
         <a href="#weekly-cup">Weekly Cup</a>
         <a href="#cabinet">Trophy cabinet</a>
         <a href="#avatars">Avatars</a>
@@ -63,6 +65,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       <PlayerProfile state={state} save={saveProfile}/>
       <StreakPanel state={state}/>
       <WeeklyCup state={state}/>
+      <Championship state={state}/>
       <Cabinet state={state} choose={choose} message={message}/>
       <section id="favourites"><h2>Favourites</h2>
         {favourites.length ? <ul className="maGrid">{favourites.map(s => tile(s, "Open game guide →"))}</ul> :

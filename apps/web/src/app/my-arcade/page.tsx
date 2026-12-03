@@ -5,6 +5,7 @@ import "./arcade.css";
 import "./cup.css";
 import "./rewards.css";
 import "./profile.css";
+import "./season.css";
 
 export const metadata: Metadata = {
   title: "My Arcade | WebGameArena",
