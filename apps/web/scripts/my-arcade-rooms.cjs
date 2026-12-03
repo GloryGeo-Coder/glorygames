@@ -163,6 +163,7 @@ module.exports = async function rooms(browser, base, live = false) {
     closed = false;
     await require("./my-arcade-party.cjs")(a, b, both);
     closed = true;
+    await require("./my-arcade-leagues.cjs")(base,b,a,both);
     assert.deepEqual(writes, []);
     assert.deepEqual(ads, []);
     console.log(

@@ -1,0 +1,148 @@
+.leagues .panel {
+  min-width: 0;
+  margin: 18px 0;
+  padding: clamp(16px, 3vw, 30px);
+  background: linear-gradient(145deg, #074637, #04222e);
+  border: 1px solid #478673;
+  border-radius: 22px;
+}
+.leagues .leagueColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.leagues .roomIntro h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  margin: 0.3em 0;
+}
+.leagues .panel a,
+.leagues summary,
+.leagues .champions {
+  color: var(--sun);
+}
+.leagues .roomButtons,
+.leagues details,
+.leagues .roomCode {
+  margin: 14px 0;
+}
+.leagues details {
+  max-width: 700px;
+}
+.leagues summary {
+  cursor: pointer;
+  font-size: 1.24rem;
+  font-weight: 850;
+  padding: 10px 0;
+}
+.leagues .matchPanel .leaguePlay {
+  display: inline-block;
+  background: linear-gradient(#ffef9e, #ffb42e);
+  color: #15261e;
+  border-radius: 14px;
+  padding: 15px 20px;
+  font-weight: 900;
+  text-decoration: none;
+}
+.leagues small {
+  display: block;
+  color: #d0eae4;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.leagues .leagueTable,
+.leagues .medalShelf {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.leagueTable li,
+.medalShelf li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #326558;
+}
+.leagues .leagueTable button {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 6px 0;
+  color: var(--mint);
+}
+.leagueTable b,
+.leagueTable strong,
+.fixtureResult strong {
+  color: var(--sun);
+}
+.leagues #club {
+  scroll-margin-top: 100px;
+}
+.clubBanner {
+  text-align: center;
+  padding: 22px 12px;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at top, #146554, #021b28);
+  border: 1px solid #e5ba52;
+  margin: 16px 0;
+}
+.clubBanner span {
+  display: inline-grid;
+  place-items: center;
+  font-size: 3.5rem;
+  background: linear-gradient(140deg, #225c59, #101d35);
+  width: 96px;
+  height: 106px;
+  clip-path: polygon(50% 0, 100% 19%, 93% 74%, 50% 100%, 7% 74%, 0 19%);
+}
+.leagues .clubBanner h2 {
+  color: var(--sun);
+  margin: 10px 0;
+}
+.medalShelf li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #303520;
+  border: 2px solid #ffca50;
+  font-size: 1.8rem;
+}
+.medalShelf li[data-earned="false"] > span {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.medalShelf li[data-earned="true"] b {
+  color: var(--sun);
+}
+.fixtureResult {
+  border-radius: 15px;
+  padding: 16px;
+  margin: 12px 0;
+  background: #02222b;
+  border: 1px solid #327363;
+}
+.fixtureResult > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+}
+.leagues .panel > button {
+  margin: 6px 0;
+}
+@media (max-width: 780px) {
+  .leagues .leagueColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .leagues .leagueColumns .panel {
+    margin: 10px 0;
+  }
+}

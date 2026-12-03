@@ -65,6 +65,7 @@ export function Setup({
   setSeconds,
   labels,
   setLabels,
+  fixedTeams = false,
 }: {
   mode: Mode;
   order: Game[];
@@ -75,6 +76,7 @@ export function Setup({
   setSeconds: (n: number) => void;
   labels: string[];
   setLabels: (a: string[]) => void;
+  fixedTeams?: boolean;
 }) {
   const party = mode !== "single";
   return (
@@ -137,7 +139,7 @@ export function Setup({
           </span>
         </label>
       ))}
-      {mode === "teams" && (
+      {mode === "teams" && !fixedTeams && (
         <>
           <h3>Name your teams</h3>
           <p>
