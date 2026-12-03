@@ -301,4 +301,4 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 let initialCourse='harbour';
 try{if(localStorage.getItem('wga_duel_last_course')==='frostline')initialCourse='frostline';}catch{}
-showCourse(initialCourse);resize();window.addEventListener('resize',resize);requestAnimationFrame(frame);
+showCourse(initialCourse);resize();$('#btnStart').disabled=false;$('#other').disabled=false;window.addEventListener('resize',resize);requestAnimationFrame(frame);
