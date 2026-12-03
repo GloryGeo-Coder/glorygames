@@ -3,6 +3,7 @@ import { fallbackGames } from "@/lib/fallbackGames";
 import MyArcade from "./MyArcade";
 import "./arcade.css";
 import "./cup.css";
+import "./rewards.css";
 
 export const metadata: Metadata = {
   title: "My Arcade | WebGameArena",

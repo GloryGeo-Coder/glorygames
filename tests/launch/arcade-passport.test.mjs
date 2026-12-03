@@ -30,7 +30,7 @@ test("24 independent milestones persist across sessions and repeats only update 
   assert.equal(reopened.readStamp("brick-blaster"), firstDay + 1);
   assert.equal(reopened.readStamp("kasi-quest"), firstDay);
   assert.equal(notices.length, 24);
-  assert.equal(records.size, 25); // 24 independent stamps and one weekly trophy
+  assert.equal(records.size, 26); // 24 stamps, one weekly trophy and one active week
   assert.equal(reopened.trophyShelf(firstDay).length, 1);
 });
 
@@ -137,4 +137,43 @@ test("future, malformed and undated stamps cannot finish a cup and invalid shelf
   assert.equal(p.weeklyCup(20787).done.length, 0);
   assert.equal(p.rememberCup(p.weeklyCup(20787)), false);
   assert.equal(p.trophyShelf(20787).length, 0);
+});
+
+test("repeat goals count once per UTC week, stay extendible until Sunday, and retain best after a gap", () => {
+  const records = new Map();
+  const { passport, context } = browser(records);
+  const monday = 20787;
+  const play = day => {
+    context.Date.now = () => day * 86400000;
+    passport.award("word-dash");
+  };
+  for (const day of [5,6,7,14,21]) play(monday + day);
+  const reopened = browser(records).passport;
+  const grace = reopened.streak(monday + 34);
+  assert.deepEqual([...grace.recent], [false,true,true,true,true,false]);
+  assert.equal(grace.current, 4);
+  assert.equal(grace.counted, false);
+  assert.equal(reopened.streak(monday+35).current, 0);
+  play(monday+35);
+  assert.equal(reopened.streak(monday+35).current, 1);
+  assert.equal(reopened.streak(monday+35).best, 4);
+});
+
+test("dated legacy stamps and trophies count, including after a repeat replaces an old stamp date", () => {
+  const records = new Map();
+  const {passport,context} = browser(records);
+  const put = (key,value) => records.set(passport.prefix+key,String(value));
+  put("brick-blaster",0);
+  put("word-dash",20788);
+  put("cup:20794",1);
+  put("week:20801","bad");
+  put("week:20802",1);
+  put("week:20808",1);
+  put("kasi-quest",20803);
+  assert.equal(passport.streak(20801).current,2);
+  assert.equal(passport.streak(20801).counted,false);
+  context.Date.now = () => 20801 * 86400000;
+  passport.award("word-dash");
+  assert.equal(browser(records).passport.streak(20801).current,3);
+  assert.equal(passport.streak(20786).best,0);
 });
