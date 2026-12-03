@@ -50,7 +50,9 @@ module.exports = async function rooms(browser, base, live = false) {
         p.getByRole("button", { name, exact: typeof name === "string" });
     await p.goto(base + "/rooms", { waitUntil: "domcontentloaded" });
     await p.locator(".rooms select").waitFor();
-    await p.waitForFunction(() => document.querySelector(".rooms .primary:enabled"));
+    await p.waitForFunction(() =>
+      document.querySelector(".rooms .primary:enabled"),
+    );
     const decline = button("Continue without analytics");
     if (await decline.isVisible()) await hit(decline);
     async function play() {
@@ -87,10 +89,16 @@ module.exports = async function rooms(browser, base, live = false) {
     a = await guest(false);
     b = await guest(true);
     await a.hit(a.button(/Create room/));
-    await a.p.locator(".roomCode").waitFor().catch(async (error) => {
-      console.log("Create room feedback", await a.p.getByRole("alert").allTextContents());
-      throw error;
-    });
+    await a.p
+      .locator(".roomCode")
+      .waitFor()
+      .catch(async (error) => {
+        console.log(
+          "Create room feedback",
+          await a.p.getByRole("alert").allTextContents(),
+        );
+        throw error;
+      });
     const code = await a.p.locator(".roomCode strong").textContent();
     assert(await a.button("Start round").isDisabled());
     await a.hit(a.button("Show link"));
@@ -128,11 +136,9 @@ module.exports = async function rooms(browser, base, live = false) {
         [a, "desktop"],
         [b, "phone"],
       ])
-        await x.p
-          .locator(".roomGrid")
-          .screenshot({
-            path: process.env.ROOM_SHOTS + "/rooms-" + size + ".png",
-          });
+        await x.p.locator(".roomGrid").screenshot({
+          path: process.env.ROOM_SHOTS + "/rooms-" + size + ".png",
+        });
     }
     await a.hit(a.button("End round early"));
     await a.hit(a.button("Confirm finish"));
@@ -154,17 +160,22 @@ module.exports = async function rooms(browser, base, live = false) {
     await a.p.getByText("Room closed for everyone.").waitFor();
     closed = true;
     await b.p.getByText(/closed or expired/).waitFor();
+    closed = false;
+    await require("./my-arcade-party.cjs")(a, b, both);
+    closed = true;
     assert.deepEqual(writes, []);
     assert.deepEqual(ads, []);
     console.log(
       "PASS desktop host, phone join by code and link, both real Word Dash scores, live standings, reload, finish, rematch, leave and closure. No public writes or ads.",
     );
   } finally {
-    if (!closed && a && (await a.button("Close room").isVisible())) {
-      await a.hit(a.button("Close room"));
-      await a.hit(a.button("Confirm close"));
-      await a.p.getByText("Room closed for everyone.").waitFor();
-    }
+    for (const host of [a, b])
+      if (!closed && host && (await host.button("Close room").isVisible())) {
+        await host.p.keyboard.press("Escape");
+        await host.hit(host.button("Close room"));
+        await host.hit(host.button("Confirm close"));
+        await host.p.getByText("Room closed for everyone.").waitFor();
+      }
     for (const c of contexts) await c.close();
     await runtime?.dispose();
   }

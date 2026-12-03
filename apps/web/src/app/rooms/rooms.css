@@ -220,6 +220,151 @@ body:has(.rooms .raceStrip) .wgaHeader {
 .rooms .roomConfirm {
   box-shadow: none;
 }
+.formatChoices,
+.partySides,
+.partySteps,
+.partyTrail {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+.formatChoices button,
+.partySides > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 12px 4px;
+}
+.formatChoices span,
+.partySides strong,
+.partySteps span,
+.partySteps strong,
+.partySteps b {
+  display: block;
+}
+.formatChoices span {
+  font-size: 1.6rem;
+}
+.formatChoices [aria-pressed="true"] {
+  border-color: var(--sun);
+  color: var(--sun);
+  background: #214235;
+  box-shadow: inset 0 0 0 1px var(--sun);
+}
+.rooms .partyTrail {
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.partyTrail li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 135px;
+  min-width: 0;
+  border: 1px solid #38736c;
+  border-radius: 14px;
+  background: #033032;
+  padding: 7px;
+}
+.partyTrail [aria-current] {
+  border-color: var(--sun);
+  color: var(--sun);
+  font-weight: 800;
+}
+.partyTrail li span {
+  position: relative;
+  flex: 0 0 46px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.partySides > div {
+  background: linear-gradient(145deg, #60451b, #242b20);
+  border: 1px solid #efc458;
+  color: #ffdf84;
+  border-radius: 14px;
+}
+.partySides [data-team="1"] {
+  background: linear-gradient(145deg, #074a68, #072235);
+  color: #a7f3ff;
+  border-color: #58cee4;
+}
+.partySides strong {
+  font-size: 1.25rem;
+}
+.partySides small {
+  color: white;
+}
+.partyTotals details {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid #458673;
+  border-radius: 12px;
+}
+.partyTotals summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: bold;
+}
+.partyPodium {
+  text-align: center;
+  background:
+    radial-gradient(ellipse at top, #82622973, transparent 64%),
+    linear-gradient(160deg, #08272d, #06463e);
+  border: 1px solid #c2a454;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  padding: 20px 10px;
+}
+.partyCup {
+  width: 84px;
+  filter: drop-shadow(0 3px 18px #ffce5166);
+}
+.partySteps {
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+}
+.partySteps > div {
+  flex: 1;
+  max-width: 185px;
+  border-radius: 15px 15px 6px 6px;
+  padding: 14px 5px 36px;
+  background: linear-gradient(#dcebef, #9db8c7);
+  color: #08262e;
+  font-size: clamp(0.84rem, 2vw, 1rem);
+  font-weight: bold;
+}
+.partySteps [data-place="1"] {
+  order: 2;
+  background: linear-gradient(#fff1a4, #efb544);
+  padding-bottom: 64px;
+}
+.partySteps [data-place="3"] {
+  order: 3;
+  background: linear-gradient(#ffceaa, #d9946b);
+  padding-bottom: 16px;
+}
+.partySteps b {
+  font-size: 1.7rem;
+}
+.partySteps strong {
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .partySteps > div,
+  .partyCup {
+    animation: partyRise 0.5s ease-out both;
+  }
+  @keyframes partyRise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+.rooms .roomStage,
 .rooms #room-game,
 .rooms #standings {
   scroll-margin-top: 82px;
