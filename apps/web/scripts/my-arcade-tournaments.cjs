@@ -21,7 +21,8 @@ module.exports = async function tournament(browser, base, touch, live = false) {
       ads.push(u.hostname);
     if (u.origin !== base) return r.abort();
     if (req.method() !== "GET") {
-      posts.push(u.pathname);
+      // Block every live write. Count application requests separately from hosting traffic.
+      if (u.pathname.startsWith("/api/")) posts.push(u.pathname);
       if (live || u.pathname !== "/api/tournaments") return r.abort();
     }
     if (u.pathname === "/api/tournaments") {
@@ -64,6 +65,7 @@ module.exports = async function tournament(browser, base, touch, live = false) {
     hit = (l) => (touch ? l.tap() : l.click()),
     button = (name) => p.getByRole("button", { name });
   p.setDefaultTimeout(15000);
+  let release;
   try {
     await p.goto(base + "/challenge-arena", { waitUntil: "domcontentloaded" });
     const decline = button("Continue without analytics");
@@ -83,16 +85,25 @@ module.exports = async function tournament(browser, base, touch, live = false) {
     );
     const shots = process.env.TOUR_SHOTS;
     if (shots)
-      await p
-        .locator(".tourHero")
-        .screenshot({
-          path:
-            shots +
-            "/tournament-" +
-            (live ? "live" : "local") +
-            (touch ? "-phone" : "-desktop") +
-            ".png",
-        });
+      await p.locator(".tourHero").screenshot({
+        path:
+          shots +
+          "/tournament-" +
+          (live ? "live" : "local") +
+          (touch ? "-phone" : "-desktop") +
+          ".png",
+      });
+    // Finish a whole flight before the scoring module arrives.
+
+    const delayed = !touch;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    if (delayed)
+      await c.route("**/games/_shared/game-tab.mjs*", async (r) => {
+        await gate;
+        await r.continue();
+      });
     const [g] = await Promise.all([
       p.waitForEvent("popup"),
       hit(button(/Play tournament/)),
@@ -107,6 +118,10 @@ module.exports = async function tournament(browser, base, touch, live = false) {
           );
         else await g.keyboard.press(ch.toLowerCase());
       }
+    }
+    if (delayed) {
+      assert.equal(await g.evaluate(() => !!window.__wgaGameTab), false);
+      release();
     }
     await g.waitForFunction(
       () => JSON.parse(localStorage.getItem("wga_tournament_v1:1"))?.best > 0,
@@ -187,6 +202,7 @@ module.exports = async function tournament(browser, base, touch, live = false) {
         : "publish fixture, outage, countdown rollover, archived ranking and cabinet",
     );
   } finally {
+    release?.();
     await c.close();
   }
 };

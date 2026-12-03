@@ -97,7 +97,14 @@
     else if(flight.sector===3)overlay('won','Signal restored','All four beacons are online. Final flight score: '+flight.score+'.','New flight');
     else overlay('clear','Beacon online',spec().name+' cleared. Next: '+sectors[flight.sector+1].name+' with a fresh shield.','Next sector');
   }
-  function report(){window.GG?.endRound?.({gameSlug:'word-dash',score:flight.score});}
+  function report(){
+    // The controls can be ready before the deferred game tab module.
+    // Capture this flight now, even if the player moves to another sector.
+    const result={gameSlug:'word-dash',score:flight.score};
+    const send=()=>window.GG?.endRound?.(result);
+    if(window.GG?.endRound)send();
+    else window.addEventListener('DOMContentLoaded',send,{once:true});
+  }
   function shoot(letter,explicit){
     if(mode!=='play')return;
     const t=explicit||locked||targets.find(item=>item.word[0]===letter);
