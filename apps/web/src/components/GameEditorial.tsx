@@ -1,3 +1,4 @@
+import { profile, difficulty, saves } from "@/lib/gameDiscovery";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import { getGameEditorial } from "@/content/gameEditorials";
 
@@ -27,6 +28,7 @@ export default function GameEditorial({ slug, title }: Props) {
   const { stamps } = require("../../public/games/_shared/arcade-passport.js") as {
     stamps: { slug: string; name: string; goal: string; icon: string }[];
   };
+  const start = profile(slug);
   const badge = stamps.find(item => item.slug === slug);
   const guide = getGameEditorial(slug);
   if (!guide) {
@@ -66,6 +68,9 @@ export default function GameEditorial({ slug, title }: Props) {
           <p>
             {guide.opening.objective} {guide.opening.tip} {guide.opening.save}
           </p>
+          {start && <p style={paragraphStyle} data-opening-rating>
+            <strong>{difficulty[start.level]} start &middot; about {start.estimate} &middot; {saves[start.save]}</strong>
+          </p>}
           {badge && <p style={paragraphStyle}>
             <strong><span aria-hidden="true">{badge.icon}</span> {badge.name}</strong> &middot; {badge.goal}{" "}
             <a className="passportCollectionLink" href="/my-arcade#passport">Open Arcade Passport</a>
