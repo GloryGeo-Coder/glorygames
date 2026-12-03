@@ -5,8 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { gamePagePath } from "@/lib/gamePaths";
 
 type Stamp = { slug: string; game: string; name: string; icon: string; goal: string };
-const { stamps, readStamp, prefix } = require("../../public/games/_shared/arcade-passport.js") as {
-  stamps: Stamp[]; readStamp: (slug: string) => number | null; prefix: string;
+const { stamps, readStamp, prefix, edition } = require("../../public/games/_shared/arcade-passport.js") as {
+  stamps: Stamp[]; readStamp: (slug: string) => number | null; prefix: string; edition(day: number): { name: string; start: number; games: Stamp[] };
 };
 
 
@@ -19,6 +19,11 @@ export function ArcadePassport({ slug, objective, utcDay, children }: { slug: st
   const preview = [featuredStamp, ...stamps.filter(s => s !== featuredStamp)
     .sort((a, b) => (dates[b.slug] ?? -1) - (dates[a.slug] ?? -1))]
     .filter((s): s is Stamp => !!s).slice(0, 3);
+  const cup = edition(utcDay);
+  const count = cup.games.filter(s => {
+    const day = dates[s.slug];
+    return day != null && day >= cup.start && day <= utcDay;
+  }).length;
   const earned = stamps.filter(stamp => dates[stamp.slug] != null).length;
 
   useEffect(() => {
@@ -50,6 +55,11 @@ export function ArcadePassport({ slug, objective, utcDay, children }: { slug: st
       {complete ? <strong className="missionDone" role="status">✓ Mission complete today</strong>
         : <small>Finish this goal in the game to earn credit automatically. A new mission starts at midnight UTC.</small>}
       {children}
+      <Link className="weeklyCupLink" href="/my-arcade#weekly-cup">
+        <span aria-hidden="true">&#127942;</span>
+        <span>Weekly Arcade Cup <small>{cup.name} &middot; {available ? count === 3 ? "Cup won" : count + " of 3 goals" : "Three games this week"}</small></span>
+        <span aria-hidden="true">&rarr;</span>
+      </Link>
       <div className="passportHeader"><h3>Arcade passport</h3><span aria-live="polite">{available && `${earned} / ${stamps.length} earned`}</span></div>
       <ul className="passportStamps">
         {preview.map(stamp => {

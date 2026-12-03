@@ -7,6 +7,7 @@ import { GameThumb } from "@/components/GameThumb";
 import { ResumeList, useResumeCards } from "@/components/ResumeCards";
 import { gamePagePath } from "@/lib/gamePaths";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
+import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
@@ -55,6 +56,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
     {!ready ? <p role="status">Opening your arcade…</p> : <>
       <nav aria-label="My Arcade sections" className="maNav">
         <a href="#saves">Saves <b>{cards.length}</b></a>
+        <a href="#weekly-cup">Weekly Cup</a>
         <a href="#favourites">Favourites <b>{favourites.length}</b></a>
         <a href="#recent">Recent <b>{recent.length}</b></a>
         <a href="#passport">Stamps <b>{earned.length}/{stamps.length}</b></a>
@@ -63,6 +65,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       <div id="saves">{cards.length ? <ResumeList cards={cards} /> :
         <section><h2>Saved progress</h2><p>Continue cards appear here when you have a checkpoint or an unfinished board in Brick Blaster, Sky Temple 3D, Kasi Quest or Word Dash. Other games keep saves inside the game.</p>
         <Link href="/game-saves">How saves work →</Link></section>}</div>
+      <WeeklyCup />
       <section id="favourites"><h2>Favourites</h2>
         {favourites.length ? <ul className="maGrid">{favourites.map(s => tile(s, "Open game guide →"))}</ul> :
           <p>Tap the heart on any <Link href="/games">game card</Link> to keep it here. Tap it again to remove it.</p>}

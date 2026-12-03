@@ -5,13 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { gamePagePath } from "@/lib/gamePaths";
 import { badgeCard, type Badge } from "./badgeCard";
 
-function ShareBadge({ badge, close }: { badge: Badge; close: () => void }) {
+export function ShareBadge({ badge, close }: { badge: Badge; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const captionBox = useRef<HTMLTextAreaElement>(null);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [message, setMessage] = useState("");
-  const url = "https://webgamearena.com" + gamePagePath(badge.slug);
-  const text = "I earned " + badge.name + " in " + badge.game + " on WebGameArena! Can you earn it too?";
+  const url = "https://webgamearena.com" + (badge.cup ? "/my-arcade#weekly-cup" : gamePagePath(badge.slug));
+  const text = badge.cup ? "I won the " + badge.name + " Weekly Arcade Cup on WebGameArena! Try this week's three games." : "I earned " + badge.name + " in " + badge.game + " on WebGameArena! Can you earn it too?";
   const caption = text + " " + url;
   useEffect(() => {
     const node = dialog.current!;
@@ -41,14 +41,14 @@ function ShareBadge({ badge, close }: { badge: Badge; close: () => void }) {
   }
   return <dialog ref={dialog} className="badgeDialog" aria-labelledby="shareTitle" onCancel={close}>
     <div className="shareHeading"><h2 id="shareTitle">Share {badge.name}</h2><button onClick={close}>Close</button></div>
-    {image && <img src={image.url} width="1080" height="1080" alt={badge.name + " badge earned in " + badge.game} />}
+    {image && <img src={image.url} width="1080" height="1080" alt={badge.name + (badge.cup ? " cup won " : " badge earned in ") + badge.game} />}
     <textarea aria-label="Caption and game link" readOnly value={caption} ref={captionBox} onFocus={e => e.target.select()} />
     <div className="shareActions">
       {typeof navigator.share === "function" && <button onClick={share}>Share to apps</button>}
       {image && <a download={image.file.name} href={image.url}>Save PNG</a>}
       <button onClick={copy}>Copy caption</button>
     </div>
-    <p>Share the public game link</p>
+    <p>Share the public {badge.cup ? "cup" : "game"} link</p>
     <div className="shareLinks">
       <a target="_blank" rel="noopener noreferrer" href={"https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url)}>Facebook</a>
       <a target="_blank" rel="noopener noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(caption)}>WhatsApp</a>

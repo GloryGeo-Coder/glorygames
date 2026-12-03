@@ -3041,3 +3041,9 @@ button, input{ font:inherit; }
 .arcadeTile .thumb > .badge,.arcadeTile .popularCategoryBadge { max-width:calc(100% - 65px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 .passportCollectionLink { display:inline-flex; align-items:center; min-height:44px; color:#ffe183; text-decoration:underline; text-underline-offset:3px; }
+
+.weeklyCupLink { display:flex; align-items:center; gap:12px; margin-top:16px; padding:12px 15px; border-radius:16px; border:1px solid #b99747; background:linear-gradient(100deg,#48412688,#064137); color:#ffe285; font-weight:800; }
+.weeklyCupLink:hover { border-color:#ffdf75; }
+.weeklyCupLink small { display:block; color:#e2f8ef; font-weight:500; }
+.weeklyCupLink span:first-child { font-size:1.7rem; }
+.weeklyCupLink span:last-child { margin-left:auto; }

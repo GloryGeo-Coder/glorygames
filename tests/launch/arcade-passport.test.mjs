@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../../apps/web/public/games/_shared/arcade-
 function browser(records = new Map()) {
   const notices = [];
   const context = { window: new EventTarget(), Event, Date: { now: () => Date.UTC(2026, 11, 2) },
-    localStorage: { getItem: k => records.get(k) ?? null, setItem: (k, v) => records.set(k, v) },
+    localStorage: { get length() { return records.size; }, key: i => [...records.keys()][i], getItem: k => records.get(k) ?? null, setItem: (k, v) => records.set(k, v) },
     document: { body: { append: node => notices.push(node) }, createElement: () => ({ setAttribute() {}, append() {} }) },
     setTimeout() {} };
   vm.runInNewContext(source, context);
@@ -30,7 +30,8 @@ test("24 independent milestones persist across sessions and repeats only update 
   assert.equal(reopened.readStamp("brick-blaster"), firstDay + 1);
   assert.equal(reopened.readStamp("kasi-quest"), firstDay);
   assert.equal(notices.length, 24);
-  assert.equal(records.size, 24);
+  assert.equal(records.size, 25); // 24 independent stamps and one weekly trophy
+  assert.equal(reopened.trophyShelf(firstDay).length, 1);
 });
 
 test("earlier game saves grant lifetime credit without claiming today's mission", () => {
@@ -86,4 +87,54 @@ test("a legacy manual journal entry cannot complete a mission, and a replay on t
   passport.award(slug);
   assert.equal(passport.readStamp(slug), 24000);
   assert.equal(notices.length, 2);
+});
+
+test("eight Monday editions cover every game exactly once and remain stable through Sunday", () => {
+  const { passport } = browser();
+  const covered = new Set();
+  for (let week = 0; week < 8; week++) {
+    const start = 20787 + week * 7;
+    const cup = passport.edition(start);
+    assert.equal(cup.start, start);
+    assert.equal(cup.games.length, 3);
+    assert.deepEqual(passport.edition(start + 6), cup);
+    for (const game of cup.games) covered.add(game.slug);
+  }
+  assert.equal(covered.size, 24);
+  assert.equal(passport.edition(20787 + 56).name, passport.edition(20787).name);
+});
+
+test("a cup needs three distinct in-week goals, in any order, and survives rollover and replay", () => {
+  const records = new Map();
+  const { passport: p, context, notices } = browser(records);
+  let day = 20787;
+  context.Date.now = () => day * 86400000;
+  const [a,b,c] = p.edition(day).games.map(g => g.slug);
+  records.set(p.prefix + b, String(day - 1));
+  records.set(p.prefix + c, "0");
+  p.award(c); p.award(c); p.award("fruit-slice");
+  assert.equal(p.weeklyCup(day).done.length, 1);
+  p.award(b);
+  day += 6;
+  assert.equal(p.trophyShelf(day).length, 0);
+  p.award(a); p.award(a);
+  assert.equal(p.weeklyCup(day).done.length, 3);
+  assert.equal(p.rememberCup(p.weeklyCup(day)), false);
+  assert.equal(notices.length, 4);
+  day++;
+  assert.equal(p.weeklyCup(day).done.length, 0);
+  p.award(a);
+  const reopened = browser(records).passport;
+  assert.equal(reopened.trophyShelf(day)[0].start, 20787);
+  assert.equal(reopened.readStamp(a), day);
+});
+
+test("future, malformed and undated stamps cannot finish a cup and invalid shelf entries are ignored", () => {
+  const records = new Map();
+  const { passport: p } = browser(records);
+  p.edition(20787).games.forEach((game,i) => records.set(p.prefix+game.slug, ["0","20788","20787x"][i]));
+  for (const key of ["20788","NaN","20794","020787"]) records.set(p.prefix+"cup:"+key,"1");
+  assert.equal(p.weeklyCup(20787).done.length, 0);
+  assert.equal(p.rememberCup(p.weeklyCup(20787)), false);
+  assert.equal(p.trophyShelf(20787).length, 0);
 });
