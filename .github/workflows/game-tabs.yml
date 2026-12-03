@@ -2,6 +2,12 @@ name: Dedicated game tabs
 on:
   pull_request:
     paths:
+      - 'apps/web/rooms/**'
+      - 'apps/web/worker.mjs'
+      - 'apps/web/wrangler.jsonc'
+      - 'apps/web/src/app/rooms/**'
+      - 'apps/web/src/lib/rooms.mjs'
+      - 'apps/web/scripts/room-*.cjs'
       - 'apps/web/public/games/**'
       - 'apps/web/src/app/play/**'
       - 'apps/web/src/components/GameLaunch*'
@@ -21,6 +27,12 @@ on:
   push:
     branches: [main]
     paths:
+      - 'apps/web/rooms/**'
+      - 'apps/web/worker.mjs'
+      - 'apps/web/wrangler.jsonc'
+      - 'apps/web/src/app/rooms/**'
+      - 'apps/web/src/lib/rooms.mjs'
+      - 'apps/web/scripts/room-*.cjs'
       - 'apps/web/public/games/**'
       - 'apps/web/src/app/play/**'
       - 'apps/web/src/components/GameLaunch*'
@@ -50,7 +62,7 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - working-directory: apps/web
-        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs
+        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs
       - working-directory: apps/web
         run: node --import tsx --test scripts/my-arcade.test.ts scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
 

@@ -1,7 +1,10 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "webgamearena",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
+  "durable_objects": {"bindings":[{"name":"ARCADE_ROOMS","class_name":"ArcadeRoom"}]},
+  "migrations":[{"tag":"wga-rooms-v1","new_sqlite_classes":["ArcadeRoom"]}],
+  "ratelimits":[{"name":"ROOM_ENTRY_LIMIT","namespace_id":"782104","simple":{"limit":40,"period":60}}],
   "compatibility_date": "2026-05-18",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,

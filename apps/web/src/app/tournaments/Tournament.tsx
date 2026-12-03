@@ -187,6 +187,7 @@ export default function Tournament() {
       <nav className="maNav" aria-label="Competition links">
         <a href="/my-arcade">← My Arcade</a>
         <a href="/challenge-arena">Challenge Arena</a>
+        <a href="/rooms">Multiplayer rooms</a>
         <a href="/leaderboard">Global leaderboard</a>
       </nav>
       <header className="tourHero">

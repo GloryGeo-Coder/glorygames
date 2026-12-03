@@ -8,9 +8,10 @@
     {name:'Last Light',goal:12,seconds:16,core:'HYPERDRIVE',words:['HYPERDRIVE','ASTEROID','NEBULA','KEYBOARD','VICTORY','CHAMPION','MISSION','LANGUAGE','VELOCITY','QUANTUM','STREAK','PERFECT','REACTOR','COMMAND','LEGEND']}
   ];
   const key='wga.word-dash.salvage.v1', bestKey='wga.word-dash.salvage.best';
+  const roomPlay=window.parent!==window && new URLSearchParams(location.search).get('roomPlay')==='1';
   let storageOK=true;
-  function read(k){try{return localStorage.getItem(k);}catch{storageOK=false;return null;}}
-  function write(k,value){try{localStorage.setItem(k,value);}catch{storageOK=false;}}
+  function read(k){if(roomPlay)return null;try{return localStorage.getItem(k);}catch{storageOK=false;return null;}}
+  function write(k,value){if(roomPlay)return;try{localStorage.setItem(k,value);}catch{storageOK=false;}}
   function load(){
     try{
       const s=JSON.parse(read(key)), spec=sectors[s?.sector];
@@ -116,6 +117,7 @@
     if(!complete){label(t);status('Locked · '+t.word+' · next '+t.word[t.index]);return;}
     flight.done++; if (t.word.length > 1) globalThis.WgaPassport?.award("word-dash"); const points=t.word.length*10+(t.core?100:0);flight.score+=points;
     status(t.word+' +'+points+(words[t.word]?' · '+words[t.word]:''));
+    if(roomPlay)window.parent.postMessage({type:'GG_SCORE',gameSlug:'word-dash',score:flight.score},location.origin);
     erase(t);save();sync();
     if(flight.done===spec().goal){report();result();}else fillSky();
   }

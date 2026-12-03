@@ -1,0 +1,234 @@
+.rooms {
+  --mint: #94f7d8;
+  --sun: #ffdd70;
+  overflow-wrap: anywhere;
+}
+.roomIntro,
+.roomTop,
+.rooms .roomGrid section,
+.roomConfirm {
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid #508d7c;
+  border-radius: 24px;
+  background: linear-gradient(130deg, #084937, #042532);
+  color: #fffaea;
+  min-width: 0;
+}
+.roomIntro {
+  background:
+    linear-gradient(100deg, #03252afc 10%, #003c32e6 52%, #01292b55),
+    url("/future-play/arena-world.webp") center right/cover;
+}
+.roomIntro em,
+.roomCode strong,
+.roomCountdown strong,
+.rooms #standings a {
+  color: var(--sun);
+}
+.myArcade .roomIntro p {
+  max-width: 48ch;
+  color: white;
+  font-size: 1.1rem;
+}
+.roomGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  margin: 16px 0;
+}
+.roomGrid.racing {
+  grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+}
+.roomCover {
+  position: relative;
+  aspect-ratio: 2.25;
+  overflow: hidden;
+  border-radius: 16px;
+  margin: 12px 0 18px;
+}
+.rooms :is(button, input, select) {
+  min-height: 46px;
+  border-radius: 15px;
+  background: #042724;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #6bbba3;
+  padding: 10px 15px;
+  max-width: 100%;
+}
+.rooms label {
+  font-weight: 750;
+  display: block;
+}
+.rooms :is(input, select) {
+  display: block;
+  width: 100%;
+  margin: 8px 0 16px;
+}
+.rooms button {
+  cursor: pointer;
+  font-weight: 750;
+}
+.rooms button.primary {
+  background: linear-gradient(#ffec99, #ffbb32);
+  color: #102922;
+  border-color: #ffdb67;
+}
+.rooms button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.rooms :is(button, a, input, select):focus-visible,
+.rooms button:hover:not(:disabled) {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+.roomButtons,
+.roomTop,
+.raceStrip {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.roomTop,
+.raceStrip {
+  justify-content: space-between;
+}
+.myArcade .roomTop h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+.roomCode {
+  display: grid;
+  gap: 4px;
+}
+.roomCode strong {
+  font: 800 clamp(1.4rem, 3vw, 2rem) monospace;
+  letter-spacing: 0.05em;
+}
+.rooms #standings ol {
+  list-style: none;
+  padding: 0;
+}
+.rooms #standings li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 10px;
+  border-bottom: 1px solid #487269;
+}
+.rooms #standings li[data-me="true"] {
+  background: #0c614b;
+  border-radius: 12px;
+}
+.rooms #standings li b,
+.raceStrip time {
+  color: var(--sun);
+}
+.rooms #standings li small {
+  display: block;
+  color: #c1ded7;
+}
+.rooms #standings li strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+}
+.roomCountdown {
+  text-align: center;
+  font-size: 1.6rem;
+}
+.roomCountdown strong {
+  display: block;
+  font-size: 6rem;
+}
+.rooms .racing .roomStage {
+  padding: 8px;
+}
+.rooms iframe {
+  width: 100%;
+  height: clamp(480px, 76dvh, 850px);
+  border: none;
+  background: #031c22;
+  border-radius: 16px;
+  display: block;
+}
+.raceStrip {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: #03271ff7;
+  border: 1px solid #599984;
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.raceStrip a {
+  color: var(--mint);
+  text-decoration: underline;
+}
+.roomConfirm {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 1001;
+  max-width: min(400px, 92vw);
+  box-shadow: 0 0 0 100vmax #001615bd;
+}
+.rooms [role="alert"] {
+  color: #ffd2ad;
+}
+@media (max-width: 800px) {
+  .roomGrid,
+  .roomGrid.racing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rooms .racing .roomStage {
+    padding: 0;
+    border: 0;
+  }
+  .rooms iframe {
+    height: clamp(490px, 77dvh, 740px);
+  }
+  .raceStrip {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  .roomIntro {
+    background-position: center;
+  }
+}
+
+body:has(.rooms .raceStrip) .wgaHeader {
+  position: relative;
+  top: auto;
+}
+.rooms .raceStrip button {
+  color: var(--mint);
+  border: 0;
+  padding: 3px 6px;
+  min-height: 40px;
+  background: transparent;
+  text-decoration: underline;
+}
+.rooms .roomConfirm::backdrop {
+  background: #001615bf;
+}
+.rooms .roomConfirm {
+  box-shadow: none;
+}
+.rooms #room-game,
+.rooms #standings {
+  scroll-margin-top: 82px;
+}
+@media (max-width: 800px) {
+  .rooms .invited section:last-child {
+    order: -1;
+  }
+  .rooms iframe {
+    height: clamp(618px, 82dvh, 800px);
+  }
+}
