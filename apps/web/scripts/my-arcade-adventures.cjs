@@ -159,6 +159,12 @@ module.exports = async function adventures(
       ]) {
         const save = JSON.parse(localStorage.getItem(key));
         save[field][mark] = 1;
+        // The first jungle flag overlaps coin 0. A returning player has
+        // collected it. Check that reopening preserves both the coin and score.
+        if (field === "trail") {
+          save.trail.items = [0];
+          save.coins = 1;
+        }
         save.score = 123;
         localStorage.setItem(key, JSON.stringify(save));
       }
@@ -183,6 +189,10 @@ module.exports = async function adventures(
       );
       assert.equal(save[field][mark], 1);
       assert.equal(save.score, 123);
+      if (slug === jungle) {
+        assert.deepEqual(save.trail.items, [0]);
+        assert.equal(save.coins, 1);
+      }
     }
     console.log(
       "PASS four returns, cross-tab refresh, compact shelf, saved filter and Surprise Me",
