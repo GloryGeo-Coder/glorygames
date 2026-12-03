@@ -63,7 +63,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
         <a href="#picks">For you</a>
       </nav>
       <div id="saves">{cards.length ? <ResumeList cards={cards} /> :
-        <section><h2>Saved progress</h2><p>Continue cards appear here when you have a checkpoint or an unfinished board in Brick Blaster, Sky Temple 3D, Kasi Quest or Word Dash. Other games keep saves inside the game.</p>
+        <section><h2>Saved progress</h2><p>Continue cards appear when one of eight supported games has a return point in this browser. Other games keep progress inside the game.</p>
         <Link href="/game-saves">How saves work →</Link></section>}</div>
       <WeeklyCup />
       <section id="favourites"><h2>Favourites</h2>
