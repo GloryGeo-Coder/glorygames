@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Favourite, useArcade } from "@/components/GuestArcade";
 import { GameThumb } from "@/components/GameThumb";
 import { ResumeList, useResumeCards } from "@/components/ResumeCards";
@@ -11,31 +11,21 @@ import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
-const { stamps, readStamp } = require("../../../public/games/_shared/arcade-passport.js") as {
-  stamps: { slug: string; name: string; game: string; icon: string; goal: string }[];
-  readStamp: (slug: string) => number | null;
-};
+import { stamps, useRewards } from "./useRewards";
+import { Identity, StreakPanel, Cabinet } from "./Rewards";
 
 export default function MyArcade({ titles }: { titles: Record<string, string> }) {
   const { library, ready, change } = useArcade();
   const { favourites, recent, remember } = library;
   const cards = useResumeCards();
-  const [earned, setEarned] = useState<string[]>([]);
-  useEffect(() => {
-    function refresh() {
-      try { setEarned(stamps.filter(s => readStamp(s.slug) !== null).map(s => s.slug)); }
-      catch { setEarned([]); }
+  const {state,choose,message}=useRewards();
+  const loaded=ready && !!state;
+  useEffect(()=>{
+    if(loaded && ["#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
-    refresh();
-    window.addEventListener("storage", refresh);
-    window.addEventListener("pageshow", refresh);
-    window.addEventListener("wga:passport", refresh);
-    return () => {
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("pageshow", refresh);
-      window.removeEventListener("wga:passport", refresh);
-    };
-  }, []);
+  },[loaded]);
+  const earned=state?.earned ?? [];
   const picks = suggest(library, [...cards.map(c => c.slug), ...earned]);
   function tile(slug: string, hint: string, play = false) {
     return <li key={slug}>
@@ -50,13 +40,16 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
     <header className="maHero">
       <div className="maKicker">WebGameArena · On this device</div>
       <h1>My Arcade</h1>
-      <p>Keep your favourites close, pick up a saved game and fill your arcade passport.</p>
+      {state && <Identity state={state}/>}
+      <p>Pick up a saved game, earn stamps and unlock new characters.</p>
       <Link className="cta" href="/games">Find a game →</Link>
     </header>
-    {!ready ? <p role="status">Opening your arcade…</p> : <>
+    {!ready || !state ? <p role="status">Opening your arcade…</p> : <>
       <nav aria-label="My Arcade sections" className="maNav">
         <a href="#saves">Saves <b>{cards.length}</b></a>
         <a href="#weekly-cup">Weekly Cup</a>
+        <a href="#cabinet">Trophy cabinet</a>
+        <a href="#avatars">Avatars</a>
         <a href="#favourites">Favourites <b>{favourites.length}</b></a>
         <a href="#recent">Recent <b>{recent.length}</b></a>
         <a href="#passport">Stamps <b>{earned.length}/{stamps.length}</b></a>
@@ -65,7 +58,9 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
       <div id="saves">{cards.length ? <ResumeList cards={cards} /> :
         <section><h2>Saved progress</h2><p>Continue cards appear when one of eight supported games has a return point in this browser. Other games keep progress inside the game.</p>
         <Link href="/game-saves">How saves work →</Link></section>}</div>
-      <WeeklyCup />
+      <StreakPanel state={state}/>
+      <WeeklyCup state={state}/>
+      <Cabinet state={state} choose={choose} message={message}/>
       <section id="favourites"><h2>Favourites</h2>
         {favourites.length ? <ul className="maGrid">{favourites.map(s => tile(s, "Open game guide →"))}</ul> :
           <p>Tap the heart on any <Link href="/games">game card</Link> to keep it here. Tap it again to remove it.</p>}

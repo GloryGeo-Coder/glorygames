@@ -101,6 +101,43 @@
     }
     return won.sort((a, b) => b.start - a.start);
   }
+  // A single marker per Monday survives the next time the same game is played.
+  // Separate keys let two game tabs record progress without replacing a shared list.
+  const weekPrefix = prefix + "week:";
+  function monday(day) {
+    return firstMonday + 7 * Math.floor((day - firstMonday) / 7);
+  }
+  function rememberWeek(day) {
+    if (!Number.isSafeInteger(day) || day <= 0) return;
+    const key = weekPrefix + monday(day);
+    if (localStorage.getItem(key) !== "1") localStorage.setItem(key, "1");
+  }
+  function streak(day, shelf = trophyShelf(day)) {
+    const start = monday(day);
+    const weeks = new Set(shelf.map(c => c.start));
+    // Earlier versions retained only the most recent date for each stamp.
+    // Undated lifetime stamps count towards milestones but cannot prove a week.
+    for (const {slug} of stamps) {
+      const value = readStamp(slug);
+      if (Number.isSafeInteger(value) && value > 0 && value <= day) weeks.add(monday(value));
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(weekPrefix)) continue;
+      const week = Number(key.slice(weekPrefix.length));
+      if (Number.isSafeInteger(week) && week > 0 && week <= start && monday(week) === week &&
+          key === weekPrefix + week && localStorage.getItem(key) === "1") weeks.add(week);
+    }
+    let run = 0, best = 0, last = -Infinity;
+    for (const week of [...weeks].sort((a,b) => a-b)) {
+      run = week === last + 7 ? run + 1 : 1;
+      best = Math.max(best, run);
+      last = week;
+    }
+    // Give players the whole current week to extend last week's run.
+    return {start, current: last >= start - 7 ? run : 0, best, counted: weeks.has(start),
+      recent: Array.from({length: 6}, (_,i) => weeks.has(start - 7 * (5-i)))};
+  }
   const seen = new Map();
   function award(slug) {
     const stamp = stamps.find(item => item.slug === slug);
@@ -112,6 +149,10 @@
       if (previous === day) { seen.set(slug, day); return; }
       localStorage.setItem(prefix + slug, String(day));
       seen.set(slug, day);
+      try {
+        if (previous !== null && previous <= day) rememberWeek(previous);
+        rememberWeek(day);
+      } catch { /* Keep the stamp and its feedback even if storage fills up. */ }
       let wonCup = false, weeklyProgress = "";
       try {
         const cup = weeklyCup(day);
@@ -142,7 +183,7 @@
     } catch { /* Storage can be unavailable. Gameplay continues. */ }
   }
   globalThis.window?.addEventListener?.("storage", () => seen.clear());
-  const api = { stamps, prefix, readStamp, award, edition, weeklyCup, rememberCup, trophyShelf };
+  const api = { stamps, prefix, readStamp, award, edition, weeklyCup, rememberCup, trophyShelf, streak };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.WgaPassport = api;
 })();
