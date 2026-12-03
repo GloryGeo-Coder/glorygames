@@ -46,12 +46,23 @@ module.exports = async function party(a, b, both) {
   );
   await finish(a);
   await click(a, "Start next game");
+  // The start button is in static HTML before its game script loads.
+  // Observe the short alignment cue frequently before making a real drop.
+  await a.p.bringToFront();
   await f.locator("#btnDrop").waitFor({ state: "attached" });
+  const game = await (
+    await a.p.locator("#room-game").elementHandle()
+  ).contentFrame();
+  await game.waitForLoadState("load");
   await f.locator("#btnStart").click();
-  await f
-    .locator("#precisionLabel")
-    .filter({ hasText: /Close|Perfect/ })
-    .waitFor({ state: "attached" });
+  await game.waitForFunction(
+    () =>
+      /Close|Perfect/.test(
+        document.querySelector("#precisionLabel")?.textContent || "",
+      ),
+    undefined,
+    { polling: 25, timeout: 24000 },
+  );
   await f.locator("#btnDrop").click();
   await points(b, 20);
   await finish(a);
@@ -70,11 +81,9 @@ module.exports = async function party(a, b, both) {
       .getByRole("heading", { name: "Brick Blaster" })
       .waitFor();
     if (process.env.ROOM_SHOTS)
-      await x.p
-        .locator(".roomGrid")
-        .screenshot({
-          path: process.env.ROOM_SHOTS + "/party-" + size + ".png",
-        });
+      await x.p.locator(".roomGrid").screenshot({
+        path: process.env.ROOM_SHOTS + "/party-" + size + ".png",
+      });
   }
   await both(a, b);
   await click(a, "New championship");
