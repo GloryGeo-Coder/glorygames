@@ -52,6 +52,55 @@
   // Match the public catalogue's UTC rotation. A repeat on a later day
   // can complete a daily mission without awarding a second lifetime badge.
   const rotation = stamps.map(s => s.slug).sort((a,b) => a.localeCompare(b, "en"));
+  // Monday 30 November 2026 in UTC days. Keep published editions stable
+  // so a saved Monday always identifies the same three games on the shelf.
+  const firstMonday = 20787;
+  const editions = [
+    ["Signal Sprint", "cyber-shield-academy", "word-dash", "swipe-racer"],
+    ["Sky Builders", "physics-force-lab", "stack-tower", "sky-temple-3d-rise-of-the-relic-master"],
+    ["Wild Discoveries", "bioquest-guardians-of-life", "fruit-slice", "lost-jungle-3d-temple-of-the-sun"],
+    ["Orbit Patrol", "science-lab-dash", "neon-orb-defender", "space-pilot-platformer"],
+    ["City Champions", "recycle-rush", "high-spead-racer", "city-quest-rise-of-the-guardian"],
+    ["Beyond the Grid", "math-sprint-arena", "brick-blaster", "space-dodger"],
+    ["Rooftop Rally", "map-master-africa", "neon-hover-runner", "kasi-quest"],
+    ["Green Horizons", "climate-rescue-quest", "bubble-pop-arena", "brick-playground-3d"],
+  ];
+  const cupPrefix = prefix + "cup:";
+  function edition(day) {
+    const week = Math.floor((day - firstMonday) / 7);
+    const start = firstMonday + 7 * week;
+    const [name, ...slugs] = editions[((week % editions.length) + editions.length) % editions.length];
+    return { start, name, games: slugs.map(slug => stamps.find(s => s.slug === slug)) };
+  }
+  function weeklyCup(day) {
+    const cup = edition(day);
+    const done = cup.games.filter(({ slug }) => {
+      const value = localStorage.getItem(prefix + slug);
+      return value !== null && /^\d+$/.test(value) && Number(value) >= cup.start && Number(value) <= day;
+    }).map(s => s.slug);
+    return { ...cup, done };
+  }
+  function rememberCup(cup) {
+    if (cup.start < firstMonday || cup.done.length !== cup.games.length) return false;
+    const key = cupPrefix + cup.start;
+    if (localStorage.getItem(key) === "1") return false;
+    localStorage.setItem(key, "1");
+    return true;
+  }
+  function trophyShelf(day) {
+    const latest = edition(day).start;
+    const won = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(cupPrefix)) continue;
+      const start = Number(key.slice(cupPrefix.length));
+      if (Number.isSafeInteger(start) && start >= firstMonday && start <= latest &&
+          (start - firstMonday) % 7 === 0 && key === cupPrefix + start && localStorage.getItem(key) === "1") {
+        won.push(edition(start));
+      }
+    }
+    return won.sort((a, b) => b.start - a.start);
+  }
   const seen = new Map();
   function award(slug) {
     const stamp = stamps.find(item => item.slug === slug);
@@ -63,19 +112,28 @@
       if (previous === day) { seen.set(slug, day); return; }
       localStorage.setItem(prefix + slug, String(day));
       seen.set(slug, day);
+      let wonCup = false, weeklyProgress = "";
+      try {
+        const cup = weeklyCup(day);
+        if (cup.done.includes(slug) && (previous === null || previous < cup.start)) {
+          weeklyProgress = cup.done.length + "/3 cup goals";
+        }
+        wonCup = rememberCup(cup);
+      } catch { /* A full store must not suppress badge feedback. */ }
       window.dispatchEvent(new Event("wga:passport"));
       const daily = rotation[day % rotation.length] === slug;
-      if (previous !== null && !daily) return;
+      if (previous !== null && !daily && !wonCup && !weeklyProgress) return;
       const notice = document.createElement("div");
       notice.className = "arcadeStampNotice";
       notice.setAttribute("role", "status");
       const medal = document.createElement("span");
       medal.setAttribute("aria-hidden", "true");
-      medal.textContent = stamp.icon;
+      medal.textContent = wonCup ? "\u{1f3c6}" : stamp.icon;
       const label = document.createElement("strong");
-      label.textContent = daily ? "Daily mission complete" : "Arcade Passport unlocked";
+      label.textContent = wonCup ? "Weekly Arcade Cup won!" : daily ? "Daily mission complete" : previous !== null ? "Weekly goal complete" : "Arcade Passport unlocked";
       const name = document.createElement("span");
-      name.textContent = stamp.name + (daily && previous === null ? " / New badge" : "");
+      name.textContent = stamp.name + (wonCup && daily ? " / Daily mission complete" : daily && previous === null ? " / New badge" : "");
+      if (weeklyProgress && !wonCup) name.textContent += " / " + weeklyProgress;
       notice.append(medal, label, name);
       if (notice.showPopover) notice.setAttribute("popover", "manual");
       (document.fullscreenElement || document.body).append(notice);
@@ -84,7 +142,7 @@
     } catch { /* Storage can be unavailable. Gameplay continues. */ }
   }
   globalThis.window?.addEventListener?.("storage", () => seen.clear());
-  const api = { stamps, prefix, readStamp, award };
+  const api = { stamps, prefix, readStamp, award, edition, weeklyCup, rememberCup, trophyShelf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.WgaPassport = api;
 })();

@@ -148,4 +148,5 @@ async function run(width,height) {
   });
   browser=await chromium.launch(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true});
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
+  for (const mobile of [false,true]) await require("./my-arcade-cup.cjs")(browser, base, mobile);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server?.kill()});
