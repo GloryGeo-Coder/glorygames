@@ -11,6 +11,7 @@ import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { suggest } from "@/lib/myArcade";
 
+import { FriendChallenges } from "./FriendChallenges";
 import { Championship } from "./Championship";
 import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
@@ -23,7 +24,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
   const {state,choose,message,saveProfile}=useRewards();
   const loaded=ready && !!state;
   useEffect(()=>{
-    if(loaded && ["#season-rounds","#championship","#season-history","#profile","#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
+    if(loaded && ["#friends","#season-rounds","#championship","#season-history","#profile","#weekly-cup","#avatars","#cabinet","#passport","#saves","#recent","#picks","#favourites"].includes(location.hash)){
       document.getElementById(location.hash.slice(1))?.scrollIntoView();
     }
   },[loaded]);
@@ -49,6 +50,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
     {!ready || !state ? <p role="status">Opening your arcade…</p> : <>
       <nav aria-label="My Arcade sections" className="maNav">
         <a href="#profile">Player profile</a>
+        <a href="#friends">Challenge a friend</a>
         <a href="#saves">Saves <b>{cards.length}</b></a>
         <a href="#championship">Championship <b>{state.season.now.done.length}/24</b></a>
         <a href="#weekly-cup">Weekly Cup</a>
@@ -63,6 +65,7 @@ export default function MyArcade({ titles }: { titles: Record<string, string> })
         <section><h2>Saved progress</h2><p>Continue cards appear when one of eight supported games has a return point in this browser. Other games keep progress inside the game.</p>
         <Link href="/game-saves">How saves work →</Link></section>}</div>
       <PlayerProfile state={state} save={saveProfile}/>
+      <FriendChallenges state={state}/>
       <StreakPanel state={state}/>
       <WeeklyCup state={state}/>
       <Championship state={state}/>

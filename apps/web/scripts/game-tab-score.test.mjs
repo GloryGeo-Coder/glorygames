@@ -1,3 +1,5 @@
+import {GAME_START_BUTTONS,encodeMatch,decodeMatch,compare,readMatch,startMatch,recordMatch,matches} from "../public/games/_shared/friend-match.mjs";
+import {mountGameTab} from "../public/games/_shared/game-tab.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseGameScore, createStandaloneScoreBridge, createGameScoreTransport, subscribeGameTabScores, STORAGE_PREFIX } from '../public/games/_shared/game-tab-score.mjs';
@@ -107,4 +109,50 @@ test('BroadcastChannel carries current scores when device storage is blocked', (
   transport.emit(42); transport.emit(42, 'submitted');
   assert.deepEqual(received.map(data => [data.score, data.status]), [[42, 'live'], [42, 'submitted']]);
   close(); transport.close(); assert.ok(channels.every(channel => channel.closed));
+});
+
+function device(){
+  const data=new Map();
+  return {get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+}
+test("only known games, preset names and positive integer snapshots round trip",()=>{
+  const a={name:0,score:450},b={name:255,score:449};
+  for(const slug of Object.keys(GAME_START_BUTTONS)){
+    for(const reply of [null,b])assert.deepEqual(decodeMatch(encodeMatch(slug,a,reply)),{slug,host:a,reply});
+  }
+  for(const tail of ["word-dash.256.27","unknown.1.20","word-dash.1.0","word-dash.1.-1","word-dash.1.5.9","word-dash.1.05","word-dash.1.3.0.4.extra","word-dash.1.999999999999999999999","constructor.1.20","word-dash.NaN.44"]){
+    assert.equal(decodeMatch("#duel=1."+tail),null);
+  }
+  assert.deepEqual(compare(a,b),{winner:"host",gap:1});
+  assert.deepEqual(compare(b,a),{winner:"reply",gap:1});
+  assert.deepEqual(compare(a,a),{winner:"tie",gap:0});
+});
+test("attempts retain only their own highest score and the last 12 entries",()=>{
+  const s=device(),id="a".repeat(32);
+  startMatch(s,id,"word-dash",1,null,1);
+  assert(!recordMatch(s,id,"brick-blaster",40));
+  assert(recordMatch(s,id,"word-dash",25));
+  assert(!recordMatch(s,id,"word-dash",24));
+  assert(!recordMatch(s,id,"word-dash",NaN));
+  assert.equal(readMatch(s,id).score,25);
+  for(let i=1;i<=12;i++)startMatch(s,String(i).padStart(32,"0"),"brick-blaster",2,null,i+1);
+  assert.equal(matches(s).length,12);
+  assert.equal(readMatch(s,id),null);
+  assert(!recordMatch(s,id,"word-dash",100));
+});
+test("all supported game bridges isolate challenge runs from public writes and normal tab scores",async()=>{
+ for(const slug of Object.keys(GAME_START_BUTTONS)){
+  const id="b".repeat(32),storage=device(),calls=[];
+  startMatch(storage,id,slug,0,null);
+  const doc=Object.assign(new EventTarget(),{documentElement:{dataset:{}},getElementById:()=>null});
+  const win=Object.assign(new EventTarget(),{document:doc,Event,localStorage:storage,location:{origin:"https://example.test",pathname:"/games/"+slug+"/index.html",search:"?duel="+id},fetch:async url=>{calls.push(url);return response()}});
+  win.self=win;win.top=win;
+  mountGameTab(win);
+  win.GG.setScore(10);win.GG.endRound({score:21});win.GG.setScore(0);
+  await win.__wgaGameTab.scoreBridge.flush();
+  assert.equal(readMatch(storage,id).score,21,slug);
+  assert.equal(storage.getItem(STORAGE_PREFIX+slug),null);
+  assert.deepEqual(calls,[]);
+  win.__wgaGameTab.scoreBridge.dispose();
+ }
 });

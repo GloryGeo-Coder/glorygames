@@ -1,5 +1,6 @@
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import { GameThumb } from "@/components/GameThumb";
+import { GAME_START_BUTTONS } from "../../public/games/_shared/friend-match.mjs";
 import styles from "./GameLaunch.module.css";
 
 export default function GameLaunch({ slug, title }: { slug: string; title: string }) {
@@ -13,6 +14,7 @@ export default function GameLaunch({ slug, title }: { slug: string; title: strin
           <span aria-hidden="true">▶</span> Play Game
           <span className={styles.srOnly}> — opens in a new tab</span>
         </a>
+        {Object.hasOwn(GAME_START_BUTTONS,slug) && <a className={styles.challenge} href={"/my-arcade#challenge="+slug}>Challenge a friend</a>}
         <p className={styles.note}>Opens in a dedicated game tab. Use Enter Fullscreen in the game menu where your browser supports it.</p>
         <p className={styles.note}>Keep this page open for instructions, scores and game chat. Use a nickname and keep personal details out of public messages.</p>
       </div>
