@@ -182,6 +182,7 @@
           labs[i]=cleanLab(experiment(m,i),l);
         }
         p.checkpoints[m.id]={x:clamp(c.x,50,route(m).length-160),solved,cells:Array.isArray(c.cells)?[...new Set(c.cells.filter(n=>Number.isInteger(n)&&n>=0&&n<12))]:[],labs};
+        if(Number.isInteger(c.bench)&&labs[c.bench]&&!solved.includes(c.bench))p.checkpoints[m.id].bench=c.bench;
         for(const i of solved)if(!p.journal[m.id]?.[i])recordRepair(p,m,i);
         if(p.checkpoints[m.id].cells.length)p.records[m.id]=Math.max(p.records[m.id]||0,p.checkpoints[m.id].cells.length);
       }
@@ -194,6 +195,18 @@
     return p;
   }
   function isUnlocked(p,i) {return Number.isInteger(i)&&i>=0&&i<missions.length&&(i===0||missions.slice(0,i).every(m=>p.completed[m.id]));}
+  function returnPoint(p) {
+    let index=p.current;
+    const current=missions[index],old=p.checkpoints[current.id];
+    if(p.completed[current.id]&&(!old||old.solved.length===3))index=missions.findIndex((m,i)=>!p.completed[m.id]&&isUnlocked(p,i));
+    if(index<0||!isUnlocked(p,index))return null;
+    const m=missions[index],c=p.checkpoints[m.id],bench=c?.bench,lab=c?.labs[bench];
+    const worked=c&&(c.x>82||c.cells.length||c.solved.length||Object.keys(c.labs).length);
+    if(!worked&&index===0)return null;
+    let detail=!worked?'Next unlocked district':c.solved.length===3?'All repairs complete. Restore the district relay.':c.solved.length+' of 3 stations repaired';
+    if(lab)detail=m.stations[bench].name+' / '+lab.trials.length+(lab.trials.length===1?' trial':' trials')+(lab.answer!==null?' / review explanation':'');
+    return {index,bench,slug:'physics-force-lab',game:'Physics Force Lab',title:m.title,detail:'Grade '+m.grade+' / '+detail,href:'/games/physics-force-lab/index.html?resume=1'};
+  }
   function load(storage) {try{return sanitize(JSON.parse(storage.getItem(SAVE_KEY)));}catch{return blank();}}
   function save(storage,p) {try{storage.setItem(SAVE_KEY,JSON.stringify(p));return true;}catch{return false;}}
   function score(p) {return missions.reduce((sum,m)=>sum+(p.completed[m.id]?1500:(p.checkpoints[m.id]?.solved.length||0)*400)+Math.max(p.records[m.id]||0,p.checkpoints[m.id]?.cells.length||0)*25,0);}
@@ -202,5 +215,5 @@
     for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
     return a;
   }
-  return {SAVE_KEY,missions,simulate,blank,sanitize,isUnlocked,load,save,score,shuffled,clamp,experiment,route,cell,landingFloor,cleanLab,normalizeValue,comparisonReady,hint,recordRepair,notebook,observation,setting,wirePorts:recovery.ports,traceWires:recovery.trace};
+  return {SAVE_KEY,returnPoint,missions,simulate,blank,sanitize,isUnlocked,load,save,score,shuffled,clamp,experiment,route,cell,landingFloor,cleanLab,normalizeValue,comparisonReady,hint,recordRepair,notebook,observation,setting,wirePorts:recovery.ports,traceWires:recovery.trace};
 });

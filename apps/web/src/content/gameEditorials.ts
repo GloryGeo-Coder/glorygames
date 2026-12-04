@@ -23,7 +23,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Start in Free Build and make a house your character can walk into.",
       "tip": "Leave a gap for the doorway. Check the translucent brick preview before placing it, then switch to Play and try the entrance yourself.",
-      "save": "Reopen Free Build in this browser to find your bricks where you left them. Bridge the Gap keeps its challenge progress separately."
+      "save": "Continue in My Arcade opens your last edited build on this browser. Use Worlds to switch builds. Bridge the Gap keeps its challenge progress separately."
     },
     "category": "Simulation",
     "summary": "Build a settlement across 64 city blocks. Lay streets, place homes and shops from blueprints, and move up to eight households into the streets you build. Follow residents to a spaza or community hall, then drive your own workshop buggy on delivery rounds with up to two drop-offs in any order. Supply a spaza, add a shopkeeper and reopen each settlement day as residents return for their shopping. Other worlds include bridge challenges and a working drawbridge.",
@@ -1225,7 +1225,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "At the first repair bench, send the medical supplies trolley into the bay between 4.5 and 5.5 metres.",
       "tip": "Keep the trolley and track the same while changing the push. Compare the stopping distances before choosing your explanation.",
-      "save": "Return to the bench with your recorded trial and selected explanation. Apply the repair to make it count towards the district."
+      "save": "Leave the bench open and use Continue in My Arcade to return to your trial and selected explanation. Apply the repair to make it count towards the district."
     },
     "category": "Educational",
     "summary": "Join Newtonia and Pip to restore Nova through 30 untimed missions and 90 investigations covering selected Grades 4–10 physics topics, with saved discoveries, 55 revision checks and 12 animated action labs.",

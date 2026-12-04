@@ -2,6 +2,12 @@
   'use strict';
   const A=window.PhysicsAdventure,$=id=>document.getElementById(id),canvas=$('adventureCanvas'),ctx=canvas.getContext('2d');
   let storage;try{storage=window.localStorage;}catch{}
+  let previous,conflict=false;
+  try{previous=storage.getItem(A.SAVE_KEY);}catch{}
+  const adventureStore={setItem(key,value){
+    if(conflict||storage.getItem(key)!==previous){conflict=true;throw Error('Newer checkpoint');}
+    if(value!==previous){storage.setItem(key,value);previous=value;}
+  }};
   let profile=A.load(storage),m=A.missions[profile.current],cp=null,running=false,activeLab=-1,ending=false,tested=false,explained=false,storageWarned=false,saveAvailable=true,lesson=null;
   const audio=new window.PhysicsAdventureAudio(profile.settings),keys={left:new Set(),right:new Set()};
   const player={x:80,y:420,vx:0,vy:0,ground:true,facing:1,animation:0,flash:0,landing:0,cheer:0};
@@ -14,17 +20,17 @@
   const dialogs=[...document.querySelectorAll('dialog')];
   const modal=()=>dialogs.some(d=>d.open);
   const clearInput=()=>{keys.left.clear();keys.right.clear();player.vx=0;};
-  function checkpoint(){if(cp){cp.x=player.x;profile.checkpoints[m.id]=cp;if(cp.cells.length)profile.records[m.id]=Math.max(profile.records[m.id]||0,cp.cells.length);}saveAvailable=A.save(storage,profile);if(!saveAvailable&&!storageWarned){storageWarned=true;notice('Saving is unavailable in this browser. Keep this tab open to retain progress.');}}
+  function checkpoint(){if(cp){cp.x=player.x;profile.checkpoints[m.id]=cp;if(cp.cells.length)profile.records[m.id]=Math.max(profile.records[m.id]||0,cp.cells.length);}saveAvailable=A.save(adventureStore,profile);if(!saveAvailable&&!storageWarned){storageWarned=true;notice(conflict?'Another tab changed your save. Reopen the game for the newer checkpoint.':'Saving is unavailable in this browser. Keep this tab open to retain progress.');}}
   function notice(text){$('notice').textContent=text;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').textContent='',3800);}
   function open(id){checkpoint();if(id==='pauseDialog')document.querySelector('#pauseDialog .eyebrow').textContent=saveAvailable?'CHECKPOINT SAVED':'PAUSED • SAVING UNAVAILABLE';clearInput();audio.stop();$(id).showModal();$(id).scrollTop=0;}
-  function close(id){$(id).close();clearInput();last=performance.now();if(running&&!modal()&&!document.hidden)audio.play(profile.current);}
+  function close(id){if(id==='labDialog'&&cp){delete cp.bench;checkpoint();}$(id).close();clearInput();last=performance.now();if(running&&!modal()&&!document.hidden)audio.play(profile.current);}
   function closeAll(){dialogs.forEach(d=>d.close());}
   function hud(){
     $('missionTitle').textContent=`${profile.current+1}. ${m.title}`;
     $('missionConcept').textContent=`Grade ${m.grade} • ${m.topic}`;
     $('missionStats').textContent=`${cp?.solved.length||0}/3 repairs · ${cp?.cells.length||0}/12 cells`;
   }
-  function launch(i,retry=false){
+  function launch(i,retry=false,returnToBench=false){
     if(!A.isUnlocked(profile,i))return;
     checkpoint();closeAll();profile.current=i;m=A.missions[i];terrain=A.route(m);stationX=terrain.stations;endX=terrain.end;length=terrain.length;
     worldArt?.load(m.bg);
@@ -36,11 +42,16 @@
     $('storyTitle').textContent=m.title;$('storyCopy').textContent=m.story;
     $('storyGoal').textContent=`Repair three stations. ${m.concept}`;
     $('storyContinue').textContent=cp.solved.length?'Return to your checkpoint':'Explore the district';
+    if(returnToBench&&Number.isInteger(cp.bench)){openLab(cp.bench);return;}
     open('storyDialog');
   }
   function missionMap(){
     $('missionList').replaceChildren();
-    A.missions.forEach((mission,i)=>{if(i===0||i===5||i===10||i===15||i===20||i===25){const h=document.createElement('h3');h.textContent=i===0?'Chapter one • Academy district':i===5?'Chapter two • Recovery district':i===10?'Chapter three • Grade 7: Heat & Energy':i===15?'Chapter four • Grade 8: Electricity & Light':i===20?'Chapter five • Grade 9: Forces & Power':'Chapter six • Grade 10: The Core Restart';$('missionList').append(h);}const b=document.createElement('button');b.disabled=!A.isUnlocked(profile,i);const title=document.createElement('strong'),sub=document.createElement('span');title.textContent=`${i+1}. ${mission.title}`;sub.textContent=`Grade ${mission.grade} • ${mission.topic} • ${b.disabled?'Locked':profile.completed[mission.id]?'Restored — replay':'Explore'}`;b.append(title,sub);b.onclick=()=>launch(i,!!profile.completed[mission.id]);$('missionList').append(b);});
+    A.missions.forEach((mission,i)=>{if(i===0||i===5||i===10||i===15||i===20||i===25){const h=document.createElement('h3');h.textContent=i===0?'Chapter one • Academy district':i===5?'Chapter two • Recovery district':i===10?'Chapter three • Grade 7: Heat & Energy':i===15?'Chapter four • Grade 8: Electricity & Light':i===20?'Chapter five • Grade 9: Forces & Power':'Chapter six • Grade 10: The Core Restart';$('missionList').append(h);}const b=document.createElement('button');b.disabled=!A.isUnlocked(profile,i);const title=document.createElement('strong'),sub=document.createElement('span');title.textContent=`${i+1}. ${mission.title}`;sub.textContent=`Grade ${mission.grade} • ${mission.topic} • ${b.disabled?'Locked':profile.completed[mission.id]?'Restored — replay':'Explore'}`;b.append(title,sub);b.onclick=()=>{
+        const saved=profile.checkpoints[mission.id];
+        const replay=!!profile.completed[mission.id]&&(!saved||saved.solved.length===3);
+        launch(i,replay,true);
+      };$('missionList').append(b);});
     open('mapDialog');
   }
   function showNotebook(){
@@ -77,7 +88,7 @@
   function renderHint(){const l=labState();$('labHint').textContent=l.hint?A.hint(m,activeLab,l.hintLevel||1):'';$('hintBtn').textContent=!l.hint?'Need a hint?':l.hintLevel<2?'Another hint':'Review hint';}
   function openLab(index){
     if(cp.solved.includes(index)){notice('Station restored. Retry the mission from Pause to repeat every investigation.');return;}
-    activeLab=index;lesson=A.experiment(m,index);cp.labs[index]||=A.cleanLab(lesson);
+    activeLab=index;cp.bench=index;lesson=A.experiment(m,index);cp.labs[index]||=A.cleanLab(lesson);
     tested=false;explained=false;const l=labState(),s=m.stations[index];
     $('labGrade').textContent=`GRADE ${lesson.grade} • ${lesson.topic}`;$('labTitle').textContent=s.name;$('labGoal').textContent=s.goal;
     $('fairTest').textContent=A.simulate(m,index,l.value,l.closed).detail;
@@ -163,7 +174,7 @@
     if(l.answer!==null)select(l.answer);
   }
   function applyRepair(){
-    if(!tested||!explained)return;player.cheer=1.1;sprites?.hero.set('celebrate',true);sprites?.pip.set('cheer',true);cp.solved.push(activeLab); globalThis.WgaPassport?.award("physics-force-lab"); A.recordRepair(profile,m,activeLab);checkpoint();close('labDialog');audio.effect('repair');hud();notice(`Repair ${cp.solved.length}/3 complete. ${cp.solved.length===3?'The district relay is ready ahead.':'Follow the route to the next station.'}`);
+    if(!tested||!explained)return;player.cheer=1.1;sprites?.hero.set('celebrate',true);sprites?.pip.set('cheer',true);delete cp.bench;cp.solved.push(activeLab); globalThis.WgaPassport?.award("physics-force-lab"); A.recordRepair(profile,m,activeLab);checkpoint();close('labDialog');audio.effect('repair');hud();notice(`Repair ${cp.solved.length}/3 complete. ${cp.solved.length===3?'The district relay is ready ahead.':'Follow the route to the next station.'}`);
   }
   function visual(animate=false){
     const l=labState(),r=A.simulate(m,activeLab,l.value,l.closed),v=$('labVisual'),color=lesson.color;
@@ -363,7 +374,7 @@
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
   $('startBtn').onclick=()=>launch(profile.current);$('chooseMission').onclick=missionMap;$('missionsBtn').onclick=missionMap;
   $('storyContinue').onclick=()=>{close('storyDialog');if(ending){ending=false;if(profile.current<A.missions.length-1)launch(profile.current+1);else missionMap();}};
-  $('pauseAdventure').onclick=pause;$('resumeAdventure').onclick=()=>close('pauseDialog');$('retryMission').onclick=()=>launch(profile.current,true);$('pauseMap').onclick=()=>{close('pauseDialog');missionMap();};
+  $('pauseAdventure').onclick=pause;$('resumeAdventure').onclick=()=>close('pauseDialog');$('retryMission').onclick=()=>{if(window.confirm('Restart this district? Its station work, position and collected cells will reset. Notebook entries, best records and unlocked districts stay saved.'))launch(profile.current,true);};$('pauseMap').onclick=()=>{close('pauseDialog');missionMap();};
   $('leaveLab').onclick=()=>{checkpoint();close('labDialog');};$('runTest').onclick=runTest;$('hintBtn').onclick=()=>{const l=labState();l.hint=true;l.hintLevel=Math.min(2,(l.hintLevel||0)+1);renderHint();checkpoint();};$('finishLab').onclick=applyRepair;
   $('settingsBtn').onclick=()=>open('settingsDialog');$('pauseNotebook').onclick=showNotebook;$('settingsNotebook').onclick=showNotebook;
   ['music','effects'].forEach(k=>{const input=$(k+'Volume');input.value=profile.settings[k]*100;$(k+'Output').textContent=input.value+'%';input.oninput=()=>{profile.settings[k]=Number(input.value)/100;$(k+'Output').textContent=input.value+'%';audio.unlock();audio.volumes();checkpoint();};});
@@ -374,5 +385,13 @@
   $('campaignCount').textContent=`${A.missions.length} adventure missions`;
   const completed=Object.values(profile.completed).filter(Boolean).length;$('homeProgress').textContent=completed?`${completed}/${A.missions.length} missions restored • Workshop reputation: ${A.score(profile)}`:'Your workshop is waiting. Meet Pip and begin the recovery.';$('startBtn').textContent=Object.keys(profile.checkpoints).length?'Continue adventure':'Begin adventure';
   window.PhysicsRevisionUI?.create({document,A,R:window.PhysicsRevision,profile,storage,open,close});
-  resize();open('homeDialog');requestAnimationFrame(loop);
+  const point=A.returnPoint(profile);
+  if(point){
+    $('startBtn').textContent='Continue '+(Number.isInteger(point.bench)?A.missions[point.index].stations[point.bench].name:point.title);
+    $('startBtn').onclick=()=>launch(point.index,false,true);
+  }
+  resize();
+  if(point&&new URLSearchParams(location.search).get('resume')==='1')launch(point.index,false,true);
+  else open('homeDialog');
+  requestAnimationFrame(loop);
 })();

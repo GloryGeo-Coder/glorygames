@@ -13,7 +13,7 @@ function store() {
 }
 test("The compact BioQuest catalogue matches every shipped investigation", () => {
   assert.deepEqual(paths, actual);
-  assert.deepEqual(learningKeys.slice(3), [B.key, E.KEY, R.KEY]);
+  assert.deepEqual(learningKeys.slice(3,6), [B.key, E.KEY, R.KEY]);
 });
 test("No cards for visits alone, corrupt storage, locked work or completed grades", async () => {
   const s = store();

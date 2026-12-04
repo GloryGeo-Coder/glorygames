@@ -47,6 +47,6 @@ test('mode-specific loading is cached, validates image dimensions and draw failu
   const denied=runtime('player.png');assert.equal(await denied.api.load(['player']),false);assert.equal(denied.api.draw(ctx,'player',{x:0,y:0,w:58,h:92}),false);assert.equal(denied.api.status().failed[0],'player');
 });
 test('both entries load the same cast before their runtime and existing campaigns retain their counts',()=>{
-  for(const [file,runtime]of [['index.html','adventure.js'],['original-labs.html','game.js']]){const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.indexOf('character-sprite-data.js')<html.indexOf('character-sprites.js'));assert.ok(html.indexOf('character-sprites.js')<html.indexOf(`src="./${runtime}${runtime==="adventure.js"?"?passport=2":""}"`));}
+  for(const [file,runtime]of [['index.html','adventure.js'],['original-labs.html','game.js']]){const html=fs.readFileSync(path.join(root,file),'utf8');assert.ok(html.indexOf('character-sprite-data.js')<html.indexOf('character-sprites.js'));assert.ok(html.indexOf('character-sprites.js')<html.indexOf(`src="./${runtime}${runtime==="adventure.js"?"?v=2&passport=2":""}"`));}
   assert.equal(require(path.join(root,'adventure-data')).missions.length,30);
 });

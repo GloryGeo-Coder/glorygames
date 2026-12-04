@@ -36,7 +36,7 @@ test('all 21 entries opt in once, expose their runtime and menu host; Sky Temple
     assert.equal((html.match(/game-tab\.css\?v=1/g) || []).length, 1, slug);
     assert.ok(html.includes(`id="${id}"`), `${slug}: ${id}`);
     if (slug === 'physics-force-lab') {
-      assert.match(html, /src="\.\/adventure\.js\?passport=2"/);
+      assert.match(html, /src="\.\/adventure\.js\?v=2&passport=2"/);
       const original = readFileSync(new URL('../public/games/physics-force-lab/original-labs.html', import.meta.url), 'utf8');
       assert.match(original, /src="\.\/game\.js"/);
       assert.match(original, /id="startBtn"/);
