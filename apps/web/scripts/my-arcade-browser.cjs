@@ -156,6 +156,7 @@ async function run(width,height) {
   for (const mobile of [false,true]) await require("./my-arcade-season.cjs")(browser, base, mobile);
   await require("./my-arcade-rooms.cjs")(browser,base);
   await require("./my-arcade-world.cjs")(browser,base);
+  await require("./my-arcade-clubs.cjs")(browser,base);
   for (const mobile of [false,true]) await require("./my-arcade-tournaments.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-friends.cjs")(browser, base, mobile);
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(async()=>{await browser?.close();server?.kill()});
