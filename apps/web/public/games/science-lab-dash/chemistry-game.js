@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const A=window.ScienceChemistry,$=id=>document.getElementById(id),canvas=$('adventureCanvas'),ctx=canvas.getContext('2d'),art=window.ScienceChemistryArt;
 let storage;try{storage=window.localStorage;}catch{}
+const slot=window.ArcadeSaveSlot(A.SAVE_KEY);
 const profile=A.load(storage);try{if(!storage?.getItem(A.SAVE_KEY))profile.settings.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{}
 const audio=window.ScienceChemistryAudio?new window.ScienceChemistryAudio(profile.settings):{unlock(){},play(){},stop(){},effect(){}},keys={left:new Set(),right:new Set()};
 let m=A.missions[profile.current],cp=A.checkpoint(m,profile.checkpoints[m.id]),width=960,height=500,scale=1,dpr=1,last=performance.now(),near=null,saveTime=0,lastScore=-1,saveOK=true,dirty=true;
@@ -8,7 +9,9 @@ const stations=[520,1260,2000],end=2490,length=2600,g={running:false,x:cp.x,y:0,
 const dialogs=[...document.querySelectorAll('dialog')],modal=()=>dialogs.some(d=>d.open);
 function clearInput(){keys.left.clear();keys.right.clear();g.vx=0;}
 function score(){const value=A.score(profile);if(value!==lastScore){lastScore=value;window.postMessage({type:'gg:score',gameSlug:'science-lab-dash',score:value},window.location.origin);}return value;}
-function checkpoint(){if(g.running){cp.x=g.x;profile.checkpoints[m.id]=cp;}saveOK=A.save(storage,profile);score();return saveOK;}
+function checkpoint(){if(g.running){cp.x=g.x;profile.checkpoints[m.id]=cp;}saveOK=slot.write(JSON.stringify(profile));
+ if(!saveOK)$('saveStatus').textContent=slot.conflict?'Another tab changed this save. Reopen the game for the newer progress.':'Saving is unavailable. Keep this tab open.';
+ score();return saveOK;}
 function notice(s){$('notice').textContent=s;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').textContent='',4500);}
 function open(id){dirty=true;checkpoint();clearInput();audio.stop();if(!$(id).open)$(id).showModal();$(id).scrollTop=0;}
 function close(id){$(id).close();clearInput();last=performance.now();if(g.running&&!modal()&&!document.hidden)audio.play(profile.current);}
@@ -110,20 +113,28 @@ window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(['a','arrowle
 function menu(){checkpoint();$('saveStatus').textContent=saveOK?'Checkpoint saved on this device.':'Saving is unavailable. Keep this tab open to retain your current progress.';open('menuDialog');}
 window.addEventListener('blur',()=>{clearInput();if(g.running&&!modal())menu();});document.addEventListener('visibilitychange',()=>{clearInput();checkpoint();if(document.hidden){audio.stop();if(g.running&&!modal())menu();}});window.addEventListener('pagehide',()=>{clearInput();checkpoint();audio.stop();});window.addEventListener('science-art-ready',()=>dirty=true);window.addEventListener('science-clear-input',clearInput);window.addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);
 dialogs.forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();if(d.id==='homeDialog'&&!g.running)return;if(d.id==='labDialog')leaveLab();else close(d.id);}));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
-$('overlayPrimary').onclick=()=>launch(A.resumeIndex(profile));$('homeMap').onclick=missionMap;$('mapBtn').onclick=missionMap;$('menuBtn').onclick=menu;$('notebookBtn').onclick=()=>notebook();$('retryBtn').onclick=()=>launch(profile.current,true);
+$('overlayPrimary').onclick=()=>launch(A.resumeIndex(profile));$('homeMap').onclick=missionMap;$('mapBtn').onclick=missionMap;$('menuBtn').onclick=menu;$('notebookBtn').onclick=()=>notebook();$('retryBtn').onclick=()=>{
+ if(window.confirm('Restart this laboratory? Its current bench work and position will reset. Your notebook and unlocked missions stay saved.'))launch(profile.current,true);
+};
 $('storyContinue').onclick=()=>{if(g.ending){g.ending=false;if(profile.current<A.missions.length-1)launch(profile.current+1);else{close('storyDialog');missionMap();}}else close('storyDialog');};
 for(const channel of ['music','effects']){const el=$(channel+'Volume'),out=$(channel+'Output');el.value=profile.settings[channel]*100;out.textContent=el.value+'%';el.oninput=()=>{profile.settings[channel]=Number(el.value)/100;out.textContent=el.value+'%';audio.unlock();audio.stop();checkpoint();};}
 $('reducedMotion').checked=profile.settings.reduced;document.body.classList.toggle('reduce-motion',profile.settings.reduced);$('reducedMotion').onchange=()=>{profile.settings.reduced=$('reducedMotion').checked;document.body.classList.toggle('reduce-motion',profile.settings.reduced);checkpoint();};
 $('homeProgress').textContent=`${Object.values(profile.completed).filter(Boolean).length}/${A.missions.length} missions restored · ${Object.values(profile.discoveries).reduce((n,a)=>n+a.length,0)}/${A.missions.length*3} discoveries`;
+const card=A.returnCard(profile);
+if(card){
+ $('returnDetail').hidden=false;
+ $('returnDetail').textContent=card.title+' / '+card.detail;
+}
 const resumeMission=A.resumeIndex(profile),saved=profile.checkpoints[A.missions[resumeMission].id];
 if(saved?.active>=0&&!saved.labs[saved.active].applied){
  $('overlayPrimary').textContent='Resume: '+A.task(resumeMission,saved.active).title;
-}else if(resumeMission!==profile.current){
+}else if(resumeMission!==profile.current&&A.missions[resumeMission].grade!==A.missions[profile.current].grade){
  $('overlayPrimary').textContent='Continue to Grade '+A.missions[resumeMission].grade;
-}else if(saved?.started){
+}else if(saved?.started||card){
  $('overlayPrimary').textContent='Continue: '+A.missions[resumeMission].title;
 }else{
  $('overlayPrimary').textContent='Begin adventure';
 }
+if(card && new URLSearchParams(location.search).get('resume')==='1')$('overlayPrimary').textContent='Continue '+(saved?.active>=0&&!saved.labs[saved.active].applied?A.task(resumeMission,saved.active).title:card.title);
 art?.load();resize();open('homeDialog');requestAnimationFrame(loop);
 })();

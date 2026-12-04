@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { isResumeKey, readResumeCards } from "@/lib/resumeCards.mjs";
 import { adventureCards, adventureKeys } from "@/lib/adventureSaves.mjs";
+import { learningCards, learningKeys } from "@/lib/learningSaves.mjs";
 import { useArcade } from "./GuestArcade";
 import { GameThumb } from "./GameThumb";
 
@@ -18,8 +19,11 @@ export function useResumeCards() {
       try {
         const storage = window.localStorage;
         const basic = readResumeCards(storage);
-        const extra = await adventureCards(storage);
-        if (current === revision) setCards([...basic, ...extra]);
+        const [extra, learning] = await Promise.all([
+          adventureCards(storage),
+          learningCards(storage),
+        ]);
+        if (current === revision) setCards([...basic, ...extra, ...learning]);
       } catch {
         if (current === revision) setCards([]);
       }
@@ -27,7 +31,9 @@ export function useResumeCards() {
     function onStorage(event: StorageEvent) {
       if (
         isResumeKey(event.key) ||
-        (event.key && adventureKeys.includes(event.key))
+        (event.key &&
+          (adventureKeys.includes(event.key) ||
+            learningKeys.includes(event.key)))
       )
         refresh();
     }

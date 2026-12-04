@@ -3,7 +3,9 @@
 
   const GAME_SLUG = 'math-sprint-arena';
   const BEST_KEY = 'wga_math_sprint_arena_v3_best';
-  const SAVE_KEY = 'wga_math_sprint_arena_v4_sprint';
+  const SAVE_KEY = window.MathReturns.sprintKey;
+  const sprintSlot = window.ArcadeSaveSlot(SAVE_KEY);
+  let lastSprintPlay = 0;
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const write = (key,value) => { try { localStorage.setItem(key,value); return true; } catch { return false; } };
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1167,7 +1169,11 @@
     if (!state.started || state.paused || document.hidden || document.body.dataset.view !== 'sprint') return;
     state.time += dt;
     if(pending){pending.remaining -= dt;if(pending.remaining <= 0){const kind=pending.kind;pending=null;if(kind==='round')nextRound();else if(kind==='over')gameOver();else {state.answered=false;syncUI();saveSprint();}}return;}
-    if (!state.answered) state.timeLeft = Math.max(0, state.timeLeft - dt);
+    if (!state.answered) {
+      const before=Math.ceil(state.timeLeft);
+      state.timeLeft=Math.max(0,state.timeLeft-dt);
+      if(state.timeLeft>0&&Math.ceil(state.timeLeft)!==before)saveSprint();
+    }
     if (!state.answered && state.timeLeft <= 0) {
       state.answered = true;
       state.lives--;
@@ -1249,7 +1255,7 @@
     const cancel = e => {if(gesture?.id!==e.pointerId)return;gesture=null;if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);};
     canvas.addEventListener('pointerup', e => {if(gesture?.id!==e.pointerId)return;const dx=e.clientX-gesture.x;cancel(e);if(Math.abs(dx)>35)moveLane(dx>0?1:-1);});
     canvas.addEventListener('pointercancel',cancel);canvas.addEventListener('lostpointercapture',cancel);
-    window.addEventListener('pagehide',saveSprint);
+    window.addEventListener('pagehide',()=>window.MathSprintLegacy?.pauseForVisibility());
 
 
     window.addEventListener('message', ev => {
@@ -1305,23 +1311,18 @@
   function saveSprint() {
     if(!state.started)return;
     const keys=['level','round','score','xp','streak','lives','coins','gems','stars','playerLane','levelResults','question','options','timeLeft','maxTime','answered','muted'];
-    const data={version:1,pending};for(const k of keys)data[k]=state[k];
+    if(document.body.dataset.view==='sprint'&&!document.hidden&&!state.paused)lastSprintPlay=Date.now();
+    const data={version:1,pending,updatedAt:lastSprintPlay};for(const k of keys)data[k]=state[k];
     data.round=Math.min(4,data.round);
-    const saved=write(SAVE_KEY,JSON.stringify(data));
-    if(!saved){const status=document.getElementById('saveStatus');if(status)status.textContent='Saving unavailable · keep this tab open';}
+    const saved=sprintSlot.write(JSON.stringify(data));
+    if(!saved){const status=document.getElementById('saveStatus');if(status)status.textContent=sprintSlot.conflict?'A newer Sprint save exists. Reopen this game to continue it.':'Saving unavailable · keep this tab open';}
   }
   function restoreSprint() {
     let v;try{v=JSON.parse(read(SAVE_KEY));}catch{return false;}
-    if(!v || v.version!==1 || !Number.isInteger(v.level) || v.level<1 || v.level>LEVEL_COUNT || !Number.isInteger(v.round) || v.round<0 || v.round>4) return false;
-    for(const k of ['score','xp','streak','coins','gems','stars'])if(!Number.isFinite(v[k])||v[k]<0||v[k]>1000000000)return false;
-    if(!Number.isInteger(v.lives)||v.lives<0||v.lives>3||!Number.isInteger(v.playerLane)||v.playerLane<0||v.playerLane>2||typeof v.muted!=='boolean'||typeof v.answered!=='boolean')return false;
-    if(!v.question||typeof v.question.text!=='string'||v.question.text.length>240||typeof v.question.explanation!=='string'||v.question.explanation.length>400||!['string','number'].includes(typeof v.question.answer)||!window.MathLearning.rational(v.question.answer))return false;
-    if(!Array.isArray(v.options)||v.options.length!==4||!v.options.every(x=>window.MathLearning.rational(x))||v.options.filter(x=>String(x)===String(v.question.answer)).length!==1)return false;
-    if(!Number.isFinite(v.timeLeft)||v.timeLeft<0||!Number.isFinite(v.maxTime)||v.maxTime<8||v.maxTime>22||v.timeLeft>v.maxTime)return false;
-    if(v.pending!==null&&(!v.pending||!['round','retry','over'].includes(v.pending.kind)||!Number.isFinite(v.pending.remaining)||v.pending.remaining<0||v.pending.remaining>1))return false;
+    if(!window.MathReturns.validSprint(window.MathLearning,v))return false;
     const results={};if(v.levelResults&&typeof v.levelResults==='object')for(const[k,r]of Object.entries(v.levelResults))if(/^\d+$/.test(k)&&Number(k)>=1&&Number(k)<=52&&[1,2,3].includes(r))results[k]=r;
     for(const k of ['level','round','score','xp','streak','lives','coins','gems','stars','playerLane','question','options','timeLeft','maxTime','answered','muted'])state[k]=v[k];
-    state.levelResults=results;pending=v.pending;state.started=true;state.paused=true;renderAnswers();spawnPickups();return true;
+    lastSprintPlay=v.updatedAt||0;state.levelResults=results;pending=v.pending;state.started=true;state.paused=true;renderAnswers();spawnPickups();return true;
   }
   window.MathSprintLegacy = {
     get ready(){return assetsReady;},

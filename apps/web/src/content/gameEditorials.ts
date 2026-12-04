@@ -942,7 +942,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Choose Grade 4 Adventure and help Pi-Bot build the target number in Place Value Power.",
       "tip": "Read the heading above each column before using its plus or minus button. Check answer when the digits match the target.",
-      "save": "Return to the same grade and mode to recover your unfinished answer and hint. Finishing all five activities unlocks Number Line Bridge."
+      "save": "Continue in My Arcade reopens your grade, mode and puzzle with your unfinished answer and hint. Finish all five activities to unlock Number Line Bridge."
     },
     "category": "Educational",
     "summary": "Explore Grades 4–10 through seven independent maths paths: 140 untimed missions, 1 400 Adventure and practice activities, visual tools, saved checkpoints and focused revision, plus a 52-level Sprint.",
@@ -1432,7 +1432,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Inspect the shape scanner at the first investigation bench and test two different samples.",
       "tip": "Record a prediction first. Compare the two observations in the table, then choose the explanation your results support.",
-      "save": "Reopen Adventure to recover the bench, selected sample and recorded trials. Restoring the room unlocks The Cold-Room Trail."
+      "save": "Use Continue in My Arcade to return to your laboratory. An open bench keeps your selected sample and recorded trials. Restoring the first room unlocks The Cold-Room Trail."
     },
     "category": "Educational",
     "summary": "Restore Nova Science Academy through 35 untimed adventure missions and 105 investigations covering selected Grades 4–10 chemistry topics, with animated characters, saved evidence and an element guide, plus the original 20-mission science dash.",

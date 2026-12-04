@@ -33,7 +33,7 @@ test('corrupt, future and locked saves are bounded without inventing completion 
  const p=L.normalize(null);p.sessions.adventure=L.fresh('adventure',9);assert.equal(L.normalize(p).sessions.adventure,null);p.sessions.learn=L.fresh('learn',9);assert.ok(L.normalize(p).sessions.learn);
  for(const change of [{index:6},{draft:'x'.repeat(25)},{steps:[]},{mission:-1},{mode:'unknown'},{index:5},{feedback:'<img>'}])assert.equal(L.valid({...L.fresh(),...change}),false);
  p.settings={music:8,sfx:-3};assert.deepEqual(L.normalize(p).settings,{music:1,sfx:0});
- const best=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.match(best,/wga_math_sprint_arena_v3_best/);assert.match(best,/wga_math_sprint_arena_v4_sprint/);
+ const best=fs.readFileSync(path.join(root,'game.js'),'utf8');assert.match(best,/wga_math_sprint_arena_v3_best/);assert.equal(require('../public/games/math-sprint-arena/returns.js').sprintKey,'wga_math_sprint_arena_v4_sprint');
 });
 test('every learning and Sprint level has an original distinct melody and named arrangement',()=>{
  assert.equal(A.themes.length,199);assert.equal(new Set(A.themes.map(t=>t.title)).size,199);assert.equal(new Set(A.themes.map(t=>JSON.stringify(t.notes))).size,199);for(const t of A.themes){assert.equal(t.notes.length,16);assert.equal(t.rhythm.length,16);assert.ok(t.bpm>=80&&t.bpm<=140);}

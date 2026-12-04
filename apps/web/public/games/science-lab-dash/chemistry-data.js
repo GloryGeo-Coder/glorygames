@@ -80,9 +80,31 @@ function sanitize(raw){
  const max=missions.findIndex(m=>!p.completed[m.id]),limit=max<0?missions.length-1:max;p.current=Math.round(clamp(raw.current,0,limit));
  p.settings={music:clamp(raw.settings?.music??.35,0,1),effects:clamp(raw.settings?.effects??.65,0,1),reduced:raw.settings?.reduced===true};return p;
 }
-function resumeIndex(p){const i=Math.round(clamp(p.current,0,missions.length-1)),m=missions[i];return p.completed[m.id]===true&&checkpoint(m,p.checkpoints[m.id]).solved.length===3&&unlocked(p,i+1)?i+1:i;}
+function resumeIndex(p){
+ const i=Math.round(clamp(p.current,0,missions.length-1)),m=missions[i],cp=p.checkpoints[m.id];
+ // An intentional replay is resumable, but revisiting a restored map entry
+ // must not strand the player behind their first unfinished mission.
+ if(!p.completed[m.id] || (cp && checkpoint(m,cp).solved.length<3))return i;
+ const next=missions.findIndex(item=>!p.completed[item.id]);
+ return next<0?i:next;
+}
+function returnCard(p){
+ const i=resumeIndex(p),m=missions[i],cp=p.checkpoints[m.id],solved=cp?.solved.length||0;
+ const active=cp?.active>=0&&!cp.labs[cp.active].applied;
+ if(p.completed[m.id]&&(!cp?.started||solved===3))return null;
+ const moved=cp?.started&&cp.x>82;
+ const recorded=cp?.labs.some(lab=>lab.trials.length>0);
+ if(!active&&!solved&&!moved&&!recorded&&i===0)return null;
+ const lab=active?cp.labs[cp.active]:null;
+ const detail=active?task(i,cp.active).title+' / '+lab.trials.length+(lab.trials.length===1?' trial recorded':' trials recorded'):
+   solved===3?'All three investigations applied. Return to the exit':
+   !cp?.started?'Next unlocked laboratory':solved+' of 3 investigations applied';
+ return {slug:'science-lab-dash',game:'Science Lab Dash',title:m.title,
+   detail:'Grade '+m.grade+' / '+detail+'.',
+   href:'/games/science-lab-dash/index.html?resume=1'};
+}
 function load(storage){try{return sanitize(JSON.parse(storage?.getItem(SAVE_KEY)||'null'));}catch{return blank();}}
 function save(storage,p){try{if(!storage)return false;storage.setItem(SAVE_KEY,JSON.stringify(p));return true;}catch{return false;}}
 function score(p){return missions.reduce((s,m)=>s+(p.completed[m.id]?300:0)+(p.discoveries[m.id]?.length||0)*100+(p.samples[m.id]?.length||0)*5,0);}
-return {SAVE_KEY,tasks,missions,task,simulate,cleanLab,ready,blank,checkpoint,sanitize,load,save,score,order,unlocked,resumeIndex,clamp,gradeTitle,elements:grade7.elements,familyName:grade7.familyName};
+return {SAVE_KEY,tasks,missions,task,simulate,cleanLab,ready,blank,checkpoint,sanitize,load,save,score,order,unlocked,resumeIndex,returnCard,clamp,gradeTitle,elements:grade7.elements,familyName:grade7.familyName};
 });
