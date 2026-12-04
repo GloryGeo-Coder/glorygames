@@ -1,0 +1,189 @@
+.knockout .cupPanel,
+.knockout .draw {
+  min-width: 0;
+  margin: 18px 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid #447d70;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #074337, #031c28);
+  scroll-margin-top: 110px;
+}
+.knockout .roomIntro h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  margin: 0.18em 0;
+}
+.knockout .cupGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.knockout .cupPanel > button {
+  margin: 6px 8px 6px 0;
+}
+.knockout .invites {
+  max-width: 42rem;
+  margin: 12px 0;
+}
+.knockout summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--sun);
+  font-weight: 800;
+}
+.knockout .invites label {
+  margin-top: 14px;
+}
+.knockout small {
+  display: block;
+  color: #bce7dc;
+  line-height: 1.5;
+}
+.knockout .entrant {
+  padding: 12px;
+  background: #032634;
+  border-left: 3px solid var(--mint);
+  border-radius: 5px;
+}
+.knockout .tree {
+  display: flex;
+  gap: 32px;
+  margin: 20px 0;
+}
+.knockout .branch {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.knockout .branch h3 {
+  margin: 0;
+  color: var(--sun);
+}
+.knockout .branchGames {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.knockout .tie {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  position: relative;
+}
+.knockout .tie button {
+  width: 100%;
+  text-align: left;
+  position: relative;
+  background: #031e2b;
+  padding: 13px;
+  box-shadow: 0 6px 16px #00111166;
+}
+.knockout .tie button[aria-pressed="true"] {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+.knockout .tie button[data-live="true"] small {
+  color: #68ffc5;
+}
+.knockout .tie span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+.knockout .tie span + span {
+  border-top: 1px solid #296054;
+  margin-top: 6px;
+}
+.knockout .tie strong {
+  color: var(--mint);
+}
+.knockout .tie [data-winner="true"] b,
+.knockout .advance,
+.knockout .champion h2 {
+  color: var(--sun);
+}
+.knockout .versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.knockout .versus > div {
+  background: #021c29;
+  border: 1px solid #498778;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.knockout .versus [data-won="true"] {
+  border-color: var(--sun);
+  background: linear-gradient(#50431c, #132e24);
+}
+.knockout .versus strong,
+.knockout .cupClock {
+  display: block;
+  font-weight: 900;
+  font-size: clamp(1.3rem, 4vw, 2.5rem);
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+.knockout .cupClock {
+  text-align: center;
+  margin: 10px 0;
+}
+.knockout .champion {
+  text-align: center;
+  position: relative;
+  background: radial-gradient(ellipse at top, #685120, #083b36 55%, #041c29);
+  border-color: var(--sun);
+}
+.knockout .champion > div[aria-hidden="true"]:not(.goldRain) {
+  font-size: 4rem;
+}
+.knockout .champion h2 {
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  margin: 0.3em 0;
+}
+.knockout #room-game {
+  scroll-margin-top: 90px;
+}
+@media (min-width: 851px) {
+  .knockout .branch:not(:last-child) .tie:after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    width: 15px;
+    height: 50%;
+    border-right: 2px solid #65bda2;
+  }
+  .knockout .branch:not(:last-child) .tie:nth-child(odd):after {
+    top: 50%;
+    border-top: 2px solid #65bda2;
+  }
+  .knockout .branch:not(:last-child) .tie:nth-child(even):after {
+    bottom: 50%;
+    border-bottom: 2px solid #65bda2;
+  }
+  .knockout .branch:not(:first-child) .tie:before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    width: 16px;
+    border-top: 2px solid #65bda2;
+  }
+}
+@media (max-width: 850px) {
+  .knockout .tree,
+  .knockout .cupGrid {
+    display: block;
+  }
+  .knockout .branch {
+    margin-top: 24px;
+  }
+  .knockout .versus > div {
+    padding: 12px 6px;
+  }
+}
