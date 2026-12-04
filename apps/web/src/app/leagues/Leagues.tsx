@@ -438,7 +438,7 @@ export default function Leagues() {
       <nav className="maNav" aria-label="League links">
         <a href="/my-arcade">My Arcade</a>
         <a href="/rooms">Multiplayer rooms</a>
-        <a href="/knockouts">Knockout tournaments</a><a href="/tournaments">Weekly tournaments</a>
+        <a href="/world-championships">World Championships</a><a href="/knockouts">Knockout tournaments</a><a href="/tournaments">Weekly tournaments</a>
       </nav>
       <header className="roomIntro">
         <div className="maKicker">
@@ -510,7 +510,7 @@ export default function Leagues() {
       {note && <p role="status">{note}</p>}
       {l ? (
         <>
-          <Bulletin key={l.code} {...{ l, busy, send }} />
+          <p><a className="leaguePlay" href={"/world-championships#"+l.code}>Represent a team</a> · Compare World Championship points inside this league.</p><Bulletin key={l.code} {...{ l, busy, send }} />
           <Schedule
             key={
               l.code + ":" + l.seasons.length + ":" + (l.fixture?.code ?? "")

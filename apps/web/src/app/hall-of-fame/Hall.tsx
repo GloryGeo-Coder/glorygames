@@ -1,4 +1,5 @@
 "use client";
+import { Honours } from "../world-championships/Honours";
 import { useEffect, useState, useRef } from "react";
 import { games } from "@/lib/rooms.mjs";
 import {
@@ -148,6 +149,8 @@ export default function Hall() {
   return (
     <div className="myArcade hall">
       <nav className="maNav">
+        <a href="/world-championships">World Championships</a>
+        <a href="#world">World trophies</a>
         <a href="/knockouts">Knockout tournaments</a>
         <a href="/my-arcade">My Arcade</a>
         <a href="/leaderboard">Leaderboard</a>
@@ -168,6 +171,9 @@ export default function Hall() {
         </div>
         <Trophy />
       </header>
+      <div id="world" style={{ scrollMarginTop: 100 }}>
+        <Honours />
+      </div>
       <nav aria-label="Hall of Fame sections" className="hfTabs">
         {(Object.keys(tabs) as Tab[]).map((t) => (
           <a
@@ -191,7 +197,12 @@ export default function Hall() {
       <div role="status">{pending ? "Updating the Hall…" : note}</div>
       {board && (
         <>
-          {mine && <Cabinet board={board} />}
+          {mine && (
+            <>
+              <Honours mine />
+              <Cabinet board={board} />
+            </>
+          )}
           <section
             className="hfResults"
             id="hfResults"

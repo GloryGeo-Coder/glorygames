@@ -1,10 +1,17 @@
 const { Miniflare } = require("miniflare");
 const { build } = require("esbuild");
-module.exports = async function runtime() {
+module.exports = async function runtime(testTime) {
   // Exercise the deployed router, RPC and SQLite object. Next pages are served
   // separately by the production Next build in this test.
   const { outputFiles } = await build({
     entryPoints: [require("node:path").resolve(__dirname, "../worker.mjs")],
+    // The isolated test bundle can cross month boundaries without a production clock override.
+    ...(Number.isSafeInteger(testTime)
+      ? {
+          define: { "Date.now": "testClock" },
+          banner: { js: "const testClock=()=>" + testTime + ";" },
+        }
+      : {}),
     write: false,
     bundle: true,
     format: "esm",

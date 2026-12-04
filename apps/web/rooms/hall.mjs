@@ -1,3 +1,4 @@
+import { leagueCode } from "../src/lib/leagues.mjs";
 import { isCup } from "../src/lib/knockout.mjs";
 // Only the cup object can establish a winner. Never copy a seat, invite or opponent into the archive.
 const fail = (status, error) => ({ status, error });
@@ -135,7 +136,7 @@ export function archive(sql, owner, alias, action, data) {
 export async function hallRequest(body, env, ip) {
   const { action, player } = body,
     ns = env.ARCADE_ROOMS;
-  const read = action === "hallRead";
+  const read = ["hallRead", "worldRead", "worldHonours"].includes(action);
   if (!read || player) {
     if (typeof player !== "string" || !/^[0-9a-f]{32}$/.test(player))
       return fail(400, "Open the Hall in your original browser.");
@@ -151,6 +152,31 @@ export async function hallRequest(body, env, ip) {
       " " +
       tag.slice(1, 11).toUpperCase()
     : null;
+  if (action.startsWith("world")) {
+    const data = {
+      month: body.month,
+      round: body.round,
+      score: body.score,
+      slug: body.slug,
+      publish: body.publish,
+      team: body.team,
+    };
+    if (body.league) {
+      if (!leagueCode(body.league)) return fail(400, "Check the league code.");
+      const group = await ns
+        .get(ns.idFromName("league:" + body.league))
+        .worldLeague();
+      if (!group)
+        return fail(
+          404,
+          "League closed or unavailable. Open World Championships without the league link.",
+        );
+      Object.assign(data, group, {
+        club: await digest("world-league:" + body.league),
+      });
+    }
+    return ns.get(ns.idFromName("hall:v1")).world(owner, alias, action, data);
+  }
   let data = {
     id: body.id,
     listed: body.listed,
