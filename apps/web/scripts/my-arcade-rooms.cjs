@@ -105,10 +105,20 @@ module.exports = async function rooms(browser, base, live = false) {
     const invite = await a.p.getByLabel("Invite link").inputValue();
     assert.equal(new URL(invite).hash, "#join=" + code.replace("-", ""));
     await b.p.getByLabel("Room code").fill(code.toLowerCase());
+    await b.hit(b.button("Watch as spectator"));
+    await b.button("Stop watching").waitFor();
+    assert(await a.button("Start round").isDisabled());
+    assert.equal(await b.p.locator("#standings > ol > li").count(),1);
+    await b.hit(b.button("Stop watching"));
+    await b.p.getByLabel("Room code").fill(code.toLowerCase());
     await b.hit(b.button(/Join room/));
     await b.p.locator(".roomCode").waitFor();
     assert.equal(await b.button("Start round").count(), 0);
     await both(a, b);
+    const fan=await guest(true);
+    await fan.p.getByLabel("Room code").fill(code);
+    await fan.hit(fan.button("Watch as spectator"));
+    await fan.button("Stop watching").waitFor();
     await a.hit(a.button("Start round"));
     await a.play();
     await b.p
@@ -140,10 +150,15 @@ module.exports = async function rooms(browser, base, live = false) {
           path: process.env.ROOM_SHOTS + "/rooms-" + size + ".png",
         });
     }
+    await fan.p.getByText(/Playing now · Round 1/).waitFor();
+    assert.equal(await fan.p.locator("#room-game").count(),0);
     await a.hit(a.button("End round early"));
     await a.hit(a.button("Confirm finish"));
     await b.p.getByText(/Final result/).waitFor();
+    await fan.p.locator('[aria-label="Round podium"]').waitFor();
     await a.hit(a.button("Open rematch lobby"));
+    await fan.p.getByText(/Lobby open · Round 2/).waitFor();
+    await fan.hit(fan.button("Stop watching"));
     await b.p.getByText(/Wait for the host/).waitFor();
     assert.deepEqual(
       await b.p.locator("#standings li strong").allTextContents(),
@@ -163,7 +178,7 @@ module.exports = async function rooms(browser, base, live = false) {
     closed = false;
     await require("./my-arcade-party.cjs")(a, b, both);
     closed = true;
-    await require("./my-arcade-leagues.cjs")(base,b,a,both);
+    await require("./my-arcade-leagues.cjs")(base,b,a,both,guest);
     assert.deepEqual(writes, []);
     assert.deepEqual(ads, []);
     console.log(

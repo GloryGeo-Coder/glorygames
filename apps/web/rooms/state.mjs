@@ -1,5 +1,7 @@
 import {
   games,
+  cheers,
+  cheerLife,
   names,
   phase,
   standings,
@@ -100,7 +102,8 @@ export function change(previous, key, body, now) {
     player = room.players[key] = { seat, score: 0, team: smallerTeam(seats()) };
     dirty = true;
   }
-  if (!player) return missing();
+  const watching = action === "watch" || action === "cheer";
+  if (!player && !watching) return missing();
   if (
     ["start", "finish", "rematch", "close", "next", "endParty"].includes(
       action,
@@ -123,6 +126,23 @@ export function change(previous, key, body, now) {
   )
     return fail(409, "Round changed. Refresh the standings.");
   switch (action) {
+    case "watch":
+      break;
+    case "cheer": {
+      if (round !== room.round)
+        return fail(409, "A new round has started. Cheer again.");
+      if (typeof body.emoji !== "string" || !Object.hasOwn(cheers, body.emoji))
+        return fail(400, "Choose a reaction.");
+      const recent = (room.cheers ?? []).filter((e) => e.at + cheerLife > now);
+      if (recent.some((e) => e.by === key && now - e.at < 2000))
+        return fail(429, "Give your cheer a moment.");
+      room.cheers = [
+        ...recent.slice(-31),
+        { at: now, by: key, emoji: body.emoji },
+      ];
+      dirty = true;
+      break;
+    }
     case "create":
     case "join":
     case "sync":
@@ -182,6 +202,7 @@ export function change(previous, key, body, now) {
           409,
           "There is no time for another game. Show the final podium.",
         );
+      room.cheers = [];
       party.history.push(board().awards);
       room.slug = party.order[party.history.length];
       room.round++;
@@ -202,6 +223,7 @@ export function change(previous, key, body, now) {
     case "rematch":
       if (more) return fail(409, "Complete the championship first.");
       if (stage !== "final") return fail(409, "Finish this round first.");
+      room.cheers = [];
       room.round++;
       room.start = room.end = 0;
       for (const [id, p] of Object.entries(room.players)) {
@@ -253,7 +275,10 @@ export function change(previous, key, body, now) {
       end,
       round: room.round,
       slug: room.slug,
-      me: player.seat,
+      me: watching ? -1 : player.seat,
+      cheers: (room.cheers ?? [])
+        .filter((e) => e.at + cheerLife > now)
+        .map(({ at, emoji }) => ({ at, emoji })),
       players: standings(room.players),
       ...(party ? { party: board() } : {}),
     },

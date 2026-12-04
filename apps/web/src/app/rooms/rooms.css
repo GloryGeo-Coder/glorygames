@@ -505,3 +505,185 @@ body:has(.rooms .raceStrip) .wgaHeader {
     height: clamp(618px, 82dvh, 800px);
   }
 }
+
+
+/* The stands share the room clock and results, without covering game controls. */
+.rooms .watchInvite summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: 800;
+  padding: 12px 0;
+  min-height: 46px;
+}
+.rooms .watchInvite {
+  max-width: 25rem;
+  min-width: 0;
+}
+.rooms .watchInvite small {
+  display: block;
+  margin-top: 6px;
+}
+.rooms .roomTop > * {
+  min-width: 0;
+}
+.rooms .crowd {
+  padding: 16px;
+  background: linear-gradient(110deg, #082d34, #075443);
+  border: 1px solid #448f80;
+  border-radius: 18px;
+  margin: 14px 0;
+}
+.cheerStream,
+.cheerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.cheerStream {
+  min-height: 40px;
+}
+.cheerStream span {
+  display: inline-block;
+  background: #092831;
+  color: #fff3bc;
+  border-radius: 16px;
+  padding: 5px 9px;
+  font-weight: 800;
+}
+.rooms .cheerButtons button {
+  flex: 1 0 46px;
+  min-width: 46px;
+  font-size: 1.48rem;
+  padding: 6px;
+  background: #021f29;
+}
+.rooms .miniCrowd {
+  position: absolute;
+  top: 100%;
+  right: 4px;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.miniCrowd .cheerStream {
+  font-size: 0.84rem;
+  opacity: 0.88;
+}
+.broadcastArt {
+  position: relative;
+  aspect-ratio: 2.4;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #031927;
+}
+.broadcastArt b {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  border: 1px solid #60efbb;
+  color: #91ffcc;
+  background: #031c29;
+  padding: 6px 15px;
+  border-radius: 30px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.82rem;
+}
+.broadcast time {
+  display: block;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: var(--sun);
+}
+.broadcast progress {
+  display: block;
+  width: 100%;
+  height: 14px;
+  accent-color: #52edb2;
+  margin: 12px 0;
+}
+.rooms .roomStage {
+  position: relative;
+}
+.goldRain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 22px;
+  z-index: 1;
+}
+.goldRain i {
+  position: absolute;
+  top: -20px;
+  width: 7px;
+  height: 14px;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goldRain i {
+    animation: roomConfetti 2.35s ease-out;
+  }
+  .cheerStream span {
+    animation: roomPop 0.32s ease-out;
+  }
+  @keyframes roomConfetti {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0);
+    }
+    75% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(32px, 380px) rotate(440deg);
+    }
+  }
+  @keyframes roomPop {
+    from {
+      transform: translateY(6px) scale(0.88);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .watchGrid .broadcastArt {
+    aspect-ratio: 3.6;
+  }
+  .rooms .watchGrid section {
+    padding: 16px;
+  }
+  .rooms .watchGrid .broadcast h2 {
+    margin: 10px 0;
+  }
+  .rooms .crowd:has(.cheerButtons) {
+    padding: 12px 10px;
+  }
+  .rooms .cheerButtons {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rooms .cheerButtons button {
+    min-width: 0;
+  }
+  @media (max-width: 350px) {
+    .rooms .cheerButtons {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .rooms .miniCrowd {
+    position: absolute;
+    max-width: 100%;
+  }
+  .rooms .miniCrowd .cheerStream {
+    min-height: 0;
+  }
+}

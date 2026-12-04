@@ -70,6 +70,7 @@ function view(l, key) {
     fixture: f
       ? {
           code: f.code,
+          watchTag: f.watchTag ?? f.code.slice(12),
           pair: f.pair,
           recorded: f.recorded,
           started: !!f.room.start,
@@ -111,7 +112,14 @@ export function leagueChange(l, key, b, now) {
   const error = (s, m) => out(fail(s, m));
   const f = l.fixture;
   if (b.match) {
-    if (!f || b.match !== f.code) return out(missing());
+    if (
+      !f ||
+      (b.watchTag
+        ? !["watch", "cheer"].includes(a) ||
+          b.watchTag !== (f.watchTag ?? f.code.slice(12))
+        : b.match !== f.code)
+    )
+      return out(missing());
     if (["create", "rematch", "endParty"].includes(a))
       return error(
         409,
@@ -133,6 +141,7 @@ export function leagueChange(l, key, b, now) {
         ? { done: true }
         : {
             ...res.view,
+            watchTag: f.watchTag ?? f.code.slice(12),
             league: {
               title: l.title,
               season: l.seasons.length,
@@ -203,7 +212,13 @@ export function leagueChange(l, key, b, now) {
         now,
       );
       if (res.error) return out(res);
-      l.fixture = { code: b.newCode, pair, room: res.room, recorded: false };
+      l.fixture = {
+        code: b.newCode,
+        watchTag: b.newWatchTag,
+        pair,
+        room: res.room,
+        recorded: false,
+      };
     } else if (a === "leagueEnd") {
       if (s.closed || !s.matches.length)
         return error(409, "Complete a match before ending this season.");

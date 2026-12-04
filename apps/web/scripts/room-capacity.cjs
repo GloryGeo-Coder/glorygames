@@ -21,6 +21,13 @@ module.exports = async function capacity(runtime) {
     const {players} = (await send("sync",host)).body;
     assert.equal(players.length,8);
     assert.equal(new Set(players.map(p=>p.seat)).size,8);
+    const playerCode=code;
+    code=created.body.watch;assert(code&&!code.includes(playerCode));
+    const audience=await send("watch",id());
+    assert.equal(audience.status,200);assert.equal(audience.body.me,-1);
+    assert.deepEqual(audience.body.players,players);
+    assert.equal((await send("join",id())).status,400);
+    code=playerCode;assert.equal((await send("sync",host)).body.players.length,8);
   } finally {
     assert.equal((await send("close",host)).status,200);
   }

@@ -172,6 +172,7 @@ function Schedule({
             <a className="leaguePlay" href={"/rooms#join=" + f.code}>
               {f.recorded ? "View match podium" : "Open match room"}
             </a>
+            {f.watch && <a href={"/rooms#watch=" + f.watch}>Watch match</a>}
             {l.owner && (
               <button
                 disabled={busy}

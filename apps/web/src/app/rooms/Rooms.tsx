@@ -9,11 +9,20 @@ import {
   phase,
   pretty,
   validCode,
+  watchCode,
   codeOf,
 } from "@/lib/rooms.mjs";
 import { parseGameScore } from "../../../public/games/_shared/game-tab-score.mjs";
 
 import { saved as leagueSeat } from "../leagues/book";
+import {
+  Broadcast,
+  Celebration,
+  Crowd,
+  Places,
+  WatchInvite,
+  type Cheer,
+} from "./Crowd";
 import VictoryCard from "./VictoryCard";
 import { balanced, circuit, teams, validTeams } from "@/lib/party.mjs";
 import {
@@ -35,7 +44,9 @@ type Player = {
   left: boolean;
   ready?: boolean;
 };
-type Room = {
+export type Room = {
+  watch: string;
+  cheers: Cheer[];
   code: string;
   slug: Game;
   round: number;
@@ -135,7 +146,7 @@ export default function Rooms() {
     setRoom(next);
     setOffline(false);
     const mine = next.players.find((p) => p.seat === next.me)!;
-    if (mine.score >= pending.current) pending.current = 0;
+    if (!mine || mine.score >= pending.current) pending.current = 0;
     setWaiting(pending.current);
   }
   function reset(drop: boolean) {
@@ -156,6 +167,36 @@ export default function Rooms() {
     } catch {}
     setSaved(list);
     history.replaceState(history.state, "", location.pathname);
+  }
+  async function watch(raw: string) {
+    if (acting.current) return;
+    acting.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const ticket = ++sequence.current;
+    try {
+      const seat = {
+        code: watchCode(raw) ? raw : codeOf(raw),
+        player: crypto.randomUUID().replaceAll("-", ""),
+        expires: 0,
+      };
+      const next: Room = await request("watch", seat);
+      if (ticket !== sequence.current) return;
+      active.current = { ...seat, code: next.watch };
+      update(next);
+      setCode("");
+      history.replaceState(history.state, "", "#watch=" + next.watch);
+      window.scrollTo(0, 0);
+    } catch {
+      if (ticket === sequence.current)
+        setError(
+          "Unable to watch. Check your connection or ask for a current room link.",
+        );
+    } finally {
+      acting.current = false;
+      setBusy(false);
+    }
   }
   async function enter(action: "create" | "join", raw: string) {
     if (acting.current) return;
@@ -219,9 +260,11 @@ export default function Rooms() {
     if (!seat || !r || sending.current || acting.current) return;
     const score = pending.current,
       action =
-        score && phase(r, Date.now() + offset.current) === "playing"
-          ? "score"
-          : "sync";
+        r.me === -1
+          ? "watch"
+          : score && phase(r, Date.now() + offset.current) === "playing"
+            ? "score"
+            : "sync";
     sending.current = true;
     const ticket = ++sequence.current;
     try {
@@ -245,12 +288,12 @@ export default function Rooms() {
       sending.current = false;
     }
   }
-  async function act(action: string) {
+  async function act(action: string, emoji?: string) {
     const seat = active.current,
       r = current.current;
     if (!seat || !r || acting.current) return;
     acting.current = true;
-    sequence.current++;
+    const ticket = ++sequence.current;
     setBusy(true);
     setConfirm("");
     setError("");
@@ -258,10 +301,12 @@ export default function Rooms() {
     try {
       const next = await request(action, seat, {
         round: r.round,
+        emoji,
         ...(action === "ready"
           ? { ready: !r.players.find((p) => p.seat === r.me)?.ready }
           : {}),
       });
+      if (ticket !== sequence.current) return;
       if (next.done) {
         reset(true);
         setNotice(
@@ -271,7 +316,7 @@ export default function Rooms() {
         );
       } else update(next);
     } catch (e) {
-      setError((e as Error).message);
+      if (ticket === sequence.current) setError((e as Error).message);
     } finally {
       acting.current = false;
       setBusy(false);
@@ -284,13 +329,20 @@ export default function Rooms() {
       remember(list);
     } catch {}
     function invite() {
-      const code = hashCode();
+      const viewing = location.hash.startsWith("#watch=")
+        ? location.hash.slice(7)
+        : "";
+      const code = viewing || hashCode();
       if (active.current && code !== active.current.code) {
         sequence.current++;
         active.current = null;
         current.current = null;
         setRoom(null);
         setSaved(seats());
+      }
+      if (viewing) {
+        if (!active.current) void watch(viewing);
+        return;
       }
       setCode(code);
       if (code && seats().some((s) => s.code === code) && !active.current)
@@ -360,6 +412,7 @@ export default function Rooms() {
     wasPlaying.current = playing;
   }, [playing]);
   const stage = room ? phase(room, now) : "",
+    spectator = room?.me === -1,
     host = room?.me === 0,
     leader = room?.players[0],
     mine = room?.players.find((p) => p.seat === room.me);
@@ -425,7 +478,8 @@ export default function Rooms() {
             </h1>
             <p>
               Race friends in one game or play a whole championship. Pick your
-              lineup, name your teams and share the final podium.
+              lineup, name your teams and share the final podium. Watch from the
+              stands and cheer without taking a player place.
             </p>
           </header>
           {alerts}
@@ -495,6 +549,13 @@ export default function Rooms() {
                   disabled={busy || !validCode(codeOf(code))}
                 >
                   Join room →
+                </button>{" "}
+                <button
+                  type="button"
+                  disabled={busy || !validCode(codeOf(code))}
+                  onClick={() => watch(code)}
+                >
+                  Watch as spectator
                 </button>
               </form>
               {saved.length > 0 && (
@@ -514,7 +575,8 @@ export default function Rooms() {
                 </>
               )}
               <p>
-                Anyone with the code can join while the lobby is open. Share
+                Anyone with the code can watch or join while the lobby is open.
+                Spectator links only allow watching and emoji reactions. Share
                 privately with people you know. Under 18? Ask a grown-up before
                 sharing.
               </p>
@@ -540,17 +602,36 @@ export default function Rooms() {
                     " of " +
                     party.order.length
                   : "Round " + room.round}{" "}
-                · {host ? "You host" : "Guest"} · {names[room.me]}
-                {team ? " · Team " + teamNames[myTeam] : ""}
+                ·{" "}
+                {spectator
+                  ? "Spectator"
+                  : (host ? "You host" : "Guest") + " · " + names[room.me]}
+                {team && !spectator ? " · Team " + teamNames[myTeam] : ""}
               </div>
               <h1>{games[room.slug]}</h1>
             </div>
-            <div className="roomCode">
-              <small>Room code</small>
-              <strong>{pretty(room.code)}</strong>
-            </div>
+            {spectator ? (
+              <div className="roomButtons">
+                <button
+                  onClick={() =>
+                    document
+                      .getElementById("standings")
+                      ?.scrollIntoView({ block: "start" })
+                  }
+                >
+                  View standings
+                </button>
+                <button onClick={() => reset(false)}>Stop watching</button>
+              </div>
+            ) : (
+              <div className="roomCode">
+                <small>Room code</small>
+                <strong>{pretty(room.code)}</strong>
+                <WatchInvite key={room.code} code={room.watch} />
+              </div>
+            )}
           </header>
-          {room.league && (
+          {room.league && !spectator && (
             <p className="leagueReturn">
               <a href={"/leagues#" + room.code.slice(0, 12)}>
                 ← {room.league.title} · Season {room.league.season}
@@ -569,7 +650,7 @@ export default function Rooms() {
             </p>
           )}
           {alerts}
-          {showReady && (
+          {showReady && !spectator && (
             <div className="readyBar">
               <div>
                 <b role="status">
@@ -593,8 +674,9 @@ export default function Rooms() {
               </button>
             </div>
           )}
-          {stage === "playing" && (
+          {stage === "playing" && !spectator && (
             <div className="raceStrip">
+              <Crowd compact events={room.cheers ?? []} now={now} />
               <time role="timer">{clock(room.end - now)}</time>
               <span>
                 You · {fmt(Math.max(waiting, mine?.score || 0))}
@@ -613,9 +695,53 @@ export default function Rooms() {
               </button>
             </div>
           )}
-          <div className={"roomGrid " + (stage === "playing" ? "racing" : "")}>
+          {spectator && (
+            <p className="watchUpdate" role="status">
+              {stage === "lobby"
+                ? "Lobby open"
+                : stage === "countdown"
+                  ? "Starting soon"
+                  : stage === "playing"
+                    ? "Playing now"
+                    : stage === "final"
+                      ? settling
+                        ? "Checking scores"
+                        : nextGame
+                          ? "Round complete"
+                          : "Final results"
+                      : "Room closed"}{" "}
+              ·{" "}
+              {party
+                ? "Game " + (index + 1) + " of " + party.order.length
+                : "Round " + room.round}{" "}
+              · {games[room.slug]}
+            </p>
+          )}
+          {spectator && (
+            <Crowd
+              key={room.round}
+              events={room.cheers ?? []}
+              now={now}
+              busy={busy || stage === "expired"}
+              send={(emoji) => act("cheer", emoji)}
+            />
+          )}
+          <div
+            className={
+              "roomGrid " +
+              (spectator ? "watchGrid" : stage === "playing" ? "racing" : "")
+            }
+          >
             <section className="roomStage">
-              {stage === "lobby" && (
+              {spectator && (stage === "lobby" || stage === "playing") && (
+                <Broadcast
+                  room={room}
+                  now={now}
+                  stage={stage}
+                  next={nextGame}
+                />
+              )}
+              {stage === "lobby" && !spectator && (
                 <>
                   <div className="roomCover">
                     <GameThumb slug={room.slug} title="" />
@@ -641,8 +767,8 @@ export default function Rooms() {
                     />
                   )}
                   <p>
-                    Keep the code private. Anyone with it can join before the
-                    round starts.
+                    Keep the player code private. Use Invite spectators above
+                    for friends who only want to watch.
                   </p>
                   {team && (
                     <button
@@ -699,11 +825,11 @@ export default function Rooms() {
               )}
               {stage === "countdown" && (
                 <div className="roomCountdown" role="status">
-                  Get ready
+                  {spectator ? "Starting in" : "Get ready"}
                   <strong>{Math.ceil((room.start - now) / 1000)}</strong>
                 </div>
               )}
-              {stage === "playing" && (
+              {stage === "playing" && !spectator && (
                 <>
                   <iframe
                     ref={frame}
@@ -775,6 +901,9 @@ export default function Rooms() {
                     </>
                   ) : (
                     <>
+                      {(team ? party.sides : party.totals).some(
+                        (r) => r.rank === 1,
+                      ) && <Celebration />}
                       <Podium
                         rows={team ? party.sides : party.totals}
                         team={team}
@@ -786,7 +915,7 @@ export default function Rooms() {
                         players={room.players}
                         game={room.slug}
                       />
-                      {room.league ? (
+                      {spectator ? null : room.league ? (
                         <p>
                           <a href={"/leagues#" + room.code.slice(0, 12)}>
                             View league standings and trophies →
@@ -828,6 +957,12 @@ export default function Rooms() {
                       {fmt(winners[0].score)} points
                     </p>
                   )}
+                  {!!winners.length && (
+                    <>
+                      <Celebration />
+                      <Places players={room.players} />
+                    </>
+                  )}
                   <VictoryCard
                     key={room.code + ":" + room.round}
                     players={room.players}
@@ -862,7 +997,7 @@ export default function Rooms() {
                   }
                 />
               )}
-              {team && stage === "lobby" && (
+              {team && !spectator && stage === "lobby" && (
                 <>
                   <h2>Team {teamNames[myTeam]}</h2>
                   <button disabled={busy} onClick={() => act("switch")}>
@@ -910,7 +1045,8 @@ export default function Rooms() {
                   </li>
                 ))}
               </ol>
-              {stage === "playing" && (
+              {!spectator && <Crowd events={room.cheers ?? []} now={now} />}
+              {stage === "playing" && !spectator && (
                 <button onClick={() => frame.current?.scrollIntoView()}>
                   Back to game
                 </button>
@@ -922,9 +1058,11 @@ export default function Rooms() {
               <div className="roomButtons">
                 <button onClick={() => sync()}>Refresh</button>
                 <button onClick={() => reset(false)}>Back to rooms</button>
-                <button onClick={() => setConfirm(host ? "close" : "leave")}>
-                  {host ? "Close room" : "Leave room"}
-                </button>
+                {!spectator && (
+                  <button onClick={() => setConfirm(host ? "close" : "leave")}>
+                    {host ? "Close room" : "Leave room"}
+                  </button>
+                )}
               </div>
             </section>
           </div>
