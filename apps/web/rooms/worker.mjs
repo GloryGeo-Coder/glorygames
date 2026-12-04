@@ -2,8 +2,31 @@ import { DurableObject } from "cloudflare:workers";
 import { alphabet, codeOf, validCode, watchCode } from "../src/lib/rooms.mjs";
 import { leagueChange, settle, wake } from "./league.mjs";
 import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
+import { cupChange } from "./knockout.mjs";
+import { isCup, isAudience } from "../src/lib/knockout.mjs";
 import { change } from "./state.mjs";
 export class ArcadeRoom extends DurableObject {
+  async cup(key, body) {
+    const store = this.ctx.storage;
+    return this.ctx.blockConcurrencyWhile(async () => {
+      const old = await store.get("cup");
+      const result = cupChange(
+        old,
+        key,
+        body,
+        Date.now(),
+        () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
+      );
+      if (result.remove) {
+        await store.deleteAlarm();
+        await store.deleteAll();
+      } else if (result.dirty) {
+        if (!old) await store.setAlarm(result.state.expires);
+        await store.put("cup", result.state);
+      }
+      return result.value ?? result;
+    });
+  }
   async act(key, body) {
     const store = this.ctx.storage;
     // Storage input gates serialize changes for this one room.
@@ -37,6 +60,12 @@ export class ArcadeRoom extends DurableObject {
     });
   }
   async alarm() {
+    const cup = await this.ctx.storage.get("cup");
+    if (cup) {
+      if (Date.now() >= cup.expires) await this.ctx.storage.deleteAll();
+      else await this.ctx.storage.setAlarm(cup.expires);
+      return;
+    }
     const l = await this.ctx.storage.get("league");
     if (l) {
       const now = Date.now();
@@ -102,6 +131,44 @@ export async function handleRooms(req, env) {
   }
   if (typeof body?.player !== "string" || !/^[a-f0-9]{32}$/.test(body.player))
     return fail("Reopen the lobby.", 400);
+  if (typeof body.action === "string" && body.action.startsWith("cup")) {
+    const createCup = body.action === "cupCreate",
+      audience = !createCup && isAudience(body.code);
+    const code = createCup ? "K" + randomPart(13) : codeOf(body.code);
+    if (!audience && !isCup(code))
+      return fail("Check your tournament code.", 400);
+    try {
+      if (["cupCreate", "cupJoin", "cupCheer"].includes(body.action)) {
+        const { success } = await env.ROOM_ENTRY_LIMIT.limit({
+          key: req.headers.get("CF-Connecting-IP") || "local",
+        });
+        if (!success)
+          return fail("Please wait a minute before trying again.", 429);
+      }
+      const ns = env.ARCADE_ROOMS;
+      let id;
+      try {
+        id = audience
+          ? ns.idFromString(body.code.slice(1))
+          : ns.idFromName("cup:" + code);
+      } catch {
+        return fail("Watch link unavailable.", 404);
+      }
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(body.player),
+      );
+      const key = Array.from(new Uint8Array(digest), (x) =>
+        x.toString(16).padStart(2, "0"),
+      ).join("");
+      const result = await ns.get(id).cup(key, { ...body, audience });
+      if (result.error) return fail(result.error, result.status);
+      const watch = "V" + id.toString();
+      return reply({ ...result, watch, code: audience ? watch : code });
+    } catch {
+      return fail("Tournament connection interrupted. Try again.", 503);
+    }
+  }
   const makeLeague = body.action === "leagueCreate";
   const create = body.action === "create";
   const code = create

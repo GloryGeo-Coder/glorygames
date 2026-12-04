@@ -462,7 +462,7 @@ export default function Rooms() {
   return (
     <div className="myArcade rooms">
       <nav className="maNav" aria-label="Multiplayer links">
-        <a href="/leagues">Team leagues</a>
+        <a href="/knockouts">Knockout tournaments</a><a href="/leagues">Team leagues</a>
         <a href="/my-arcade">← My Arcade</a>
         <a href="/challenge-arena">Challenge Arena</a>
         <a href="/tournaments">Weekly tournaments</a>

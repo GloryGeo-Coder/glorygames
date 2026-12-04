@@ -7,6 +7,8 @@ on:
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/app/knockouts/**'
+      - 'apps/web/src/lib/knockout.mjs'
       - 'apps/web/src/lib/leagues.mjs'
       - 'apps/web/src/lib/rooms.mjs'
       - 'apps/web/src/lib/party.mjs'
@@ -36,6 +38,8 @@ on:
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/app/knockouts/**'
+      - 'apps/web/src/lib/knockout.mjs'
       - 'apps/web/src/lib/leagues.mjs'
       - 'apps/web/src/lib/rooms.mjs'
       - 'apps/web/src/lib/party.mjs'
@@ -70,7 +74,7 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - working-directory: apps/web
-        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs scripts/game-tab-leagues.test.mjs
+        run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs scripts/game-tab-leagues.test.mjs scripts/game-tab-knockout.test.mjs
       - working-directory: apps/web
         run: node --import tsx --test scripts/my-arcade.test.ts scripts/game-tab-podium.test.tsx scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
 
@@ -100,6 +104,8 @@ jobs:
       - run: node scripts/loading-keyboard-browser.cjs
         working-directory: apps/web
       - run: node scripts/room-league-restart.cjs
+        working-directory: apps/web
+      - run: node scripts/room-knockout-restart.cjs
         working-directory: apps/web
       - run: node scripts/my-arcade-browser.cjs
         working-directory: apps/web
