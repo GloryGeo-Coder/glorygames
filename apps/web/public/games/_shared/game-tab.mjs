@@ -1,6 +1,7 @@
 import { createGameScoreTransport, createStandaloneScoreBridge } from './game-tab-score.mjs?v=1';
 
 import { GAME_START_BUTTONS, recordMatch } from './friend-match.mjs';
+import { recordBest } from './arcade-statistics.mjs';
 import { recordRun } from './tournament.mjs';
 export { GAME_START_BUTTONS };
 
@@ -52,6 +53,9 @@ export function mountGameTab(win = globalThis.window) {
   doc.documentElement.dataset.wgaTab = slug;
   const transport = createGameScoreTransport({ window: win, slug });
   let storage = null; try { storage = win.localStorage; } catch {}
+  let played = false;
+  const started = () => { played = true; };
+  for (const event of ['pointerdown','keydown','touchstart']) doc.addEventListener(event, started, {capture:true, passive:true, once:true});
   const params = new URLSearchParams(win.location.search);
   const tournament = params.has('tournament');
   const friendly = params.has('duel') || tournament;
@@ -69,6 +73,7 @@ export function mountGameTab(win = globalThis.window) {
   const scoreBridge = createStandaloneScoreBridge({ slug, origin: win.location.origin, storage, networkEnabled: !friendly,
     fetcher: new URLSearchParams(win.location.search).get('scores') === '0' ? null : win.fetch?.bind(win),
     onScore: score => {
+      if (played) recordBest(storage,slug,score);
       if (tournament) {
         if (recordRun(storage,Number(params.get('tournament')),slug,score)) doc.title = score + ' points | Weekly tournament';
         return;

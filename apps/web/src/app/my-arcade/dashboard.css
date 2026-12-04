@@ -1,0 +1,297 @@
+.dashboard [hidden] {
+  display: none !important;
+}
+.dashboard #arcadeTop,
+.dashHeading,
+.dashStats li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dashboard h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  margin: 4px 0;
+}
+.dashboard .rewardIdentity {
+  position: static;
+  margin: 0;
+  padding: 5px 14px 5px 6px;
+  max-width: 48%;
+}
+.dashboard .rewardIdentity .rewardFace {
+  width: 44px;
+  height: 44px;
+}
+.dashboard :is(a, button, summary, input):focus-visible {
+  outline: 3px solid #ffdf75;
+  outline-offset: 3px;
+}
+.dashTabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px;
+  background: #032823;
+  border: 1px solid #28665c;
+  border-radius: 18px;
+  margin: 16px 0 22px;
+}
+.dashTabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  border-radius: 13px;
+  font-weight: 700;
+  color: #d9f7ed;
+}
+.dashTabs a:hover,
+.dashLinks a:hover {
+  background: #135146;
+}
+.dashTabs a[aria-current] {
+  color: #17352c;
+  background: #ffda69;
+}
+.dashTabs svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dashboard .dashHero,
+.dashboard .dashDuo section,
+.dashLinks a {
+  border: 1px solid #347366;
+  border-radius: 20px;
+  background: #07342e;
+}
+.dashboard .dashHero {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 12% 120%, #116454, transparent 65%), #043730;
+  border-color: #609f87;
+}
+.dashCover {
+  position: absolute;
+  inset: 0 0 0 46%;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+.dashIntro {
+  position: relative;
+  width: 56%;
+  padding: clamp(20px, 3vw, 40px);
+}
+.dashboard .dashHero h2 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1.04;
+  margin: 10px 0 12px;
+  letter-spacing: -0.035em;
+}
+.dashboard .dashHero p {
+  color: #e0fff5;
+}
+.dashActions {
+  display: flex;
+  gap: 8px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.dashActions a,
+.dashDuo a,
+.dashHeading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffe58e;
+  font-weight: 750;
+}
+.dashActions a:hover,
+.dashDuo a:hover,
+.dashHeading a:hover,
+.dashStats li a:hover {
+  text-decoration: underline;
+}
+.dashActions .dashPlay {
+  background: linear-gradient(#ffea95, #ffc83d);
+  color: #25200a;
+  border-radius: 30px;
+  padding: 0 28px;
+  min-height: 50px;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 20px #ffc52122;
+}
+.dashboard .dashHeading h2 {
+  margin: 0;
+}
+.dashHeading {
+  margin-top: 18px;
+}
+.dashStats .dashHeading {
+  margin: 0;
+}
+.dashStats dl,
+.dashLinks,
+.dashDuo {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dashStats dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  background: #083c35;
+  padding: 16px;
+  border-radius: 14px;
+}
+.dashStats dt,
+.dashStats small,
+.dashHeading small,
+.dashLinks span {
+  color: #c2e5d9;
+}
+.dashStats dd {
+  margin: 0 0 4px;
+  font-weight: 800;
+  font-size: 1.95rem;
+  color: #ffdf75;
+}
+.dashStats summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: #ffdf75;
+  font-weight: 700;
+}
+.dashStats ul,
+.dashLinks {
+  padding: 0;
+  list-style: none;
+}
+.dashStats li {
+  border-bottom: 1px solid #347366;
+  padding: 10px 0;
+}
+.dashStats b {
+  white-space: nowrap;
+}
+.dashStats small,
+.dashLinks span {
+  display: block;
+  margin-top: 4px;
+}
+.dashDuo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 22px 0;
+}
+.dashboard .dashDuo section {
+  padding: 22px;
+}
+.dashDuo progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #52e6b6;
+}
+.dashLinks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dashLinks a {
+  display: block;
+  padding: 18px;
+  height: 100%;
+  border-radius: 14px;
+}
+.dashLinks strong {
+  color: #ffdf75;
+  font-size: 1.07rem;
+}
+@media (max-width: 760px) {
+  .dashTabs a {
+    flex-direction: column;
+    font-size: 0.78rem;
+    gap: 3px;
+    min-height: 55px;
+  }
+  .dashboard .dashHero {
+    display: flex;
+    flex-direction: column;
+  }
+  .dashCover {
+    position: relative;
+    inset: auto;
+    height: clamp(100px, 32vw, 175px);
+    mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .dashIntro {
+    width: auto;
+    padding: 6px 17px 14px;
+  }
+  .dashActions {
+    gap: 4px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .dashActions .dashPlay {
+    padding: 0 20px;
+    min-height: 46px;
+  }
+  .dashStats dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .dashStats dl div {
+    padding: 12px;
+  }
+  .dashDuo,
+  .dashLinks {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .dashTabs {
+    margin: 10px 0 14px;
+  }
+  .dashboard .rewardIdentity {
+    padding: 4px;
+  }
+  .dashboard .rewardIdentity > span:last-child {
+    display: none;
+  }
+  .dashHeading {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  .dashTabs a {
+    font-size: 0.69rem;
+  }
+  .dashTabs {
+    padding: 2px;
+  }
+}
+
+.dashPoster {
+  display: none;
+}
+@media (min-width: 761px) {
+  .dashCover > img {
+    filter: blur(19px) saturate(1.3);
+    opacity: 0.46;
+    transform: scale(1.14);
+  }
+  .dashPoster {
+    display: block;
+    position: absolute;
+    inset: 16px 4% 16px 23%;
+  }
+  .dashPoster img {
+    filter: drop-shadow(0 8px 12px #00191788);
+  }
+}

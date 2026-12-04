@@ -77,10 +77,14 @@ module.exports = async function cupRun(browser, base, mobile, live = false) {
     }
     await p.reload({waitUntil:"domcontentloaded"});
     await cup.getByText(/Cup won!/).waitFor();
+    await hit(p.locator(".dashTabs a[href='#profile']"));
+    await hit(p.locator(".maNav a[href='#cabinet']"));
     await p.getByText("1 week in a row",{exact:true}).waitFor();
     for (const name of ["Ember","Atlas","Blaze"]) {
       assert(await p.getByRole("button",{name:"Choose "+name}).isEnabled());
     }
+    await hit(p.locator(".dashTabs a[href='#compete']"));
+    await hit(p.locator(".maNav a[href='#weekly-cup']"));
     if (process.env.CUP_SHOTS) await cup.screenshot({path:process.env.CUP_SHOTS+"/weekly-won-"+mobile+".png"});
     await hit(cup.getByRole("button",{name:/Share Signal Sprint/}));
     await p.locator(".badgeDialog img").evaluate(img=>img.decode());
@@ -92,6 +96,8 @@ module.exports = async function cupRun(browser, base, mobile, live = false) {
     if (!live) {
       await p.evaluate(()=>{Date.now=()=>Date.UTC(2026,11,7,0);window.dispatchEvent(new Event("pageshow"))});
       await cup.getByText("0 of 3 goals complete").waitFor();
+    await hit(p.locator(".dashTabs a[href='#profile']"));
+    await hit(p.locator(".maNav a[href='#cabinet']"));
       await hit(p.locator("#cabinet").getByRole("button",{name:/Share trophy for Signal Sprint/}));
       await p.locator(".badgeDialog img").evaluate(img=>img.decode());
     } else {

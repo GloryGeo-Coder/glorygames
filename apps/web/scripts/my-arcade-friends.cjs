@@ -69,7 +69,7 @@ module.exports = async function duelTest(browser, base, mobile, live = false) {
           waitUntil: "domcontentloaded",
         },
       );
-      await box.waitFor();
+      await (hash === "#profile" ? p.locator("#profile") : box).waitFor();
       const decline = p.getByRole("button", {
         name: "Continue without analytics",
       });
