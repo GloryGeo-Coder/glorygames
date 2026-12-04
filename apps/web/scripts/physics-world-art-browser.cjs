@@ -4,8 +4,8 @@ const root=path.resolve(__dirname,'../public'),errors=[],shots=process.env.PHYSI
 const server=http.createServer((req,res)=>{
   const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   try{let body=fs.readFileSync(p);
-    if(p.endsWith('/physics-force-lab/game.js'))body=body.toString().replace('  boot();','  window.worldQA={state,buildLevel,draw};boot();');
-    if(p.endsWith('/physics-force-lab/adventure.js'))body=body.toString().replace("  resize();open('homeDialog');requestAnimationFrame(loop);","  window.worldQA={profile,player,launch,draw,closeAll,freeze(){running=false;}};resize();open('homeDialog');requestAnimationFrame(loop);");
+    if(p.split(path.sep).join('/').endsWith('/physics-force-lab/game.js'))body=body.toString().replace('  boot();','  window.worldQA={state,buildLevel,draw};boot();');
+    if(p.split(path.sep).join('/').endsWith('/physics-force-lab/adventure.js'))body=body.toString().replace(/\}\)\(\);\s*$/,"  window.worldQA={profile,player,launch,draw,closeAll,freeze(){running=false;}};$&");
     res.setHeader('Content-Type',p.endsWith('.html')?'text/html':/\.m?js$/.test(p)?'text/javascript':p.endsWith('.css')?'text/css':p.endsWith('.webp')?'image/webp':'image/png');res.end(body);
   }catch{res.writeHead(404).end();}
 });
