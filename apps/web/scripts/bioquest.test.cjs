@@ -29,7 +29,9 @@ function boot(store = {}, blocked = '') {
   const document={getElementById:id=>elements.get(id),createElement:()=>new Element(),querySelectorAll:sel=>sel==='#choices button'?allChoices:[],addEventListener(){},fullscreenEnabled:false,documentElement:{},hidden:false};
   const localStorage={getItem:k=>{if(blocked==='read') throw Error('blocked'); return store[k]||null;},setItem:(k,v)=>{if(blocked) throw Error('quota'); store[k]=v;}};
   const context=vm.createContext({window:{},document,localStorage,setTimeout:()=>0,setInterval:()=>0,clearInterval(){},console});
-  vm.runInContext(missionsSource,context); vm.runInContext(grade5Source,context); vm.runInContext(grade6Source,context); vm.runInContext(grade7Source,context); vm.runInContext(grade8Source,context); vm.runInContext(grade9Source,context); vm.runInContext(grade10Source,context); vm.runInContext(fs.readFileSync(path.join(dir,'fieldwork.js'),'utf8'),context); vm.runInContext(gameSource,context);
+  vm.runInContext(missionsSource,context); vm.runInContext(grade5Source,context); vm.runInContext(grade6Source,context); vm.runInContext(grade7Source,context); vm.runInContext(grade8Source,context); vm.runInContext(grade9Source,context); vm.runInContext(grade10Source,context); vm.runInContext(fs.readFileSync(path.join(dir,'fieldwork.js'),'utf8'),context); vm.runInContext(fs.readFileSync(path.join(dir,'../_shared/save-slot.js'),'utf8'),context);
+  Object.assign(context.window,{ArcadeSaveSlot:context.ArcadeSaveSlot,BioReturns:require(path.join(dir,'returns.js'))});
+  vm.runInContext(gameSource,context);
   return {elements,store,missions:context.window.BIOQUEST_MISSIONS, grade5:context.window.BIOQUEST_GRADE5, grade6:context.window.BIOQUEST_GRADE6, grade7:context.window.BIOQUEST_GRADE7, grade8:context.window.BIOQUEST_GRADE8, grade9:context.window.BIOQUEST_GRADE9, grade10:context.window.BIOQUEST_GRADE10, click:id=>{assert.ok(elements.get(id),`missing ${id}`);elements.get(id).click();}, choices:()=>allChoices};
 }
 test('all missions are consistent and the full campaign unlocks, saves, resumes and completes',()=>{
@@ -330,7 +332,7 @@ test('Grade 10 stale callbacks cannot affect earlier paths and every theme has m
 
 
 test('Grade 10 finale is bounded and original save compatibility remains explicit',()=>{
- assert.match(gameSource,/final planned chapter/);assert.ok(gameSource.includes(KEY));
+ assert.match(gameSource,/final planned chapter/);assert.equal(require(path.join(dir,'returns.js')).key,KEY);
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');assert.ok(!html.includes('id="grade11"'));
  const app=boot({[KEY]:JSON.stringify({completed:['living'],checkpoint:{mission:'plants',task:1,item:0,mistakes:1}})});
  app.click('grade10');app.click('continue');app.click('start');app.click('back');app.click('grade4');app.click('continue');assert.match(app.elements.get('app').html,/INVESTIGATION 2/);
@@ -376,4 +378,21 @@ test('field notes migrate independently of legacy checkpoints and ignore invalid
  assert.deepEqual(saved.observations,['living','kit-cells']);
  assert.deepEqual(saved.completed,['living']);
  assert.equal(saved.checkpoints[4].mission,'plants');
+});
+
+test('replaying the garden cannot erase an unfinished Plant Workshop investigation',()=>{
+ const key='bioquest.guardians.grade4.v1';
+ const later={mission:'plants',task:1,item:0,mistakes:2,hint:true,reviewPending:false};
+ const app=boot({[key]:JSON.stringify({completed:['living'],checkpoints:{4:later}})});
+ app.elements.get('missions').children[0].click();app.click('start');
+ assert.deepEqual(JSON.parse(app.store[key]).otherMissions.plants,later);
+ for(const task of app.missions[0].tasks){
+   for(const answer of task.kind==='sort'?task.items.map(x=>x.group):[task.options[task.answer]]){
+     app.choices().find(b=>b.textContent===answer).click();app.click('next');
+   }
+ }
+ app.click('next-mission');
+ assert.match(app.elements.get('app').html,/INVESTIGATION 2/);
+ assert.deepEqual(JSON.parse(app.store[key]).checkpoints[4],later);
+ assert.equal(app.elements.get('hint-text').hidden,false);
 });

@@ -8,8 +8,10 @@ const dir = path.resolve(__dirname, '../public/games/bioquest-guardians-of-life'
 const key = 'bioquest.guardians.grade4.v1';
 const server = http.createServer((req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
-  const file = path.resolve(dir, name);
-  if (!file.startsWith(dir + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end();
+  // This fixture mounts the game at /, but its shared save helper has an absolute site URL.
+  const shared = name === 'games/_shared/save-slot.js';
+  const file = shared ? path.resolve(dir, '../_shared/save-slot.js') : path.resolve(dir, name);
+  if ((!shared && !file.startsWith(dir + path.sep)) || !fs.existsSync(file)) return res.writeHead(404).end();
   res.setHeader(
     'content-type',
     { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' }[

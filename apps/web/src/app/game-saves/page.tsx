@@ -4,7 +4,7 @@ export default function Saves(){
   return <article className="container section"><Link href="/games">← Games</Link><h1>Game Saves &amp; Resume</h1>
     <p>Return with the same browser profile on the same device. Clearing site data or ending a private browsing session can erase a local save.</p>
     <h2>Continue playing on this device</h2>
-    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena and Science Lab Dash. The home page shows up to three, with recently opened games first when history is on.</p>
+    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena, Science Lab Dash, BioQuest and Map Master Africa. The home page shows up to three, with recently opened games first when history is on.</p>
     <p>In <Link href="/games">Browse Games</Link>, open Filters and sorting on a phone, then choose Continue playing under My Arcade. Surprise Me can pick one of those saves. If the game opens its menu, choose the button named on the card.</p>
     <p>City Quest returns to a beacon and Lost Jungle to a flag. Climate Rescue Quest opens the newest unlocked region at its entrance. Recycle Rush keeps your place in the Story mission. A high score alone won’t create a Continue card.</p>
     <h2>Neon Hover Runner</h2><p>Reach the Metro Surge briefing and you can leave straight away. Choose <strong>Resume Metro Surge</strong> when you return. You start at the district entrance with the score, lives, rewards and boost charge you brought into it. To take a break halfway down the road, use Pause and leave the tab open. Confirm Restart to clear the checkpoint and keep your best score. Finishing the last district also removes the card.</p>
@@ -17,6 +17,12 @@ export default function Saves(){
     <Link href="/play/math-sprint-arena">Open Math Sprint Arena</Link>
     <h2>Science Lab Dash</h2><p>Open your Continue card and choose the highlighted button. An open investigation restores the bench, equipment choice and recorded trials. Away from the bench you return to the laboratory floor. After restoring a room, continue to the next unlocked laboratory. Restarting a room resets its bench work and position but keeps your notebook and unlocks.</p>
     <Link href="/play/science-lab-dash">Open Science Lab Dash</Link>
+    <h2>BioQuest: Guardians of Life</h2>
+    <p>Continue opens your investigation at the saved step, including a hint you opened or a discovery waiting for review. After completing a mission, look for the next unlocked expedition. Your field journal keeps collected notes across grades. Finish a survey to record its note before leaving.</p>
+    <Link href="/play/bioquest-guardians-of-life">Open BioQuest</Link>
+    <h2>Map Master Africa</h2>
+    <p>Continue opens the mission briefing or your unfinished revision set. Enter the task when ready. Campaign progress includes hints, correct route steps, results and stars. Finish a task to keep its result. Unsubmitted measurements, typed answers and free atlas exploration start fresh.</p>
+    <Link href="/play/map-master-africa">Open Map Master Africa</Link>
     <h2>Recycle Rush Story</h2><p>Reopen Story and select <strong>Wake the Workshop</strong> on the mission list. Check Recovery points and the collection counter. Our return visit restored 100 points and one collected item in the first mission.</p>
     <Link href="/play/recycle-rush">Open Recycle Rush</Link>
     <h2>Fruit Slice</h2><p>Finish First Slice to unlock Orange Orbit. You can close the tab on the result screen. When you return, choose <strong>Play Level 2</strong> or open <strong>Level Map</strong> to see your stars. To take a break mid-trial, pause and leave the tab open. Closing it ends the attempt.</p>
