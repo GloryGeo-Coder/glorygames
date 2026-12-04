@@ -270,6 +270,7 @@ export default function World() {
   return (
     <div className="myArcade world">
       <nav className="maNav">
+        <a href="/championship-hub">Live Championship Hub</a>
         <a href="/tournaments">Weekly tournaments</a>
         <a href="/knockouts">Knockout Cups</a>
         <a href="/leagues">Team leagues</a>

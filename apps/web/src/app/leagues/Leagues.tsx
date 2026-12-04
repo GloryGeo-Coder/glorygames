@@ -438,7 +438,7 @@ export default function Leagues() {
       <nav className="maNav" aria-label="League links">
         <a href="/my-arcade">My Arcade</a>
         <a href="/rooms">Multiplayer rooms</a>
-        <a href="/world-championships">World Championships</a><a href="/knockouts">Knockout tournaments</a><a href="/tournaments">Weekly tournaments</a>
+        <a href="/world-championships">World Championships</a><a href="/championship-hub">Live Championship Hub</a><a href="/knockouts">Knockout tournaments</a><a href="/tournaments">Weekly tournaments</a>
       </nav>
       <header className="roomIntro">
         <div className="maKicker">

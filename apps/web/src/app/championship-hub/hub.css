@@ -1,0 +1,384 @@
+.liveHub {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px clamp(12px, 2vw, 26px) 56px;
+  color: #fff9e9;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.liveHub :is(h1, h2, h3, p) {
+  margin: 0 0 0.5em;
+}
+.liveHub h2 {
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.liveHub h3 {
+  font-size: 1.08rem;
+  margin: 0.22em 0;
+}
+.liveHub p,
+.hubStatus {
+  color: #c1ded8;
+}
+.liveHub small {
+  display: block;
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  color: #69edd1;
+  margin-bottom: 0.45rem;
+}
+.liveHub a {
+  color: #8af7dc;
+  text-underline-offset: 4px;
+}
+.liveHub nav,
+.hubActions,
+.hubStatus,
+.hubFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.liveHub nav {
+  margin-bottom: 15px;
+}
+.liveHub :is(button, select, nav a, .hubActions a) {
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  color: #fff9ec;
+  border: 1px solid #458378;
+  background: #092c2b;
+  border-radius: 24px;
+  padding: 10px 16px;
+  cursor: pointer;
+  min-height: 44px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+.liveHub :is(button, a, select):focus-visible {
+  outline: 3px solid #fff090;
+  outline-offset: 4px;
+}
+.liveHub :is(button, nav a, .hubActions a):hover {
+  border-color: #ffde83;
+  filter: brightness(1.13);
+}
+.liveHub .hubActions .hubGold {
+  background: linear-gradient(#ffe69b, #ffbf3a);
+  color: #281805;
+  border-color: #fff0a6;
+  font-weight: 800;
+}
+.hubHero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  border-radius: 28px;
+  border: 1px solid #487f72;
+  padding: clamp(22px, 4vw, 52px);
+  background:
+    radial-gradient(ellipse at 80% 105%, #1da894 0, transparent 44%),
+    radial-gradient(circle at 82% 30%, #115454, transparent 36%),
+    linear-gradient(120deg, #03131c, #062b2d);
+  box-shadow: inset 0 -3px #fabc46;
+}
+.hubHero:after,
+.hubStage:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.48;
+  background:
+    radial-gradient(1.7px 1.7px at 11px 8px, #ffeb98, transparent) 0 0/103px
+      127px,
+    radial-gradient(2px 2px at 45px 41px, #65fff4, transparent) 0 0/149px 109px;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.hubHero h1 {
+  font-size: clamp(2rem, 5.4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  margin: 0.18em 0 0.32em;
+  max-width: 13ch;
+}
+.hubHero em,
+.hubHero strong,
+.hubRace b,
+.hubStage strong {
+  color: #ffda77;
+}
+.hubHero strong {
+  display: block;
+  font-size: clamp(1.55rem, 3.2vw, 2.65rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.hubOrb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 380px;
+  width: 100%;
+  justify-self: center;
+  background: radial-gradient(circle, #ffc34a34, transparent 58%);
+}
+.hubOrb:before,
+.hubOrb:after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  border: 1px solid #9bffdc75;
+  border-top: 3px solid #ffde87;
+  box-shadow:
+    0 0 38px #0edfb747,
+    inset 0 0 22px #36ebdf42;
+  animation: hubSpin 32s linear infinite;
+}
+.hubOrb:after {
+  inset: 3%;
+  border: 2px dashed #68efc372;
+  animation-direction: reverse;
+  animation-duration: 90s;
+}
+.hubOrb svg {
+  width: 82%;
+  filter: drop-shadow(0 14px 12px #001822);
+  z-index: 1;
+}
+.hubActions {
+  margin-top: 18px;
+}
+.hubStatus {
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin: 14px 0;
+}
+.hubColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: 18px;
+}
+.hubPanel {
+  scroll-margin-top: 110px;
+  min-width: 0;
+  padding: clamp(16px, 2.3vw, 28px);
+  background: linear-gradient(135deg, #093331, #051d25);
+  border: 1px solid #30605a;
+  border-radius: 20px;
+  margin-bottom: 18px;
+}
+.hubPanel article {
+  padding: 17px 0;
+  border-top: 1px solid #ffffff24;
+}
+.hubRace > div,
+.hubFilters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.hubRace > div > div + div {
+  border-left: 1px solid #39605d;
+  padding-left: 14px;
+}
+.hubBar {
+  height: 4px;
+  background: linear-gradient(90deg, #36c8b4, #ffdc6c);
+  border-radius: 4px;
+  margin: 8px 0;
+}
+.hubPanel select {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 6px 0 17px;
+  padding: 9px;
+}
+.hubEvent {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+}
+.hubEvent p {
+  font-size: 0.9rem;
+  margin: 6px 0 0;
+}
+.hubEvent b {
+  font-size: 0.93rem;
+  color: #ffdc84;
+  font-variant-numeric: tabular-nums;
+}
+.hubEvent div + div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hubStage {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 26px 12px;
+  margin-top: 18px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 100%, #186d61, transparent 68%),
+    repeating-conic-gradient(
+      from 0deg at 50% 110%,
+      #ffffff04 0deg 11deg,
+      transparent 11deg 23deg
+    ),
+    #051822;
+}
+.hubSteps {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.hubSteps article {
+  width: min(30%, 255px);
+  padding: 12px;
+  background: linear-gradient(transparent, #0b4646);
+  border: 0;
+  border-bottom: 4px solid #d0e5ff;
+  border-radius: 12px;
+}
+.hubSteps [data-place="1"] {
+  order: 2;
+  padding-bottom: 52px;
+  border-color: #ffce63;
+  background: linear-gradient(transparent, #594822);
+}
+.hubSteps [data-place="3"] {
+  order: 3;
+  border-color: #e18c57;
+}
+.hubSteps svg {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  margin: auto;
+}
+.hubConfetti i {
+  position: absolute;
+  top: -14px;
+  width: 6px;
+  height: 12px;
+  pointer-events: none;
+}
+.perform article {
+  animation: hubLift 0.68s var(--delay) both;
+}
+.perform .hubConfetti i {
+  animation: hubFall 2.1s ease-in;
+}
+@keyframes hubSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hubLift {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.84);
+  }
+}
+@keyframes hubFall {
+  to {
+    top: 110%;
+    transform: rotate(600deg) translateX(14px);
+  }
+}
+@media (max-width: 900px) {
+  .hubEvent {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+@media (max-width: 740px) {
+  .hubColumns {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: stretch;
+  }
+  .hubColumns #calendar {
+    order: -1;
+  }
+  .hubHero {
+    display: block;
+  }
+  .hubHero small {
+    max-width: 64%;
+  }
+  .hubHero h1 {
+    font-size: clamp(1.62rem, 6.7vw, 2.9rem);
+    margin: 18px 0;
+  }
+  .hubOrb {
+    position: absolute;
+    width: 25%;
+    right: 2%;
+    top: 8px;
+  }
+  .hubSteps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hubSteps article,
+  .hubSteps [data-place="1"] {
+    width: 100%;
+    order: 0;
+    padding: 12px;
+  }
+  .hubSteps svg {
+    max-width: 120px;
+  }
+  .hubFilters {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hubOrb:before,
+  .hubOrb:after,
+  .perform article,
+  .perform .hubConfetti i {
+    animation: none;
+  }
+}
+@media (max-width: 740px) {
+  .hubHero h1 {
+    max-width: 69%;
+    font-size: clamp(1.38rem, 6.3vw, 2.9rem);
+  }
+  .hubOrb {
+    top: 18px;
+  }
+  .hubHero {
+    padding: 18px;
+  }
+  .hubColumns #calendar {
+    order: 0;
+  }
+  .hubHero em {
+    display: block;
+  }
+}
