@@ -33,8 +33,18 @@ const runtime = require("./room-runtime.cjs");
       ],
     });
     code = created.code;
-    const scheduled = await send(host, "leagueSchedule", {
+    const styled = await send(host, "leagueBanner", {
       revision: created.revision,
+      team: 0,
+      palette: "Solar",
+      pattern: "Sash",
+    });
+    const posted = await send(host, "leaguePost", {
+      revision: styled.revision,
+      text: "Welcome to the finals!",
+    });
+    const scheduled = await send(host, "leagueSchedule", {
+      revision: posted.revision,
       pair: [0, 1],
       seconds: 60,
       order: ["word-dash", "brick-blaster"],
@@ -63,6 +73,9 @@ const runtime = require("./room-runtime.cjs");
     const owner = await send(host, "leagueRead"),
       visitor = await send(guest, "leagueRead");
     assert(owner.owner && !visitor.owner);
+    assert.equal(visitor.teams[0].pattern, "Sash");
+    assert.equal(visitor.teams[0].palette, "Solar");
+    assert.equal(visitor.notices[0].text, "Welcome to the finals!");
     assert.equal(owner.fixture, null);
     assert(owner.seasons[0].closed);
     assert.deepEqual(visitor.seasons, owner.seasons);

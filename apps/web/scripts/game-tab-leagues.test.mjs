@@ -178,3 +178,108 @@ test("league points, ties, scoreless results and repeated trophy seasons", () =>
   ]);
   assert.deepEqual(collection(teams, seasons, 2), [[], [], [], [], []]);
 });
+
+import { form, winners, noticeText } from "../src/lib/leagues.mjs";
+test("rivalries respect reversed sides, unrelated games, draws and unranked scores", () => {
+  const m = [
+    [
+      [1, 0],
+      [2, 3],
+    ],
+    [
+      [0, 2],
+      [8, 1],
+    ],
+    [
+      [0, 1],
+      [0, 0],
+    ],
+    [
+      [1, 0],
+      [2, 2],
+    ],
+    [
+      [0, 1],
+      [1, 3],
+    ],
+    [
+      [0, 1],
+      [4, 1],
+    ],
+  ].map(([pair, scores]) => ({ pair, scores }));
+  assert.deepEqual(form(m, 0), {
+    w: 3,
+    d: 1,
+    l: 1,
+    played: 5,
+    current: 1,
+    best: 2,
+    recent: ["Win", "Win", "Draw", "Loss", "Win"],
+  });
+  assert.equal(form(m, 0, 1).best, 1);
+  assert.equal(form(m, 1, 0).current, 0);
+  assert.equal(form(m, 2, 1).played, 0);
+  assert.equal(form(m.slice(0, 3), 0).current, 2);
+  assert.equal(form(m.slice(0, 4), 0).current, 0);
+});
+test("awards only closed, ranked seasons and includes every co-champion", () => {
+  const matches = [{ pair: [0, 1], scores: [5, 5] }];
+  assert.deepEqual(winners(teams, { closed: 0, matches }), []);
+  assert.deepEqual(winners(teams, { closed: 1, matches: [] }), []);
+  assert.deepEqual(
+    winners(teams, { closed: 1, matches }).map((r) => r.id),
+    [0, 1],
+  );
+});
+test("existing leagues accept host banners and announcements without replacing match progress", () => {
+  const { ok, send } = fixture();
+  ok("host", "leagueSchedule", schedule);
+  const banner = { team: 1, palette: "Galaxy", pattern: "Rays" };
+  for (const [a, data] of [
+    ["leagueBanner", banner],
+    ["leaguePost", { text: "Welcome" }],
+    ["leagueRemovePost", { post: 2 }],
+  ])
+    assert.equal(send("friend", a, data).status, 403);
+  for (const bad of [
+    { team: 7 },
+    { pattern: "unknown" },
+    { palette: "unknown" },
+  ])
+    assert.equal(
+      send("host", "leagueBanner", { ...banner, ...bad }).status,
+      400,
+    );
+  ok("host", "leagueBanner", banner);
+  for (let n = 0; n < 6; n++)
+    ok("host", "leaguePost", { text: "  Round   " + n });
+  const r = ok("friend", "leagueRead");
+  assert.equal(r.teams[1].palette, "Galaxy");
+  assert.equal(r.teams[1].pattern, "Rays");
+  assert.equal(r.fixture.code, code);
+  assert.equal(r.notices.length, 5);
+  assert.equal(r.notices[0].text, "Round 5");
+  assert.equal(r.notices[4].text, "Round 1");
+  assert.equal(send("host", "leagueRemovePost", { post: 0 }).status, 409);
+  ok("host", "leagueRemovePost", { post: r.notices[0].id });
+  assert.equal(ok("friend", "leagueRead").notices.length, 4);
+});
+test("announcement text limits and stale updates", () => {
+  const { send, ok } = fixture();
+  for (const text of [
+    " ",
+    "a".repeat(181),
+    "a@example.com",
+    "https://example.com",
+    "call 123 456 7890",
+    null,
+    {},
+  ])
+    assert.equal(send("host", "leaguePost", { text }).status, 400);
+  assert.equal(noticeText("a".repeat(180)).length, 180);
+  ok("host", "leaguePost", { text: "Final at 17:30 SAST!" });
+  assert.equal(
+    send("host", "leaguePost", { revision: 1, text: "Old draft" }).status,
+    409,
+  );
+});
