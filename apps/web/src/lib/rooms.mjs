@@ -53,3 +53,17 @@ export const clock = (ms) => {
   const s = Math.ceil(Math.max(0, ms) / 1000);
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 };
+
+// Spectator links use the opaque object address and, for leagues, a fixture tag.
+// Neither is a playable room code.
+export const watchCode = (s) =>
+  typeof s === "string" && /^S[0-9a-f]{64}(?:\.[A-Z2-9]{6,32})?$/.test(s);
+export const cheers = {
+  clap: "👏",
+  fire: "🔥",
+  wow: "🤩",
+  heart: "💚",
+  trophy: "🏆",
+  party: "🎉",
+};
+export const cheerLife = 12000;

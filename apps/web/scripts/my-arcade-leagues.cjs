@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-module.exports = async function league(base, host, guest, both) {
+module.exports = async function league(base, host, guest, both, makeViewer) {
   const home = base + "/leagues",
     h = host.p,
     g = guest.p;
@@ -54,15 +54,54 @@ module.exports = async function league(base, host, guest, both) {
     await h.getByRole("link", { name: "Open match room" }).waitFor();
     await hit(guest, "Refresh");
     await both(host, guest);
+    const leagueWatch = await h
+      .getByRole("link", { name: "Watch match", exact: true })
+      .getAttribute("href");
     await link(host, "Open match room");
     await hit(host, /Join room/);
     await h.locator(".roomCode").waitFor();
     await link(guest, "Open match room");
     await hit(guest, /Join room/);
     await g.locator(".roomCode").waitFor();
+    const desktop = await makeViewer(false),
+      phone = await makeViewer(true),
+      viewers = [desktop, phone];
+    await host.hit(h.getByText("Invite spectators", { exact: true }));
+    const watchUrl = await h.getByLabel("Spectator link").inputValue();
+    assert.equal(new URL(leagueWatch, base).href, watchUrl);
+    assert(!watchUrl.includes(new URL(url).hash.slice(1)));
+    await desktop.p.goto(watchUrl);
+    await desktop.button("Stop watching").waitFor();
+    assert.equal(await desktop.p.locator("#standings > ol > li").count(), 2);
+    assert.equal(await desktop.button("Start championship").count(), 0);
+    await desktop.hit(desktop.button("Cheer: Applause"));
+    await h.getByRole("img", { name: "Applause × 1" }).waitFor();
     await hit(host, "Start championship");
     await guest.play();
     await host.play();
+    await phone.p.goto(watchUrl);
+    await phone.button("Stop watching").waitFor();
+    await phone.p.reload();
+    for (const x of viewers) {
+      await x.p.getByText(/Playing now · Game 1 of 2/).waitFor();
+      await x.p
+        .locator("#standings > ol li strong")
+        .filter({ hasText: /[1-9]/ })
+        .first()
+        .waitFor();
+      assert.equal(await x.p.locator("#room-game").count(), 0);
+      assert.equal(await x.button("End round early").count(), 0);
+      assert.equal(await x.p.locator("#standings > ol li").count(), 2);
+      assert.equal(
+        await x.p.evaluate(
+          () => JSON.parse(localStorage.getItem("wga_rooms_v1") || "[]").length,
+        ),
+        0,
+      );
+    }
+    await phone.hit(phone.button("Cheer: On fire"));
+    await desktop.p.getByRole("img", { name: "On fire × 1" }).waitFor();
+    await both(desktop, phone);
     await h
       .locator('.partyTotals li[data-me="false"] strong')
       .filter({ hasText: /[1-9]/ })
@@ -73,6 +112,10 @@ module.exports = async function league(base, host, guest, both) {
       .waitFor();
     await finish();
     assert.equal(await host.button("Finish championship early").count(), 0);
+    for (const x of viewers)
+      await x.p
+        .getByRole("heading", { name: /Next up · Brick Blaster/ })
+        .waitFor();
     await hit(host, "Start next game");
     const frame = h.frameLocator("#room-game");
     await frame.locator("#btnStart").waitFor();
@@ -82,19 +125,72 @@ module.exports = async function league(base, host, guest, both) {
     await game.waitForLoadState("load");
     await host.hit(frame.locator("#btnStart"));
     await host.hit(frame.locator("#btnLaunch"));
-    await g
-      .locator('#standings > ol li[data-me="false"] strong')
-      .filter({ hasText: /[1-9]/ })
-      .waitFor();
+    // A slow poll may still show the first game's positive score.
+    // Establish the game first on every screen before checking its result.
+    for (const p of [h, g, desktop.p, phone.p]) {
+      await p
+        .locator("#standings h2")
+        .filter({ hasText: "Brick Blaster scores" })
+        .waitFor();
+      await p
+        .locator("#standings > ol li")
+        .filter({ hasText: "Gold Comet" })
+        .locator("strong")
+        .filter({ hasText: /[1-9]/ })
+        .waitFor();
+    }
+    for (const x of viewers)
+      await x.p.getByText(/Playing now · Game 2 of 2/).waitFor();
+    if (process.env.ROOM_SHOTS)
+      for (const [x, label] of [
+        [phone, "phone"],
+        [desktop, "desktop"],
+      ]) {
+        await x.p.locator(".rooms").screenshot({
+          path: process.env.ROOM_SHOTS + "/watch-live-" + label + ".png",
+          style: ".wgaHeader{visibility:hidden!important}",
+        });
+      }
     if (!process.env.LEAGUE_WAIT_CLOCK) await finish();
     await h
       .getByRole("heading", { name: "Team Solar Lions wins!" })
       .waitFor({ timeout: 85000 });
     await g.getByRole("heading", { name: "Team Solar Lions wins!" }).waitFor();
+    for (const x of viewers) {
+      await x.p
+        .getByRole("heading", { name: "Team Solar Lions wins!" })
+        .waitFor();
+      assert.equal(await x.p.locator(".goldRain").count(), 1);
+      assert.equal(
+        await x.p.locator(".partySteps [data-place='1']").count(),
+        1,
+      );
+      assert.equal(
+        await x.p.getByRole("link", { name: /View league standings/ }).count(),
+        0,
+      );
+    }
+    await phone.hit(phone.button("Cheer: Celebrate"));
+    await desktop.p.getByRole("img", { name: "Celebrate × 1" }).waitFor();
+    await both(desktop, phone);
+    if (process.env.ROOM_SHOTS)
+      for (const [x, label] of [
+        [phone, "phone"],
+        [desktop, "desktop"],
+      ]) {
+        await x.p.locator(".rooms").screenshot({
+          path: process.env.ROOM_SHOTS + "/spectator-" + label + ".png",
+          style: ".wgaHeader{visibility:hidden!important}",
+        });
+      }
     for (const x of [host, guest])
       await link(x, "View league standings and trophies →");
     await h.getByText(/Match recorded/i).waitFor();
     await confirm("Close match room");
+    for (const x of viewers) await x.p.getByText(/closed or expired/).waitFor();
+    console.log(
+      "PASS desktop and mobile spectators, live scores, late entry, reload, reactions, two rounds, podium, closure and no saved player seats",
+    );
     await h.getByRole("button", { name: "End season" }).waitFor();
     await h.reload();
     await g.reload();

@@ -34,6 +34,7 @@ export type League = {
   revision: number;
   notices?: { id: number; at: number; season: number; text: string }[];
   fixture: null | {
+    watch: string;
     code: string;
     pair: number[];
     recorded: boolean;

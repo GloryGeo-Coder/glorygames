@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { alphabet, codeOf, validCode } from "../src/lib/rooms.mjs";
+import { alphabet, codeOf, validCode, watchCode } from "../src/lib/rooms.mjs";
 import { leagueChange, settle, wake } from "./league.mjs";
 import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
 import { change } from "./state.mjs";
@@ -112,13 +112,20 @@ export async function handleRooms(req, env) {
     : makeLeague
       ? "L" + randomPart(11)
       : codeOf(body.code);
+  const watching = body.action === "watch" || body.action === "cheer";
+  const watch = watching && watchCode(body.code) ? body.code : null;
   const isLeague = leagueCode(code),
     match = fixtureCode(code);
-  if (!isLeague && !validCode(code))
+  if ((!watch && !isLeague && !validCode(code)) || (watching && isLeague))
     return fail("Enter the full room or league code.", 400);
   try {
     const ip = req.headers.get("CF-Connecting-IP") || "local";
-    if (create || makeLeague || body.action === "join") {
+    if (
+      create ||
+      makeLeague ||
+      body.action === "join" ||
+      body.action === "cheer"
+    ) {
       const { success } = await env.ROOM_ENTRY_LIMIT.limit({ key: ip });
       if (!success)
         return fail("Too many room requests. Try again in a minute.", 429);
@@ -143,14 +150,30 @@ export async function handleRooms(req, env) {
       slug: body.slug,
       round: body.round,
       score: body.score,
+      emoji: body.emoji,
     };
+    const ns = env.ARCADE_ROOMS;
+    const tag = watch?.split(".")[1];
+    let id;
+    if (watch) {
+      try {
+        id = ns.idFromString(watch.slice(1, 65));
+      } catch {
+        return fail("Watch link unavailable.", 404);
+      }
+    } else
+      id = ns.idFromName(
+        isLeague || match ? "league:" + code.slice(0, 12) : code,
+      );
+    const target = ns.get(id);
     const result =
-      isLeague || match
-        ? await env.ARCADE_ROOMS.getByName(
-            "league:" + code.slice(0, 12),
-          ).league(key, {
+      isLeague || match || tag
+        ? await target.league(key, {
             ...fields,
-            match: match ? code : null,
+            match: tag || (match ? code : null),
+            watchTag: tag,
+            newWatchTag:
+              body.action === "leagueSchedule" ? randomPart(24) : undefined,
             newCode: code + randomPart(6),
             title: body.title,
             teams: body.teams,
@@ -164,10 +187,24 @@ export async function handleRooms(req, env) {
             revision: body.revision,
             fixture: body.fixture,
           })
-        : await env.ARCADE_ROOMS.getByName(code).act(key, fields);
-    return result.error
-      ? fail(result.error, result.status)
-      : reply({ ...result, code });
+        : await target.act(key, fields);
+    if (result.error) return fail(result.error, result.status);
+    if (isLeague && result.fixture) {
+      const { watchTag, ...fixture } = result.fixture;
+      return reply({
+        ...result,
+        code,
+        fixture: { ...fixture, watch: "S" + id.toString() + "." + watchTag },
+      });
+    }
+    if (result.done || isLeague) return reply({ ...result, code });
+    const { watchTag, ...view } = result;
+    const spectator = "S" + id.toString() + (watchTag ? "." + watchTag : "");
+    return reply({
+      ...view,
+      watch: spectator,
+      code: watching ? spectator : code,
+    });
   } catch {
     return fail("Room connection interrupted. Try again shortly.", 503);
   }

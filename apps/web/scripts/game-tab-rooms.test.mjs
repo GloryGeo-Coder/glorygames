@@ -72,3 +72,58 @@ test("seats, ties, deadlines, host controls and rematches", () => {
   assert.equal(send("a", "finish", 406000, 0, 2).view.end, 406000);
   assert(send("a", "close").remove);
 });
+
+test("spectators never allocate a seat, affect rank, or carry reactions into a rematch", () => {
+  const r = change(
+    null,
+    "host",
+    { action: "create", slug: "word-dash" },
+    100,
+  ).room;
+  const send = (action, now, extra = {}) =>
+    change(r, "viewer", { action, round: r.round, ...extra }, now);
+  const snapshot = structuredClone(r);
+  assert.equal(send("watch", 101).view.me, -1);
+  assert.deepEqual(r, snapshot);
+  assert.equal(
+    change(r, "host", { action: "start", round: 1 }, 102).status,
+    409,
+  );
+  change(r, "friend", { action: "join" }, 103);
+  change(r, "host", { action: "start", round: 1 }, 104);
+  const before = send("watch", 3200).view.players;
+  assert.equal(send("cheer", 3200, { emoji: "other" }).status, 400);
+  const reaction = send("cheer", 3201, { emoji: "clap" }).view;
+  assert.deepEqual(reaction.cheers, [{ at: 3201, emoji: "clap" }]);
+  assert.equal(send("cheer", 3600, { emoji: "fire" }).status, 429);
+  assert.deepEqual(send("watch", 15201).view.cheers, []);
+  assert.deepEqual(send("watch", 15201).view.players, before);
+  change(r, "host", { action: "finish", round: 1 }, 16000);
+  send("cheer", 16001, { emoji: "party" });
+  assert.deepEqual(
+    change(r, "host", { action: "rematch", round: 1 }, 16005).view.cheers,
+    [],
+  );
+  assert.equal(send("cheer", 16006, { round: 1, emoji: "party" }).status, 409);
+  assert.equal(send("watch", 100 + life).status, 404);
+});
+test("spectator reactions stay bounded and never expose sender references", () => {
+  const r = change(
+    null,
+    "host",
+    { action: "create", slug: "word-dash" },
+    1,
+  ).room;
+  for (let i = 0; i < 40; i++)
+    change(
+      r,
+      "guest" + i,
+      { action: "cheer", round: 1, emoji: "heart" },
+      100 + i,
+    );
+  assert.equal(r.cheers.length, 32);
+  const v = change(r, "host", { action: "sync" }, 200).view;
+  assert.equal(v.cheers.length, 32);
+  assert(!JSON.stringify(v).includes("guest"));
+  assert.equal(v.players.length, 1);
+});

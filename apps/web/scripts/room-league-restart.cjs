@@ -50,7 +50,18 @@ const runtime = require("./room-runtime.cjs");
       order: ["word-dash", "brick-blaster"],
     });
     const match = scheduled.fixture.code;
-    await send(guest, "join", { code: match });
+    const joined = await send(guest, "join", { code: match });
+    const spectator = randomUUID().replaceAll("-", "");
+    const watch = joined.watch;
+    const watching = await send(spectator, "watch", { code: watch });
+    assert.equal(watching.me, -1);
+    assert.equal(watching.players.length, 2);
+    assert(!JSON.stringify(watching).includes(code));
+    await send(spectator, "cheer", { code: watch, round: 1, emoji: "clap" });
+    assert.equal(
+      (await send(host, "sync", { code: match })).cheers[0].emoji,
+      "clap",
+    );
     for (const [round, slug] of [
       [1, "word-dash"],
       [2, "brick-blaster"],
