@@ -159,6 +159,7 @@ async function run(width,height) {
   browser=await chromium.launch(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true});
   await require("./my-arcade-dashboard.cjs")(browser,base);
   await require("./my-arcade-checkpoints.cjs")(browser,base);
+  await require("./my-arcade-learning.cjs")(browser,base);
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
   for (const mobile of [false,true]) await require("./my-arcade-discovery.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-adventures.cjs")(browser, base, mobile);

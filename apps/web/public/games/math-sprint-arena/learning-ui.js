@@ -3,15 +3,36 @@
   const L=window.MathLearning,$=id=>document.getElementById(id);
   let profile=L.normalize(null),storageAvailable=true,mode='adventure',session=null,pausedByVisibility=false;
   try{profile=L.normalize(JSON.parse(localStorage.getItem(L.KEY)||'null'));}catch{storageAvailable=false;}
+  const R=window.MathReturns,slot=window.ArcadeSaveSlot(L.KEY);
+  function nextActivity(){
+    let sprint=null;
+    try{sprint=R.read(localStorage,R.sprintKey)}catch{}
+    return R.pick(L,profile,sprint);
+  }
+  function resumeActivity(){
+    const item=nextActivity();
+    if(!item)return;
+    if(item.mode==='sprint')return $('sprintStart').click();
+    profile.activeGrade=item.grade;
+    $('gradeSelect').value=String(item.grade);
+    start(item.mode,item.mission);
+  }
   const sessions=()=>L.sessionsFor(profile,profile.activeGrade);
   const path=()=>L.pathFor(profile.activeGrade);
   const audio=window.MathSound=window.MathArenaAudio.create(window,profile.settings);
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-  function status(){ $('saveStatus').textContent=storageAvailable?'Progress saves on this browser':'Saving unavailable · keep this tab open'; }
-  function save(){try{localStorage.setItem(L.KEY,JSON.stringify(profile));storageAvailable=true;}catch{storageAvailable=false;}status();}
+  function status(){ $('saveStatus').textContent=slot.conflict?'A newer save exists in another tab. Reopen this game to continue it.':storageAvailable?'Progress saves on this browser':'Saving unavailable · keep this tab open'; }
+  function save(played=true){
+    if(played&&session && document.body.dataset.view==='learn')session.updatedAt=Date.now();
+    storageAvailable=slot.write(JSON.stringify(profile));status();
+  }
   function view(name){document.body.dataset.view=name;for(const [id,v]of [['learningHome','home'],['learningPlay','learn'],['learningSummary','summary']])$(id).hidden=name!==v;$('arenaMenu').open=false;}
   function home(){window.MathSprintLegacy?.leave();audio.pause();view('home');renderHome();$('learningHome').scrollTop=0;}
   function renderHome(){
+    const item=nextActivity(),button=$('resumeLearning');
+    button.hidden=!item;
+    button.textContent=item?'Continue '+item.title+' / '+item.detail:'';
+    button.onclick=resumeActivity;
     const route=path(),done=L.pathMissions(route.grade).filter(m=>profile.results[m.id]).length,practice=$('practiceBrowse').checked;
     $('gradeSelect').value=String(route.grade);$('pathEyebrow').textContent=`Grade ${route.grade} · ${route.title}`;$('pathTitle').textContent=route.grade===4?'Restore Number City':route.grade===5?'Explore Discovery District':route.grade===6?'Launch Innovation Harbour':route.grade===7?'Open Research Ridge':route.grade===8?'Power Skyline Lab':route.grade===10?'Open Infinity Summit with Pi-Bot. Explore functions, solve equations, survey with trigonometry and prepare the learning festival.':route.grade===9?'Connect Horizon Station':'Open Infinity Summit';
     $('pathIntroduction').textContent=route.grade===4?'Join Pi-Bot to restore Number City. Build numbers, power engines and repair bridges through maths.':route.grade===5?'Join Pi-Bot in Discovery District. Connect signal towers, plan deliveries and build the discovery festival with maths.':route.grade===10?'Open Infinity Summit with Pi-Bot. Explore functions, solve equations, survey with trigonometry and prepare the learning festival.':route.grade===9?'Connect Horizon Station with Pi-Bot. Factorise airlock codes, calibrate gradients, scale structures and test compound chance.':route.grade===8?'Connect Skyline Lab with Pi-Bot. Decode algebraic signals, guide coordinate couriers and build the laboratory through maths.':route.grade===7?'Climb Research Ridge with Pi-Bot. Decode signed signals, balance equations and use data to open the observatory.':'Build a research harbour with Pi-Bot. Plan cargo, investigate fractions and decimals, transform designs and explain what the data shows.';
@@ -41,7 +62,7 @@
       if(!force&&old&&old.mission===index&&old.index<5)session=old;
       else{const id=L.missions[index].id,visits=profile.practiceVisits[id]||0,bank=mode==='learn'?(bankOverride===undefined?visits%2:bankOverride):0;session=L.fresh(mode,index,bank);if(mode==='learn')profile.practiceVisits[id]=Math.min(10000,visits+1);}
     }
-    sessions()[mode]=session;view('learn');playMusic();save();renderTask();
+    sessions()[mode]=session;view('learn');playMusic();save(false);renderTask();
   }
   function playMusic(){const index=L.music(session);audio.start(index);$('songTitle').textContent=`Music: ${audio.themes[index].title}`;}
   function feedback(){
@@ -200,7 +221,7 @@
     if(e.key==='Enter'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!$('learningNext').hidden)$('learningNext').click();else $('learningCheck').click();}
   });
   $('arenaMenu').addEventListener('toggle',()=>{if($('arenaMenu').open)window.MathSprintLegacy?.pauseForVisibility();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){pausedByVisibility=true;audio.pause();window.MathSprintLegacy?.pauseForVisibility();save();}else if(pausedByVisibility){pausedByVisibility=false;/* Audio resumes only after the next user interaction. */}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){pausedByVisibility=true;audio.pause();window.MathSprintLegacy?.pauseForVisibility();}else if(pausedByVisibility){pausedByVisibility=false;/* Audio resumes only after the next user interaction. */}});
   document.addEventListener('pointerdown',()=>{if(document.body.dataset.view==='learn'&&session)playMusic();},{passive:true});
   function enlargeDiagram(){
     if(document.body.dataset.view!=='learn'||!session||session.index>=5||!window.MathLearningTools.essential(L.current(session)))return;
@@ -212,11 +233,12 @@
   $('closeDiagram').addEventListener('click',()=>{if(typeof $('diagramDialog').close==='function')$('diagramDialog').close();else $('diagramDialog').removeAttribute('open');$('visualPanel').focus({preventScroll:true});});
   const sizePrompt=()=>{$('learningPlay').style.setProperty('--prompt-height',`${document.querySelector('.learning-question').getBoundingClientRect().height}px`);};
   if(window.ResizeObserver)new ResizeObserver(sizePrompt).observe(document.querySelector('.learning-question'));window.addEventListener('resize',sizePrompt);
-  window.addEventListener('pagehide',()=>{save();audio.pause();});
+  window.addEventListener('pagehide',()=>audio.pause());
   // Reuse the platform's single fullscreen button in the shared, always-reachable menu.
   const moveFullscreen=()=>{const button=document.querySelector('.wga-tab-fullscreen');if(!button)return false;const status=document.querySelector('.wga-tab-status');$('arenaMenuBody').append(button);if(status)$('arenaMenuBody').append(status);return true;};
   if(!moveFullscreen()){const observer=new MutationObserver(()=>{if(moveFullscreen())observer.disconnect();});observer.observe(document.body,{subtree:true,childList:true});}
   window.MathArenaApp={home,start,get profile(){return JSON.parse(JSON.stringify(profile));}};
   status();renderHome();
   for(const id of ['adventureStart','learnStart','reviewStart','sprintStart','gradeSelect']) $(id).disabled=false;
+  if(new URLSearchParams(location.search).get('resume')==='1')resumeActivity();
 })();
