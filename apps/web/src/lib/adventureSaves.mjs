@@ -4,7 +4,20 @@ const jungleKey = "wga_lost_jungle_2d_save_v1";
 const climateKey = "gg_climate_rescue_quest_campaign_v3";
 const climateLegacy = "gg_climate_rescue_quest_v2_save";
 const storyKey = "wga_recycle_restore_v1";
+const fruitKey = "gg_fruit_slice_progress_v1";
+const pilotKeys = [
+  "asterion",
+  "vulcanis",
+  "luminara",
+  "cryon",
+  "verdantis",
+  "novax",
+  "campaign",
+].map((name) => "wga_space_pilot_" + name + "_v1");
 export const adventureKeys = [
+  fruitKey,
+  "wga_space_pilot_last_v1",
+  ...pilotKeys,
   cityKey,
   jungleKey,
   climateKey,
@@ -169,6 +182,32 @@ export async function adventureCards(storage) {
     () => jungleCard(read(storage, jungleKey)),
     () => climateCard(read(storage, climateKey), read(storage, climateLegacy)),
     () => storyCard(read(storage, storyKey)),
+    async () => {
+      if (!pilotKeys.some((key) => storage.getItem(key))) return;
+      const { pilotCard } = await import("./pilotReturns.mjs");
+      return pilotCard(storage);
+    },
+    async () => {
+      const saved = read(storage, fruitKey);
+      if (!saved) return;
+      const { default: campaign } = await import(
+        "../../public/games/fruit-slice/fruit-levels.js"
+      );
+      const point = campaign.destination(saved);
+      if (!point) return;
+      const { level, stars, retry } = point;
+      const item = card(
+        "fruit-slice",
+        "Fruit Slice",
+        "Trial " + level.id + " \u00b7 " + level.title,
+        stars +
+          " star" +
+          (stars === 1 ? "" : "s") +
+          " \u00b7 " +
+          (retry ? "Retry with a full timer" : "Next trial unlocked"),
+      );
+      return { ...item, href: item.href + "?resume=1" };
+    },
   ];
   const cards = await Promise.all(
     readers.map(async (load) => {

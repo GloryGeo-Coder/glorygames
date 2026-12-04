@@ -20,5 +20,13 @@
  }
  function goals(lv,stats,score){return [{label:'Score',value:score,target:lv.scoreTarget},{label:'Fruit sliced',value:stats.sliced,target:lv.cutTarget},extraGoal(lv,stats)].filter(Boolean);}
  function complete(lv,stats,score){return goals(lv,stats,score).every(g=>g.value>=g.target);}
- const api={levels,chapters,keys,goals,complete};if(typeof module==='object'&&module.exports)module.exports=api;else root.FruitCampaign=api;
+ // Continue follows the furthest trial, even after a replay or a switch to Endless.
+ function destination(p){
+  const id=p?.unlocked;
+  if(!Number.isInteger(id)||id<1||id>levels.length)return null;
+  const stars=n=>Number.isInteger(p.stars?.[n])&&p.stars[n]>=1&&p.stars[n]<=3?p.stars[n]:0;
+  if((id===1&&p.attempt!==1)||(id===levels.length&&stars(id)))return null;
+  return {level:levels[id-1],retry:p.attempt===id,stars:levels.slice(0,id).reduce((sum,l)=>sum+stars(l.id),0)};
+ }
+ const api={levels,chapters,keys,goals,complete,destination};if(typeof module==='object'&&module.exports)module.exports=api;else root.FruitCampaign=api;
 })(typeof window!=='undefined'?window:globalThis);
