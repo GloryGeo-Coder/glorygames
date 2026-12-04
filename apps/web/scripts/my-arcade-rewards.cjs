@@ -68,6 +68,7 @@ module.exports = async function rewards(browser, base, mobile, live = false) {
     });
     if (await decline.isVisible()) await hit(decline);
     await hit(identity("Pixel"));
+    await p.locator("#avatars").waitFor();
     assert.equal(new URL(p.url()).hash, "#avatars");
     assert.equal(await p.locator("#avatars button:disabled").count(), 8);
     await checkWidth();

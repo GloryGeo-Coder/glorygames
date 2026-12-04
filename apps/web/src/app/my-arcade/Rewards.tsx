@@ -29,7 +29,7 @@ export function Identity({ state }: { state: Rewards }) {
       <Face item={state.avatar} />
       <span>
         <strong>{state.avatar.name}</strong>
-        <small>Change avatar ↓</small>
+        <small>Change avatar</small>
       </span>
     </a>
   );

@@ -28,7 +28,7 @@ module.exports = async function adventures(
     });
     const p = await c.newPage();
     c.setDefaultTimeout(45000);
-    await p.goto(base + "/my-arcade");
+    await p.goto(base + "/my-arcade#saves");
     await p.locator("#saves").waitFor();
     const decline = p.getByRole("button", {
       name: "Continue without analytics",
@@ -129,7 +129,7 @@ module.exports = async function adventures(
         );
       } else if (slug === jungle)
         assert.equal(await p.locator("#cutsceneOverlay.active").count(), 0);
-      await p.goto(base + "/my-arcade");
+      await p.goto(base + "/my-arcade#saves");
       await card(slug).waitFor();
     }
     await p.goto(base + "/games");
@@ -179,7 +179,7 @@ module.exports = async function adventures(
       ],
       [jungle, /Flag 1/, "wga_lost_jungle_2d_save_v1", "trail", "flag"],
     ]) {
-      await p.goto(base + "/my-arcade");
+      await p.goto(base + "/my-arcade#saves");
       assert.match(await card(slug).innerText(), point);
       await hit(card(slug));
       await hit(p.locator("#playBtn:enabled"));

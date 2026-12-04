@@ -133,10 +133,13 @@ module.exports = async function seasonTest(
       );
     }
     await fit();
+    await hit(p.locator(".dashTabs a[href='#profile']"));
     await hit(p.locator(".playerEditor summary"));
     await hit(b(/^Wear Solar Crown .*S1 frame/));
     await hit(b(/^Wear Solar Grandmaster .*S1 title/));
     await hit(b(/^Pin Season Solar Grandmaster/));
+    await hit(p.locator(".dashTabs a[href='#compete']"));
+    await hit(p.locator(".maNav a[href='#championship']"));
     await jump(20815);
     await count(0);
     await season.getByText("Aurora Run", { exact: true }).waitFor();
@@ -145,6 +148,7 @@ module.exports = async function seasonTest(
       .locator("#season-history")
       .getByText(/Solar Circuit .*24\/24/)
       .waitFor();
+    await hit(p.locator(".dashTabs a[href='#profile']"));
     assert.match(
       await p.locator(".playerName strong").innerText(),
       /Solar Grandmaster/,
@@ -173,9 +177,12 @@ module.exports = async function seasonTest(
       await d.saveAs(out + "-card.png");
     }
     await hit(dialog.getByRole("button", { name: "Close" }));
+    await hit(p.locator(".dashTabs a[href='#compete']"));
+    await hit(p.locator(".maNav a[href='#championship']"));
     await p.reload({ waitUntil: "domcontentloaded" });
     await jump(20815);
     await count(0);
+    await hit(p.locator(".dashTabs a[href='#profile']"));
     await p
       .locator(".playerShowcase")
       .getByText("Solar Grandmaster", { exact: true })

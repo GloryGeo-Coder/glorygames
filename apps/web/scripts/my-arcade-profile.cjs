@@ -120,7 +120,9 @@ module.exports = async function profiles(browser, base, mobile, live = false) {
     }
     await game.locator(".arcadeStampNotice").waitFor();
     await game.close();
+    await hit(p.locator(".rewardIdentity"));
     await hit(b("Choose Ember"));
+    await hit(p.locator('.dashTabs a[href="#profile"]'));
     await p.locator(".playerNames select").first().selectOption("Cosmic");
     await p.locator(".playerNames select").last().selectOption("Fox");
     if (mobile) await hit(b("Wear Sunflare frame"));

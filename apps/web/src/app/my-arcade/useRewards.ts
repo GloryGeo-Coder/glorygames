@@ -141,6 +141,7 @@ function snapshot(day: number) {
     cup: { ...edition, done: [] as string[] },
     shelf: [] as Edition[],
     earned: [] as string[],
+    recentStamp: "",
     streak: {
       start: edition.start,
       current: 0,
@@ -179,6 +180,8 @@ function snapshot(day: number) {
       cup,
       shelf,
       earned,
+      recentStamp: earned.filter(slug => (passport.readStamp(slug) ?? 0) > 0)
+        .sort((a,b) => (passport.readStamp(b) ?? 0) - (passport.readStamp(a) ?? 0))[0] || "",
       season: passport.championship(day),
       profile: localStorage.getItem(profileKey),
       streak,

@@ -69,7 +69,7 @@ module.exports = async function duelTest(browser, base, mobile, live = false) {
           waitUntil: "domcontentloaded",
         },
       );
-      await box.waitFor();
+      await (hash === "#profile" ? p.locator("#profile") : box).waitFor();
       const decline = p.getByRole("button", {
         name: "Continue without analytics",
       });
@@ -93,6 +93,10 @@ module.exports = async function duelTest(browser, base, mobile, live = false) {
         }
       }
       await box.locator(".duelShare input").waitFor();
+      assert(await g.evaluate(() => {
+        const extra = JSON.parse(localStorage.getItem("wga.my-arcade.best.v1:word-dash"));
+        return extra?.score > 0 && extra.since > 0;
+      }), "A completed guest flight contributes a local best");
       await g.close();
       await p.bringToFront();
       assert(

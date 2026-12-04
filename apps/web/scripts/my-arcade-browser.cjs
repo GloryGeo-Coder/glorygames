@@ -42,6 +42,7 @@ async function run(width,height) {
   if(mobile)await click(p.getByRole("button",{name:"Open menu"}));
   const nav=p.getByRole("navigation",{name:mobile?"Mobile navigation":"Main navigation"}).getByRole("link",{name:"My Arcade"});
   if(mobile)await nav.tap();else await nav.press("Enter");
+  await click(p.locator(".dashTabs a[href='#library']"));
   await p.locator("#favourites li").waitFor();
   await fit();
   assert.equal(await p.locator("#recent li,#saves li").count(),0);
@@ -63,12 +64,16 @@ async function run(width,height) {
   });
   await game.close();await p.close();
   p=await context.newPage();p.setDefaultTimeout(20000);
-  await go("/my-arcade");await p.locator("#recent li").waitFor();
+  await go("/my-arcade#library");await p.locator("#recent li").waitFor();
+  await click(p.locator('.dashTabs a[href="#profile"]'));
+  await click(p.locator('.maNav a[href="#passport"]'));
   await p.locator('#passport [data-earned="true"]').waitFor();
+  await click(p.locator('.dashTabs a[href="#library"]'));
+  await p.locator("#recent li").waitFor();
   assert.equal(await p.locator("#favourites li").count(),1);
   assert.equal(await p.locator("#saves li").count(),2);
   await fit();
-  for(const img of await p.locator(".myArcade img").all()){
+  for(const img of await p.locator("#saves img, #favourites img, #recent img, #picks img").all()){
     await img.scrollIntoViewIfNeeded();
     await img.evaluate(el=>el.decode());
   }
@@ -76,13 +81,13 @@ async function run(width,height) {
   if(process.env.ARCADE_SHOTS)await p.screenshot({path:process.env.ARCADE_SHOTS+"/arcade-"+width+".png",fullPage:true});
   await click(p.locator('#saves a[href*="word-dash"]'));
   await p.getByText("Continue flight",{exact:true}).waitFor();
-  await go("/my-arcade");
+  await go("/my-arcade#library");
   await click(p.locator("#favourites button"));
   await click(p.getByRole("button",{name:"Clear recent games"}));
   await click(p.getByLabel("Remember launches"));
   await click(p.locator('#saves a[href*="brick-blaster"]'));
   await p.waitForURL(/resume=1/);
-  await go("/my-arcade");await p.locator("#saves li").first().waitFor();
+  await go("/my-arcade#library");await p.locator("#saves li").first().waitFor();
   assert.equal(await p.locator("#recent li,#favourites li").count(),0);
   assert.equal(await p.locator("#saves li").count(),2);
   assert.equal(await p.getByLabel("Remember launches").isChecked(),false);
@@ -111,6 +116,10 @@ async function run(width,height) {
     });
   });
   await go("/my-arcade");
+  await p.locator(".dashStats summary").click();
+  await p.locator(".dashStats li").filter({hasText:"Letter Salvage"}).waitFor();
+  assert.equal(await p.locator(".dashStats dd").nth(1).textContent(),"2");
+  await click(p.locator('.dashDuo a[href="#passport"]'));
   await p.getByRole("button",{name:"Share Signal Scribe"}).waitFor();
   assert.equal(await p.locator(".maStamps li").count(),24);
   assert.equal(await p.locator(".maStamps button").count(),2);
@@ -130,10 +139,11 @@ async function run(width,height) {
   const fresh=await browser.newContext({viewport:{width,height}});
   await fresh.route("**/*",r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
   p=await fresh.newPage();
-  await go("/my-arcade");await p.locator("#picks li").first().waitFor();
+  await go("/my-arcade#library");await p.locator("#picks li").first().waitFor();
   assert.equal(await p.locator("#favourites li,#recent li,#saves li").count(),0);
   await p.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw Error("Storage unavailable")}}));
-  await go("/my-arcade");
+  await p.goto("about:blank");
+  await go("/my-arcade#library");
   await p.getByText(/Browser storage is blocked/).waitFor();
   assert.equal(await p.locator("#picks li").count(),4);
   await fresh.close();console.log("PASS guest library",width,height);
@@ -147,6 +157,7 @@ async function run(width,height) {
     server.stdout.on("data",d=>{if(String(d).includes("Ready")){clearTimeout(timer);resolve()}});
   });
   browser=await chromium.launch(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true});
+  await require("./my-arcade-dashboard.cjs")(browser,base);
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
   for (const mobile of [false,true]) await require("./my-arcade-discovery.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-adventures.cjs")(browser, base, mobile);
