@@ -1,0 +1,296 @@
+.arcClubs {
+  max-width: 1140px;
+  margin: auto;
+  padding: 18px clamp(12px, 2vw, 26px) 54px;
+  color: #fff8e9;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.arcClubs fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.arcClubs nav,
+.acStatus,
+.acControls,
+.acStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.acStatus {
+  justify-content: space-between;
+  margin: 14px 0;
+}
+.arcClubs :is(button, select, input, nav a, summary) {
+  font: inherit;
+  line-height: 1.3;
+  color: #fff9e9;
+  background: #0b3836;
+  border: 1px solid #428074;
+  padding: 11px 16px;
+  border-radius: 22px;
+  min-height: 44px;
+  max-width: 100%;
+  cursor: pointer;
+  text-decoration: none;
+}
+.arcClubs :is(input, select) {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin: 6px 0 14px;
+  background: #031d24;
+}
+.arcClubs input {
+  cursor: text;
+  text-transform: uppercase;
+}
+.arcClubs button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.arcClubs button.acGold {
+  background: linear-gradient(#ffe8a0, #ffbe3f);
+  color: #231906;
+  font-weight: 800;
+  border-color: #fff5bc;
+}
+.arcClubs :is(a, button, summary):hover {
+  border-color: #ffdb89;
+}
+.arcClubs :focus-visible {
+  outline: 3px solid #ffe483;
+  outline-offset: 3px;
+}
+.arcClubs a,
+.acStatus span {
+  color: #90ffe0;
+}
+.arcClubs :is(h1, h2, h3, p) {
+  margin: 0 0 0.6em;
+}
+.arcClubs p,
+.arcClubs li {
+  color: #c3e1dc;
+}
+.arcClubs [role="alert"] {
+  color: #ffe3af;
+  border-left: 4px solid #ffaa59;
+  padding: 10px;
+}
+.arcClubs h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.arcClubs h3 {
+  font-size: 1.12rem;
+  margin-top: 16px;
+}
+.arcClubs small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #74f7d9;
+  margin-bottom: 8px;
+}
+.acHero,
+.acPanel {
+  border-radius: 23px;
+  border: 1px solid #386961;
+  padding: clamp(16px, 2.4vw, 28px);
+  background: linear-gradient(125deg, #073331, #051d27);
+  min-width: 0;
+}
+.acHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28%;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(18px, 3.4vw, 44px);
+  background:
+    radial-gradient(ellipse at 84% 100%, #1a907c, transparent 42%),
+    repeating-linear-gradient(128deg, transparent 0 32px, #78ffe608 33px 34px),
+    linear-gradient(120deg, #02141e, #0b4948);
+  box-shadow: inset 0 -3px #f9c14a;
+}
+.acHero h1 {
+  font-size: clamp(2rem, 5vw, 4.6rem);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  margin: 0.24em 0;
+  color: #ffe197;
+}
+.acHero p {
+  max-width: 52ch;
+  font-size: clamp(1rem, 1.7vw, 1.2rem);
+  color: #fff8ea;
+}
+.acShield {
+  width: 100%;
+  max-width: 168px;
+  display: block;
+  margin: auto;
+  filter: drop-shadow(0 10px 15px #0007);
+}
+.acStats b {
+  padding: 7px 13px;
+  background: #041e26;
+  border-radius: 24px;
+  border: 1px solid #39746c;
+}
+.acPanel {
+  margin-bottom: 18px;
+}
+.acGrid,
+.acPair,
+.acVersus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.acDesignPreview,
+.acConfirm,
+.acVersus > div {
+  text-align: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at top, #145653, #031921);
+  margin-bottom: 14px;
+}
+.acDesignPreview .acShield {
+  max-width: 124px;
+}
+.acVersus .acShield,
+.acConfirm .acShield {
+  max-width: 96px;
+}
+.acVersus strong,
+.acPlay [role="timer"],
+.acRoster strong {
+  font-size: 1.3rem;
+  color: #ffdb80;
+  font-variant-numeric: tabular-nums;
+}
+.acCode {
+  margin: 16px 0;
+  padding: 16px;
+  background: #041d24;
+  border: 1px solid #416960;
+  border-radius: 15px;
+}
+.acCode code {
+  user-select: all;
+  display: block;
+  font-size: 1.1rem;
+  color: #ffe79e;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.acRoster {
+  padding: 0;
+  list-style: none;
+}
+.acRoster li,
+.acResult {
+  padding: 14px 0;
+  border-top: 1px solid #315554;
+}
+.acRoster li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.acRoster details {
+  grid-column: 1/-1;
+}
+.arcClubs details {
+  margin-top: 10px;
+}
+.arcClubs summary {
+  margin-bottom: 12px;
+}
+.acBadges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 12px;
+}
+.acBadges article {
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid #355658;
+  background: #061d25;
+  padding: 14px;
+}
+.acBadges article.earned {
+  background: linear-gradient(165deg, #4b4122, #0a3835 72%);
+  border-color: #cfa754;
+}
+.acBadges svg {
+  width: 100%;
+  max-width: 105px;
+  display: block;
+  margin: auto;
+}
+.acBadges article:not(.earned) svg {
+  filter: grayscale(1);
+  opacity: 0.43;
+}
+#clubGame {
+  display: block;
+  width: 100%;
+  height: min(72dvh, 780px);
+  min-height: 360px;
+  border: 0;
+  background: #04121c;
+  border-radius: 14px;
+}
+@media (max-width: 720px) {
+  .acGrid {
+    display: block;
+  }
+  .acHero {
+    grid-template-columns: minmax(0, 1fr) 23%;
+  }
+  .acHero .acShield {
+    align-self: start;
+  }
+  .acPair,
+  .acVersus {
+    gap: 8px;
+  }
+  .acBadges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arcClubs :is(select, nav a) {
+    padding-inline: 9px;
+  }
+  .acBadges article,
+  .acVersus > div {
+    padding: 10px;
+  }
+  .acStats {
+    margin: 0;
+  }
+  .acHero h1 {
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
+  }
+}
+
+.arcClubs section[id] {
+  scroll-margin-top: 110px;
+}
+.acStatus nav {
+  margin: 0;
+}
+.arcClubs [role="alert"] {
+  scroll-margin-top: 110px;
+}

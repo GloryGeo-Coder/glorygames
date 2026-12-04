@@ -246,7 +246,7 @@ export default function Knockouts() {
   }, []);
   const nav = (
     <nav className="maNav">
-      <a href="/world-championships">World Championships</a><a href="/championship-hub">Live Championship Hub</a><a href="/hall-of-fame">Hall of Fame</a>
+      <a href="/world-championships">World Championships</a><a href="/arcade-clubs">Arcade Clubs</a><a href="/championship-hub">Live Championship Hub</a><a href="/hall-of-fame">Hall of Fame</a>
       <a href="/rooms">Multiplayer rooms</a>
       <a href="/tournaments">Weekly tournaments</a>
       <a href="/leagues">Team leagues</a>

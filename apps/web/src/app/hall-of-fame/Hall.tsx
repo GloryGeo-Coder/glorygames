@@ -149,7 +149,7 @@ export default function Hall() {
   return (
     <div className="myArcade hall">
       <nav className="maNav">
-        <a href="/world-championships">World Championships</a><a href="/championship-hub">Live Championship Hub</a>
+        <a href="/world-championships">World Championships</a><a href="/arcade-clubs">Arcade Clubs</a><a href="/championship-hub">Live Championship Hub</a>
         <a href="#world">World trophies</a>
         <a href="/knockouts">Knockout tournaments</a>
         <a href="/my-arcade">My Arcade</a>

@@ -4,10 +4,21 @@ import { leagueChange, settle, wake } from "./league.mjs";
 import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
 import { cupChange } from "./knockout.mjs";
 import { isCup, isAudience } from "../src/lib/knockout.mjs";
-import { award, archive, hallRequest, initHall } from "./hall.mjs";
+import { clubs, initClubs } from "./clubs.mjs";
+import { digest, award, archive, hallRequest, initHall } from "./hall.mjs";
 import { world, initWorld } from "./world.mjs";
 import { change } from "./state.mjs";
 export class ArcadeRoom extends DurableObject {
+  async club(owner, body) {
+    const store = this.ctx.storage;
+    if (!this.clubsReady) {
+      store.transactionSync(() => initClubs(store.sql));
+      this.clubsReady = true;
+    }
+    return store.transactionSync(() =>
+      clubs(store.sql, owner, body, Date.now(), randomPart),
+    );
+  }
   async claimAward(key, owner) {
     return this.ctx.blockConcurrencyWhile(() =>
       award(this.ctx.storage, this.ctx.id.toString(), key, owner),
@@ -180,6 +191,22 @@ export async function handleRooms(req, env) {
   }
   if (typeof body?.player !== "string" || !/^[a-f0-9]{32}$/.test(body.player))
     return fail("Reopen the lobby.", 400);
+  if (typeof body.action === "string" && body.action.startsWith("club")) {
+    try {
+      if (body.action !== "clubRead") {
+        const limit = await env.ROOM_ENTRY_LIMIT.limit({
+          key: req.headers.get("CF-Connecting-IP") || "local",
+        });
+        if (!limit.success) return fail("Please wait a minute and try again.", 429);
+      }
+      const ns = env.ARCADE_ROOMS;
+      const owner = await digest("clubs:" + body.player);
+      const result = await ns.get(ns.idFromName("clubs:v1")).club(owner, body);
+      return result.error ? fail(result.error, result.status) : reply(result);
+    } catch {
+      return fail("Club unavailable. Refresh and try again.", 503);
+    }
+  }
   if (typeof body.action === "string" && body.action.startsWith("cup")) {
     const createCup = body.action === "cupCreate",
       audience = !createCup && isAudience(body.code);

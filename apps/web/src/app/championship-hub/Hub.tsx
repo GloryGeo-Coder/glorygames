@@ -217,6 +217,7 @@ export default function Hub() {
     <div className="liveHub">
       <nav aria-label="Championship destinations">
         {[
+          ["/arcade-clubs", "Arcade Clubs"],
           ["/world-championships", "World Championships"],
           ["/tournaments", "Weekly tournaments"],
           ["/leagues", "Team leagues"],
