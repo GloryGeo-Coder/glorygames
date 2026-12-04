@@ -8,6 +8,8 @@ on:
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
       - 'apps/web/src/app/world-championships/**'
+      - 'apps/web/src/app/championship-hub/**'
+      - 'apps/web/src/lib/championship-hub.mjs'
       - 'apps/web/src/lib/world.mjs'
       - 'apps/web/src/app/hall-of-fame/**'
       - 'apps/web/src/app/knockouts/**'
@@ -42,6 +44,8 @@ on:
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
       - 'apps/web/src/app/world-championships/**'
+      - 'apps/web/src/app/championship-hub/**'
+      - 'apps/web/src/lib/championship-hub.mjs'
       - 'apps/web/src/lib/world.mjs'
       - 'apps/web/src/app/hall-of-fame/**'
       - 'apps/web/src/app/knockouts/**'
@@ -111,6 +115,7 @@ jobs:
         working-directory: apps/web
       - run: node scripts/room-league-restart.cjs
         working-directory: apps/web
+      - run: node --test scripts/my-arcade-hub.test.mjs
       - run: node scripts/room-world.cjs
         working-directory: apps/web
       - run: node scripts/room-hall.cjs

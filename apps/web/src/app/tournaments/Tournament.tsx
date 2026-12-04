@@ -188,7 +188,7 @@ export default function Tournament() {
         <a href="/my-arcade">← My Arcade</a>
         <a href="/challenge-arena">Challenge Arena</a>
         <a href="/rooms">Multiplayer rooms</a>
-        <a href="/world-championships">World Championships</a><a href="/hall-of-fame">Hall of Fame</a><a href="/knockouts">Knockout tournaments</a><a href="/leagues">Team leagues</a>
+        <a href="/world-championships">World Championships</a><a href="/championship-hub">Live Championship Hub</a><a href="/hall-of-fame">Hall of Fame</a><a href="/knockouts">Knockout tournaments</a><a href="/leagues">Team leagues</a>
         <a href="/leaderboard">Global leaderboard</a>
       </nav>
       <header className="tourHero">

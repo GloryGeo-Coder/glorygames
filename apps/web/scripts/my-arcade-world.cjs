@@ -22,6 +22,59 @@ module.exports = async function world(browser, base, live = false) {
     assert.equal(r.status, 200, action + " " + (data.error || ""));
     return data;
   }
+  async function hub({ p, phone, go, hit, fit, shot, click }, phase) {
+    await go(base + "/championship-hub");
+    await p.locator(".hubEvent").first().waitFor();
+    await fit();
+    const month = p.getByRole("combobox", { name: "Month", exact: true });
+    const first = await month.inputValue();
+    await month.selectOption({ index: 1 });
+    assert.notEqual(await month.inputValue(), first);
+    await p
+      .getByRole("combobox", { name: "Competition", exact: true })
+      .selectOption("Weekly");
+    const link = p.locator(".hubEvent a[download]").first();
+    const ics = decodeURIComponent(await link.getAttribute("href"));
+    assert.match(ics, /BEGIN:VCALENDAR/);
+    assert.match(ics, /URL:https:\/\/webgamearena.com\/tournaments/);
+    await p
+      .getByRole("combobox", { name: "Competition", exact: true })
+      .selectOption("All");
+    await month.selectOption(first);
+    if (phase === "qualifying" || phase === "final") {
+      await p.locator(".hubRace").first().waitFor();
+      await p
+        .getByText(phase === "final" ? "Race for gold" : "Season lead", {
+          exact: true,
+        })
+        .waitFor();
+    }
+    if (phase === "podium") await p.locator("#ceremony select").waitFor();
+    if (phase === "public" || phase === "podium" || phase === "qualifying") {
+      await p.emulateMedia({
+        reducedMotion: phone ? "reduce" : "no-preference",
+      });
+      await hit(p.locator("#ceremony .hubGold"));
+      await p.locator(".hubStage").waitFor();
+      if (phase === "podium")
+        assert.equal(await p.locator(".hubSteps article").count(), 2);
+      if (phase === "qualifying") await p.getByText(/Sample players/).waitFor();
+      assert.equal(
+        await p
+          .locator(".hubSteps article")
+          .first()
+          .evaluate((el) => getComputedStyle(el).animationName),
+        phone ? "none" : "hubLift",
+      );
+      await click("Show results now");
+      await fit();
+      await shot("hub-" + phase, ".liveHub");
+      await click("Replay ceremony");
+      await p.emulateMedia({ reducedMotion: "no-preference" });
+    }
+    console.log("PASS hub", phase, phone ? "touch" : "desktop");
+    await go("about:blank");
+  }
   const sessions = [];
   try {
     if (!live) {
@@ -184,6 +237,7 @@ module.exports = async function world(browser, base, live = false) {
         );
       }
       if (live) {
+        await hub(session, "public");
         await go(base + "/hall-of-fame#world");
         await p.locator("#world h2").waitFor();
         for (const action of ["worldRead", "worldHonours", "hallRead"]) {
@@ -281,6 +335,7 @@ module.exports = async function world(browser, base, live = false) {
       await go("about:blank");
     }
     if (!live) {
+      for (const session of sessions) await hub(session, "qualifying");
       await clock(season.cut + 1000);
       for (const { p, hit, click, go, fit, shot } of sessions) {
         await go(url);
@@ -301,6 +356,7 @@ module.exports = async function world(browser, base, live = false) {
         await shot("finale");
         await go("about:blank");
       }
+      for (const session of sessions) await hub(session, "final");
       await clock(season.end + 1000);
       for (const { p, go, fit, shot } of sessions) {
         await go(base + "/hall-of-fame#mine");
@@ -321,6 +377,7 @@ module.exports = async function world(browser, base, live = false) {
         "PASS two browsers, weekly practice, league teams, monthly qualification, real Brick Blaster finale, rollover, public podium and personal trophies",
       );
     }
+    if (!live) for (const session of sessions) await hub(session, "podium");
     for (const s of sessions) {
       assert.deepEqual(s.errors, []);
       assert.deepEqual(s.ads, []);
