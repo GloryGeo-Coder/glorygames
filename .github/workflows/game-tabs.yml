@@ -116,6 +116,7 @@ jobs:
       - run: node scripts/room-league-restart.cjs
         working-directory: apps/web
       - run: node --test scripts/my-arcade-hub.test.mjs
+        working-directory: apps/web
       - run: node scripts/room-world.cjs
         working-directory: apps/web
       - run: node scripts/room-hall.cjs
