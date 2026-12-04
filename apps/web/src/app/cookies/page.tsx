@@ -32,6 +32,7 @@ export default function CookiePolicyPage() {
       description="This Cookie Policy explains how WebGameArena may use cookies and similar technologies to support login sessions, preferences, analytics, security, advertising and platform improvement."
       updated="4 December 2026"
       sections={[
+ {title:"World Championships",body:["This browser remembers your current month’s practice bests in wga_world_best_v1 and clears stale scores when you return to the current month. Matching weekly practice uses the existing weekly storage. Entering uses the same wga_hall_owner_v1 key as your trophy cabinet. Remove your season entries before clearing that key if you want to delete the records."]},
         {title:"Tournament Hall of Fame",body:["When you collect a championship we save a random cabinet key in this browser’s local storage (wga_hall_owner_v1). It lets you return to your trophies and manage visibility. It stays until you clear it. Clearing it removes your access but leaves the separate Cloudflare records and any published results in place. Delete unwanted trophies first. This key is separate from analytics."]},
         { title: "My Arcade on this device", body: [
           "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",

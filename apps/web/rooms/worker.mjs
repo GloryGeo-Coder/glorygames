@@ -5,11 +5,30 @@ import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
 import { cupChange } from "./knockout.mjs";
 import { isCup, isAudience } from "../src/lib/knockout.mjs";
 import { award, archive, hallRequest, initHall } from "./hall.mjs";
+import { world, initWorld } from "./world.mjs";
 import { change } from "./state.mjs";
 export class ArcadeRoom extends DurableObject {
   async claimAward(key, owner) {
     return this.ctx.blockConcurrencyWhile(() =>
       award(this.ctx.storage, this.ctx.id.toString(), key, owner),
+    );
+  }
+  async worldLeague() {
+    const l = await this.ctx.storage.get("league");
+    return l && l.expires > Date.now()
+      ? {
+          title: l.title,
+          teams: l.teams.map(({ name, crest }) => ({ name, crest })),
+        }
+      : null;
+  }
+  async world(owner, alias, action, data) {
+    if (!this.worldReady) {
+      this.ctx.storage.transactionSync(() => initWorld(this.ctx.storage.sql));
+      this.worldReady = true;
+    }
+    return this.ctx.storage.transactionSync(() =>
+      world(this.ctx.storage.sql, owner, alias, action, data, Date.now()),
     );
   }
   async hall(owner, alias, action, data) {
@@ -144,7 +163,10 @@ export async function handleRooms(req, env) {
   } catch {
     return fail("Invalid room request.", 400);
   }
-  if (typeof body?.action === "string" && body.action.startsWith("hall")) {
+  if (
+    typeof body?.action === "string" &&
+    (body.action.startsWith("hall") || body.action.startsWith("world"))
+  ) {
     try {
       const result = await hallRequest(
         body,

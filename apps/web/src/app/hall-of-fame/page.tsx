@@ -1,6 +1,7 @@
 import Hall from "./Hall";
 import "../my-arcade/arcade.css";
 import "./hall.css";
+import "../world-championships/world.css";
 export const metadata = {
   title: "Tournament Hall of Fame | WebGameArena",
   description:

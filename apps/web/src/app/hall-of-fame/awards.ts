@@ -63,10 +63,10 @@ export async function request(action: string, fields: object = {}) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       action,
-      player: identity(action === "hallClaim"),
+      player: identity(action === "hallClaim" || action === "worldEnter"),
       ...fields,
     }),
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(action === "worldHonours" ? 30000 : 15000),
   });
   if (!r.ok)
     throw Error(
