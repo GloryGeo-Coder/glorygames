@@ -54,6 +54,15 @@ module.exports = async function world(browser, base, live = false) {
         errors = [],
         writes = [];
       p.setDefaultTimeout(35000);
+      const reads = new Set();
+      if (live) {
+        p.on("response", (response) => {
+          if (new URL(response.url()).pathname !== "/api/rooms") return;
+          const action = response.request().postDataJSON().action;
+          if (response.ok()) reads.add(action);
+          else errors.push(action + " failed with " + response.status());
+        });
+      }
       p.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
       await c.route("**/*", async (route) => {
         const req = route.request(),
@@ -64,7 +73,9 @@ module.exports = async function world(browser, base, live = false) {
         if (u.pathname === "/api/rooms") {
           if (live) {
             if (
-              !["worldRead", "worldHonours"].includes(req.postDataJSON().action)
+              !["worldRead", "worldHonours", "hallRead"].includes(
+                req.postDataJSON().action,
+              )
             ) {
               writes.push("unexpected");
               return route.abort();
@@ -175,6 +186,12 @@ module.exports = async function world(browser, base, live = false) {
       if (live) {
         await go(base + "/hall-of-fame#world");
         await p.locator("#world h2").waitFor();
+        for (const action of ["worldRead", "worldHonours", "hallRead"]) {
+          for (let i = 0; i < 100 && !reads.has(action); i++)
+            await p.waitForTimeout(100);
+          assert(reads.has(action), "Missing successful " + action);
+        }
+        console.log("PASS championship and Hall reads", [...reads]);
         await fit();
         continue;
       }
