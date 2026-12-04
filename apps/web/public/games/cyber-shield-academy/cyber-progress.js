@@ -74,5 +74,38 @@
     try { const p = record(JSON.parse(storage?.getItem(keys.preferences) || '{}')); return { muted: p.muted === true, mode: p.mode === 'practice' ? 'practice' : 'campaign' }; }
     catch { return { muted: false, mode: 'campaign' }; }
   }
-  return { keys, snapshot, envelope, read, write, preferences };
+  // Only the authored chapter name and counts reach the public-facing card.
+  // Never surface a saved transcript, history or free text in My Arcade.
+  function card(storage, catalogue) {
+    function load(mode) {
+      try {
+        const text = storage.getItem(keys[mode]);
+        if (!text || text.length > 1500000) return null;
+        const raw = JSON.parse(text);
+        if (raw?.version !== 1 || !Number.isInteger(raw.state?.levelIndex) ||
+            raw.state.levelIndex < 0 || raw.state.levelIndex >= catalogue.length) return null;
+        return raw.state;
+      } catch { return null; }
+    }
+    const campaign = load('campaign'), practice = load('practice');
+    const count = (s, chapter) => chapter.keys.filter(k => s?.completed?.[k] === true).length;
+    const frontier = s => catalogue.findIndex(c => count(s,c) < c.keys.length);
+    const current = frontier(campaign);
+    const unlocked = current < 0 ? catalogue.length - 1 : current;
+    const preferred = preferences(storage).mode;
+    for (const mode of [preferred, preferred === 'practice' ? 'campaign' : 'practice']) {
+      const training = mode === 'practice', s = training ? practice : campaign;
+      if (!s || (training && (s.practiceComplete || s.levelIndex > unlocked))) continue;
+      const i = training ? s.levelIndex : current;
+      if (i < 0 || i !== s.levelIndex || (training && frontier(s) !== i)) continue;
+      const chapter = catalogue[i], done = count(s,chapter);
+      if (!i && !done && !(Array.isArray(s.evidence) && s.evidence.some(v=>typeof v==='string' && v.length>0)) && !s.gameOver) continue;
+      const action = s.gameOver && !training ? 'Open Case controls and retry this chapter.' : 'Choose Continue Investigation.';
+      return {slug:'cyber-shield-academy',game:'Cyber Shield Academy',title:chapter.title,
+        detail:(training?'Practice':'Campaign')+' / Chapter '+(i+1)+' of '+catalogue.length+' / '+done+' of '+chapter.keys.length+' objectives. '+action,
+        href:'/games/cyber-shield-academy/index.html?resume='+mode};
+    }
+    return null;
+  }
+  return { keys, snapshot, envelope, read, write, preferences, card };
 });

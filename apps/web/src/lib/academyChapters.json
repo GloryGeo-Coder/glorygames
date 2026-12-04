@@ -1,0 +1,151 @@
+[
+  {
+    "title": "Orientation: ShieldOS",
+    "keys": [
+      "list_home",
+      "read_brief",
+      "read_case"
+    ]
+  },
+  {
+    "title": "Recon Without Trespass",
+    "keys": [
+      "connect_atlas",
+      "scan_atlas",
+      "probe_atlas",
+      "run_portpatch"
+    ]
+  },
+  {
+    "title": "Log Integrity",
+    "keys": [
+      "connect_archive",
+      "scan_archive",
+      "cat_logs",
+      "preserve_logs"
+    ]
+  },
+  {
+    "title": "Hash Verification",
+    "keys": [
+      "connect_kernel",
+      "run_hash",
+      "analyze_warning",
+      "download_evidence"
+    ]
+  },
+  {
+    "title": "Proxy Balance Lab",
+    "keys": [
+      "connect_proxy",
+      "scan_proxy",
+      "probe_proxy",
+      "balance_proxy"
+    ]
+  },
+  {
+    "title": "Toy Cipher Trail",
+    "keys": [
+      "connect_cipher",
+      "cat_cipher",
+      "run_crypto",
+      "collect_cipher"
+    ]
+  },
+  {
+    "title": "Containment Timer",
+    "keys": [
+      "connect_relay",
+      "run_logaudit",
+      "lock_token",
+      "preserve_relay"
+    ]
+  },
+  {
+    "title": "Root of Trust",
+    "keys": [
+      "connect_root",
+      "cat_final",
+      "report",
+      "submit_case"
+    ]
+  },
+  {
+    "title": "The Borrowed Sender",
+    "keys": [
+      "connect_mail",
+      "mail_read",
+      "mail_review",
+      "mail_preserve",
+      "mail_decision"
+    ]
+  },
+  {
+    "title": "The Endless Approval",
+    "keys": [
+      "connect_identity",
+      "identity_read",
+      "identity_review",
+      "identity_decision",
+      "identity_collect"
+    ]
+  },
+  {
+    "title": "A Key for Every Door",
+    "keys": [
+      "connect_access",
+      "access_read",
+      "access_review",
+      "access_decision"
+    ]
+  },
+  {
+    "title": "The Backup That Matters",
+    "keys": [
+      "connect_recovery",
+      "recovery_read",
+      "recovery_verify",
+      "recovery_decision",
+      "recovery_restore"
+    ]
+  },
+  {
+    "title": "Patch with a Plan",
+    "keys": [
+      "connect_update",
+      "update_read",
+      "update_review",
+      "update_decision"
+    ]
+  },
+  {
+    "title": "Keep the Clinic Connected",
+    "keys": [
+      "connect_segment",
+      "segment_read",
+      "segment_review",
+      "segment_decision"
+    ]
+  },
+  {
+    "title": "Only What We Need",
+    "keys": [
+      "connect_privacy",
+      "privacy_read",
+      "privacy_decision",
+      "privacy_redact",
+      "privacy_collect"
+    ]
+  },
+  {
+    "title": "Beacon Holds the Line",
+    "keys": [
+      "connect_beacon",
+      "beacon_read",
+      "beacon_preserve",
+      "beacon_decision",
+      "beacon_report",
+      "submit_academy"
+    ]
+  }
+]

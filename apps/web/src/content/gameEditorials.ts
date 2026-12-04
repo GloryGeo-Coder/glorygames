@@ -418,7 +418,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "After Orientation, open the mission brief for Recon Without Trespass and complete its four terminal objectives.",
       "tip": "Switch between Mission and Terminal to check the next task. A mistyped command gives feedback and you can enter it again.",
-      "save": "Reopen the chapter to see the objectives already recorded, along with your evidence and command history."
+      "save": "My Arcade shows the chapter and objectives for an unfinished case. Choose Continue Investigation to reopen it. Campaign and untimed practice save separately."
     },
     "category": "Educational",
     "summary": "Solve 16 fictional cybersecurity investigations with saved checkpoints, chapter retries, evidence-led choices, progressive hints and untimed practice.",
@@ -1073,7 +1073,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Follow the gold trail through Skyline Warmup and collect 12 energy orbs before the distance bar fills.",
       "tip": "Begin in the middle lane. Follow the trail one lane at a time so a wide swipe does not carry you past the next orb.",
-      "save": "Crossing into Metro Surge saves its entry score, lives and rewards. Close halfway through the district and you return to its entrance."
+      "save": "Reach Metro Surge to unlock a Continue card in My Arcade. Resume at the district entrance with your score, lives, rewards and boost charge. Mid-district movement does not carry over."
     },
     "category": "Racing",
     "summary": "Carry the last backup signal through five neon districts, evade security drones and restore the city’s lights with help from engineer Aya.",

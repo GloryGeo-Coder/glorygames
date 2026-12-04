@@ -1,3 +1,6 @@
+import academy from "../../public/games/cyber-shield-academy/cyber-progress.js";
+import chapters from "./academyChapters.json" with {type:"json"};
+import neon from "../../public/games/neon-hover-runner/checkpoint.js";
 import brick from "../../public/games/brick-blaster/brick-campaign.js";
 import kasi from "../../public/games/kasi-quest/campaign-progress.js";
 import { CAMPAIGN_WORLD_PATHS, CAMPAIGN_WORLD_TITLES, resumableWorld } from "../../public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/campaign-save.mjs";
@@ -6,7 +9,7 @@ const sky = "sky-temple-3d-rise-of-the-relic-master";
 const kasiPrefix = "wga_kasi_quest_v3_";
 
 export function isResumeKey(key) {
-  return key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
+  return Object.values(academy.keys).includes(key) || key === neon.key || key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
     ["campaign", "campaign_run", "stars"].some(suffix => key === kasiPrefix + suffix);
 }
 
@@ -52,5 +55,9 @@ export function readResumeCards(storage) {
       detail: flight.done + " of " + goal + " targets · Choose " + action + " in the game",
       href: "/games/word-dash/index.html" });
   }
+  const district = neon.card(storage);
+  if (district) cards.push(district);
+  const investigation = academy.card(storage,chapters);
+  if (investigation) cards.push(investigation);
   return cards;
 }
