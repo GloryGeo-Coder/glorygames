@@ -30,6 +30,25 @@ module.exports = async function league(base, host, guest, both) {
     assert.equal(await guest.button("Delete league").count(), 0);
     await h.getByLabel("Team crest").selectOption("🐉");
     await h.locator(".clubBanner span").filter({ hasText: "🐉" }).waitFor();
+    await h.getByLabel("Banner colour").selectOption("Galaxy");
+    await h.locator("select:enabled").first().waitFor();
+    await h.getByLabel("Banner pattern").selectOption("Rays");
+    await host.hit(h.getByText("Post an announcement", { exact: true }));
+    const announcement = "Final starts at sunset!";
+    await h.getByLabel("Message for the league").fill(announcement);
+    await hit(host, "Post to league");
+    await h.getByText(announcement, { exact: true }).waitFor();
+    await hit(guest, "Refresh");
+    await g.getByText(announcement, { exact: true }).waitFor();
+    assert.equal(await g.getByLabel("Banner colour").count(), 0);
+    assert.equal(
+      await g.getByText("Post an announcement", { exact: true }).count(),
+      0,
+    );
+    assert.equal(
+      await g.locator(".clubBanner canvas").evaluate((c) => c.toDataURL()),
+      await h.locator(".clubBanner canvas").evaluate((c) => c.toDataURL()),
+    );
     await h.getByLabel("Round duration").selectOption("60");
     await hit(host, "Create match room");
     await h.getByRole("link", { name: "Open match room" }).waitFor();
@@ -91,6 +110,7 @@ module.exports = async function league(base, host, guest, both) {
         2,
       );
     }
+    assert.equal(await h.locator(".leagueAward").count(), 0);
     await confirm("End season");
     await h.locator(".champions").waitFor();
     await hit(host, "Start next season");
@@ -119,13 +139,89 @@ module.exports = async function league(base, host, guest, both) {
         3,
       );
       assert.equal(await x.p.locator(".fixtureResult").count(), 1);
+      const p = x.p;
+      await p.getByText(announcement, { exact: true }).waitFor();
+      assert.deepEqual(await p.locator(".statStrip.duel b").allTextContents(), [
+        "1",
+        "0",
+        "0",
+      ]);
+      assert.deepEqual(
+        await p.locator(".statStrip:not(.duel) b").allTextContents(),
+        ["1", "1"],
+      );
+      await p.getByLabel("Stats period").selectOption("1");
+      await p.getByText("No ranked meetings in this period yet.").waitFor();
+      await p.getByLabel("Stats period").selectOption("0");
+      await p.getByLabel("Choose team").selectOption("1");
+      assert.deepEqual(await p.locator(".statStrip.duel b").allTextContents(), [
+        "0",
+        "0",
+        "1",
+      ]);
+      await p.getByLabel("Choose team").selectOption("0");
+      const image = p.locator(".leagueAward img");
+      await image.waitFor();
+      const src = await image.evaluate(async (i) => {
+        await i.decode();
+        return [i.naturalWidth, i.naturalHeight, i.src];
+      });
+      assert.deepEqual(src.slice(0, 2), [1200, 900]);
+      const download = p.waitForEvent("download");
+      await x.hit(p.locator(".leagueAward a[download]"));
+      const bytes = await require("node:fs/promises").readFile(
+        await (await download).path(),
+      );
+      assert(bytes.equals(Buffer.from(src[2].split(",")[1], "base64")));
+      if (process.env.ROOM_SHOTS)
+        await require("node:fs/promises").writeFile(
+          process.env.ROOM_SHOTS + "/champions-" + size + ".png",
+          bytes,
+        );
+      await p.evaluate((phone) => {
+        Object.defineProperty(navigator, "canShare", {
+          configurable: true,
+          value: () => phone,
+        });
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          value: async ({ text, files }) => {
+            window.sampleAward = [text, files[0].size, files[0].type];
+          },
+        });
+      }, size === "phone");
+      await hit(x, "Share certificate");
+      if (size === "phone") {
+        await p.getByText("Share menu closed.").waitFor();
+        const [caption, len, mime] = await p.evaluate(() => window.sampleAward);
+        assert.equal(len, bytes.length);
+        assert.equal(mime, "image/png");
+        assert.match(caption, /Solar Lions won Sunset Cup Season 1/);
+        assert(
+          !caption.includes(new URL(url).hash.slice(1)) &&
+            !caption.includes(announcement),
+        );
+      } else await p.getByText(/Download the PNG and attach/).waitFor();
       if (process.env.ROOM_SHOTS)
         await x.p.locator(".leagueColumns").screenshot({
           path: process.env.ROOM_SHOTS + "/league-" + size + ".png",
           style: ".wgaHeader {visibility:hidden!important}",
         });
     }
+    assert.equal(await h.getByLabel("Banner pattern").inputValue(), "Rays");
+    assert.equal(await h.getByLabel("Banner colour").inputValue(), "Galaxy");
+    await confirm("Remove announcement");
+    await h
+      .getByText(announcement, { exact: true })
+      .waitFor({ state: "hidden" });
+    await hit(guest, "Refresh");
+    await g
+      .getByText(announcement, { exact: true })
+      .waitFor({ state: "hidden" });
     await both(host, guest);
+    console.log(
+      "PASS team banners, announcement removal, reversed rivalry records, streaks, season selection, certificate PNG bytes, simulated file sharing and download fallback",
+    );
     console.log(
       "PASS private league, mobile host and desktop guest, crest, real two-game results, one record, closure, return, season archive, standings and three earned trophies",
     );

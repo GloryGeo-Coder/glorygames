@@ -1,7 +1,21 @@
-import { collection, medals, table, crests } from "@/lib/leagues.mjs";
+import { Banner, Rivals } from "./Identity";
+import { Certificate } from "./Certificates";
+import {
+  palettes,
+  winners,
+  collection,
+  medals,
+  table,
+  crests,
+} from "@/lib/leagues.mjs";
 import { games } from "@/lib/rooms.mjs";
 import { useState } from "react";
-export type Team = { name: string; crest: string };
+export type Team = {
+  name: string;
+  crest: string;
+  palette?: keyof typeof palettes;
+  pattern?: string;
+};
 export type Match = {
   at: number;
   pair: number[];
@@ -18,6 +32,7 @@ export type League = {
   owner: boolean;
   expires: number;
   revision: number;
+  notices?: { id: number; at: number; season: number; text: string }[];
   fixture: null | {
     code: string;
     pair: number[];
@@ -110,6 +125,28 @@ export function Standings({
             level share the place. A match with no scores counts for neither
             team.
           </p>
+          {winners(l.teams, s).map((r) => {
+            const team = l.teams[r.id];
+            return (
+              <Certificate
+                key={[i, r.id, team.crest, team.palette, team.pattern].join(
+                  "-",
+                )}
+                award={{
+                  team: team.name,
+                  crest: team.crest,
+                  palette: team.palette ?? "Lagoon",
+                  pattern: team.pattern ?? "Chevron",
+                  league: l.title,
+                  season: i + 1,
+                  date: new Date(s.closed).toISOString().slice(0, 10),
+                  shared: champions.length > 1,
+                  points: r.points,
+                  record: record(r),
+                }}
+              />
+            );
+          })}
           <h2>Match history</h2>
           {!s.matches.length && (
             <p>
@@ -157,13 +194,11 @@ export function Standings({
               ))}
             </select>
           </label>
-          <div className="clubBanner">
-            <span aria-hidden="true">{t.crest}</span>
-            <h2>{t.name}</h2>
+          <Banner {...{ l, send, busy, id }}>
             <p>
               {career.played} ranked · {record(career)}
             </p>
-          </div>
+          </Banner>
           {l.owner && !l.fixture && (
             <label>
               Team crest
@@ -180,6 +215,7 @@ export function Standings({
               </select>
             </label>
           )}
+          <Rivals key={id} {...{ l, id }} />
           <h2>Team trophies</h2>
           <p>
             {earned.filter((a) => a.length).length} of {medals.length}{" "}

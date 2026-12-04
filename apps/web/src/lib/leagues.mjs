@@ -99,3 +99,73 @@ export function collection(teams, seasons, id) {
   });
   return earned;
 }
+
+export const palettes = {
+  Lagoon: ["#082b39", "#007c78", "#57f3c0"],
+  Ember: ["#411327", "#c63736", "#ffac52"],
+  Galaxy: ["#22154a", "#6739be", "#ed93ff"],
+  Glacier: ["#0b2356", "#1368af", "#78e8ff"],
+  Solar: ["#402509", "#995114", "#ffdf67"],
+  Rose: ["#410e35", "#b92068", "#ff98aa"],
+};
+export const patterns = ["Chevron", "Rays", "Sash", "Diamond"];
+export function validBanner(palette, pattern) {
+  return (
+    typeof palette === "string" &&
+    Object.hasOwn(palettes, palette) &&
+    patterns.includes(pattern)
+  );
+}
+export function noticeText(value) {
+  if (typeof value !== "string" || /[\p{Cc}\p{Cf}]/u.test(value)) return "";
+  const text = value.trim().replace(/\s+/g, " ");
+  if (
+    text.length > 180 ||
+    /@|:\/\/|www\.|[\p{L}\d-]+\.[\p{L}]{2,}\b|(?:\d\D*){7}/iu.test(text)
+  )
+    return "";
+  return text;
+}
+// Stored order is match completion order. An unranked game cannot break a streak.
+export function form(matches, id, opponent = null) {
+  let w = 0,
+    d = 0,
+    l = 0,
+    current = 0,
+    best = 0;
+  const recent = [];
+  for (const m of matches) {
+    const side = m.pair.indexOf(id);
+    if (
+      side < 0 ||
+      !m.scores.some(Boolean) ||
+      (opponent !== null && m.pair[1 - side] !== opponent)
+    )
+      continue;
+    const diff = m.scores[side] - m.scores[1 - side];
+    if (diff > 0) {
+      w++;
+      current++;
+      best = Math.max(best, current);
+    } else {
+      current = 0;
+      if (diff < 0) l++;
+      else d++;
+    }
+    recent.push(diff > 0 ? "Win" : diff < 0 ? "Loss" : "Draw");
+  }
+  return {
+    w,
+    d,
+    l,
+    current,
+    best,
+    played: w + d + l,
+    recent: recent.slice(-5),
+  };
+}
+export function winners(teams, season) {
+  return season.closed
+    ? table(teams, season.matches).filter((r) => r.rank === 1)
+    : [];
+}

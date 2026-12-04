@@ -2,6 +2,8 @@ import { change } from "./state.mjs";
 import { results, validTeams } from "../src/lib/party.mjs";
 import { standings } from "../src/lib/rooms.mjs";
 import {
+  validBanner,
+  noticeText,
   crests,
   titles,
   retention,
@@ -60,6 +62,7 @@ function view(l, key) {
   return {
     title: l.title,
     teams: l.teams,
+    notices: l.notices ?? [],
     seasons: l.seasons,
     expires: l.expires,
     owner: key === l.owner,
@@ -144,7 +147,30 @@ export function leagueChange(l, key, b, now) {
   if (b.revision !== l.revision)
     return error(409, "The league changed. Refresh and try again.");
   if (a === "leagueDelete") return { remove: true, value: { done: true } };
-  if (a === "leagueCloseMatch") {
+  if (a === "leaguePost") {
+    const text = noticeText(b.text);
+    if (!text)
+      return error(
+        400,
+        "Use up to 180 characters. Leave out links and contact details.",
+      );
+    l.notices = [
+      { id: l.revision + 1, at: now, season: l.seasons.length, text },
+      ...(l.notices ?? []),
+    ].slice(0, 5);
+  } else if (a === "leagueRemovePost") {
+    if (!l.notices?.some((n) => n.id === b.post))
+      return error(409, "This announcement is no longer available.");
+    l.notices = l.notices.filter((n) => n.id !== b.post);
+  } else if (a === "leagueBanner") {
+    if (
+      !Number.isInteger(b.team) ||
+      !l.teams[b.team] ||
+      !validBanner(b.palette, b.pattern)
+    )
+      return error(400, "Choose a team, colour and pattern.");
+    Object.assign(l.teams[b.team], { palette: b.palette, pattern: b.pattern });
+  } else if (a === "leagueCloseMatch") {
     if (!f || b.fixture !== f.code)
       return error(409, "Refresh the league first.");
     l.fixture = null;

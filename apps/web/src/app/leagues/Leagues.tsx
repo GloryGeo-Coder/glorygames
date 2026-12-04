@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Bulletin } from "./Identity";
 import { book, save, saved, forget, fresh, type Entry } from "./book";
 import {
   Standings,
@@ -508,8 +509,11 @@ export default function Leagues() {
       {note && <p role="status">{note}</p>}
       {l ? (
         <>
+          <Bulletin key={l.code} {...{ l, busy, send }} />
           <Schedule
-            key={l.seasons.length + ":" + l.revision}
+            key={
+              l.code + ":" + l.seasons.length + ":" + (l.fixture?.code ?? "")
+            }
             {...{ l, busy, send }}
           />
           <Standings key={l.code} {...{ l, busy, send }} />
