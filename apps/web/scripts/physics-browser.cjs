@@ -93,7 +93,7 @@ async function solve(page,mi,si,first=false){
   await page.getByRole('button',{name:e.answers[0],exact:true}).click();
   if(first){
     const readings=await page.locator('#trialHistory li').allTextContents();
-    await page.reload();await begin(page);await page.locator('#interactAdventure').click();
+    await page.reload();await page.locator('#startBtn').click();await page.locator('#labDialog[open]').waitFor();
     assert.deepEqual(await page.locator('#trialHistory li').allTextContents(),readings);
     assert.equal(await page.getByRole('button',{name:e.answers[0],exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#finishLab').isVisible(),true);
@@ -124,7 +124,7 @@ async function solve(page,mi,si,first=false){
     await page.locator('#storyContinue').click();if(mi<A.missions.length-1)await page.locator('#storyContinue').click();
   }
   assert.equal((await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),A.SAVE_KEY)).completed[A.missions.at(-1).id],true);
-  await page.locator('[data-close="mapDialog"]').click();await page.locator('#pauseAdventure').click();await page.locator('#pauseNotebook').click();assert.equal(await page.locator('#notebookEntries details').count(),A.missions.length*3);await page.locator('#notebookEntries summary').last().click();assert.ok((await page.locator('#notebookEntries details').last().textContent()).includes(A.experiment(A.missions.length-1,2).concept));await page.locator('[data-close="notebookDialog"]').click();await page.locator('#retryMission').click();await page.locator('#storyContinue').click();await page.locator('#pauseAdventure').click();await page.locator('#pauseNotebook').click();assert.equal(await page.locator('#notebookEntries details').count(),A.missions.length*3);
+  await page.locator('[data-close="mapDialog"]').click();await page.locator('#pauseAdventure').click();await page.locator('#pauseNotebook').click();assert.equal(await page.locator('#notebookEntries details').count(),A.missions.length*3);await page.locator('#notebookEntries summary').last().click();assert.ok((await page.locator('#notebookEntries details').last().textContent()).includes(A.experiment(A.missions.length-1,2).concept));await page.locator('[data-close="notebookDialog"]').click();page.once('dialog',d=>d.accept());await page.locator('#retryMission').click();await page.locator('#storyContinue').click();await page.locator('#pauseAdventure').click();await page.locator('#pauseNotebook').click();assert.equal(await page.locator('#notebookEntries details').count(),A.missions.length*3);
   if(start)assert.equal(await page.evaluate(()=>localStorage.getItem('wga_physics_force_lab_v3_best')),'98765');
   }
   await context.close();

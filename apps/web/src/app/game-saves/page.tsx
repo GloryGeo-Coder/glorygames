@@ -4,7 +4,7 @@ export default function Saves(){
   return <article className="container section"><Link href="/games">← Games</Link><h1>Game Saves &amp; Resume</h1>
     <p>Return with the same browser profile on the same device. Clearing site data or ending a private browsing session can erase a local save.</p>
     <h2>Continue playing on this device</h2>
-    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena, Science Lab Dash, BioQuest and Map Master Africa. The home page shows up to three, with recently opened games first when history is on.</p>
+    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena, Science Lab Dash, BioQuest, Map Master Africa, Physics Force Lab and Brick Playground 3D. The home page shows up to three, with recently opened games first when history is on.</p>
     <p>In <Link href="/games">Browse Games</Link>, open Filters and sorting on a phone, then choose Continue playing under My Arcade. Surprise Me can pick one of those saves. If the game opens its menu, choose the button named on the card.</p>
     <p>City Quest returns to a beacon and Lost Jungle to a flag. Climate Rescue Quest opens the newest unlocked region at its entrance. Recycle Rush keeps your place in the Story mission. A high score alone won’t create a Continue card.</p>
     <h2>Neon Hover Runner</h2><p>Reach the Metro Surge briefing and you can leave straight away. Choose <strong>Resume Metro Surge</strong> when you return. You start at the district entrance with the score, lives, rewards and boost charge you brought into it. To take a break halfway down the road, use Pause and leave the tab open. Confirm Restart to clear the checkpoint and keep your best score. Finishing the last district also removes the card.</p>
@@ -29,7 +29,9 @@ export default function Saves(){
     <Link href="/play/fruit-slice">Open Fruit Slice</Link>
     <h2>Stack Tower</h2><p>Each new best height saves when the floor lands. Reach floor 10, then close the game, and your next tower starts at zero with the Sunset construction style available. To carry on building the current tower, pause it and leave its tab open.</p>
     <Link href="/play/stack-tower">Open Stack Tower</Link>
-    <h2>Brick Playground 3D</h2><p>Reopen Free Build to return to your creation. In our six-piece house, the wall we had moved was still in its new position after we closed the tab and came back. The Bridge the Gap challenge kept its completion separately.</p>
+    <h2>Physics Force Lab</h2><p>Continue returns to an open Adventure bench with its settings, trials and selected explanation. Leave the bench first to return to the district instead. Restarting a district clears its current work after confirmation. Your notebook keeps completed repairs.</p>
+    <Link href="/play/physics-force-lab">Open Physics Force Lab</Link>
+    <h2>Brick Playground 3D</h2><p>Continue opens your most recently edited saved world in Build mode. Use Worlds to switch between Free Build and the separate challenges. Camera position, movement and undo history start fresh.</p><p>Reopen Free Build to return to your creation. In our six-piece house, the wall we had moved was still in its new position after we closed the tab and came back. The Bridge the Gap challenge kept its completion separately.</p>
     <Link href="/games/brick-playground-3d">Open Brick Playground 3D</Link>
     <p>A leaderboard score records a result. To continue a campaign, use the game's own mission or Continue screen.</p>
   </article>;

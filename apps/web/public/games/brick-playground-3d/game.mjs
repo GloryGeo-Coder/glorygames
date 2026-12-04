@@ -1,3 +1,4 @@
+import { rememberEdit,requestedWorld } from './returns.mjs';
 import { keeperStation, keeperStatus } from './shopkeeper.mjs';
 import { shopStock } from './shop-stock.mjs';
 import { transportControls } from './transport-ui.mjs';
@@ -120,7 +121,7 @@ function start() {
     activeStick = null,
     renderedBlock = null,
     cityOverview = false;
-  const unreadable = new Set();
+  const unreadable = new Set(), snapshots = new Map();
   const vec = { x: 0, z: 0 },
     pressed = (id, b) => $(id).setAttribute('aria-pressed', String(b));
   const announce = (text) => {
@@ -132,7 +133,19 @@ function start() {
     volatile.set(kind, data);
     if (!canSave) return;
     try {
-      localStorage.setItem(saveKey(kind), kind === 'city' ? citySave(data) : JSON.stringify(data));
+      const key=saveKey(kind),previous=snapshots.get(kind);
+      if(localStorage.getItem(key)!==previous){
+        unreadable.add(kind);canSave=false;
+        $('stored').textContent='Another tab changed this world. Reopen it for the newer save.';
+        announce('Newer save in another tab. Changes here are temporary.');
+        return;
+      }
+      const text=kind==='city'?citySave(data):JSON.stringify(data);
+      if(text!==previous){
+        localStorage.setItem(key,text);
+        snapshots.set(kind,text);
+        try{rememberEdit(localStorage,kind);}catch{/* The world itself is already saved. */}
+      }
       $('stored').textContent = 'Saved on this device.';
     } catch {
       $('stored').textContent = 'Storage unavailable. This world is open for this session.';
@@ -199,6 +212,7 @@ function start() {
     cityOverview = false;
     canSave = !unreadable.has(kind);
     try {
+      if(!snapshots.has(kind))snapshots.set(kind,localStorage.getItem(saveKey(kind)));
       data = volatile.get(kind) || loadWorld(kind, localStorage);
       $('stored').textContent = canSave
         ? 'Autosaves on this device.'
@@ -1830,6 +1844,7 @@ function start() {
   try {
     const last = localStorage.getItem('wga.brick.active');
     if (['bridge', 'garage', 'canal', 'district', 'upstairs', 'city'].includes(last)) first = last;
+    first=requestedWorld(localStorage,location.search)||first;
   } catch {}
   openWorld(first);
   if (first !== 'canal')

@@ -156,11 +156,12 @@ async function run(width,height) {
     server.on("exit",()=>reject(Error("Server stopped")));
     server.stdout.on("data",d=>{if(String(d).includes("Ready")){clearTimeout(timer);resolve()}});
   });
-  browser=await chromium.launch(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true});
+  browser=await chromium.launch({...(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true}),args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
   await require("./my-arcade-dashboard.cjs")(browser,base);
   await require("./my-arcade-checkpoints.cjs")(browser,base);
   await require("./my-arcade-learning.cjs")(browser,base);
   await require("./my-arcade-fieldwork.cjs")(browser,base);
+  await require("./my-arcade-workshop.cjs")(browser,base);
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
   for (const mobile of [false,true]) await require("./my-arcade-discovery.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-adventures.cjs")(browser, base, mobile);

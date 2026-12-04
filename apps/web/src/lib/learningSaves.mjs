@@ -7,6 +7,12 @@ export const learningKeys = [
   "bioquest.guardians.grade4.v1",
   "wga_map_master_world_progress_v1",
   "wga_map_master_world_learning_v1",
+  "wga_physics_adventure_v1",
+  "wga.brick.active",
+  "wga.brick.edited.v1",
+  ...["free", "bridge", "garage", "canal", "district", "upstairs", "city"].map(
+    (kind) => "wga.brick-playground.v1." + kind,
+  ),
 ];
 export async function learningCards(storage) {
   async function maths() {
@@ -82,7 +88,41 @@ export async function learningCards(storage) {
       return null;
     }
   }
+  async function physics() {
+    try {
+      if (!storage.getItem("wga_physics_adventure_v1")) return null;
+      const { default: A } = await import(
+        "../../public/games/physics-force-lab/adventure-data.js"
+      );
+      return A.returnPoint(A.load(storage));
+    } catch {
+      return null;
+    }
+  }
+  async function bricks() {
+    try {
+      if (
+        !learningKeys.some(
+          (k) => k.startsWith("wga.brick-playground.") && storage.getItem(k),
+        )
+      )
+        return null;
+      const { returnCard } = await import(
+        "../../public/games/brick-playground-3d/returns.mjs"
+      );
+      return returnCard(storage);
+    } catch {
+      return null;
+    }
+  }
   return (
-    await Promise.all([maths(), science(), biology(), geography()])
+    await Promise.all([
+      maths(),
+      science(),
+      biology(),
+      geography(),
+      physics(),
+      bricks(),
+    ])
   ).filter(Boolean);
 }
