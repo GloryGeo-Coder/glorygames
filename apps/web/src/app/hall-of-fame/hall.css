@@ -1,0 +1,256 @@
+.myArcade.hall {
+  max-width: 1100px;
+  margin: auto;
+  color: #f6fff8;
+  overflow-wrap: anywhere;
+}
+.hall .hfHero,
+.hall .hfCabinet,
+.hall .hfResults {
+  border: 1px solid #30756b;
+  border-radius: 24px;
+  padding: clamp(18px, 3.6vw, 42px);
+  background: #042727;
+  margin: 18px 0;
+}
+.hall .hfHero {
+  display: grid;
+  grid-template-columns: 1fr 31%;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 85% 40%, #117a68 0%, transparent 50%),
+    linear-gradient(120deg, #021923, #063937);
+  border-color: #619477;
+  box-shadow: inset 0 -3px #d7ab51;
+}
+.hfHero svg {
+  width: 100%;
+  filter: drop-shadow(0 12px 22px #001b20);
+}
+.hall .hfHero h1 {
+  font-size: clamp(2.1rem, 6vw, 4.9rem);
+  letter-spacing: -0.047em;
+  line-height: 0.99;
+  margin: 0.2em 0;
+}
+.hfHero em {
+  display: block;
+  color: #ffdb75;
+  font-style: normal;
+}
+.hall p {
+  line-height: 1.55;
+  color: #cee3df;
+  max-width: 72ch;
+  margin: 10px 0 18px;
+}
+.hall a,
+.cupClaim a {
+  color: #6cf6d6;
+  text-decoration: underline;
+}
+.hall small {
+  display: block;
+  color: #bfd7d4;
+  font-size: 0.88rem;
+}
+.hfEyebrow {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: #91f8d7;
+  font-size: 0.78rem;
+}
+.hall h2,
+.hall h3 {
+  margin: 0.3em 0;
+  line-height: 1.15;
+}
+.hall h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.hall h3 {
+  font-size: 1.24rem;
+}
+.hall button,
+.hall .hfTabs a,
+.hall a.hfGold {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #4a8f84;
+  border-radius: 14px;
+  background: #093639;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.hall .hfTabs a[aria-current],
+.hall .hfGold,
+.hall a.hfGold {
+  background: linear-gradient(#fff294, #ffc445);
+  color: #08232c;
+  border-color: #ffda57;
+}
+.hall button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.hall :is(a, button):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.hall :is(a, button):hover {
+  border-color: #ffe376;
+}
+.hfTabs,
+.hfBar,
+.hfActions,
+.hfTitles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hfTabs a {
+  flex: 1;
+}
+.hfBar {
+  justify-content: space-between;
+}
+.hfResults {
+  scroll-margin-top: 96px;
+}
+.hfRecord,
+.hfRank,
+.hfEmpty,
+.hfShelf > div {
+  background: #051e28;
+  border: 1px solid #26625e;
+  padding: 16px;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.hfRank,
+.hfWin {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.hfRank strong,
+.hfRank > b,
+.hfCabinet h2,
+.hfWin h3 {
+  color: #ffdc74;
+}
+.hfRank strong {
+  font-size: 1.35rem;
+}
+.hfWin {
+  grid-template-columns: clamp(60px, 11vw, 120px) 1fr;
+}
+.hfWin svg,
+.hfShelf svg {
+  width: 100%;
+}
+.hfWin p {
+  margin: 5px 0;
+}
+.hfActions {
+  margin-top: 15px;
+}
+.hfShelf {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.hfShelf > div {
+  text-align: center;
+  padding: 10px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hfShelf .locked svg {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+.hfShelf span {
+  margin-top: auto;
+  font-size: 0.85rem;
+}
+.hfTitles span {
+  padding: 7px 11px;
+  border-radius: 22px;
+  border: 1px solid #52746e;
+}
+.hfCabinet .earned {
+  color: #ffe484;
+  border-color: #bd994d;
+  background: #29322b;
+}
+.hfCert img {
+  width: 100%;
+  max-width: 720px;
+  display: block;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+.hfCert small {
+  margin-top: 10px;
+}
+@media (max-width: 820px) {
+  .hfShelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 570px) {
+  .hall .hfHero {
+    display: block;
+    position: relative;
+  }
+  .hfHero svg {
+    position: absolute;
+    top: 12px;
+    right: 6px;
+    width: 21%;
+  }
+  .hfHero .hfEyebrow {
+    max-width: 70%;
+  }
+  .hfHero h1 {
+    max-width: 82%;
+  }
+  .hfTabs {
+    gap: 6px;
+  }
+  .hall .hfTabs a {
+    font-size: 0.87rem;
+    padding: 9px 5px;
+  }
+  .hfRank {
+    gap: 8px;
+    padding: 12px;
+  }
+  .hfRank small {
+    font-size: 0.8rem;
+  }
+  .hfWin {
+    gap: 8px;
+  }
+  .hfShelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hfActions button {
+    flex: auto;
+  }
+  .hfHero a {
+    width: 100%;
+  }
+}

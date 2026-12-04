@@ -31,8 +31,13 @@ export default function PrivacyPage() {
       eyebrow="Privacy Policy"
       title="Your privacy matters when you play."
       description="This Privacy Policy explains how WebGameArena may collect, use and protect information when players visit the website, create an account, play games, use chat features, interact with leaderboards, or view advertising."
-      updated="3 December 2026"
+      updated="4 December 2026"
       sections={[
+        { title: "Tournament Hall of Fame", body: [
+          "A Knockout Cup winner can choose to keep a championship after the private bracket closes. Cloudflare stores a separate result reference, a hashed cabinet reference, an assigned Hall alias, game, date, number of players and winning score or outcome until the winner deletes the record or we remove it. We use those records to show trophies, titles and rankings. The temporary bracket remembers which cabinet claimed the result. The Hall does not keep the invite, bracket or opponent names.",
+          "Collected wins start private. Publishing lists the alias, result details and record label publicly. The same alias connects wins across cups. Make a win private or delete it from My trophies. Your browser holds the random cabinet key. Anyone using that browser can manage its wins. Clearing site data loses access and leaves stored records in place. Contact privacy@webgamearena.com with the record label if you need removal. Never send your key. Provider logs and backups may last longer.",
+          "Certificates are made on your device. Sharing sends the details shown on the image to your chosen destination, even for private wins. Others can keep copies. Ask a grown-up before publishing or sharing if you are under 18."
+        ]},
         { title: "My Arcade on this device", body: [
           "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
           "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics.",

@@ -50,7 +50,7 @@ export default async function LeaderboardPage() {
           </div>
 
           <Link className="cta" href="/rooms">Multiplayer rooms</Link>
-          <Link className="cta" href="/knockouts">Knockout tournaments</Link><Link className="cta" href="/leagues">Team leagues</Link>
+          <Link className="cta" href="/hall-of-fame">Hall of Fame</Link><Link className="cta" href="/knockouts">Knockout tournaments</Link><Link className="cta" href="/leagues">Team leagues</Link>
           <Link className="cta" href="/tournaments">Weekly tournaments</Link>
           <Link className="cta" href="/challenge-arena">Challenge a friend</Link>
           <Link className="pill" href="/games">

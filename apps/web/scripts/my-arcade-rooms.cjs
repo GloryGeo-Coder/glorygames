@@ -181,6 +181,8 @@ module.exports = async function rooms(browser, base, live = false) {
     await require("./my-arcade-leagues.cjs")(base,b,a,both,guest);
     for(const context of contexts.splice(0))await context.close();
     await require("./my-arcade-knockouts.cjs")(base,guest,both);
+    for(const context of contexts.splice(0))await context.close();
+    await require("./my-arcade-hall.cjs")(base,guest,both);
     assert.deepEqual(writes, []);
     assert.deepEqual(ads, []);
     console.log(

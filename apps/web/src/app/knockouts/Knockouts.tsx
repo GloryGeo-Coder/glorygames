@@ -12,6 +12,7 @@ import {
 } from "@/lib/knockout.mjs";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import { parseGameScore } from "../../../public/games/_shared/game-tab-score.mjs";
+import Claim from "../hall-of-fame/Claim";
 import { Crowd, Celebration } from "../rooms/Crowd";
 import { Entry, Invite, Lobby, remember, seats, type Seat } from "./Entry";
 import { Bracket, label, type Cup, type Match } from "./Bracket";
@@ -20,6 +21,7 @@ const own = (c: Cup) =>
   c.matches.find((m) => m.winner === null && m.pair.includes(c.me));
 const tag = (m: Match) => m.id + "-" + m.attempt;
 export default function Knockouts() {
+  const [interactive, enable] = useState(false);
   const [cup, set] = useState<Cup | null>(null),
     [saved, list] = useState<Seat[]>([]),
     [busy, wait] = useState(false),
@@ -217,6 +219,7 @@ export default function Knockouts() {
       remember(seats());
     } catch {}
     route();
+    enable(true);
     let last = 0;
     const timer = setInterval(() => {
       if (!current.current) return;
@@ -243,6 +246,7 @@ export default function Knockouts() {
   }, []);
   const nav = (
     <nav className="maNav">
+      <a href="/hall-of-fame">Hall of Fame</a>
       <a href="/rooms">Multiplayer rooms</a>
       <a href="/tournaments">Weekly tournaments</a>
       <a href="/leagues">Team leagues</a>
@@ -263,7 +267,7 @@ export default function Knockouts() {
         {busy ? (
           <p>Opening tournament…</p>
         ) : (
-          <Entry {...{ busy, open, saved }} />
+          <Entry {...{ busy: busy || !interactive, open, saved }} />
         )}
       </div>
     );
@@ -506,6 +510,14 @@ export default function Knockouts() {
                     ? "Opponent conceded"
                     : "Walkover"}
               </p>
+              {c.me === winner && seat.current && (
+                <Claim key={c.code} code={c.code} seat={seat.current.player} />
+              )}
+              {c.me === 0 && c.me !== winner && (
+                <p>
+                  Give the champion time to collect their trophy before closing.
+                </p>
+              )}
             </section>
           )}
           <Crowd
@@ -519,8 +531,9 @@ export default function Knockouts() {
         </>
       )}
       <p>
-        Friendly browser scores stay in this private bracket. Ties replay. The
-        tournament closes {new Date(c.expires).toLocaleString()}.
+        Scores come from friendly browser play. Champions can keep a result and
+        choose to list it in the Hall of Fame. Ties replay. The tournament
+        closes {new Date(c.expires).toLocaleString()}.
       </p>
       {c.me === 0 && (
         <button
@@ -528,7 +541,7 @@ export default function Knockouts() {
           onClick={() => {
             if (
               confirm(
-                "Close this tournament and remove its bracket for everyone?",
+                "Close this tournament and remove its bracket for everyone? Collected trophies stay. Unclaimed wins will be lost.",
               )
             )
               void send("cupDelete");
