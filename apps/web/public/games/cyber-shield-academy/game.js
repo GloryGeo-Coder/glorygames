@@ -481,7 +481,7 @@
     return saveAvailable ? label : `${label} · Saving unavailable`;
   }
 
-  // A background tab fires pagehide even after a newer tab has moved on.
+  // A second tab can move on while this one is still open.
   // Compare both slots before replacing either one or changing the preferred mode.
   function storedSlots() {
     try { return JSON.stringify([storage.getItem(progress.keys.campaign), storage.getItem(progress.keys.practice)]); }
@@ -1454,8 +1454,8 @@
       syncUI(); saveProgress();
     });
 
-    window.addEventListener('pagehide', saveProgress);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
+    // Actions and active timer ticks already save synchronously. Never flush a
+    // snapshot on hide or close: an older tab may still see pre-reset storage.
     window.addEventListener('message', ev => {
       if (ev.origin !== window.location.origin || ev.source !== window.parent) return;
       const data = ev.data || {};

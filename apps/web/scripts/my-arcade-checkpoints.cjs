@@ -247,6 +247,23 @@ module.exports = async function checkpoints(browser, base) {
       const older = await ctx.newPage();
       await visit(older, "/games/" + a + "/index.html?resume=campaign");
       await hit(older.locator("#overlayStartBtn"));
+      // A stale tab can still see pre-reset storage during close. Check the
+      // lifecycle event itself never writes, independent of cross-tab timing.
+      const writes = await older.evaluate(() => {
+        const original = Storage.prototype.setItem;
+        let count = 0;
+        Storage.prototype.setItem = function (...args) {
+          if (String(args[0]).startsWith("wga_cyber_shield_")) count++;
+          return original.apply(this, args);
+        };
+        try {
+          window.dispatchEvent(new PageTransitionEvent("pagehide"));
+          return count;
+        } finally {
+          Storage.prototype.setItem = original;
+        }
+      });
+      assert.equal(writes, 0, "closing a tab must never save a stale case");
       await shelf.reload();
       await hit(shelf.locator("#overlayStartBtn"));
       await hit(shelf.locator("#caseActions summary"));
