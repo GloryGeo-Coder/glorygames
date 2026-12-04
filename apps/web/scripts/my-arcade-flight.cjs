@@ -3,6 +3,8 @@ const pilot = "space-pilot-platformer",
   fruit = "fruit-slice",
   pk = "wga_space_pilot_asterion_v1",
   fk = "gg_fruit_slice_progress_v1";
+// The simulation caps the time advanced per frame. Allow slow renderers more
+// wall time while still requiring actual progress, including the saved link.
 async function fly(ctx, g, touch) {
   const cd = await ctx.newCDPSession(g);
   const points = async (type, ...selectors) => {
@@ -21,7 +23,7 @@ async function fly(ctx, g, touch) {
     g.waitForFunction(
       (n) => parseInt(document.querySelector("#missionMeter").style.width) >= n,
       n,
-      { timeout: 13000 },
+      { timeout: 30000 },
     );
   for (const n of [5, 12]) {
     await reach(n);
@@ -39,14 +41,14 @@ async function fly(ctx, g, touch) {
         .querySelector("#missionText")
         .textContent.includes("Hold Fire here"),
     null,
-    { timeout: 5000 },
+    { timeout: 25000 },
   );
   if (touch) await points("touchStart", "#shootBtn");
   else await g.keyboard.down("KeyJ");
   await g.waitForFunction(
     () => document.querySelector("#missionText").textContent.includes("1/3"),
     null,
-    { timeout: 5000 },
+    { timeout: 25000 },
   );
   if (touch) await points("touchEnd");
   else await g.keyboard.up("KeyJ");
@@ -55,7 +57,7 @@ async function slice(ctx, g, touch) {
   const cd = await ctx.newCDPSession(g),
     { width, height } = g.viewportSize(),
     y = Math.round(height * 0.6);
-  const end = Date.now() + 85000;
+  const end = Date.now() + 210000;
   while (Date.now() < end && !(await g.locator("#panel").isVisible())) {
     if (touch) {
       for (const [type, x] of [

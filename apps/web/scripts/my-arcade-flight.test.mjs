@@ -121,3 +121,24 @@ test("A stale Fruit tab cannot overwrite another tab’s stars, score or unlocks
   assert.equal(p.stars[1], 3);
   assert.equal(saved.get("gg_fruit_slice_best_v2"), "800");
 });
+
+test("Only a campaign cut creates the first retry, without awarding a star", async () => {
+  const saved = new Map(),
+    r = await runtime.boot({ saved });
+  for (const mode of ["endless", "campaign"]) {
+    r.startRound(0, mode);
+    r.step(2.5);
+    r.game.objects.length = 0;
+    assert.equal(fruit.destination(JSON.parse(saved.get(fk))), null);
+    const apple = r.spawnOne(false, false, r.viewport().W / 2, 0, "apple");
+    r.sliceObject(apple, 0, 320, 100, 320);
+    const point = fruit.destination(JSON.parse(saved.get(fk)));
+    if (mode === "endless") assert.equal(point, null);
+    else {
+      assert.equal(point.level.id, 1);
+      assert.equal(point.retry, true);
+      assert.equal(point.stars, 0);
+    }
+    r.goMenu();
+  }
+});
