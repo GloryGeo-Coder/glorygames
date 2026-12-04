@@ -4,8 +4,23 @@ import { leagueChange, settle, wake } from "./league.mjs";
 import { leagueCode, fixtureCode } from "../src/lib/leagues.mjs";
 import { cupChange } from "./knockout.mjs";
 import { isCup, isAudience } from "../src/lib/knockout.mjs";
+import { award, archive, hallRequest, initHall } from "./hall.mjs";
 import { change } from "./state.mjs";
 export class ArcadeRoom extends DurableObject {
+  async claimAward(key, owner) {
+    return this.ctx.blockConcurrencyWhile(() =>
+      award(this.ctx.storage, this.ctx.id.toString(), key, owner),
+    );
+  }
+  async hall(owner, alias, action, data) {
+    if (!this.hallReady) {
+      this.ctx.storage.transactionSync(() => initHall(this.ctx.storage.sql));
+      this.hallReady = true;
+    }
+    return this.ctx.storage.transactionSync(() =>
+      archive(this.ctx.storage.sql, owner, alias, action, data),
+    );
+  }
   async cup(key, body) {
     const store = this.ctx.storage;
     return this.ctx.blockConcurrencyWhile(async () => {
@@ -128,6 +143,18 @@ export async function handleRooms(req, env) {
     body = await bodyOf(req);
   } catch {
     return fail("Invalid room request.", 400);
+  }
+  if (typeof body?.action === "string" && body.action.startsWith("hall")) {
+    try {
+      const result = await hallRequest(
+        body,
+        env,
+        req.headers.get("CF-Connecting-IP") || "local",
+      );
+      return result.error ? fail(result.error, result.status) : reply(result);
+    } catch {
+      return fail("Hall unavailable. Please retry.", 503);
+    }
   }
   if (typeof body?.player !== "string" || !/^[a-f0-9]{32}$/.test(body.player))
     return fail("Reopen the lobby.", 400);

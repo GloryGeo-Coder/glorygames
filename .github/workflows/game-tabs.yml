@@ -7,6 +7,7 @@ on:
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/app/hall-of-fame/**'
       - 'apps/web/src/app/knockouts/**'
       - 'apps/web/src/lib/knockout.mjs'
       - 'apps/web/src/lib/leagues.mjs'
@@ -38,6 +39,7 @@ on:
       - 'apps/web/wrangler.jsonc'
       - 'apps/web/src/app/rooms/**'
       - 'apps/web/src/app/leagues/**'
+      - 'apps/web/src/app/hall-of-fame/**'
       - 'apps/web/src/app/knockouts/**'
       - 'apps/web/src/lib/knockout.mjs'
       - 'apps/web/src/lib/leagues.mjs'
@@ -76,11 +78,11 @@ jobs:
       - working-directory: apps/web
         run: node --test scripts/game-tab-score.test.mjs scripts/game-tab-ui.test.mjs scripts/game-tab-rooms.test.mjs scripts/game-tab-leagues.test.mjs scripts/game-tab-knockout.test.mjs
       - working-directory: apps/web
-        run: node --import tsx --test scripts/my-arcade.test.ts scripts/game-tab-podium.test.tsx scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
+        run: node --import tsx --test scripts/game-tab-hall.test.ts scripts/my-arcade.test.ts scripts/game-tab-podium.test.tsx scripts/game-tabs.test.tsx scripts/sky-temple-launch.test.tsx scripts/game-content.test.tsx
 
   loading-keyboard:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -104,6 +106,8 @@ jobs:
       - run: node scripts/loading-keyboard-browser.cjs
         working-directory: apps/web
       - run: node scripts/room-league-restart.cjs
+        working-directory: apps/web
+      - run: node scripts/room-hall.cjs
         working-directory: apps/web
       - run: node scripts/room-knockout-restart.cjs
         working-directory: apps/web

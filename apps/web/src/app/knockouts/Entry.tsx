@@ -46,7 +46,7 @@ export function Entry({
         </h1>
         <p>
           Invite friends, draw the first matchups and play your way to the cup.
-          Fans can follow every round and cheer from a separate watch link.
+          Fans can follow every round and cheer from a separate watch link. Champions can collect their win before the cup closes and choose to list it in the Hall of Fame.
         </p>
       </header>
       <div className="cupGrid">

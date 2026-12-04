@@ -11,11 +11,13 @@ function fresh() {
     end: 0,
   };
 }
-function finish(c, m, winner, reason) {
+function finish(c, m, winner, reason, now) {
   m.winner = winner;
   m.reason = reason;
-  if (m.stage === 2) c.champion = winner;
-  else
+  if (m.stage === 2) {
+    c.champion = winner;
+    c.finishedAt = now;
+  } else
     c.matches.find(
       (n) => n.stage === m.stage + 1 && n.slot === Math.floor(m.slot / 2),
     ).pair[m.slot % 2] = winner;
@@ -66,7 +68,7 @@ function settle(c, now) {
       m.attempt++;
       m.tied = a;
       Object.assign(m, fresh());
-    } else finish(c, m, m.pair[a > b ? 0 : 1], "score");
+    } else finish(c, m, m.pair[a > b ? 0 : 1], "score", Math.min(now, m.end));
   }
   return dirty;
 }
@@ -152,7 +154,7 @@ export function cupChange(c, key, b, now, random = Math.random) {
         m.ready[i] !== b.since
       )
         return error(409, "A walkover is unavailable.");
-      finish(c, m, m.pair[i], "walkover");
+      finish(c, m, m.pair[i], "walkover", now);
     } else {
       if (side < 0)
         return error(403, "Only the paired players can play this match.");
@@ -170,7 +172,7 @@ export function cupChange(c, key, b, now, random = Math.random) {
           }
         }
       } else if (a === "cupConcede") {
-        finish(c, m, m.pair[1 - side], "conceded");
+        finish(c, m, m.pair[1 - side], "conceded", now);
       } else if (
         ["cupScore", "cupLock"].includes(a) &&
         m.start &&

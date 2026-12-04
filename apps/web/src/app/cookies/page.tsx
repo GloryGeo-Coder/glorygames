@@ -30,8 +30,9 @@ export default function CookiePolicyPage() {
       eyebrow="Cookie Policy"
       title="How WebGameArena may use cookies."
       description="This Cookie Policy explains how WebGameArena may use cookies and similar technologies to support login sessions, preferences, analytics, security, advertising and platform improvement."
-      updated="3 December 2026"
+      updated="4 December 2026"
       sections={[
+        {title:"Tournament Hall of Fame",body:["When you collect a championship we save a random cabinet key in this browser’s local storage (wga_hall_owner_v1). It lets you return to your trophies and manage visibility. It stays until you clear it. Clearing it removes your access but leaves the separate Cloudflare records and any published results in place. Delete unwanted trophies first. This key is separate from analytics."]},
         { title: "My Arcade on this device", body: [
           "This browser remembers your favourites and the last eight games you launch from the site. My Arcade uses these lists and supported game saves and achievements to suggest other games locally. Anyone sharing this browser profile can see them, even after sign-out.",
           "Remove a favourite with its heart. In My Arcade you can clear recent games or switch history off. These controls leave game saves and passport stamps intact. Clearing all site data can erase everything. We do not send these lists, saves or stamps to Google Analytics.",
