@@ -4,11 +4,11 @@
   const allMissions = Object.values(paths).flat();
   let grade = 4, missions = paths[grade];
   const fieldwork = window.BioFieldwork;
-  const KEY = 'bioquest.guardians.grade4.v1';
+  const R=window.BioReturns,KEY=R.key,slot=window.ArcadeSaveSlot(KEY);
   const app = document.getElementById('app');
   const soundButton = document.getElementById('sound');
   const fullscreen = document.getElementById('fullscreen');
-  const initial = () => ({ completed: [], observations: [], checkpoints: {}, selectedGrade: 4, sound: false });
+  const initial = () => ({ completed: [], otherMissions: {}, observations: [], checkpoints: {}, selectedGrade: 4, sound: false });
   let state = initial();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -19,10 +19,16 @@
       // Preserve checkpoints written by the original Grade 4 release.
       if (!state.checkpoints[4] && saved.checkpoint && typeof saved.checkpoint === 'object') state.checkpoints[4] = saved.checkpoint;
       grade = [4,5,6,7,8,9,10].includes(saved.selectedGrade) ? saved.selectedGrade : 4; missions = paths[grade]; state.selectedGrade = grade;
+      state.lastGrade=paths[saved.lastGrade]?Number(saved.lastGrade):grade;
+      for(const m of allMissions)if(saved.otherMissions?.[m.id]?.mission===m.id)state.otherMissions[m.id]=saved.otherMissions[m.id];
       state.sound = saved.sound === true;
     }
   } catch (_) { /* The game remains playable when storage is blocked. */ }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+  function save() {
+    if(slot.write(JSON.stringify(state)))return;
+    const warning=document.getElementById('save-warning');
+    if(warning){warning.hidden=false;warning.textContent=slot.conflict?'Another tab changed your journal. Reopen the game to use the newer save.':'Saving is unavailable. Keep this tab open to play.';}
+  }
   let audio, musicTimer, tuneStep = 0, currentTheme = 0;
   const melodies = [[0,4,7,4,9,7,4,2],[0,3,7,10,7,3,5,7],[0,5,9,7,5,2,4,7],[0,3,7,5,10,7,3,2],[0,4,7,11,9,7,5,4],[0,5,7,10,7,5,3,2],[0,3,5,8,10,8,5,3],[0,4,9,7,4,2,5,7],[0,7,4,9,7,4,2,5],[0,5,9,12,9,7,5,2],[0,4,7,9,7,4,2,7],[0,5,7,9,12,9,5,4],[0,3,5,7,10,7,5,3],[0,5,8,7,3,5,7,10],[0,4,7,11,7,4,9,7],[0,7,9,4,12,9,7,2],[0,3,8,10,7,5,3,8],[0,5,7,2,9,12,7,5],[0,4,5,9,7,12,9,4],[0,7,11,9,4,7,12,9],[0,5,9,7,4,2,7,9],[0,3,7,10,8,5,3,7],[0,7,4,9,12,7,5,2],[0,5,8,10,7,5,3,2],[0,4,7,9,12,9,5,7],[0,4,9,12,7,5,2,4],[0,7,10,5,3,8,7,5],[0,5,9,12,7,9,4,2],[0,3,7,12,10,7,5,3],[0,4,7,12,9,5,7,4],[0,7,9,12,4,9,5,2],[0,2,7,10,5,9,7,3],[0,4,8,12,7,4,9,5],[0,5,9,14,12,7,4,2],[0,4,7,12,14,12,9,7]];
   function tone(freq, duration, volume, type = 'sine') {
@@ -69,7 +75,7 @@
   function survey(id, place, returnTo, doneLabel='Return with field note →') {
     ++viewToken;
     fieldwork.open({id, place, doneLabel, recorded:state.observations.includes(id), onExit:returnTo, onRecord(key) {
-      if (!state.observations.includes(key)) { state.observations.push(key); save(); }
+      if (!state.observations.includes(key)) { state.observations.push(key); if(missions.some(m=>m.id===key))state.lastGrade=grade; save(); }
       tone(784,.2,.05);
     }});
   }
@@ -107,7 +113,7 @@
       const done = state.completed.includes(m.id), open = unlocked(i);
       const button = document.createElement('button'); button.type = 'button'; button.className = `mission-card ${m.theme}`; button.disabled = !open;
       button.innerHTML = `<span class="card-landscape" aria-hidden="true"><img src="${artPath(m)}" alt="" loading="lazy" decoding="async" width="960" height="640"></span><span class="card-number">${String(i+1).padStart(2,'0')}</span><span class="card-place">${m.place}</span><strong>${m.title}</strong><span class="card-status">${done ? '✓ Completed · Replay' : open ? 'Explore mission →' : 'Complete previous mission'}</span>`;
-      button.addEventListener('click', () => { if (token === viewToken) begin(i, state.checkpoints[grade]?.mission===m.id); }); list.append(button);
+      button.addEventListener('click', () => { if (token === viewToken) begin(i, true); }); list.append(button);
     });
     const next = missions.findIndex((m,i) => unlocked(i) && !state.completed.includes(m.id));
     const checkpoint = state.checkpoints[grade];
@@ -123,21 +129,30 @@
     } else btn.firstChild.textContent = completed ? 'Continue exploring ' : 'Start exploring ';
     btn.addEventListener('click', () => { if (token === viewToken) begin(index, true); });
   }
-  let index = 0, task = 0, item = 0, mistakes = 0, reviewPending = false;
+  let hintShown=false,index = 0, task = 0, item = 0, mistakes = 0, reviewPending = false;
   function begin(i, resume) {
     if (!unlocked(i)) return;
     index = i; task = 0; item = 0; mistakes = 0; reviewPending = false; currentTheme = i + (grade - 4) * 5; tuneStep = 0;
-    const cp = state.checkpoints[grade];
+    hintShown=false;
+    const cp = R.checkpoint(state,grade,missions[i].id);
     if (resume && cp && cp.mission === missions[i].id && Number.isInteger(cp.task) && cp.task >= 0 && cp.task < missions[i].tasks.length) {
       task = cp.task; item = Number.isInteger(cp.item) && cp.item >= 0 && cp.item < (missions[i].tasks[task].items?.length || missions[i].tasks[task].order?.length || 1) ? cp.item : 0;
       mistakes = Number.isInteger(cp.mistakes) && cp.mistakes >= 0 ? cp.mistakes : 0;
       const investigation = missions[i].tasks[task];
       const lastItem = (investigation.items?.length || investigation.order?.length || 1) - 1;
+      hintShown=cp.hint===true;
       reviewPending = cp.reviewPending === true && item === lastItem;
       renderTask();
     } else intro();
   }
-  function checkpoint() { state.checkpoints[grade] = {mission:missions[index].id, task, item, mistakes, reviewPending}; save(); }
+  function checkpoint() {
+    const mission=missions[index].id,prior=state.checkpoints[grade];
+    if(prior&&prior.mission!==mission&&missions.some(m=>m.id===prior.mission))state.otherMissions[prior.mission]=prior;
+    delete state.otherMissions[mission];
+    state.lastGrade=grade;
+    state.checkpoints[grade]={mission,task,item,mistakes,reviewPending,...(hintShown?{hint:true}:{})};
+    save();
+  }
   function intro() {
     const token = ++viewToken;
     const m = missions[index];
@@ -169,7 +184,8 @@
     const choices = sorted ? t.groups : t.options;
     choices.forEach((label, n) => { const b = document.createElement('button'); b.className = 'choice'; b.type='button'; b.textContent=label; if(sequence && t.order.slice(0,item).includes(label) && !t.order.slice(item).includes(label)) b.disabled=true; b.onclick=()=>{ if (token !== viewToken || answered) return; const correct = sorted ? label === current.group : sequence ? label === t.order[item] : n === t.answer; if (correct) answered = true; answer(correct); }; document.getElementById('choices').append(b); });
     if (sorted && !answered) bindSample(document.getElementById('specimen'),token);
-    document.getElementById('hint').onclick = () => { if (token !== viewToken) return; document.getElementById('hint-text').textContent = `Pip: ${t.hint}`; document.getElementById('hint-text').hidden = false; };
+    document.getElementById('hint').onclick = () => { if (token !== viewToken) return; hintShown=true;checkpoint();document.getElementById('hint-text').textContent = `Pip: ${t.hint}`; document.getElementById('hint-text').hidden = false; };
+    if(hintShown&&!reviewPending){document.getElementById('hint-text').textContent='Pip: '+t.hint;document.getElementById('hint-text').hidden=false;}
     if (reviewPending) {
       showRecordedDiscovery();
       const feedback = document.getElementById('feedback');
@@ -210,6 +226,7 @@
     const once = fn => () => { if (token !== viewToken || advanced) return; advanced = true; fn(); };
     const t = missions[index].tasks[task], feedback = document.getElementById('feedback');
     if (!correct) { mistakes++; checkpoint(); tone(180,.16,.04,'triangle'); feedback.className='feedback retry'; feedback.textContent='Not quite. Pip’s clue: '+t.hint; return; }
+    hintShown=false;
     tone(660,.16,.05); setTimeout(()=>tone(880,.22,.04),120);
     if ((t.kind === 'sort' && item < t.items.length-1) || (t.kind === 'sequence' && item < t.order.length-1)) { lockChoices(); item++; checkpoint(); feedback.className='feedback success'; feedback.innerHTML=`<strong>${t.kind === 'sort' ? 'Great match!' : 'Step recorded!'}</strong> <button class="next" id="next">${t.kind === 'sort' ? 'Next discovery' : 'Next step'} →</button>`; document.getElementById('next').onclick=once(renderTask); }
     else {
@@ -240,12 +257,18 @@
     const token = ++viewToken;
     const m = missions[index];
     if (!state.completed.includes(m.id)) state.completed.push(m.id);
-    delete state.checkpoints[grade]; save(); tone(523,.3,.05); setTimeout(()=>tone(784,.4,.05),180);
+    delete state.checkpoints[grade];state.lastGrade=grade;
+    const pending=missions.find(x=>!state.completed.includes(x.id)&&state.otherMissions[x.id]);
+    if(pending){state.checkpoints[grade]=state.otherMissions[pending.id];delete state.otherMissions[pending.id];}
+    save(); tone(523,.3,.05); setTimeout(()=>tone(784,.4,.05),180);
     const last = index === missions.length - 1;
     app.innerHTML = `<section class="complete">${scene(m, 'complete-scene')}<p class="eyebrow">MISSION COMPLETE</p><h1>${last?(grade === 4 ? 'The centre is coming to life!' : grade === 5 ? 'The reserve is thriving!' : grade === 6 ? 'The web of life is connected!' : grade === 7 ? 'The biodiversity atlas is ready!' : grade === 8 ? 'The reserve has a brighter future!' : grade === 9 ? 'The living systems exhibit is ready!' : 'The Living Archive is complete!'):'A new discovery!'}</h1><p>${last?(grade === 4 ? 'Nala and Pip have reopened the nature research centre. Your observations will help the team protect the living world.' : grade === 5 ? 'Nala and Pip have shared their discoveries with the community. Together, you have helped protect the living reserve.' : grade === 6 ? 'Nala and Pip have shared their findings about food, plants and ecosystems. Your discoveries help the community care for the living world.' : grade === 7 ? 'Nala and Pip have completed the community biodiversity atlas. Your evidence helps explain how living things are grouped and how flowering plants reproduce.' : grade === 8 ? 'Nala and Pip share their energy and ecosystem discoveries with the community, helping the team care for the reserve.' : grade === 9 ? 'Nala and Pip share their discoveries about cells, interacting body systems and human reproduction. Your evidence brings the community learning exhibit to life.' : 'From molecules to ancient life, your evidence has completed the Living Archive. Nala and Pip welcome the community back to the research centre. This is the final planned chapter: revisit any Grade 4–10 path, keep asking questions and help care for the living world.'):`You helped restore the ${m.place.toLowerCase()} and recorded three investigations in your field journal.`}</p><div class="reward"> ${mistakes === 0 ? 'Careful observer' : 'Persistent explorer'} · ${mistakes === 1 ? '1 retry' : `${mistakes} retries`}</div>${state.observations.includes(m.id)?'<p class="saved-observation"><strong>Field note · '+fieldwork.entries[m.id].label+'</strong><br>'+fieldwork.entries[m.id].note+'</p>':''}<div class="complete-actions">${last?'': '<button class="primary" id="next-mission">Next mission →</button>'}<button class="secondary" id="journal">Return to journal</button></div></section>`;
     document.getElementById('journal').onclick=()=>{ if (token === viewToken) home(); };
-    if (!last) document.getElementById('next-mission').onclick=()=>{ if (token === viewToken) begin(index+1,false); };
+    if (!last) document.getElementById('next-mission').onclick=()=>{ if (token === viewToken) begin(index+1,true); };
     app.focus({preventScroll:true});
   }
+  const returning=window.location?.search&&new URLSearchParams(window.location.search).get('resume')==='1'?R.pick(state,R.catalogue(paths)):null;
+  if(returning)grade=returning.grade;
   home();
+  if(returning)begin(returning.index,true);
 })();

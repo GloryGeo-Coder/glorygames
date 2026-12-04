@@ -17,7 +17,9 @@
   <script defer src="grade10.js"></script>
   <link rel="stylesheet" href="expedition.css">
   <script defer src="fieldwork.js"></script>
-  <script defer src="game.js?v=2&passport=2"></script>
+  <script defer src="/games/_shared/save-slot.js"></script>
+  <script defer src="returns.js"></script>
+  <script defer src="game.js?v=3&passport=2"></script>
 </head>
 <body>
   <div class="shell">
@@ -25,6 +27,7 @@
       <a class="brand" href="/play/bioquest-guardians-of-life" aria-label="BioQuest game page"><img class="brand-portrait" src="assets/portraits/pip.webp" alt=""><span>BIOQUEST <small>GUARDIANS OF LIFE</small></span></a>
       <div class="top-actions"><button id="sound" class="icon-btn" type="button" aria-label="Turn sound on">♪ <span>Sound off</span></button><button id="fullscreen" class="icon-btn" type="button" aria-label="Enter fullscreen" hidden> <span>Fullscreen</span></button></div>
     </header>
+    <p role="status" id="save-warning" hidden></p>
     <main id="app" tabindex="-1"></main>
     <footer>Selected Grades 4–10 · Natural Sciences & Life Sciences</footer>
   </div>

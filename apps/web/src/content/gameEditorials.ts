@@ -92,7 +92,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Open the Grade 4 field journal and help Pip scan the flowering protea in The Garden Awakens.",
       "tip": "Read the clue before sorting a specimen. You can tap its group name if dragging it into place feels awkward.",
-      "save": "Return to the same grade to pick up your investigation. The journal keeps your field note, and finishing the garden unlocks The Plant Workshop."
+      "save": "Continue in My Arcade returns to the saved investigation step, hint or discovery review. The journal keeps your field note, and finishing the garden unlocks The Plant Workshop."
     },
     category: "Educational",
     summary: "Join Nala and Pip in 35 untimed Grades 4–10 biology missions across the nature reserve and Living Archive. Survey illustrated locations, sort specimens and collect field notes as you investigate plants, ecosystems, cells and body systems.",
@@ -818,7 +818,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Open The Missing Map Key in Grade 4 and identify the cross in square C2 of the town plan.",
       "tip": "Look up the open-book symbol in the key to find the school. Read the north arrow before following directions across the grid.",
-      "save": "Reopen the same grade to return to your current task with earlier results and stars saved."
+      "save": "Continue in My Arcade returns to your campaign task or revision set. Correct campaign route steps, earlier results and stars stay on this browser."
     },
     "category": "Educational",
     "summary": "Practise Grades 4–10 geography through 84 missions and 504 campaign tasks, with 56 alternate revision activities, world and province atlases, and printable learning summaries.",

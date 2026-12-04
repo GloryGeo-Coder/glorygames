@@ -10,6 +10,8 @@
   let raw=null;try{raw=JSON.parse(storage?.getItem(KEY)||'null');}catch{}
   const data={version:1,order:bound(raw?.order),records:{},session:null};let persistent=!!storage;
   if(raw?.version===1&&raw.records&&typeof raw.records==='object')for(const e of entries){const r=Object.hasOwn(raw.records,e.id)?raw.records[e.id]:null;if(r&&statuses.includes(r.last))data.records[e.id]={last:r.last,mode:r.mode==='revision'?'revision':'campaign',order:bound(r.order),reviewed:bound(r.reviewed),reviews:bound(r.reviews,999999),errors:bound(r.errors,999999)};}
+  data.lastMode=raw?.lastMode==='revision'?'revision':'campaign';
+  function select(mode){if(data.lastMode!==mode){data.lastMode=mode;save();}}
   data.order=Math.max(data.order,...Object.values(data.records).map(r=>Math.max(r.order,r.reviewed)));
   function save(){try{if(!storage)throw Error('unavailable');storage.setItem(KEY,JSON.stringify(data));}catch{persistent=false;}}
   function status(e,progress){const score=progress.best[e.mission]?.scores[e.index]||0,r=data.records[e.id],run=progress.runs[e.mission],pending=run?.index===e.index&&(run.hinted||run.attempts>0),seen=score>0||!!r||!!pending;return {seen,score,needs:seen&&(r?r.last!=='independent':pending||score===50||score===70),last:r?.last||(pending?'retry':score===100?'independent':'supported'),reviewed:r?.reviewed||0,reviews:r?.reviews||0};}
@@ -32,13 +34,13 @@
   }
   data.session=raw?.version===1?validSession(raw.session):null;
   function pending(progress){const s=data.session;return !!s&&s.position<s.items.length&&s.items.every(i=>eligible(byId.get(i.questionId),progress));}
-  function start(progress,grade,mode){const items=plan(progress,grade,mode);if(!items.length)return false;data.session={grade,mode,items,position:0,results:[],attempts:0,hinted:false};save();return true;}
+  function start(progress,grade,mode){const items=plan(progress,grade,mode);if(!items.length)return false;data.lastMode='revision';data.session={grade,mode,items,position:0,results:[],attempts:0,hinted:false};save();return true;}
   function current(progress){if(!pending(progress))return null;const item=data.session.items[data.session.position],e=byId.get(item.questionId);return {...e,question:item.variant?V.apply(e.question,item.variant):e.question,variant:item.variant,position:data.session.position,total:data.session.items.length};}
   function record(id,last,mode,state,complete=false){const e=byId.get(id);if(!e||!statuses.includes(last)||!['campaign','revision'].includes(mode))return false;const r=data.records[id]||{last,mode,order:0,reviewed:0,reviews:0,errors:0};data.order=Math.min(999999999,data.order+1);Object.assign(r,{last,mode,order:data.order});if(last==='retry')r.errors=Math.min(999999,r.errors+1);
    if(mode==='revision'){const s=data.session;if(!s||s.position>=s.items.length||s.items[s.position].questionId!==id)return false;if(complete){r.reviews=Math.min(999999,r.reviews+1);r.reviewed=data.order;s.results.push({questionId:id,result:last==='independent'?'independent':'supported'});s.position++;s.attempts=0;s.hinted=false;}else{s.attempts=bound(state.attempts,999);s.hinted=!!state.hinted;}}
    data.records[id]=r;save();return true;
   }
-  return {summary,plan,start,current,pending,record,get session(){return data.session?copy(data.session):null;},get persistent(){return persistent;},get history(){return copy(data.records);}};
+  return {select,get lastMode(){return data.lastMode;},summary,plan,start,current,pending,record,get session(){return data.session?copy(data.session):null;},get persistent(){return persistent;},get history(){return copy(data.records);}};
  }
  const api={KEY,create};if(typeof module==='object'&&module.exports)module.exports=api;else root.AtlasLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
