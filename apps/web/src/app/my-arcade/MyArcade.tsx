@@ -10,7 +10,7 @@ import { suggest } from "@/lib/myArcade";
 import { WeeklyCup } from "./WeeklyCup";
 import { BadgeCollection } from "./BadgeCollection";
 import { FriendChallenges } from "./FriendChallenges";
-import { Championship } from "./Championship";
+import { Championship, SeasonHistory } from "./Championship";
 import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
 import { Identity, StreakPanel, Cabinet } from "./Rewards";
@@ -487,7 +487,10 @@ export default function MyArcade({
           {section === "weekly-cup" ? (
             <WeeklyCup state={state} />
           ) : (
-            personal && <Championship state={state} />
+            personal && (<>
+              <Championship state={state} />
+              <SeasonHistory state={state} />
+            </>)
           )}
         </>
       )}
