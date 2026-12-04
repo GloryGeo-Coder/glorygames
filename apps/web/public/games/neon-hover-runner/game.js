@@ -34,7 +34,7 @@
 
   const GAME_SLUG = "neon-hover-runner";
   const BEST_KEY = "gg_neon_hover_runner_best_v3";
-  const CHECKPOINT_KEY = "gg_neon_hover_runner_zone_v1";
+  const CHECKPOINT_KEY = window.NeonCheckpoint.key;
   const WARMUP_LANES = [2, 3, 2, 1, 2];
   const LANES = [-0.8, -0.4, 0, 0.4, 0.8];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -67,7 +67,7 @@
 
   const LEVELS = [
     {
-      name: "Skyline Warmup",
+      name: window.NeonCheckpoint.names[0],
       objective: "Collect 12 energy orbs while learning the lanes.",
       missionType: "orbs",
       target: 12,
@@ -81,7 +81,7 @@
       music: [165, 220, 247, 330, 247, 220],
     },
     {
-      name: "Metro Surge",
+      name: window.NeonCheckpoint.names[1],
       objective: "Use boost 2 times and keep the delivery core moving.",
       missionType: "boosts",
       target: 2,
@@ -95,7 +95,7 @@
       music: [185, 247, 294, 370, 294, 247],
     },
     {
-      name: "Data Tunnel",
+      name: window.NeonCheckpoint.names[2],
       objective: "Maintain a combo of 8 by chaining perfect pickups.",
       missionType: "combo",
       target: 8,
@@ -109,7 +109,7 @@
       music: [147, 220, 262, 294, 330, 294],
     },
     {
-      name: "Reactor Bridge",
+      name: window.NeonCheckpoint.names[3],
       objective: "Survive 18 seconds without losing a life.",
       missionType: "survive",
       target: 18,
@@ -123,7 +123,7 @@
       music: [110, 147, 165, 220, 196, 147],
     },
     {
-      name: "Apex Night Run",
+      name: window.NeonCheckpoint.names[4],
       objective: "Collect 6 data shards and reach the core uplink.",
       missionType: "shards",
       target: 6,
@@ -167,6 +167,7 @@
   let zoneIndex = 0;
   let warmupTrains = 0;
   let checkpoint = readCheckpoint();
+  let lastEntry = JSON.stringify(checkpoint);
   let zoneDistance = 0;
   let zoneStartScore = 0;
   let zoneStartTime = 0;
@@ -210,17 +211,7 @@
   }
 
   function readCheckpoint() {
-    try {
-      const c = JSON.parse(localStorage.getItem(CHECKPOINT_KEY));
-      if (!c || !Number.isInteger(c.zone) || c.zone < 1 || c.zone >= LEVELS.length ||
-          !Number.isInteger(c.lives) || c.lives < 1 || c.lives > 5 ||
-          !Number.isSafeInteger(c.rewards) || c.rewards < 0 ||
-          !Number.isFinite(c.score) || c.score < 0 || !Number.isFinite(c.distance) || c.distance <= 0 ||
-          !Number.isFinite(c.charge) || c.charge < 0 || c.charge > 1 ||
-          !Number.isSafeInteger(c.combo) || c.combo < 0 ||
-          ![c.boost, c.shield, c.magnet, c.comboTime].every(t => Number.isFinite(t) && t >= 0 && t <= 7)) return null;
-      return c;
-    } catch { return null; }
+    try { return window.NeonCheckpoint.read(localStorage); } catch { return null; }
   }
 
   function saveBest() {
@@ -234,13 +225,27 @@
   function saveZoneEntry() {
     checkpoint = {zone: zoneIndex, score, lives, rewards, distance: totalDistance, charge: boostMeter,
       boost: boostTimer, shield: shieldTimer, magnet: magnetTimer, combo, comboTime: comboTimer};
-    try { localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint)); } catch {}
+    let saved = false;
+    try {
+      if (JSON.stringify(readCheckpoint()) === lastEntry) {
+        const next = JSON.stringify(checkpoint);
+        localStorage.setItem(CHECKPOINT_KEY, next);
+        lastEntry = next;
+        saved = true;
+      }
+    } catch {}
     saveBest();
+    return saved;
   }
 
   function forgetCheckpoint() {
     checkpoint = null;
-    try { localStorage.removeItem(CHECKPOINT_KEY); } catch {}
+    try {
+      if (JSON.stringify(readCheckpoint()) === lastEntry) {
+        localStorage.removeItem(CHECKPOINT_KEY);
+        lastEntry = "null";
+      }
+    } catch {}
   }
 
   function applyEntry(entry) {
@@ -291,6 +296,7 @@
   }
 
   function setPanel(title, text, show = true) {
+    $("restartCampaign").hidden = !checkpoint;
     if (refs.panelTitle) refs.panelTitle.textContent = title;
     if (refs.panelText) refs.panelText.textContent = text;
     if (refs.btnStart) refs.btnStart.textContent = running && !dead ? "Continue" :
@@ -690,12 +696,12 @@
       pickupTimer = 0;
       state.objects.length = 0;
       resetMission();
-      saveZoneEntry();
+      const saved = saveZoneEntry();
       screenShake = 8;
       addFloater(W * 0.5, H * 0.28, `ZONE ${zoneIndex + 1}`, "#ffffff", 28);
       addParticles(W * 0.5, H * 0.28, "rgba(69,220,255,.9)", 26, 280);
       sfx("zone");
-      setPanel(currentLevel().name, `${STORY[zoneIndex]}\n\nMission: ${currentLevel().objective}\n\nPress Continue to ride.`, true);
+      setPanel(currentLevel().name, `${STORY[zoneIndex]}\n\nMission: ${currentLevel().objective}\n\n${saved ? "District entrance saved on this device." : "This checkpoint is only in this tab. Keep it open to continue."}\nPress Continue to ride.`, true);
       paused = true;
       stopMusic();
       updateHUD();
@@ -1449,7 +1455,9 @@
   });
 
   refs.uiPause?.addEventListener("click", togglePause);
+  $("restartCampaign").addEventListener("click", () => refs.uiRestart.click());
   refs.uiRestart?.addEventListener("click", () => {
+    if (checkpoint && !window.confirm("Start again in Skyline Warmup? This clears your district checkpoint. Your best score stays.")) return;
     ensureAudio();
     saveBest();
     forgetCheckpoint();
@@ -1501,8 +1509,9 @@
     makeStars();
     await loadAssets();
     applyEntry(checkpoint);
-    setPanel("Neon Hover Runner", checkpoint
-      ? "District checkpoint: " + LEVELS[checkpoint.zone].name + ". Resume with " + checkpoint.lives + " lives and " + checkpoint.rewards + " rewards."
+    const returning = checkpoint && new URLSearchParams(location.search).get("resume") === "1";
+    setPanel(returning ? "Continue " + currentLevel().name : "Neon Hover Runner", checkpoint
+      ? "District "+(checkpoint.zone+1)+" of "+LEVELS.length+" starts at the entrance. "+Math.floor(checkpoint.score)+" points, "+checkpoint.lives+(checkpoint.lives===1?" life":" lives")+", "+checkpoint.rewards+" rewards and "+Math.round(checkpoint.charge*100)+"% charge.\n\n"+currentLevel().objective
       : STORY[0] + "\n\nFollow the gold trail and collect 12 orbs before the first distance bar fills. Each new district saves a checkpoint.\n\nTap Start Run to begin.", true);
     updateHUD();
     try { window.GG?.setSlug?.(GAME_SLUG); } catch {}

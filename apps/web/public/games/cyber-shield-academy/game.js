@@ -481,13 +481,29 @@
     return saveAvailable ? label : `${label} · Saving unavailable`;
   }
 
+  // A background tab fires pagehide even after a newer tab has moved on.
+  // Compare both slots before replacing either one or changing the preferred mode.
+  function storedSlots() {
+    try { return JSON.stringify([storage.getItem(progress.keys.campaign), storage.getItem(progress.keys.practice)]); }
+    catch { return null; }
+  }
+  let lastSlots = storedSlots();
+  function changedElsewhere() {
+    if (storedSlots() === lastSlots) return false;
+    saveAvailable = false;
+    $('#saveStatus').textContent = 'Progress changed in another tab. Reopen the game to use the newer save. This tab will not replace it.';
+    $('#sessionLabel').textContent = sessionCaption();
+    return true;
+  }
+
   function saveProgress() {
-    if (!state.started) return;
+    if (!state.started || changedElsewhere()) return;
     const value = { version: 1, state: progress.snapshot(state, chapters, mode === 'practice'), checkpoints };
     if (mode === 'campaign') campaignSave = value; else practiceSave = value;
     preferences.muted = state.muted; preferences.mode = mode;
     saveAvailable = progress.write(storage, progress.keys[mode], value);
-    progress.write(storage, progress.keys.preferences, { muted: state.muted, mode });
+    lastSlots = storedSlots();
+    if (saveAvailable) progress.write(storage, progress.keys.preferences, { muted: state.muted, mode });
     const notice = saveAvailable ? 'Progress saved on this browser.' : 'Browser saving is unavailable. Keep this tab open to retain progress.';
     if ($('#saveStatus').textContent !== notice) $('#saveStatus').textContent = notice;
     $('#sessionLabel').textContent = sessionCaption();
@@ -516,7 +532,11 @@
   function setup(load = true) {
     campaignSave = load ? progress.read(storage, progress.keys.campaign, chapters) : null;
     practiceSave = load ? progress.read(storage, progress.keys.practice, chapters, true) : null;
-    mode = load && preferences.mode === 'practice' && practiceSave && practiceSave.state.levelIndex <= (campaignSave?.state.levelIndex || 0) ? 'practice' : 'campaign';
+    const requested = new URLSearchParams(window.location.search).get('resume');
+    const canPractice = practiceSave && practiceSave.state.levelIndex <= (campaignSave?.state.levelIndex || 0);
+    const selected = requested === 'campaign' && campaignSave ? 'campaign' :
+      requested === 'practice' && canPractice ? 'practice' : preferences.mode;
+    mode = load && selected === 'practice' && canPractice ? 'practice' : 'campaign';
     const saved = mode === 'practice' ? practiceSave : campaignSave;
     state = hydrate(saved?.state);
     checkpoints = cloneFS(saved?.checkpoints);
@@ -526,7 +546,10 @@
     terminalOutput.innerHTML = '';
     syncUI();
     ui.overlayStartBtn.textContent = saved ? 'Continue Investigation' : 'Enter ShieldOS';
-    $('#resumeSummary').textContent = saved ? `${mode === 'practice' ? 'Untimed practice' : 'Campaign'} · Chapter ${currentChapter().id} / ${chapters.length} · ${currentChapter().title}` : '16 missions · Saved checkpoints · Untimed practice';
+    const done = currentChapter().objectives.filter(([key]) => state.completed[key]).length;
+    const status = state.gameOver ? 'Retry from Case controls' :
+      state.practiceComplete || state.academyClosed ? 'Complete' : done + ' of ' + currentChapter().objectives.length + ' objectives';
+    $('#resumeSummary').textContent = saved ? `${mode === 'practice' ? 'Untimed practice' : 'Campaign'} · Chapter ${currentChapter().id} / ${chapters.length} · ${currentChapter().title} / ${status}` : '16 missions · Saved checkpoints · Untimed practice';
   }
 
   function retryChapter(ask = true) {
@@ -1417,9 +1440,11 @@
     $('#debriefBtn').addEventListener('click', () => { selectPanel('terminal'); debrief(); $('#caseActions').open = false; });
     ui.resetBtn.addEventListener('click', () => {
       if (mode === 'practice') { retryChapter(); return; }
-      if (!window.confirm('Start a new campaign? This clears saved campaign progress and points on this browser.')) return;
+      if (!window.confirm('Start a new campaign? This clears campaign progress, practice progress and points on this browser.')) return;
+      if (changedElsewhere()) return;
       mode = 'campaign'; campaignSave = null; practiceSave = null; checkpoints = {}; state = initialState(); checkpoint();
       try { storage?.removeItem(progress.keys.practice); } catch {}
+      lastSlots = storedSlots();
       $('#caseActions').open = false; resumePending = false; startGame();
     });
     ui.submitBtn.addEventListener('click', () => postScore('manual_submit'));

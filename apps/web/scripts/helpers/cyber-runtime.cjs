@@ -63,7 +63,7 @@ function boot({ compact = true, saved = new Map(), failStorage = false, start = 
     localStorage: { getItem(key) { if (failStorage) throw Error('blocked'); return saved.get(key) || null; }, setItem(key, value) { if (failStorage) throw Error('blocked'); saved.set(key, value); }, removeItem(key) { saved.delete(key); } } });
   win.parent = win; win.visualViewport.height = 844;
   const source = readFileSync(path.join(root, 'game.js'), 'utf8').replace(/  setup\(\);\r?\n  bind\(\);/, '  globalThis.__chapters = chapters; setup();\n  bind();');
-  const context = { document: doc, window: win,
+  const context = { document: doc, window: win, URLSearchParams,
     setInterval(fn, delay) { timers.push({ fn, delay }); return timers.length; }, clearInterval() {} };
   vm.runInNewContext(source, context);
   const el = id => elements.get(id);

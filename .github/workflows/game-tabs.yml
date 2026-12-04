@@ -119,7 +119,7 @@ jobs:
         working-directory: apps/web
       - run: node scripts/room-league-restart.cjs
         working-directory: apps/web
-      - run: node --test scripts/my-arcade-hub.test.mjs scripts/my-arcade-statistics.test.mjs
+      - run: node --test scripts/my-arcade-hub.test.mjs scripts/my-arcade-statistics.test.mjs scripts/continue-checkpoints.test.cjs
         working-directory: apps/web
       - run: node scripts/room-clubs.cjs
         working-directory: apps/web

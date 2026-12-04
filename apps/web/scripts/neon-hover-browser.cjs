@@ -20,7 +20,7 @@ await p.getByRole('button',{name:'Resume Metro Surge'}).waitFor();
 assert.deepEqual(await checkpointHud(),entry);
 await p.locator('#btnStart').click();
 assert.equal(await p.evaluate(()=>hoverQA.zone),1);
-await p.locator('#uiRestart').click();
+p.once('dialog',d=>d.accept());await p.locator('#uiRestart').click();
 assert.equal(await p.evaluate(()=>localStorage.getItem('gg_neon_hover_runner_zone_v1')),null);
 assert.equal(await p.evaluate(()=>hoverQA.zone),0);
 for(let i=1;i<5;i++){await p.evaluate(()=>hoverQA.advanceLevel());assert.equal(await p.evaluate(()=>hoverQA.zone),i);assert.equal(await p.evaluate(()=>hoverQA.paused),true);assert.match(await p.locator('#panelText').textContent(),/mission/i);if(process.env.HOVER_SCREENSHOTS){fs.mkdirSync(process.env.HOVER_SCREENSHOTS,{recursive:true});await p.screenshot({path:path.join(process.env.HOVER_SCREENSHOTS,`zone-${i+1}.png`)});}await p.locator('#btnStart').click();if(process.env.HOVER_SCREENSHOTS){await p.screenshot({path:path.join(process.env.HOVER_SCREENSHOTS,`play-zone-${i+1}.png`)});}}
