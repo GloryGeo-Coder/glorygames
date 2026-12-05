@@ -443,7 +443,7 @@
     }
 
     const fallbackSprites = {
-      player: loadFallbackSprite('assets/fleet/meridian.webp'),
+      player: loadFallbackSprite('assets/fleet/sunskipper.webp'),
       fleet:Object.fromEntries(Object.entries(fleet).map(([type,file])=>[type,loadFallbackSprite('assets/fleet/'+file+'.webp')])),
       enemy: loadFallbackSprite(ASSET_PATHS.enemy),
       boss: loadFallbackSprite(ASSET_PATHS.boss),
@@ -798,6 +798,7 @@
       if(state.status==='transition'){transitionRemaining-=dt;if(transitionRemaining<=0&&transitionTarget>=0){const next=transitionTarget;state.levelIndex=next;resetRunStats();state.status='playing';departure(null);showToastFallback(`Sector ${next+1} · ${currentLevel().name}`);}updateFlightHud();return;}
       if (state.status !== "playing") return;
       if(!quality.reducedMotion){
+        travel+=dt*(30+state.levelIndex*.65)*(state.input.boost&&state.boostEnergy>2?1.75:1);
         window.StarfallSpace.advanceStars(fb.stars,dt,state.input.boost);
         fallbackSky.advance(dt);
       }
@@ -1004,11 +1005,36 @@
       fallbackAudio.music(dt);
     }
 
+    // Perspective fly-through for devices without WebGL. Project segmented
+    // station ribs around the vanishing point before drawing playable objects.
+    let travel=0;
+    function drawTransit(){
+      const w=fb.w,h=fb.h,unit=Math.min(w,h);
+      const x=w*.5-(ship.x-w*.5)*.09,y=h*.34;
+      ctx.save();
+      for(let i=1;i>=0;i--){
+        const z=(96+i*208+416-travel%416)%416-32;
+        if(z<2)continue;
+        const radius=unit*12/z;
+        ctx.save();ctx.translate(x,y);ctx.rotate(i*.42+state.levelIndex*.7);
+        for(let j=0;j<24;j++){
+          if(j%6===0||i&&j>4&&j<10)continue;
+          const a=j*Math.PI/12;
+          for(const [scale,width,color] of [[1,.15,'#20364b'],[1.02,.065,'#58687c'],[.94,.012,j%3?'#42e6ff':'#ffad47']]){
+            ctx.beginPath();ctx.arc(0,0,radius*scale,a,a+.25);
+            ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,radius*width);ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     function drawFallback() {
       const lvl = currentLevel();
       ctx.clearRect(0, 0, fb.w, fb.h);
 
       fallbackSky.draw(ctx,fb.w,fb.h,state.levelIndex,lvl.hue);
+      drawTransit();
       fb.stars.forEach((star) => {
         const p=window.StarfallSpace.projectStar(star,fb.w,fb.h);
         if(p.x<0||p.x>fb.w||p.y<0||p.y>fb.h)return;
@@ -1185,7 +1211,7 @@
       if(state.input.boost&&state.boostEnergy>4){
         ctx.strokeStyle='#64faff88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,106,0,Math.PI*2);ctx.stroke();
       }
-      for(const x of [-24,24]){
+      for(const x of [-11,11]){
         const plume=ctx.createLinearGradient(x,28,x,30+jetLength);
         plume.addColorStop(0,'#defaff');plume.addColorStop(.30,'#65c8ff');plume.addColorStop(1,'rgba(91,102,255,0)');
         ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(x-3.8,28);
@@ -1334,7 +1360,7 @@
   };
 
   let playerRoot;
-  let engineTrail, exhaustMount;
+  let exhaustMount;
   let starParent;
   let tunnelParent;
   const space = window.StarfallSpace.create(BABYLON,scene);
@@ -1456,41 +1482,11 @@
     shieldRing.isVisible = false;
     root.shieldRing = shieldRing;
 
-    const trail = new BABYLON.ParticleSystem("engineTrail", quality.particles, scene);
-    const tex = new BABYLON.DynamicTexture("sparkTexture", { width: 64, height: 64 }, scene, false);
-    const ctx = tex.getContext();
-    const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
-    grad.addColorStop(0, "rgba(255,255,255,1)");
-    grad.addColorStop(0.35, "rgba(54,223,255,0.9)");
-    grad.addColorStop(1, "rgba(54,223,255,0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 64, 64);
-    tex.update();
-    trail.particleTexture = tex;
-    trail.emitter = new BABYLON.Vector3(0, -0.04, -1.8);
-    trail.minEmitBox = new BABYLON.Vector3(-0.55, -0.02, 0);
-    trail.maxEmitBox = new BABYLON.Vector3(0.55, 0.02, 0);
-    trail.color1 = new BABYLON.Color4(0.1, 0.9, 1, 0.9);
-    trail.color2 = new BABYLON.Color4(0.5, 0.2, 1, 0.5);
-    trail.colorDead = new BABYLON.Color4(0, 0, 0.15, 0);
-    trail.minSize = 0.08;
-    trail.maxSize = 0.13;
-    trail.minLifeTime = 0.15;
-    trail.maxLifeTime = 0.38;
-    trail.emitRate = 140;
-    trail.direction1 = new BABYLON.Vector3(-0.2, -0.1, -1);
-    trail.direction2 = new BABYLON.Vector3(0.2, 0.1, -1.8);
-    trail.minEmitPower = 3;
-    trail.maxEmitPower = 8;
-    trail.updateSpeed = 0.02;
-    trail.start();
-
     playerRoot = root;
-    const modelScale=quality.compact ? .85 : 1;
-    root.rotation.x=-.47;
+    const modelScale=quality.compact ? .74 : .93;
+    root.rotation.x=-.26;
     void presentation.attach(root,'player',modelScale);
     exhaustMount=presentation.thrusters(root,modelScale);
-    engineTrail = trail;
     root.position.set(0, 0, 0);
     playerSprite = createAssetSprite("player", "playerShipSprite", root.position, 3.9);
     if (playerSprite) {
@@ -2074,7 +2070,7 @@
         state.boss.mesh.position.z=48;
       }
     }
-    departure(point);
+    departure(point);chase(0,false,true);
     if(lv.escort)createEscort();
     updateUI();
 
@@ -2305,6 +2301,38 @@
     sfx.enemyShoot(true);
   }
 
+  // Chase the actual hull, including drag steering. Limit camera lag on
+  // sudden touch jumps so the courier never disappears over a screen edge.
+  let previousX=0,previousY=0,bank=0,surge=0;
+  const sight=BABYLON.MeshBuilder.CreateLineSystem('Flight alignment',{
+    lines:[0,1,2,3].map(i=>{
+      const x=i&1?1:-1,y=i&2?1:-1;
+      return [[.31,.56],[.56,.56],[.56,.31]].map(([u,v])=>new BABYLON.Vector3(x*u,y*v,0));
+    })
+  },scene);
+  sight.color=new BABYLON.Color3(.34,1,1);sight.isPickable=false;sight.alpha=.84;sight.setEnabled(false);
+  function chase(dt,boost,snap=false){
+    const p=playerRoot.position,portrait=engine.getRenderHeight()>engine.getRenderWidth();
+    const calm=quality.reducedMotion,blend=snap?1:1-Math.exp(-dt*8);
+    const dx=snap?0:clamp((p.x-previousX)/Math.max(.001,dt),-10,10);
+    const dy=snap?0:clamp((p.y-previousY)/Math.max(.001,dt),-10,10);
+    previousX=p.x;previousY=p.y;
+    bank+=((calm?0:-dx*.065)-bank)*blend;
+    surge+=((!calm&&boost?1:0)-surge)*blend;
+    playerRoot.rotation.z=bank;
+    playerRoot.rotation.y=-bank*.26;
+    playerRoot.rotation.x+=((calm?-.26:-.26-dy*.024)-playerRoot.rotation.x)*blend;
+    camera.fov=(portrait?1.04:.94)+surge*.13;
+    const follow=(now,target,lag)=>clamp(now+(target-now)*(calm?1:blend),target-lag,target+lag);
+    camera.position.set(follow(camera.position.x,p.x*.77,portrait?.75:1.55),
+      follow(camera.position.y,(portrait?2.85:quality.compact?2.12:2.82)+p.y*.88,.44),
+      (portrait?-16.8:-10.9)-surge*.65);
+    camera.setTarget(new BABYLON.Vector3(p.x*.86-bank*2,p.y*.88+(quality.compact?.86:1.35),42));
+    camera.rotation.z=bank*.09;
+    sight.position.set(p.x,p.y,24);
+    sight.setEnabled(true);
+  }
+
   function updatePlayer(dt) {
     const boost = state.input.boost && state.boostEnergy > 2 ? 1.75 : 1;
     const jetLength=(boost>1 ? 1.72 : .84)*(quality.reducedMotion?1:1+.085*Math.sin(state.elapsed*17));
@@ -2317,17 +2345,11 @@
 
     playerRoot.position.x = clamp(playerRoot.position.x + state.motion.x * dt, -PLAYER_LIMIT.x, PLAYER_LIMIT.x);
     playerRoot.position.y = clamp(playerRoot.position.y + state.motion.y * dt, PLAYER_LIMIT.yMin, PLAYER_LIMIT.yMax);
-    playerRoot.rotation.z = BABYLON.Scalar.Lerp(playerRoot.rotation.z, -state.motion.x * 0.08, 0.12);
-    playerRoot.rotation.x = BABYLON.Scalar.Lerp(playerRoot.rotation.x, -.47-state.motion.y * 0.023, 0.12);
+    chase(dt,boost>1);
 
     pointLight.position.x = playerRoot.position.x;
     pointLight.position.y = playerRoot.position.y;
     pointLight.position.z = playerRoot.position.z - 2;
-
-    if (engineTrail) {
-      engineTrail.emitter = new BABYLON.Vector3(playerRoot.position.x, playerRoot.position.y - 0.04, playerRoot.position.z - 1.85);
-      engineTrail.emitRate = quality.reducedMotion?0:boost>1?80:15;
-    }
 
     if (state.input.boost && state.boostEnergy > 0) {
       state.boostEnergy = Math.max(0, state.boostEnergy - 24 * dt);
@@ -2350,12 +2372,7 @@
       playerSprite.color.a = state.hull < 25 ? 0.72 + Math.sin(performance.now() * 0.025) * 0.2 : 0.98;
     }
 
-    if (state.status === "playing") {
-      camera.position.x = BABYLON.Scalar.Lerp(camera.position.x, quality.reducedMotion?0:playerRoot.position.x * 0.14, 0.055);
-      camera.position.y = BABYLON.Scalar.Lerp(camera.position.y, 2.15 + playerRoot.position.y * 0.08, 0.055);
-      camera.position.z = BABYLON.Scalar.Lerp(camera.position.z, (window.innerHeight>window.innerWidth?-19:-13.5) - (boost>1&&!quality.reducedMotion ? 1.2 : 0), 0.055);
-      camera.setTarget(new BABYLON.Vector3(playerRoot.position.x * 0.18, 0.75 + playerRoot.position.y * 0.12, 64));
-    }
+
 
     if (state.input.fire) firePlayerLaser(false);
   }
@@ -2660,8 +2677,8 @@
   }
 
   function updateWorld(dt) {
-    if(quality.reducedMotion)return;
     presentation.update(dt,state);
+    if(quality.reducedMotion)return;
     for (const star of pools.stars) {
       star.position.z -= ((state.input.boost ? 44 : 24) + state.levelIndex * 1.1) * dt;
       if (star.position.z < -8) {
@@ -2734,8 +2751,8 @@
     if (state.status === "playing") {
       inputControls?.sync();
       updateTimers(dt);
-      if(!quality.reducedMotion)space.advance(dt);
       updatePlayer(dt);
+      if(!quality.reducedMotion)space.advance(dt,camera.position.x*.003,camera.position.y*.002,camera.rotation.z,surge);
       updateSpawns(dt);
       updateObjects(dt);
       if(state.status!=='playing')return;
@@ -2762,6 +2779,7 @@
   }
   function tick() {
     step(Math.min(.033,engine.getDeltaTime()/1000));
+    sight.setEnabled(state.status==="playing"||state.status==="paused");
     scene.render();
   }
 

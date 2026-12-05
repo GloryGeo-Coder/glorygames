@@ -186,7 +186,7 @@ def fighter(filename, variant):
 
 
 def expedition_fleet():
-    # Original Meridian survey cruiser and seven alien silhouettes. +Z is forward.
+    # Original Sunskipper courier and seven alien silhouettes. +Z is forward.
     # Work in the flight collision envelope. Small markings are emissive geometry.
     def paint(color, light):
         return [mat('Hull ceramic', color,.23,.34,coat=True),
@@ -215,49 +215,80 @@ def expedition_fleet():
         for i in range(4):
             j=(i+1)%4
             m.quad('Hull',material,l[i],l[j],r[j],r[i])
-    m=Model('Meridian survey cruiser',paint((.78,.87,.99),(.035,.65,1)))
-    deck(m,0,1.04,1.53,1.19,[(0,-.19,0),(.85,.04,2),(1,.13,0),
-        (1,.225,1),(.97,.26,0),(.86,.29,-1),(.84,.29,2),(.43,.38,-1),(.41,.38,1),(0,.46,0)])
-    deck(m,0,.92,.39,.44,[(1,.36,0),(.85,.49,0),(.8,.54,3),(.63,.59,0),(0,.61,2)],16)
-    for i in range(40):
-        a=i*math.tau/40
-        if i%5!=2:
-            m.box('Hull',4 if i%4 else 3,(1.53*math.sin(a),.18,1.04+1.19*math.cos(a)),(.046,.037,.043))
-    # Inlaid deck rings, radial seams and paired observation galleries.
-    def panel(m,a,b,r,R,y,Y,material):
-        def at(t,k,h):
-            return 1.53*k*math.sin(t),h,1.04+1.19*k*math.cos(t)
-        m.quad('Hull',material,at(a,r,y),at(a,R,Y),at(b,R,Y),at(b,r,y))
-    for i in range(32):
-        a=i*math.tau/32;b=(i+1)*math.tau/32
-        panel(m,a,b,.72,.735,.326,.323,1)
-        panel(m,a,b-.032,.91,.946,.285,.274,2)
-        panel(m,a,a+.012,.44,.89,.385,.29,1)
-        if i%4!=3:panel(m,a+.015,b-.05,.745,.763,.32,.317,3 if i%2 else 1)
-    m.box('Nose beacon',3,(0,.19,2.234),(.16,.036,.025))
-    m.loft('Hull',0,[(-1.72,.18,-.38,-.13),(-1.2,.38,-.46,.06),(-.45,.51,-.52,.18),(.79,.29,-.26,.36)])
-    m.box('Hull',1,(0,.14,-.38),(.37,.06,.93))
-    m.box('Hull',5,(0,.19,-.65),(.29,.038,.11))
+    # Sunskipper. A compact lifting body with swept, cranked wings and
+    # integral engines. All surfaces are authored here, including the livery.
+    m=Model('Sunskipper courier',[
+        mat('Solar enamel',(1,.211,.019),.19,.28,coat=True),
+        mat('Carbon',(.017,.024,.044),.26,.44),
+        mat('Titanium',(.19,.27,.37),.55,.33),
+        mat('Ice plasma',(.07,.67,1),.1,.2,(.03,.58,1)),
+        mat('Ivory ceramic',(.93,.91,.81),.16,.34,coat=True),
+        mat('Amber lamps',(1,.31,.015),.1,.3,(1,.14,.004)),
+        mat('Polar glass',(.012,.112,.22),.68,.14,(0,.035,.09),coat=True),
+        mat('Drive cores',(.8,1,1),0,.28,(.7,1,1)),
+        mat('Midnight blue',(.034,.066,.13),.32,.36)])
+    def shell(name,material,stations):
+        # Longitudinal chamfered sections, from the tail to the nose.
+        rings=[]
+        for x,z,w,lo,hi in stations:
+            h=hi-lo
+            rings.append([(x+w*u,lo+h*v,z) for u,v in
+                [(-.62,0),(-1,.31),(-.94,.66),(-.58,1),(.58,1),(.94,.66),(1,.31),(.62,0)]])
+        for l,r in zip(rings,rings[1:]):
+            for i in range(8):
+                j=(i+1)%8
+                m.quad(name,material,l[i],r[i],r[j],l[j])
+        for i in range(1,7):
+            m.tri(name,material,rings[0][0],rings[0][i],rings[0][i+1])
+            m.tri(name,material,rings[-1][0],rings[-1][i+1],rings[-1][i])
+    shell('Keel',1,[(0,-1.62,.48,-.22,.19),(0,-.67,.91,-.32,.32),
+                    (0,.74,.60,-.22,.27),(0,2.55,.075,-.07,.035)])
+    shell('Spine',0,[(0,-1.5,.34,.02,.25),(0,-.44,.52,.15,.43),
+                     (0,.73,.49,.04,.36),(0,2.49,.09,-.04,.063)])
+    shell('Cockpit seal',1,[(0,-.43,.29,.34,.47),(0,.31,.414,.29,.66),
+                           (0,.87,.33,.22,.53),(0,1.63,.09,.09,.18)])
+    shell('Canopy',6,[(0,-.31,.26,.4,.49),(0,.3,.376,.34,.68),
+                      (0,.85,.302,.26,.55),(0,1.53,.09,.15,.225)])
+    shell('Glass reflection',3,[(-.16,.28,.016,.677,.688),(-.12,.84,.009,.54,.56),(-.045,1.37,.002,.29,.303)])
+    shell('Nose blaze',4,[(0,1.64,.115,.17,.196),(0,2.34,.028,.069,.092)])
+    for i in range(6):
+        m.box('Heat sink',1,(0,.286+i*.026,-1.39+i*.142),(.42,.038,.086))
     for side in (-1,1):
-        x=side*1.38
-        spar(m,2,(side*.2,-.23,-.62),(x,.25,-1.25),(.35,.18),.085)
-        spar(m,3,(side*.48,-.024,-.79),(x,.341,-1.25),(.026,.026),.009)
-        tube(m,'Hull',0,x,.27,[(-2.14,.135),(-1.85,.205),(-.39,.205),(-.17,.16)],12)
-        disk(m,'Hull',3,x,.27,-2.145,.14,12,True)
-        tube(m,'Hull',5,x,.27,[(-.17,.161),(-.06,.09)],12)
-        disk(m,'Hull',4,x,.27,-.06,.09,12)
-        for sign in (-1,1):
-            m.box('Hull',3,(x+sign*.195,.27,-1.12),(.025,.09,1.34))
-        m.box('Hull',1,(x,.465,-1.15),(.16,.028,1.32))
-        m.box('Hull',3,(x,.482,-1.15),(.065,.012,1.18))
-        for i in range(5):
-            m.box('Hull',4,(side*.27,-.04,-.99+i*.15),(.045,.04,.06))
-        m.box('Hull',5,(side*.59,.309,.26),(.13,.028,.22))
-        for i in range(6):
-            m.box('Hull',2,(x,.476,-1.84+i*.23),(.24,.016,.044))
-        for i in range(4):
-            m.box('Hull',4,(side*.17,.187,-.21+i*.085),(.053,.022,.031))
-    save(m,'meridian.glb')
+        def foil(material,a,b,w,h):
+            spar(m,material,(side*a[0],*a[1:]),(side*b[0],*b[1:]),w,h)
+        # Broken leading edge and contrasting ceramic identification bands.
+        foil(1,(.38,0,.02),(2.32,.19,-1.65),(1.18,.24),.082)
+        foil(0,(.85,.065,-.38),(1.52,.135,-.97),(.86,.54),.065)
+        foil(4,(1.54,.137,-.987),(1.77,.161,-1.19),(.53,.42),.055)
+        foil(8,(1.79,.164,-1.21),(2.09,.191,-1.45),(.41,.285),.045)
+        foil(0,(2.10,.19,-1.46),(2.33,.22,-1.65),(.28,.23),.04)
+        foil(3,(1.1,.14,.29),(2.26,.245,-1.38),(.019,.016),.01)
+        foil(5,(1.42,.13,-1.54),(1.94,.18,-1.78),(.035,.026),.028)
+        shell('Winglet',8,[(side*2.32,-1.98,.06,.09,.36),(side*2.32,-1.38,.067,.16,.32),
+                           (side*2.29,-1.09,.018,.17,.22)])
+        m.box('Tip light',3,(side*2.32,.22,-1.984),(.074,.094,.018))
+        # Canted twin fins rise directly out of the shoulders.
+        foil(8,(.92,.16,-.88),(1.34,.94,-1.62),(.56,.19),.064)
+        foil(0,(1.34,.94,-1.62),(1.42,1.09,-1.76),(.19,.12),.061)
+        foil(4,(1.21,.7,-1.39),(1.25,.775,-1.46),(.285,.248),.072)
+        x=side*.69
+        shell('Drive casing',8,[(x,-1.64,.39,-.32,.32),(x,-.63,.47,-.34,.43),
+                                (x,.34,.32,-.17,.31),(side*.47,1.22,.086,-.08,.15)])
+        shell('Cowl',4,[(x,-1.38,.265,.19,.366),(x,-.62,.334,.23,.47),
+                         (x,.35,.19,.15,.33),(side*.5,1.09,.063,.06,.167)])
+        shell('Cowl stripe',0,[(x,-1.38,.075,.35,.374),(x,-.62,.091,.44,.48),(x,.32,.05,.3,.345)])
+        for j in range(3):
+            m.box('Intake slots',1,(x,.457-j*.022,-.76-j*.16),(.28,.026,.06))
+        for z,radius,material in [(-1.63,.365,2),(-1.76,.32,1),(-1.83,.28,2),(-1.86,.236,3),(-1.89,.143,7)]:
+            tube(m,'Turbines',material,x,0,[(z,radius),(z+.14,radius*1.05)],12)
+            disk(m,'Turbines',material,x,0,z,radius,12,True)
+        m.box('Tail lights',5,(side*.245,.09,-1.626),(.17,.04,.02))
+    # Batch fixed panels by finish for small mobile GPUs.
+    groups=list(m.groups.items())
+    m.groups.clear()
+    for (_,finish),vertices in groups:
+        m.groups['Airframe',{8:1,5:0}.get(finish,finish)].extend(vertices)
+    save(m,'sunskipper.glb')
 
     # Each family has its own planform, light colour and recognisable central core.
     for name,color,light,stations in [

@@ -18,7 +18,7 @@
     uniform vec2 viewportSize;
     uniform vec2 imageSize;
     uniform sampler2D scenerySheet;
-    uniform vec4 farPose, nearPose, tileOpacity;
+    uniform vec4 farPose, nearPose, tileOpacity, viewDrift;
     vec3 atmosphere(vec3 base, vec2 screen, vec4 pose, float tile, float opacity){
       vec2 d=(screen-pose.xy)*viewportSize/(min(viewportSize.x,viewportSize.y)*pose.z);
       float c=cos(pose.w), s=sin(pose.w);
@@ -33,9 +33,16 @@
       float screenAspect=viewport.x/viewport.y;
       float artAspect=imageSize.x/max(1.,imageSize.y);
       vec2 crop=vec2(min(1.,screenAspect/artAspect),min(1.,artAspect/screenAspect));
-      vec2 uv=(gl_FragCoord.xy/viewport-.5)*crop+.5;
+      // Reserve a border for banking and boost. Clamp the rotation footprint
+      // analytically so even ultrawide and portrait never expose a sky edge.
+      vec2 p=gl_FragCoord.xy/viewport-.5;
+      float a=viewDrift.z/max(1.,max(screenAspect,1./screenAspect)*.55),c=cos(a),s=sin(a);
+      vec2 rotated=vec2(c*p.x-s*p.y/screenAspect,s*p.x*screenAspect+c*p.y);
+      float extent=1.11;
+      vec2 uv=(rotated*(.89+.04*viewDrift.w)/extent+viewDrift.xy)*crop+.5;
       gl_FragColor=vec4(texture2D(skyTexture,uv).rgb,1.);
-      vec2 screen=vec2(gl_FragCoord.x/viewport.x,1.-gl_FragCoord.y/viewport.y);
+      gl_FragColor.rgb*=.84;
+      vec2 screen=vec2(rotated.x+.5,.5-rotated.y);
       gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,farPose,tileOpacity.x,tileOpacity.y);
       gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,nearPose,tileOpacity.z,tileOpacity.w);
     }`;
@@ -158,7 +165,7 @@
     const sky=B.MeshBuilder.CreateSphere('Infinite Starfall sky',{diameter:600,segments:16},scene);
     sky.infiniteDistance=true;sky.isPickable=false;sky.alwaysSelectAsActiveMesh=true;sky.applyFog=false;
     const material=new B.ShaderMaterial('Starfall artwork',scene,'starfallSky',{
-      attributes:['position'],uniforms:['worldViewProjection','viewportSize','imageSize','farPose','nearPose','tileOpacity'],samplers:['skyTexture','scenerySheet']
+      attributes:['position'],uniforms:['worldViewProjection','viewportSize','imageSize','viewDrift','farPose','nearPose','tileOpacity'],samplers:['skyTexture','scenerySheet']
     });
     material.backFaceCulling=false;material.disableDepthWrite=true;sky.material=material;
     // A sky-sized glow source can bleach the whole image. Background pixels never enter bloom.
@@ -171,15 +178,20 @@
     sheet.update(true);
     material.setTexture('scenerySheet',sheet);
     const farVector=new B.Vector4(),nearVector=new B.Vector4(),tiles=new B.Vector4();
+    const drift=new B.Vector4(0,0,0,0);
+    material.setVector4('viewDrift',drift);
     let flightTime=0;
     function updateScenery(){
       const index=Math.max(0,currentSector);
       const far=window.StarfallScenery.pose(index,0,flightTime),near=window.StarfallScenery.pose(index,1,flightTime);
-      material.setVector4('farPose',farVector.set(far.x,far.y,far.size,far.angle));
-      material.setVector4('nearPose',nearVector.set(near.x,near.y,near.size,near.angle));
+      material.setVector4('farPose',farVector.set(far.x-drift.x,far.y+drift.y,far.size,far.angle));
+      material.setVector4('nearPose',nearVector.set(near.x-2.2*drift.x,near.y+2.2*drift.y,near.size,near.angle));
       material.setVector4('tileOpacity',tiles.set(far.tile,far.alpha,near.tile,near.alpha));
     }
-    function advance(dt){flightTime+=dt;updateScenery();}
+    function advance(dt,x=0,y=0,roll=0,boost=0){
+      material.setVector4('viewDrift',drift.set(x,y,roll,boost));
+      flightTime+=dt;updateScenery();
+    }
     function viewport(){
       material.setVector2('viewportSize',new B.Vector2(scene.getEngine().getRenderWidth(),scene.getEngine().getRenderHeight()));
     }

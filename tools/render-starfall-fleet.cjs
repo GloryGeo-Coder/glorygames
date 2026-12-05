@@ -3,7 +3,7 @@
 const path=require('node:path'),fs=require('node:fs');
 const {chromium}=require('playwright-core');
 const root=path.join(__dirname,'../apps/web/public/games/space-dodger');
-const names=['meridian','skate','needle','bastion','mantle','halo','crescent','orchid'];
+const names=['sunskipper','skate','needle','bastion','mantle','halo','crescent','orchid'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']});
  try{
@@ -29,15 +29,15 @@ const names=['meridian','skate','needle','bastion','mantle','halo','crescent','o
       for(const beauty of i?[false]:[false,true]){
         camera.position.set(...(beauty?[6,6,8]:i?[0,10,4]:[0,10,-4]));
         camera.setTarget(B.Vector3.Zero());
-        const radius=beauty?2.65:i?2.18:2.44;
+        const radius=beauty?3.12:i?2.18:2.65;
         camera.orthoLeft=camera.orthoBottom=-radius;camera.orthoRight=camera.orthoTop=radius;
         await scene.whenReadyAsync();scene.render();scene.render();
-        views[beauty?'meridian-portrait':name]=canvas.toDataURL('image/webp',.94).split(',')[1];
+        views[beauty?'sunskipper-portrait':name]=canvas.toDataURL('image/webp',.94).split(',')[1];
       }
       model.removeAllFromScene();model.dispose();
     }
     engine.dispose();return views;
-  },names);
+  },process.argv.includes('--player')?names.slice(0,1):names);
   const dir=path.join(root,'assets/fleet');fs.mkdirSync(dir,{recursive:true});
   for(const [name,data] of Object.entries(views))fs.writeFileSync(path.join(dir,name+'.webp'),Buffer.from(data,'base64'));
  }finally{await browser.close()}

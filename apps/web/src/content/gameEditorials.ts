@@ -1623,12 +1623,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   },
   "space-dodger": {
     "opening": {
-      "objective": "Fly the Meridian through Launch Corridor. Aim for eight cores and four targets in the first 45 seconds.",
+      "objective": "Fly the Sunskipper through Launch Corridor. Aim for eight cores and four targets in the first 45 seconds.",
       "tip": "Tap Boost near a core to pull it in. Every third core collected under boost restores up to 15 shield points. Watch for pairs crossing your path.",
       "save": "Pause to bank your flight. Continue Playing restores mission progress in this browser, with two seconds of protection as hazards regroup. Clear a sector to unlock the next one."
     },
     "category": "Adventure",
-    "summary": "Command the Meridian across 18 sectors. Read alien flight patterns, rescue stranded crews and escort the Dawn Ark home.",
+    "summary": "Command the Sunskipper across 18 sectors. Read alien flight patterns, rescue stranded crews and escort the Dawn Ark home.",
     "overview": [
       "Space Dodger 3D: Starfall Odyssey is an eighteen-sector campaign with original GLB spacecraft, cinematic backgrounds and forward-moving star effects. Survive asteroids and plasma gates, complete rescue and relay objectives, escort the Ark, navigate gravity gates and confront the Sovereign.",
       "Built as a Babylon.js space adventure, Starfall Odyssey includes asteroid fields, plasma gates, glowing engine trails, collectible power-ups, enemy fire and major boss encounters. Solid spacecraft and fortress models give depth to the action. Rescue pods, disable command relays, escort the Dawn Ark and cross charged ion lanes. Staying aware of the space around your ship matters as much as firing quickly."
@@ -1639,7 +1639,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "howToPlay": [
       "Launch the spacecraft and familiarise yourself with how steering changes its position.",
-      "Fly around asteroids and plasma gates while tracking the next safe route.",
+      "The large segmented arches mark your route. You can fly through them freely. Watch the centre lane for incoming rocks and plasma gates. In 3D, the cyan brackets show where your ship is lined up.",
       "Fire at hostile ships when you have a clear opportunity.",
       "Use boost to cross a dangerous stretch or reposition, but plan the path beyond the acceleration.",
       "Look for helpful power-ups and collectibles.",
@@ -1655,7 +1655,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "systems": [
       {
         "title": "Three-dimensional flight",
-        "body": "The Babylon.js scene gives space to dodge obstacles in more than one direction."
+        "body": "The chase camera banks with the Sunskipper. Boost widens the view as you pass orbital arches and the outer asteroid belt. For a steadier view, select Reduced camera effects in Flight and audio settings."
       },
       {
         "title": "Enemy spacecraft and bosses",

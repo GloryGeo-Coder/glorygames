@@ -6,7 +6,7 @@
   <title>Space Dodger 3D: Starfall Odyssey</title>
   <meta name="description" content="A 3D space adventure with asteroid fields, enemy ships, bosses, power-ups and story missions." />
   <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./starfall-polish.css?v=6" />
+  <link rel="stylesheet" href="./starfall-polish.css?v=7" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body>
@@ -44,12 +44,12 @@
 
     <section id="startOverlay" class="overlay">
       <div class="launch-card">
-        <img src="./assets/fleet/meridian-portrait.webp" alt="Meridian survey cruiser with twin blue engines" />
+        <img src="./assets/fleet/sunskipper-portrait.webp" alt="Sunskipper swept-wing courier with twin blue engines" />
         <div class="launch-copy">
           <p class="eyebrow">Eighteen sectors. One route home.</p>
           <h1>Space Dodger 3D: Starfall Odyssey</h1>
           <p>
-            Command the Meridian. Dodge crossing alien wings and boost near cores to draw them in. Every third boosted core repairs your shield. Pause to save immediately.
+            Bank through orbital arches in the Sunskipper. Watch for crossing alien pairs and boost near cores to draw them in. Every third boosted core repairs your shield. Pause to save immediately.
           </p>
           <label class="sector-label" for="sectorSelect">Flight plan</label>
           <select id="sectorSelect" aria-label="Select unlocked sector"><option value="continue">Continue · Sector 1</option></select>
@@ -67,7 +67,7 @@
           </details>
           <p id="loadingStatus" role="status">Preparing spacecraft detail…</p>
           <p id="controlsHelp" class="controls-help">
-            WASD / Arrow keys fly. Space or hold the canvas to fire. Shift boosts. E launches a stored plasma burst. P/Escape pauses; M mutes. Mobile: drag to fly or use thrusters, FIRE, BOOST and PLASMA. Gold cores advance objectives; green pods carry survivors. Flight progress saves every two seconds on this device and whenever you pause.
+            WASD / Arrow keys fly. Space or hold the canvas to fire. Shift boosts. E launches a stored plasma burst. P/Escape pauses; M mutes. Mobile: drag to fly or use thrusters, FIRE, BOOST and PLASMA. The large arches mark your route. Cyan brackets show alignment in 3D. Gold cores advance objectives and green pods carry survivors. Flight progress saves every two seconds on this device and whenever you pause.
           </p>
         </div>
       </div>
@@ -111,11 +111,11 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./vendor/babylon-9.31.0.js"></script>
   <script src="./vendor/babylon-loaders-9.31.0.min.js"></script>
-  <script src="./starfall-systems.js?v=6"></script>
+  <script src="./starfall-systems.js?v=7"></script>
   <script src="./starfall-scenery.js?v=1"></script>
-  <script src="./starfall-space.js?v=6"></script>
-  <script src="./starfall-3d.js?v=6"></script>
-  <script src="./game.js?v=6&passport=2"></script>
+  <script src="./starfall-space.js?v=7"></script>
+  <script src="./starfall-3d.js?v=7"></script>
+  <script src="./game.js?v=7&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
