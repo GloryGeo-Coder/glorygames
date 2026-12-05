@@ -505,7 +505,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "In First Slice, cut 13 fruit and score 270 points before the 50 seconds run out.",
       "tip": "Wait for two apples to cross, then cut through both in one swipe for a combo. The opening trial has no bombs.",
-      "save": "Finish the trial to save its stars and unlock Orange Orbit in this browser."
+      "save": "After your first cut, My Arcade offers the trial again with a fresh timer. Finish it to save stars and unlock Orange Orbit."
     },
     "category": "Arcade",
     "summary": "Slice animated fruit through 25 sunset trials or Endless Arcade, build combos and frenzy, avoid bombs and enjoy original stage music.",
@@ -1696,7 +1696,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "On Asterion, reach the first ORBIT link and restore it. There are three links to bring online before facing Meteor Driller.",
       "tip": "Stand beside the device and hold Fire or the E key until the interaction ring fills. A quick shot alone leaves the link offline.",
-      "save": "Reopen the chapter at your saved checkpoint with restored links and collected cores. Reaching the mission exit unlocks The Silent Shipyard."
+      "save": "Use Continue in My Arcade to reopen your checkpoint with restored links and collected cores. Press Resume when ready. Reaching the mission exit unlocks The Silent Shipyard."
     },
     "category": "Adventure",
     "summary": "Join Pilot Nova across 30 Starfall Rift missions in six worlds, rescue the expedition, restore the portal network and face the NOVA-X Commander, with saved checkpoints, original level music and the separate eight-mission route.",

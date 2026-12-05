@@ -14,7 +14,12 @@
   const unlocked=integer(s.unlocked,1,25,1),volume=(v,d)=>typeof v==='number'&&Number.isFinite(v)?clamp(v,0,1):d;
   const p={unlocked,selected:integer(s.selected,0,unlocked-1,unlocked-1),mode:s.mode==='endless'?'endless':'campaign',muted:!!s.muted,musicVolume:volume(s.musicVolume,.55),effectsVolume:volume(s.effectsVolume,.8),stars:{},scores:{}};
   for(let id=1;id<=25;id++){p.stars[id]=integer(s.stars?.[id],0,3);p.scores[id]=integer(s.scores?.[id],0,1e9);}
+  if(s.attempt===unlocked)p.attempt=unlocked;
   return p;
+ }
+ const destination=Campaign.destination(progress);
+ if(destination&&/(?:^|[?&])resume=1(?:&|$)/.test(window.location?.search||'')){
+  progress.mode='campaign';progress.selected=destination.level.id-1;
  }
  const game={running:false,paused:false,phase:'menu',panel:'start',backPanel:'start',mode:progress.mode,levelIndex:progress.selected,score:0,lives:5,combo:0,lastCut:-Infinity,elapsed:0,visualTime:0,countdown:0,nextWave:0,wave:0,frenzyMeter:0,frenzyTimer:0,finalSubmitted:false,loaded:false,seed:2101,uiTime:0,
   stats:{sliced:0,missed:0,golden:0,frenzies:0,bestCombo:0,byFruit:{}},objects:[],particles:[],halves:[],splashes:[],floaters:[],blades:new Map()};
@@ -24,7 +29,20 @@
  function random(){game.seed=(Math.imul(game.seed,1664525)+1013904223)>>>0;return game.seed/4294967296;}
  function rand(a,b){return a+random()*(b-a);}
  function viewport(){return {W,H,scale,DPR,cssWidth,cssHeight,topSafe:Math.min(H*.36,(cssWidth<=600&&cssHeight>cssWidth?132:104)/scale),bottomSafe:48/scale};}
- function save(){progress.selected=clamp(progress.selected,0,progress.unlocked-1);write(SAVE_KEY,progress);write(BEST_KEY,best);}
+ function save(){
+  // An older tab can still earn stars, but must never lower the unlocked trial or a record.
+  const saved=loadProgress();
+  progress.unlocked=Math.max(progress.unlocked,saved.unlocked);
+  for(const {id} of LEVELS){
+   progress.stars[id]=Math.max(progress.stars[id],saved.stars[id]);
+   progress.scores[id]=Math.max(progress.scores[id],saved.scores[id]);
+  }
+  if(saved.attempt===progress.unlocked)progress.attempt=saved.attempt;
+  if(progress.attempt!==progress.unlocked)delete progress.attempt;
+  progress.selected=clamp(progress.selected,0,progress.unlocked-1);
+  best=Math.max(best,integer(read(BEST_KEY,0),0,1e9));
+  write(SAVE_KEY,progress);write(BEST_KEY,best);
+ }
  function configureAudio(){audio.configure(progress);}
  function musicStart(){configureAudio();if(game.running&&!game.paused&&!document.hidden)audio.playLevel(game.mode==='campaign'?currentLevel().id:1);}
  function sfx(kind){audio.effect(kind);}
@@ -72,6 +90,9 @@
   if(mode==='map'){title='Sunset Trials';text='Complete each trial to unlock the next. Replay unlocked stages to improve your stars.';button='Back';renderMap();}
   if(mode==='complete'||mode==='win'){title=mode==='win'?'Sunset Champion!':lv.title+' Complete';text=mode==='win'?'All 25 trials are complete. Your timing, control and calm have earned the sunset crown.':'The next sunset trial is unlocked. Keep your blade precise and your eyes on the fuse.';button=mode==='win'?'View Campaign':'Next Level';}
   if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} · Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
+  if(mode==='start'&&progress.mode==='campaign'&&Campaign.destination(progress)?.level.id===selected.id){
+   text+='\nStars and trial unlocks stay saved. Each attempt starts with a full timer.';
+  }
   $('panelTitle').textContent=title||'Fruit Slice';$('panelText').textContent=text||'';$('btnStart').textContent=game.loaded?button:'Preparing dojo…';$('btnStart').disabled=!game.loaded;$('panelEyebrow').textContent=mode==='start'?(progress.mode==='campaign'?selected.chapter:'Endless Arcade'):game.mode==='campaign'?lv.chapter:'Endless Arcade';
   $('btnCampaign').setAttribute('aria-pressed',String(progress.mode==='campaign'));$('btnEndless').setAttribute('aria-pressed',String(progress.mode==='endless'));
   const accuracy=game.stats.sliced+game.stats.missed?Math.round(game.stats.sliced/(game.stats.sliced+game.stats.missed)*100):0;
@@ -139,6 +160,9 @@
   for(const side of [-1,1])boundedPush(game.halves,{key:o.key,x:o.x,y:o.y,r:o.r,side,vx:o.vx*.18+Math.cos(angle+Math.PI/2*side)*140,vy:o.vy*.12-80,rot:o.rot,vr:side*3,age:0,life:1.05},64);
   particles(o.x,o.y,o.golden?'#ffd166':o.tint,o.golden?24:16,260);boundedPush(game.splashes,{x:o.x,y:o.y,r:o.r,color:o.golden?'#ffd166':o.tint,age:0,life:.35},24);sfx(o.golden?'gold':game.combo>=3?'combo':'slice');
   let gained=o.value+(game.combo>=3?game.combo*2:0);if(game.frenzyTimer>0)gained=Math.round(gained*1.6);if(o.golden)gained+=24;game.score=Math.min(1e9,game.score+gained);
+  if(game.mode==='campaign'&&currentLevel().id===progress.unlocked&&progress.attempt!==progress.unlocked){
+   progress.attempt=progress.unlocked;save();
+  }
   game.stats.sliced++;game.stats.byFruit[o.key]=(game.stats.byFruit[o.key]||0)+1;if(o.golden)game.stats.golden++;game.frenzyMeter=clamp(game.frenzyMeter+(o.golden?.16:.055),0,1);if(game.frenzyMeter>=1&&game.frenzyTimer<=0)triggerFrenzy();floater(o.x,o.y,'+'+gained,o.golden?'#ffe6a0':'#fff');
   updateHUD();if(game.mode==='campaign'&&Campaign.complete(currentLevel(),game.stats,game.score))endRound(true);
  }
@@ -181,7 +205,7 @@
   $('btnMute').addEventListener('click',()=>{progress.muted=!progress.muted;configureAudio();if(!progress.muted)musicStart();save();updateAudioUI();});
   for(const key of ['musicVolume','effectsVolume'])$(key).addEventListener('input',e=>{progress[key]=clamp(Number(e.target.value)/100,0,1);configureAudio();if(game.running&&!game.paused)musicStart();save();updateAudioUI();});
   const interrupt=()=>{resetInput();audio.pause();if(game.running&&!game.paused)setPaused(true);lastTs=performance.now();accumulator=0;};
-  window.addEventListener('blur',interrupt);document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});window.addEventListener('pagehide',()=>{interrupt();save();});window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+  window.addEventListener('blur',interrupt);document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});window.addEventListener('pagehide',interrupt);window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
   window.addEventListener('keydown',e=>{
    if(e.repeat || e.altKey || e.ctrlKey || e.metaKey || !['KeyP','Escape'].includes(e.code))return;
    if(['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)||e.target?.isContentEditable)return;

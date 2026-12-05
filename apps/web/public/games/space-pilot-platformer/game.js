@@ -196,6 +196,13 @@
   const activeLevels = chapter ? window.SpacePilotCampaignBosses.prepare(chapter) : LEVELS;
   const buildLevel = index => chapter ? window.SpacePilotCampaignBosses.build(chapter,activeLevels,index) : makeLevel(index);
   let storage=null;try { storage=window.localStorage; } catch {}
+  // Refuse a write from an old flight after another tab advances or resets this chapter.
+  let previous,conflict=false;
+  try{previous=storage.getItem(Progress.KEY);}catch{}
+  const flightStore={setItem(key,value){
+    if(conflict||storage.getItem(key)!==previous){conflict=true;throw Error('Checkpoint changed');}
+    if(value!==previous){storage.setItem(key,value);previous=value;}
+  }};
   let profile=Progress.load(storage,activeLevels.length);
   try{if(!storage?.getItem(Progress.KEY))profile.settings.reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}catch{profile.settings.reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
   try{if(chapter&&!storage?.getItem(Progress.KEY)&&storage?.getItem(window.SpacePilotProgress.KEY))profile.settings=window.SpacePilotProgress.load(storage,8).settings;}catch{}
@@ -701,7 +708,9 @@
   function persist(){
     profile.current=state.level;profile.score=Math.floor(state.score);profile.best=Math.max(profile.best,Math.floor(state.score));
     if(state.world&&point)profile.run=Progress.snapshot(state,point);
-    writeAvailable=Progress.save(storage,profile);dirty=false;saveClock=0;homeStatus();
+    writeAvailable=Progress.save(flightStore,profile);
+    if(writeAvailable)try{storage.setItem('wga_space_pilot_last_v1',Progress.KEY);}catch{}
+    dirty=false;saveClock=0;homeStatus();
   }
   function homeStatus(){
     $('startBtn').textContent=profile.run?'Continue mission '+(profile.current+1+missionOffset):profile.completed.every(Boolean)?(chapter?'Replay '+chapterName+' finale':'Replay Final Gate'):(chapter?'Begin '+chapterName:'Start Mission');
@@ -710,8 +719,13 @@
     for(const name of ['vulcanis','luminara','cryon','verdantis','novax']){const next=$(name+'Link');if(next){const saved=window.SpacePilotProgress.scope('wga_space_pilot_'+name+'_v1').load(storage,5),ready=profile.completed.every(Boolean)||saved.completed.some(Boolean)||!!saved.run;next.hidden=!ready;$(name+'Lock').hidden=ready;}}
     $('newBtn').hidden=!profile.run&&!profile.completed.some(Boolean);
     $('saveStatus').textContent=!chapterUnlocked()?'Complete all five '+previousName+' missions on this browser to unlock '+chapterName+'. Browser storage must be available to carry completion between chapters.':!writeAvailable?'Browser storage is unavailable. This run stays in this tab.':profile.run?'Checkpoint saved on this device · Best '+profile.best:'Progress saves on this device · Best '+profile.best;
+    if(conflict)$('saveStatus').textContent='Another tab changed this chapter. Reopen it to use the newer checkpoint.';
     $('missionList').replaceChildren();
-    activeLevels.forEach((level,index)=>{const button=document.createElement('button');button.textContent=(index+1+missionOffset)+'. '+level.name+(profile.completed[index]?' · Complete':'');button.disabled=!unlocked||index>profile.unlocked;button.onclick=()=>{state.level=index;startGame(false);};$('missionList').append(button);});
+    activeLevels.forEach((level,index)=>{const button=document.createElement('button');button.textContent=(index+1+missionOffset)+'. '+level.name+(profile.completed[index]?' · Complete':'');button.disabled=!unlocked||index>profile.unlocked;button.onclick=()=>{
+      if(profile.run&&profile.current===index){continueCampaign();return;}
+      if(profile.run&&!confirm('Switch missions? This replaces the current checkpoint in this chapter. Completed missions and your best score stay saved.'))return;
+      state.level=index;startGame(false);
+    };$('missionList').append(button);});
   }
   function placeAtCheckpoint(){
     if(!point)return;
@@ -727,7 +741,7 @@
     ui.startOverlay.classList.add('hidden');ui.gameOverOverlay.classList.add('hidden');
     audio.startMusic(state.level);persist();if(chapter)showBriefing();toast('Mission '+(state.level+1+missionOffset)+': '+activeLevels[state.level].name);updateUI();
   }
-  function continueCampaign(){
+  function continueCampaign(fromCard=false){
     if(!chapterUnlocked())return;
     state.level=profile.current;state.world=buildLevel(state.level);
     const saved=Progress.restore(profile.run,state.world,state.level);
@@ -735,7 +749,17 @@
     Object.assign(state,{score:saved.score,time:saved.time,health:saved.health,shield:saved.shield,lives:saved.lives,cores:saved.cores,enemiesDefeated:saved.enemiesDefeated});
     point=saved.point;resetPlayer(false);placeAtCheckpoint();state.status='playing';
     ui.startOverlay.classList.add('hidden');ui.gameOverOverlay.classList.add('hidden');
-    audio.ensure();if(saved.failed){endGame(false);return;}audio.startMusic(state.level);updateUI();toast('Checkpoint restored');
+    if(saved.failed){endGame(false,true);return;}
+    updateUI();
+    if(fromCard===true){
+      if(chapter&&saved.time===0&&!saved.cores&&!saved.point.platform&&!state.world.objectives.some(o=>o.done)){
+        showBriefing();return;
+      }
+      clearInput();state.status='paused';applySettings();
+      $('checkpointStatus').textContent='Mission '+(state.level+1+missionOffset)+' / '+activeLevels[state.level].name+' / '+saved.cores+(saved.cores===1?' core saved. ':' cores saved. ')+activeLevels[state.level].tip;
+      $('menuDialog').showModal();return;
+    }
+    audio.ensure();audio.startMusic(state.level);toast('Checkpoint restored');
   }
   function retryLevel(){state.score=Math.max(0,state.score-300);state.lives=3;startGame(false);}
   function nextLevel(){
@@ -744,10 +768,10 @@
     if(state.level>=activeLevels.length-1){endGame(true);return;}
     state.level++;startGame(false);
   }
-  function endGame(win){
-    clearInput();state.status='ended';audio.stopMusic();persist();
-    if(win){profile.run=null;Progress.save(storage,profile);homeStatus();}
-    postScore(true);ui.gameOverOverlay.classList.remove('hidden');
+  function endGame(win,restored=false){
+    clearInput();state.status='ended';audio.stopMusic();if(!restored)persist();
+    if(win){profile.run=null;Progress.save(flightStore,profile);homeStatus();}
+    if(!restored)postScore(true);ui.gameOverOverlay.classList.remove('hidden');
     $('endKicker').textContent=win?'Odyssey Report':'Mission Failed';$('endTitle').textContent=win?(chapter?(chapter.winTitle||chapterName+' Restored'):'Portal Route Restored'):'Pilot Down';
     $('endText').textContent=win?'Final score: '+Math.floor(state.score)+'. '+(chapter?chapter.levels[4].report:'The eight-mission Starfall route is complete.'):'Score: '+Math.floor(state.score)+'. Retry this mission for 300 points or begin a new expedition.';
     const next=chapter&&document.querySelector('#startOverlay a[id$="Link"]');
@@ -1728,7 +1752,7 @@
   }
   function pause(){
     clearInput();audio.stopMusic();if(state.status!=='playing')return;
-    persist();state.status='paused';$('checkpointStatus').textContent=(writeAvailable?'Checkpoint saved on this device. ':'Storage is unavailable. ')+activeLevels[state.level].tip;
+    persist();state.status='paused';$('checkpointStatus').textContent=(conflict?'Another tab changed this chapter. Reopen it for the newer save. ':writeAvailable?'Checkpoint saved on this device. ':'Storage is unavailable. ')+activeLevels[state.level].tip;
     applySettings();if(!$('menuDialog').open)$('menuDialog').showModal();
   }
   function resume(){if(document.hidden)return;$('menuDialog').close();if(state.status==='paused'){clearInput();state.status='playing';audio.ensure();audio.startMusic(state.level);}}
@@ -1744,11 +1768,11 @@
   $('menuBtn').onclick=pause;$('resumeBtn').onclick=resume;$('menuDialog').addEventListener('cancel',e=>{e.preventDefault();resume();});
   $('homeBtn').onclick=()=>{$('menuDialog').close();state.status='menu';clearInput();ui.startOverlay.classList.remove('hidden');homeStatus();};
   $('checkpointBtn').textContent='Return to checkpoint (−100)';$('checkpointBtn').onclick=()=>{state.score=Math.max(0,state.score-100);placeAtCheckpoint();persist();resume();};
-  $('menuRetryBtn').onclick=()=>{$('menuDialog').close();retryLevel();};
+  $('menuRetryBtn').onclick=()=>{if(confirm('Restart this mission? Its checkpoint, links and cores will reset and the score drops by up to 300.')){$('menuDialog').close();retryLevel();}};
   ui.startBtn.onclick=continueCampaign;ui.retryBtn.onclick=retryLevel;ui.restartBtn.onclick=()=>{if(confirm('Begin a new expedition? This replaces the current campaign. Your best score and settings are kept.'))startGame(true);};
   $('newBtn').onclick=ui.restartBtn.onclick;ui.howBtn.onclick=()=>ui.help.classList.toggle('visible');
-  for(const [id,key,scale]of [['musicVolume','music',100],['effectsVolume','effects',100],['buttonScale','buttonScale',100]])$(id).addEventListener('input',e=>{profile.settings[key]=Number(e.target.value)/scale;applySettings();Progress.save(storage,profile);});
-  for(const key of ['leftHanded','aimAssist','reducedMotion'])$(key).onchange=e=>{profile.settings[key]=e.target.checked;applySettings();Progress.save(storage,profile);};
+  for(const [id,key,scale]of [['musicVolume','music',100],['effectsVolume','effects',100],['buttonScale','buttonScale',100]])$(id).addEventListener('input',e=>{profile.settings[key]=Number(e.target.value)/scale;applySettings();Progress.save(flightStore,profile);});
+  for(const key of ['leftHanded','aimAssist','reducedMotion'])$(key).onchange=e=>{profile.settings[key]=e.target.checked;applySettings();Progress.save(flightStore,profile);};
   const root=document.documentElement,fullscreen=root.requestFullscreen||root.webkitRequestFullscreen;
   function fullscreenState(){const active=!!(document.fullscreenElement||document.webkitFullscreenElement);document.querySelectorAll('[data-pilot-fullscreen]').forEach(b=>{b.hidden=typeof fullscreen!=='function'||document.fullscreenEnabled===false;b.setAttribute('aria-label',active?'Exit Fullscreen':'Enter Fullscreen');b.setAttribute('aria-pressed',String(active));if(!b.classList.contains('fullscreen-icon'))b.textContent=active?'Exit Fullscreen':'Enter Fullscreen';});clearInput();resize();}
   async function toggleFullscreen(){if(typeof fullscreen!=='function')return;try{if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await fullscreen.call(root);$('menuDialog').querySelector('[data-pilot-display-status]').textContent='';}catch{$('menuDialog').querySelector('[data-pilot-display-status]').textContent='Fullscreen is unavailable. You can keep playing in this tab.';}fullscreenState();}
@@ -1767,6 +1791,10 @@
   function launchBriefing(){if(state.status!=='briefing')return;$('storyDialog').close();state.status='playing';clearInput();audio.ensure();audio.startMusic(state.level);}
   if(chapter){$('readStoryBtn').onclick=()=>{$('menuDialog').close();showBriefing();};$('launchMission').onclick=launchBriefing;$('storyDialog').addEventListener('cancel',e=>{e.preventDefault();launchBriefing();});}
   state.world=buildLevel(profile.current);applySettings();resize();fullscreenState();homeStatus();updateUI();
+  if(new URLSearchParams(location.search).get('resume')==='1'&&chapterUnlocked()){
+    if(profile.run&&Progress.restore(profile.run,buildLevel(profile.current),profile.current))continueCampaign(true);
+    else if(previousKey&&!profile.run&&!profile.completed.some(Boolean))startGame(false);
+  }
   requestAnimationFrame(loop);
 })();
 
