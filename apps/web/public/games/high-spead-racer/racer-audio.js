@@ -12,7 +12,36 @@
     let ctx=null,master=null,musicBus=null,engineBus=null,effectsBus=null,compressor=null;
     let engineWanted=false,musicWanted=false,paused=false,disposed=false,token=0,track=null,musicVoice=null,gear=0,lastShift=-10;
     const buffers=new Map(),pending=new Map(),loops=new Map(),effects=new Set(),musicLRU=[],controllers=new Set();
-    let fallback=null;
+    let fallback=null,air=null,boosting=false,drafting=false,lastPass=-10;
+    // Short synthesized cues share the player's existing effects bus and limiter.
+    // Reuse a single mono noise buffer. No extra downloads or autoplay.
+    function sweep(kind,side=0){
+      if(!ctx||disposed||paused||settings.muted||!ctx.createBiquadFilter||effects.size>=10)return;
+      const now=ctx.currentTime, pass=kind==='pass', brake=kind==='lift';
+      if(pass && now-lastPass<.18)return;
+      if(pass)lastPass=now;
+      const duration=pass?.46:brake?.29:.64;
+      if(!air){
+        air=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+        const data=air.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      }
+      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+      const pan=ctx.createStereoPanner?.();
+      source.buffer=air;filter.type='bandpass';filter.Q.value=brake?3:.85;
+      filter.frequency.setValueAtTime(pass?2800:brake?4100:260,now);
+      filter.frequency.exponentialRampToValueAtTime(pass?320:brake?650:4300,now+duration);
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(brake?.32:.70,now+(pass?.15:.05));
+      gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+      source.connect(filter);filter.connect(gain);
+      if(pan){pan.pan.value=Math.max(-1,Math.min(1,side));gain.connect(pan);pan.connect(effectsBus);}
+      else gain.connect(effectsBus);
+      const cue={stop:()=>source.stop()};
+      effects.add(cue);
+      source.onended=()=>{effects.delete(cue);source.disconnect();filter.disconnect();gain.disconnect();pan?.disconnect();};
+      source.start(now);source.stop(now+duration);
+    }
     const active=()=>['running','countdown'].includes(getState().mode);
     function save(){try{storage?.setItem('high-spead-racer-audio-v1',JSON.stringify(settings));}catch{}}
     function ramp(param,value,seconds=.08){if(param&&ctx){param.cancelScheduledValues(ctx.currentTime);param.setTargetAtTime(value,ctx.currentTime,seconds);}}
@@ -85,7 +114,7 @@
       mix();
     }
     function stopEngine(){
-      engineWanted=false;gear=0;
+      engineWanted=false;gear=0;boosting=false;drafting=false;
       for(const v of loops.values())v.stop();loops.clear();
       if(fallback){try{fallback.osc.stop();fallback.osc.disconnect();fallback.volume.disconnect();}catch{}fallback=null;}
     }
@@ -102,13 +131,20 @@
       if(running&&gear&&gear!==nextGear&&ctx.currentTime-lastShift>.55){effect('gear');lastShift=ctx.currentTime;}
       gear=nextGear;
       const character={starter:.9,mclaren:1,challenger:.82,porsche:1.1,audi:1.04}[getCar()]||1;
-      const rpm=running?Math.max(2200,Math.min(8400,3100+((speed-28)%13)/13*3700+(state.nitroHeld?650:0))):1500;
+      const boost=running && state.boostFactor>1;
+      if(boost!==boosting)sweep(boost?'spool':'lift');
+      boosting=boost;
+      if(state.slingshot>0&&!drafting)effect('gear');
+      drafting=state.slingshot>0;
+      // Keep the first gear continuous through 28, then drop pitch on an upshift.
+      const rev=gear===1?Math.min(1,speed/41):Math.min(1,(speed-(28+(gear-1)*13))/13);
+      const rpm=running?Math.max(1800,Math.min(8400,2900+rev*3900+(boost?750:0)-(state.brakeHeld?700:0))):1500;
       const lift=Math.max(0,Math.min(1,(rpm-2200)/5600)),duck=ctx.currentTime-lastShift<.12?.55:state.contactCooldown>.25?.45:state.brakeHeld?.65:1;
       if(musicVoice&&running){const progress=Math.min(1,(state.lapDistance||0)/(getRoute().targetDistance||1200));ramp(musicVoice.volume.gain,.68+progress*.32,.3);}
       for(const [key,v] of loops){
-        const gain=key==='low'?(.12+.19*Math.sqrt(1-lift)) * duck:key==='high'?.28*Math.sqrt(lift)*duck:key==='nitro'?(running&&state.nitroHeld&&state.nitro>0?.20:0):(running?.025+speed/6000:0);
+        const gain=key==='low'?(.12+.19*Math.sqrt(1-lift)) * duck:key==='high'?.28*Math.sqrt(lift)*duck:key==='nitro'?(boost?.25:0):(running?.025+speed/2100+(state.drafting?.055:0)+(state.careerJob?.weather==='rain'?.03:0):0);
         ramp(v.volume.gain,gain,.055);
-        ramp(v.source.playbackRate,key==='low'?(.72+rpm/8000)*character:key==='high'?(.65+rpm/7000)*character:1,.065);
+        ramp(v.source.playbackRate,key==='low'?(.72+rpm/8000)*character:key==='high'?(.65+rpm/7000)*character:key==='road'?.75+Math.min(1,speed/100):boost?1.16:1,.065);
       }
       if(fallback)ramp(fallback.osc.frequency,65+rpm/45,.08);
     }
@@ -120,7 +156,7 @@
     notice();
     return {ensure,startMusic,stopMusic,startEngine,stopEngine,updateEngine,pause,resume,toggleMute,setVolume,dispose,
       get muted(){return settings.muted;},settings:()=>({...settings}),
-      sfxLane:()=>effect('lane'),sfxNitro:()=>effect('gear'),sfxPickup:()=>effect('pickup'),sfxNearMiss:()=>effect('lane'),sfxCrash:()=>effect('crash'),sfxLevel:()=>effect('level'),sfxHazard:()=>effect('gear'),
+      sfxLane:()=>effect('lane'),sfxPass:side=>sweep('pass',side),sfxPickup:()=>effect('pickup'),sfxNearMiss:()=>effect('lane'),sfxCrash:()=>effect('crash'),sfxLevel:()=>effect('level'),sfxHazard:()=>effect('gear'),
       state:()=>({unlocked:Boolean(ctx),track,loops:loops.size,musicBuffers:musicLRU.length,pending:pending.size,paused,disposed,gear})};
   }
   window.RacerAudio={create,FILES};

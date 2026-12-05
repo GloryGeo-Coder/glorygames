@@ -4,26 +4,26 @@
   "assets": [
     {
       "file": "apex_red.glb",
-      "bytes": 169520,
-      "triangles": 2236,
+      "bytes": 162760,
+      "triangles": 2146,
       "draw_primitives": 14
     },
     {
       "file": "muscle_gold.glb",
-      "bytes": 169516,
-      "triangles": 2236,
+      "bytes": 162768,
+      "triangles": 2146,
       "draw_primitives": 14
     },
     {
       "file": "gt_silver.glb",
-      "bytes": 169516,
-      "triangles": 2236,
+      "bytes": 162756,
+      "triangles": 2146,
       "draw_primitives": 14
     },
     {
       "file": "coupe_blue.glb",
-      "bytes": 169516,
-      "triangles": 2236,
+      "bytes": 162772,
+      "triangles": 2146,
       "draw_primitives": 14
     },
     {

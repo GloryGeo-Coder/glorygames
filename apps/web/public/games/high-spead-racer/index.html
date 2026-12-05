@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>High Speed Racer: City of Legends</title>
   <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="./workshop.css?v=1" />
+  <link rel="stylesheet" href="./workshop.css?v=2" />
   <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./vendor/playcanvas-2.23.1.min.js"></script>
@@ -230,20 +230,22 @@
   <div id="helpPanel" class="help-panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <section><h2 id="helpTitle">Own the night</h2>
       <p>Start City of Legends to save the family garage through six story jobs. Or race three laps on a single street or all twelve streets. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
+      <p><b>Slingshot</b> — Follow a car in its lane, about two to five car lengths back. Hold the draft for one second. When CHANGE LANE appears, pull into a clear lane for a short speed burst and 14 Nitro. Braking or contact breaks the draft.</p>
       <p><b>Desktop:</b> A/D or arrow keys to steer. Hold S or Down to brake. Hold Space or Shift for Nitro. P or Escape pauses; M toggles audio.</p>
       <p><b>Mobile:</b> use the steering buttons or swipe. Hold BRAKE to slow down or NITRO to boost. Landscape gives a wider view.</p>
       <p>Race rewards buy cars and upgrades in your garage. Progress is saved on this device.</p>
       <button id="helpCloseBtn" type="button">Back to garage</button>
     </section>
   </div>
-  <script src="./racer-3d.js?v=2.2"></script>
+  <script src="./night-city.js?v=1"></script>
+  <script src="./racer-3d.js?v=3"></script>
   <script src="./racer-routes.js?v=2.1"></script>
-  <script src="./racer-audio.js?v=2.2"></script>
+  <script src="./racer-audio.js?v=3"></script>
   <script src="./racer-driving.js?v=2.2"></script>
-  <script src="./garage-build.js?v=1"></script>
+  <script src="./garage-build.js?v=3"></script>
   <script src="./showroom.js?v=1"></script>
-  <script src="./racer-career.js?v=2.5"></script>
-  <script src="./game.js?v=2.5&passport=2"></script>
+  <script src="./racer-career.js?v=3"></script>
+  <script src="./game.js?v=3&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

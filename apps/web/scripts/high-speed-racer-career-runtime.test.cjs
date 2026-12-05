@@ -30,7 +30,7 @@ test('the actual career flow retains legacy purchases, starts the family coupe, 
  assert.equal(r.state.careerJob.id,'first-green');assert.equal(r.state.rivalsTotal,1);assert.equal(r.state.totalLaps,1);assert.equal(r.levelRaceDistance(),1100);assert.equal(r.profile.selectedCar,'audi-r8');
  assert.equal(r.career.data.driver.name,'Rae');assert.equal(r.state.level,9);assert.ok(document.body.classList.contains('rain-race'));
  let paint;r.playerCar.importedModel.forEach(node=>node.render?.meshInstances.forEach(mi=>{if(mi.material.name==='Ceramic metallic paint')paint=mi.material;}));
- assert.ok(paint);assert.ok(Math.abs(paint.diffuse.r-.08)<1e-6,'the family coupe uses the selected faded paint');
+ assert.ok(paint);assert.ok(Math.abs(paint.diffuse.r-.025)<1e-6 && Math.abs(paint.diffuse.g-.63)<1e-6,'the family coupe uses the selected ocean paint');
  r.state.mode='running';r.state.raceTime=30;r.rivalCars[0].progress=r.state.levelDistance-10;r.endGame(true);
  assert.equal(elements.get('gameOverTitle').textContent,'Job Complete!');assert.ok(r.career.data.completed['first-green']);assert.equal(r.profile.coins,2402);assert.equal(r.career.data.reputation,45);
  r.endGame(true);assert.equal(r.profile.coins,2402,'ending is idempotent');
@@ -95,4 +95,25 @@ test('garage selects the newly unlocked job or an interrupted replay, including 
   assert.equal(reopened.career.data.reputation,45);
   assert.equal(reopened.career.unlocked(2),false);
   await close(reopened);
+});
+
+test('draft one car, pull out for a single reward, and cancel on braking or contact',async()=>{
+ saved.clear();elements.get('routeSelect').value='campaign';const r=boot();await wait();
+ try{
+  r.startGame();const s=r.state;s.mode='running';
+  const tick=(n=1)=>{while(n--)r.updatePlayer(1/30);};
+  tick(15);const car=r.rivalCars[0],p=r.playerCar.getLocalPosition();
+  r.rivalCars.forEach(c=>c.setLocalPosition(0,0,-100));
+  car.enabled=true;car.setLocalPosition(p.x,0,p.z-13);
+  tick(32);assert.equal(s.draftTime,1);
+  s.brakeHeld=true;tick();assert.equal(s.draftTime,0);
+  s.brakeHeld=false;tick(32);s.contactCooldown=.2;tick();assert.equal(s.draftTime,0);
+  tick(40);assert.equal(s.draftTime,1);
+  s.nitro=10;r.moveRight();tick(8);
+  assert.ok(s.slingshot>1);assert.ok(s.nitro>24 && s.nitro<29);
+  s.brakeHeld=true;tick();assert.equal(s.slingshot,0);
+  s.brakeHeld=false;s.nitro=0;r.setNitro(true);tick(5);assert.equal(s.boostFactor,1);
+  for(let i=0;i<35 && s.boostFactor===1;i++)tick();
+  assert.ok(s.boostFactor>1);
+ }finally{await close(r);}
 });

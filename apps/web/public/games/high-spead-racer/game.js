@@ -398,6 +398,7 @@
 
   camera.camera.toneMapping = pc.TONEMAP_ACES;
   const presentation = window.Racer3D.create({ app, root, camera, pc, quality });
+  const night = !app.graphicsDevice.isNull && window.RacerNight?.(pc, app, root, quality);
   let assetsPending = 5, assetFailures = 0;
   function assetReady(error) {
     if (error) assetFailures++;
@@ -707,10 +708,19 @@
         if (!mi.material) return;
         if (car.modelType === "player" && getSelectedCar().id === "veyra-starter" && mi.material.name === "Ceramic metallic paint") {
           const worn = mi.material.clone();
-          const color = {ember:[.28,.13,.10],ocean:[.08,.22,.25],graphite:[.16,.18,.20]}[career.data.driver?.look || "ember"];
-          worn.diffuse.set(...color); worn.metalness = .24; worn.gloss = .18;
+          const color = {ember:[.94,.035,.11],ocean:[.025,.63,.75],graphite:[.28,.32,.39]}[career.data.driver?.look || "ember"];
+          worn.diffuse.set(...color); worn.metalness = .39; worn.gloss = .84;
           mi.material = worn;
           model.once("destroy", () => worn.destroy());
+        }
+        if (night && ["Ceramic metallic paint","Midnight glass","Forged alloy"].includes(mi.material.name)) {
+          if(car.modelType==="player" && !mi.material.racerFinish){
+            night.finish(mi.material);
+            mi.material.racerFinish=true;
+          }
+          mi.material.useSkybox=false;
+          mi.material.sphereMap=night.paint;
+          mi.material.reflectivity=mi.material.name==="Midnight glass" ? .85 : .64;
         }
         mi.material.cull = pc.CULLFACE_NONE;
         mi.material.depthWrite = true;
@@ -742,7 +752,7 @@
 
   function loadGlbCarModels() {
     MODEL_URLS.playerVariants.forEach((url, index) => {
-      app.assets.loadFromUrl(url, "container", (error, asset) => {
+      app.assets.loadFromUrl(url + "?v=neon3", "container", (error, asset) => {
         assetReady(error);
         if (error) { console.warn("Vehicle detail unavailable", url, error); return; }
         importedModels.playerVariants[index] = asset;
@@ -767,6 +777,7 @@
       camera.camera.clearColor = new pc.Color(.008,.016,.04);
     }
     presentation.theme(spec.env);
+    if (night) night.theme(spec.env);
     mountains.forEach(m => { m.enabled = !["metro","final","harbour","oldtown","industrial","tunnel","airport","skyway"].includes(spec.env); });
     const seenMaterials = new Set();
     for (const segment of CONTINUOUS_ROAD.instances) segment.forEach(node => {
@@ -979,6 +990,7 @@
     e.setLocalPosition(0, 0.02, CONTINUOUS_ROAD.startZ - index * CONTINUOUS_ROAD.length);
     e.setLocalEulerAngles(0, 0, 0);
 
+    if (night) night.road(e);
     // Make imported road materials visible from above and below.
     e.forEach((node) => {
       if (!node.render || !node.render.meshInstances) return;
@@ -1361,6 +1373,7 @@
   }
 
   const playerCar = buildPlayerCar();
+  if (night) night.attach(playerCar);
   const checkpointGate = buildCourseGate("checkpoint");
   const finishGate = buildCourseGate("finish");
 
@@ -1841,7 +1854,7 @@
       p.y = trackCrestAt(z) * 0.22 + Math.sin(state.elapsed * 8 + i) * 0.025;
       rival.setLocalPosition(p);
 
-      const lateralTilt = (targetX - p.x) * -4.5;
+      const lateralTilt = pc.math.clamp((targetX - p.x) * -1.2, -3, 3);
       rival.setLocalEulerAngles(0, Math.sin(state.elapsed * 2.5 + i) * 1.4, lateralTilt);
 
       rival.wheelSpin += rival.rivalSpeed * dt * 220;
@@ -1946,6 +1959,7 @@
     refreshPlayerCarModel();
     state.levelDistance = 0;
     state.levelBanner = 0;
+    state.steer=0; state.draftTime=0; state.drafting=false; state.slingshot=0; state.draftTarget=null;
     state.countdown = 3.4;
     state.score = 0;
     state.distance = 0;
@@ -2113,7 +2127,6 @@
       state.nitroHeld = false;
       return;
     }
-    if (on && !state.nitroHeld && state.nitro > 4) audio.sfxNitro();
     state.nitroHeld = on;
   }
 
@@ -2230,7 +2243,7 @@
     if (rivalEl) rivalEl.textContent = state.rivalsTotal ? `${Math.max(0, state.racePosition - 1)} ahead` : "Drive the objective";
     if (overtakesEl) overtakesEl.textContent = `${state.overtakes} overtakes`;
     const nearest = rivalCars.reduce((best, r) => Math.min(best, Math.abs(r.progress-state.levelDistance)), Infinity);
-    $("driveStatus").textContent = `G${Math.max(1,Math.min(6,Math.floor((state.roadSpeed-28)/13)+1))} · ${Math.round(state.condition)}% · ${state.brakeHeld ? "BRAKING" : state.impactFactor < .97 ? "RECOVERING" : "GRIP"}${Number.isFinite(nearest) ? ` · gap ${(nearest/Math.max(1,state.roadSpeed*driving.DISTANCE_SCALE)).toFixed(1)}s` : ""}`;
+    $("driveStatus").textContent = `G${Math.max(1,Math.min(6,Math.floor((state.roadSpeed-28)/13)+1))} · ${Math.round(state.condition)}% · ${state.brakeHeld ? "BRAKING" : state.impactFactor < .97 ? "RECOVERING" : state.slingshot>0 ? "SLINGSHOT" : state.draftTime>=1 ? "CHANGE LANE" : state.drafting ? "DRAFT "+Math.floor(state.draftTime*100)+"%" : state.boostFactor>1 ? "NITRO" : "GRIP"}${Number.isFinite(nearest) ? ` · gap ${(nearest/Math.max(1,state.roadSpeed*driving.DISTANCE_SCALE)).toFixed(1)}s` : ""}`;
     if (state.careerJob) $("missionHud").textContent = `${state.careerJob.title} · ${state.raceTime.toFixed(1)}s${state.careerJob.goal === "test" ? ` · boost ${state.boostSeconds.toFixed(1)}/${state.careerJob.limit}s` : ""} · ${missionGoal(state.careerJob)}`;
     if (ui.score) ui.score.textContent = Math.floor(state.score).toString();
     if (ui.speed) ui.speed.textContent = Math.floor(state.roadSpeed * (state.careerJob ? 3.6 : 6)).toString();
@@ -2255,6 +2268,10 @@
     else {
       countdownEl.style.display = "none";
       state.mode = "running";
+      // Clear the briefing as the lights change so it never hides approaching cars.
+      state.levelBanner = 0;
+      levelOverlay.style.display = "none";
+      levelOverlay.style.opacity = "1";
       toast("Race started!");
     }
   }
@@ -2284,6 +2301,36 @@
     car.driverSprite.setLocalEulerAngles(-90, 0, lean);
   }
 
+  // A tow is earned only behind the same visible vehicle. Pull out while
+  // still in range to turn it into a short acceleration bonus.
+  function updateDraft(dt,pos) {
+    state.slingshot=Math.max(0,(state.slingshot||0)-dt);
+    const previous=state.draftTarget;
+    let target=null,nearest=23;
+    const eligible=!state.brakeHeld && state.contactCooldown<=0 && state.impactFactor>.97;
+    if(eligible){
+      for(const group of [trafficCars,rivalCars])for(const car of group){
+        if(!car.enabled)continue;
+        const p=car.getLocalPosition(),gap=pos.z-p.z;
+        if(gap>=6 && gap<nearest && Math.abs(pos.x-p.x)<1.48){target=car;nearest=gap;}
+      }
+    }
+    if(eligible && previous && previous!==target && state.draftTime>=1 &&
+       (trafficCars.includes(previous)||rivalCars.includes(previous)) && previous.enabled){
+      const p=previous.getLocalPosition(),gap=pos.z-p.z;
+      if(gap>=4 && gap<=23 && Math.abs(pos.x-p.x)>=1.48 && state.targetLaneIndex!==state.draftLane){
+        state.slingshot=1.45;
+        state.nitro=Math.min(100,state.nitro+14);
+        toast("Slingshot · Nitro bonus");
+      }
+    }
+    state.draftTime=target ? Math.min(1,(target===previous?state.draftTime:0)+dt) : 0;
+    if(target && target!==previous)state.draftLane=state.targetLaneIndex;
+    state.draftTarget=target;
+    state.drafting=!!target;
+    if(!eligible)state.slingshot=0;
+  }
+
   function updatePlayer(dt) {
     const pos = playerCar.getLocalPosition();
     const targetZ = 8;
@@ -2303,25 +2350,28 @@
     playerCar.setLocalPosition(pos);
 
     const lateralVel = (pos.x - oldX) / Math.max(0.001, dt);
-    const tilt = pc.math.clamp(-lateralVel * 0.045, -14, 14);
+    const steer=pc.math.clamp(lateralVel*.52,-11,11);
+    state.steer=(state.steer||0)+(steer-(state.steer||0))*Math.min(1,dt*13);
+    const tilt = quality.reducedMotion?0:-state.steer*.28;
     const pitch = pc.math.clamp((state.roadSpeed - (state.previousSpeed ?? state.roadSpeed)) * 1.2, -3, 3);
     state.previousSpeed = state.roadSpeed;
-    playerCar.setLocalEulerAngles(pitch, Math.sin(state.elapsed * 3) * 0.6 - state.impactVelocity * .6, tilt);
+    playerCar.setLocalEulerAngles(pitch, -state.steer - state.impactVelocity * .6, tilt);
 
-    playerCar.wheelSpin += state.roadSpeed * dt * 260;
-    playerCar.wheels.forEach((w) => w.setLocalEulerAngles(playerCar.wheelSpin, 0, playerCar.glbWheels ? 0 : 90));
+    playerCar.wheelSpin -= state.roadSpeed * dt * 127;
+    playerCar.wheels.forEach((w) => w.setLocalEulerAngles(playerCar.wheelSpin, w.name?.startsWith("Wheel_F")?-state.steer:0, playerCar.glbWheels ? 0 : 90));
     animateDriverSprite(playerCar, 0, state.nitroHeld);
 
-    if (state.nitroHeld && state.nitro > 0 && !state.brakeHeld) {
+    updateDraft(dt,pos);
+    if (state.nitroHeld && state.nitro > 0 && (state.boostFactor > 1 || state.nitro >= 8) && !state.brakeHeld) {
       state.boostSeconds += dt;
       state.nitro -= dt * Math.max(16, 26 - selectedCarStats().nitro * 0.9);
       state.boostFactor = 1.48 + selectedCarStats().nitro * 0.018;
       playerCar.flames.forEach((f, i) => {
-        f.enabled = true;
+        f.enabled = !night;
         f.setLocalScale(0.75 + Math.random() * 0.16, 0.75 + Math.random() * 0.16, 0.75);
         f.setLocalPosition(i ? 0.45 : -0.45, 0.68, 2.55 + Math.random() * 0.18);
       });
-      camera.camera.fov += (64 - camera.camera.fov) * Math.min(1, dt * 4);
+      camera.camera.fov += ((quality.reducedMotion?58:64) - camera.camera.fov) * Math.min(1, dt * 4);
     } else {
       state.boostFactor = 1;
       state.nitro += dt * (9.5 + selectedCarStats().nitro * 0.45);
@@ -2330,7 +2380,7 @@
     }
 
     state.nitro = pc.math.clamp(state.nitro, 0, 100);
-    const targetSpeed = state.baseSpeed * state.boostFactor * state.impactFactor * (state.brakeHeld ? (wet ? .56 : .43) : 1);
+    const targetSpeed = state.baseSpeed * state.boostFactor * (state.slingshot>0?1.14:1) * state.impactFactor * (state.brakeHeld ? (wet ? .56 : .43) : 1);
     state.roadSpeed = driving.approachSpeed(state.roadSpeed, targetSpeed, dt, state.brakeHeld ? (wet ? 24 : 36) : 23);
     if (Math.abs(pos.x - targetX) < 0.24) state.laneIndex = state.targetLaneIndex;
   }
@@ -2476,11 +2526,15 @@
       p.x += (targetX - p.x) * Math.min(1, dt * (3.2 + state.level * 0.28));
       p.y = .05 + trackCrestAt(p.z) * 0.22;
       car.setLocalPosition(p);
-      car.setLocalEulerAngles(0, Math.sin(state.elapsed * 3 + p.z) * 1.2, (targetX - p.x) * -4);
+      car.setLocalEulerAngles(0, Math.sin(state.elapsed * 3 + p.z) * 1.2, pc.math.clamp((targetX - p.x) * -1.2, -3, 3));
       car.wheelSpin += car.baseSpeed * dt * 220;
       car.wheels?.forEach((w) => w.setLocalEulerAngles(car.wheelSpin, 0, car.glbWheels ? 0 : 90));
       animateDriverSprite(car, i + car.laneIndex, car.aiAggression > 0.3);
 
+      if(!car.passHeard && p.z>=playerPos.z && p.z<playerPos.z+4){
+        car.passHeard=true;
+        audio.sfxPass((p.x-playerPos.x)/4);
+      }
       if (!car.nearMissAwarded && p.z > playerPos.z - 2.8 && p.z < playerPos.z + 4.8) {
         const dx = Math.abs(p.x - playerPos.x);
         if (dx > 2.05 && dx < 3.85) {
@@ -2595,15 +2649,17 @@
     const pos = playerCar.getLocalPosition();
     if (state.mode === "menu") {
       const t = quality.reducedMotion ? 0 : Math.sin(state.elapsed * .14) * .23;
-      playerCar.setLocalEulerAngles(0, 155 + t * 25, 0);
+      playerCar.setLocalEulerAngles(0, 218 + t * 21, 0);
       const portrait = window.innerHeight > window.innerWidth;
-      camera.setLocalPosition(portrait ? 4.4 : 6.6, 3.0, portrait ? 14.7 : 15.5);
-      camera.lookAt(portrait ? -.15 : -2.0, portrait ? -1.25 : 1.05, 7.5);
+      camera.camera.fov=portrait?60:51;
+      camera.setLocalPosition(pos.x,1.85,pos.z+(portrait?Math.max(11,5.15*window.innerHeight/window.innerWidth):8.45));
+      camera.lookAt(pos.x-(portrait?0:2.75),portrait?-3.7:.94,pos.z);
       return;
     }
+    if (state.mode==="countdown") camera.camera.fov=58;
     const bendLook = trackCurveAt(-42) * 0.045;
     const crestLift = trackCrestAt(-35) * 0.55;
-    const desired = new pc.Vec3(pos.x * 0.55 + bendLook, 4.35 + crestLift, pos.z + 10.2);
+    const desired = new pc.Vec3(pos.x * 0.55 + bendLook, 4.35 + crestLift, pos.z + (window.innerHeight>window.innerWidth?12.8:10.2));
     const cp = camera.getLocalPosition();
     cp.lerp(cp, desired, Math.min(1, dt * 5.3));
     if (state.cameraShake > 0) {
@@ -2612,12 +2668,13 @@
       state.cameraShake = Math.max(0, state.cameraShake - dt * 1.8);
     }
     camera.setLocalPosition(cp);
-    camera.lookAt(pos.x * 0.7 + trackCurveAt(-55) * 0.05, 1.15 + trackCrestAt(-55) * 0.4, pos.z - 17);
+    camera.lookAt(pos.x * 0.7 + trackCurveAt(-55) * 0.05, (window.innerHeight>window.innerWidth?-1.5:1.15) + trackCrestAt(-55) * 0.4, pos.z - 17);
   }
 
   function updateGame(dt, countdownTime = dt) {
     if (state.mode !== "paused") state.elapsed += dt;
     presentation.update(dt, state, playerCar);
+    if (night) night.update(dt,state);
     updateCountdown(countdownTime);
     updateLevelBanner(dt);
     audio.updateEngine();

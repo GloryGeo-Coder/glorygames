@@ -108,3 +108,72 @@
   margin: 10px 0 16px;
   line-height: 1.45;
 }
+
+@media (min-width: 761px) {
+  body.is-playing .drive-readout {
+    left: 18px;
+    bottom: 20px;
+    transform: none;
+    width: min(26vw, 310px);
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+@media (orientation: portrait) {
+  body.is-playing .drive-readout {
+    left: 8px;
+    transform: none;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: calc(100% - 108px);
+    align-items: flex-start;
+    text-align: left;
+  }
+  body.is-playing #missionHud {
+    background: #071324df;
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  body.is-playing .drive-readout {
+    left: 8px;
+    bottom: 8px;
+    width: 24vw;
+    transform: none;
+    align-items: flex-start;
+    text-align: left;
+  }
+  body.is-playing #missionHud {
+    font-size: 10px;
+  }
+}
+
+body:not(.is-playing) :is(#pauseBtn, #muteBtn) {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  body.is-playing .hud-top {
+    right: calc(66px + env(safe-area-inset-right));
+  }
+  body.is-playing #levelOverlay {
+    top: calc(122px + env(safe-area-inset-top)) !important;
+    padding: 7px 10px !important;
+  }
+  body.is-playing #levelTitle {
+    font-size: 16px !important;
+  }
+  body.is-playing #levelText {
+    font-size: 12px !important;
+  }
+  body.is-playing .mini-map {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  body.is-playing .distance-card .label {
+    visibility: hidden;
+  }
+  body.is-playing #distanceValue {
+    font-size: 12px;
+  }
+}

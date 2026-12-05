@@ -109,55 +109,130 @@ class Model:
                 'draw_primitives':sum(len(m['primitives']) for m in meshes)}
 
 def car(filename, color, variant):
-    mats=[material('Ceramic metallic paint',color,.62,.23,coat=True),
-          material('Carbon aero',(.018,.025,.036),.35,.35),
-          material('Midnight glass',(.035,.085,.14),.72,.12,coat=True),
-          material('Rubber',(.012,.015,.02),.05,.88),
-          material('Forged alloy',(.42,.48,.56),.88,.19),
-          material('Ice LED',(.65,.92,1),.2,.2,(.35,.85,1)),
-          material('Rear LED',(1,.03,.08),.1,.2,(1,.012,.025))]
-    m=Model('Neon racing vehicle',mats)
-    # Distinct silhouette per preserved garage slot; no brand logos or external assets.
-    width=[1.17,1.13,1.08,1.12][variant]
-    h=[.90,1.02,.95,.88][variant]
-    sections=[(-2.48,.76,.34,.58),(-2.18,width,.33,.77),(-1.53,width,.32,h),
-              (-.70,width*.94,.32,.90),(.55,width*.94,.32,.93),(1.53,width,.32,.97),(2.34,width*.86,.38,.77)]
-    m.loft('Coachwork',0,sections)
-    m.loft('Coachwork',1,[(-2.5,.86,.24,.38),(-1.8,1.18,.24,.38),(1.85,1.18,.24,.38),(2.43,.98,.24,.42)])
-    m.loft('Coachwork',2,[(-1.10,.68,.83,.95),(-.35,.77,.88,1.45),(.62,.72,.88,1.46),(1.24,.67,.88,1.02)])
-    m.box('Coachwork',0,(0,1.46,.24),(1.22,.055,.89))
-    for side in [-1,1]:
-        # Window frames, skirts, sculpted fender blades, LED signatures.
-        m.box('Coachwork',0,(side*.76,1.16,.60),(.045,.58,.055))
-        m.box('Coachwork',1,(side*1.12,.35,0),(.12,.16,3.7))
-        m.box('Coachwork',0,(side*1.03,.92,-1.5),(.29,.08,.75))
-        m.box('Coachwork',5,(side*.72,.72,-2.2),(.66,.055,.09))
-        m.box('Coachwork',5,(side*.98,.68,-2.14),(.055,.13,.12))
-        m.box('Coachwork',6,(side*.70,.80,2.28),(.74,.045,.08))
-        m.box('Coachwork',1,(side*.70,.48,-2.40),(.62,.17,.10))
-        m.box('Coachwork',1,(side*.90,.83,.55),(.24,.18,.75))
-        m.box('Coachwork',4,(side*.53,.47,2.39),(.24,.13,.15))
-        for i in range(5):
-            m.box('Coachwork',1,(side*.6,.96,1.18+i*.15),(.52,.035,.065))
-    m.box('Coachwork',1,(0,.80,-1.64),(.20,.035,.8))
-    # Rear aero wing: supports are separate surfaces in the batched carbon mesh.
-    for x in [-.74,.74]: m.box('Coachwork',1,(x,1.15,1.96),(.08,.59,.13))
-    m.box('Coachwork',1,(0,1.46,2.04),(2.39,.08,.40))
-    for x in [-1.20,1.20]: m.box('Coachwork',0,(x,1.48,2.04),(.04,.24,.45))
-    for i in range(-3,4): m.box('Coachwork',1,(i*.22,.32,2.35),(.035,.21,.36))
-    for side in [-1,1]:
+    # Continuous shoulder lines, raised wheel arches and recessed glass.
+    # Keep the same footprint, wheel pivots and garage identifiers.
+    mats=[material('Ceramic metallic paint',color,.44,.17,coat=True),
+          material('Carbon aero',(.009,.014,.026),.32,.26),
+          material('Midnight glass',(.013,.041,.083),.58,.12,coat=True),
+          material('Rubber',(.011,.012,.018),.04,.77),
+          material('Forged alloy',(.68,.74,.84),.78,.2),
+          material('Ice LED',(.68,.95,1),.1,.2,(.5,.91,1)),
+          material('Rear LED',(1,.006,.036),.1,.2,(1,.002,.024))]
+    m=Model('Veyra night series',mats)
+    body='Coachwork'
+    muscle=variant==1
+    roof=[1.29,1.49,1.35,1.42][variant]
+    wing=[1.37,1.06,1.26,1.12][variant]
+    # Smooth adjoining panels but keep hard creases across materials.
+    def smooth(start,mat):
+        vertices=m.groups[body,mat]
+        normals=defaultdict(lambda:[0.,0.,0.])
+        for p,n in vertices[start:]:
+            for i in range(3): normals[tuple(p)][i]+=n[i]
+        for i in range(start,len(vertices)):
+            p,n=vertices[i]; v=normals[tuple(p)]
+            length=math.sqrt(sum(x*x for x in v))
+            if length: vertices[i]=(p,[x/length for x in v])
+    def skin(rings,mat,polish=False):
+        start=len(m.groups[body,mat])
+        for front,back in zip(rings,rings[1:]):
+            for i in range(len(front)-1):
+                m.quad(body,mat,front[i],back[i],back[i+1],front[i+1])
+        if polish:smooth(start,mat)
+    def strip(mat,a,b,dy):
+        m.quad(body,mat,a,b,(b[0],b[1]+dy,b[2]),(a[0],a[1]+dy,a[2]))
+    rings=[]
+    # z, half width, centre deck, wheel shoulder, lower edge of wheel cutout
+    for z,w,y,h,low in [
+        (-2.48,.81,.57,.65,.24),(-2.27,1.05,.64,.78,.22),
+        (-2.02,1.15,.70,.92,.41),(-1.90,1.18,.72,.98,.77),
+        (-1.70,1.19,.74,1.02,.91),(-1.52,1.19,.76,1.04,.94),
+        (-1.30,1.18,.79,1.02,.89),(-1.12,1.16,.82,.99,.72),
+        (-1.02,1.14,.84,.96,.39),(-.65,1.08,.86,.90,.22),
+        (.22,1.06,.87,.88,.20),(.82,1.15,.93,.99,.21),
+        (1.04,1.18,.95,1.05,.4),(1.16,1.2,.95,1.09,.77),
+        (1.36,1.21,.96,1.11,.91),(1.54,1.21,.96,1.12,.94),
+        (1.76,1.21,.95,1.10,.89),(1.94,1.20,.94,1.06,.72),
+        (2.04,1.17,.94,1.02,.38),(2.34,1.09,.90,.92,.29)]:
+        if muscle:y+=.12 if z<-.9 else .035;h+=.05
+        half=[(0,y),(.45*w,y+.018),(.68*w,h-.063),(.85*w,h),
+              (.96*w,h-.025),(w,max(low+.02,h-.115)),(.99*w,low)]
+        rings.append([(x,t,z) for x,t in [(-x,t) for x,t in half[:0:-1]]+half])
+    skin(rings,0,True)
+    for ring in (rings[0],rings[-1]):
+        for a,b in zip(ring,ring[1:]):
+            m.quad(body,1,a,b,(b[0],.24,b[2]),(a[0],.24,a[2]))
+    m.loft(body,1,[(-2.54,.95,.14,.26),(-2.04,1.19,.15,.27),
+                   (-1,.99,.16,.29),(.95,1.01,.16,.29),(2.39,1.13,.18,.32)])
+    # Panoramic canopy with thin body-colour pillars and a contrasting roof.
+    glass=[]
+    for z,w,h in [(-1.15,.67,.86),(-.91,.78,.99),(-.37,.79,roof-.065),
+                  (-.13,.77,roof),(.45,.75,roof-.01),(.72,.74,roof-.07),
+                  (1.35 if not muscle else 1.02,.69,1.01),(1.56,.62,.94)]:
+        glass.append([(w*x,.82+(h-.82)*t,z) for x,t in
+                      [(-1,0),(-.86,.74),(-.66,.95),(0,1),(.66,.95),(.86,.74),(1,0)]])
+    skin(glass,2,True)
+    skin([[(x,y+.009,z) for x,y,z in row[2:5]] for row in glass[2:6]],0,True)
+    for s in [-1,1]:
+        k=2 if s<0 else 4
+        skin([[(x,y+.012,z),(x+s*.044,y+.004,z)] for x,y,z in (r[k] for r in glass)],0)
+        strip(0,(s*.78,.87,.75),(s*.51,roof-.05,.57),.045)
+        m.box(body,0,(s*.94,1.01,-.57),(.25,.08,.18))
+        m.box(body,1,(s*.80,.94,-.57),(.23,.06,.06))
+        # Side intakes, rocker blades and recessed hood ducts.
+        m.quad(body,1,(s*1.093,.36,-.17),(s*1.174,.32,.91),
+               (s*1.174,.80,.91),(s*1.095,.45,-.17))
+        strip(0,(s*1.18,.39,.90),(s*1.10,.36,-.12),.025)
+        strip(4,(s*1.186,.42,.83),(s*1.155,.43,.53),.012)
+        strip(0,(s*1.10,.29,-.99),(s*1.18,.30,.95),.065)
+        lift=.12 if muscle else 0
+        m.quad(body,1,(s*.13,.673+lift,-2.23),(s*.36,.685+lift,-2.23),
+               (s*.48,.804+lift,-1.3),(s*.19,.805+lift,-1.3))
+        # Swept twin light blades and a dark front grille.
+        for dy in [0,.066]:
+            t=dy+(.06 if muscle else 0)
+            strip(5,(s*.48,.51+t,-2.495),(s*.81,.57+t,-2.495),.029)
+            strip(5,(s*.81,.57+t,-2.495),(s*1.06,.74+t,-2.28),.029)
+        strip(0,(s*.3,.27,-2.51),(s*.95,.28,-2.51),.042)
+        strip(0,(s*.86,.28,-2.5),(s*1.05,.71,-2.29),.055)
+        for j in range(3):
+            x=.58+j*.075
+            strip(5,(s*x,.48+lift*.25+.012*j,-2.50),(s*(x+.048),.48+lift*.25+.012*j,-2.50),.026)
+        strip(4,(s*.10,.265,-2.538),(s*.37,.265,-2.538),.015)
+        # Rear chevron light signatures, quad fins and twin turbine outlets.
+        strip(6,(s*.08,.79,2.355),(s*1.04,.84,2.355),.047)
+        strip(6,(s*.56,.71,2.357),(s*1.04,.84,2.357),.026)
+        for i in range(3):
+            strip(6,(s*(.74+.083*i),.64,2.36),(s*(.78+.083*i),.742,2.36),.022)
+        strip(0,(s*.08,.86,2.35),(s*1.06,.90,2.35),.037)
+        for x in [.18,.84,1.0]:m.box(body,1,(s*x,.27,2.36),(.026,.23,.29))
+        for i in range(16):
+            def nozzle(j,r,z):
+                a=j*math.tau/16
+                return (s*.48+r*math.cos(a),.48+r*math.sin(a),z)
+            m.quad(body,4,nozzle(i,.157,2.45),nozzle(i+1,.157,2.45),
+                   nozzle(i+1,.125,2.45),nozzle(i,.125,2.45))
+            m.quad(body,1,nozzle(i,.157,2.45),nozzle(i,.16,2.34),
+                   nozzle(i+1,.16,2.34),nozzle(i+1,.157,2.45))
+        m.box(body,1,(s*.68,(wing+.92)/2,2.04),(.045,wing-.89,.17))
+        m.box(body,0,(s*1.16,wing,2.09),(.035,.17,.42))
+    m.box(body,1,(0,wing,2.08),(2.31,.054,.33))
+    m.box(body,0,(0,wing+.018,2.247),(2.32,.028,.018))
+    for i in range(5):m.box(body,1,(0,1.08-i*.029,1.26+i*.135),(.96,.035,.085))
+    for s in [-1,1]:
         for z,label in [(-1.52,'F'),(1.54,'R')]:
-            name=f'Wheel_{label}{"L" if side<0 else "R"}'
-            m.transforms[name]=[side*1.06,.45,z]
-            m.ring(name,3,.45,.29)
-            m.ring(name,4,.31,.30)
-            for face in [-1,1]:
-                for i in range(10):
-                    a=i*math.tau/10; b=a+.13
-                    m.quad(name,4,(face*.155,math.sin(a)*.07,math.cos(a)*.07),
-                           (face*.155,math.sin(a)*.30,math.cos(a)*.30),
-                           (face*.155,math.sin(b)*.30,math.cos(b)*.30),
-                           (face*.155,math.sin(b)*.07,math.cos(b)*.07))
+            name=f'Wheel_{label}{"L" if s<0 else "R"}'
+            m.transforms[name]=[s*1.06,.45,z]
+            m.ring(name,3,.45,.29,24)
+            def rim(i,r,depth):
+                a=i*math.tau/24
+                return (s*depth,math.sin(a)*r,math.cos(a)*r)
+            for i in range(24):
+                m.quad(name,4,rim(i,.32,.15),rim(i+1,.32,.15),rim(i+1,.29,.15),rim(i,.29,.15))
+                m.tri(name,3,(s*.12,0,0),rim(i,.31,.12),rim(i+1,.31,.12))
+            for i in range(0,24,3):
+                m.quad(name,4,rim(i,.04,.165),rim(i+.9,.04,.165),rim(i+1.4,.30,.152),rim(i+1,.30,.152))
+            m.box(name,4,(0,0,0),(.35,.11,.11))
     return m.save(filename)
 
 def road():
