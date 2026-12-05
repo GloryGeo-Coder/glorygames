@@ -110,14 +110,14 @@
  for(const name of['resize','orientationchange'])window.addEventListener(name,queueResize,{passive:true});window.visualViewport?.addEventListener('resize',queueResize,{passive:true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(queueResize).observe(canvas.parentElement);
  // The briefing uses the same articulated sprite as play, without advancing the simulation.
  const pilot=$('pilot')?.getContext?.('2d'),quiet=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- let lastPortrait=-Infinity;
+ let lastPortrait=-Infinity,portraitLoaded=false;
  function portrait(t){
-  if(!pilot||$('overlay').hidden||document.hidden||t-lastPortrait<50||(quiet&&lastPortrait>=0))return;
+  if(!pilot||$('overlay').hidden||document.hidden||t-lastPortrait<50||(quiet&&portraitLoaded))return;
   lastPortrait=t;
   const phase=quiet?0:t/1000;
   pilot.clearRect(0,0,288,228);
-  window.OrbHero.draw(pilot,{x:94,y:21,w:100,h:180,onGround:true,facing:1,vx:1,vy:0,
-    anim:phase,stepPhase:quiet?0:phase*6,landT:0,fireCd:1,aimAngle:-.22,weapon:'Blaster'},quiet);
+  portraitLoaded=window.OrbHero.draw(pilot,{x:51,y:48,w:100,h:312,onGround:true,facing:1,vx:0,vy:0,
+    anim:phase,stepPhase:quiet?0:phase*6,landT:0,fireCd:1,aimAngle:-.14,weapon:'Blaster'},quiet);
  }
  function loop(t){const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(state.started&&!state.paused&&!platformPaused&&!document.hidden){accumulator+=dt;while(accumulator>=1/120){accumulator-=1/120;engine.step(1/120);events();if(!state.started||state.paused){accumulator=0;break;}}}else accumulator=0;renderer.draw();portrait(t);updateHUD();if(active()&&t-lastPost>500){lastPost=t;postScore();}requestAnimationFrame(loop);}
  resize();prepare(0);settings();reopen();try{window.GG?.setSlug?.(GAME_SLUG);}catch{}requestAnimationFrame(loop);
