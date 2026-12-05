@@ -578,7 +578,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Choose Career and beat your rival through the rain in First Green.",
       "tip": "Look several cars ahead before changing lanes. Spend Nitro on an open straight so traffic cannot cut the burst short.",
-      "save": "Finishing the job keeps your earnings, reputation and next job. Leaving during a race puts you back on its starting grid."
+      "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop."
     },
     "category": "Racing",
     "summary": "Rebuild your family garage in High Speed Racer: City of Legends through six career jobs, twelve arcade streets, 3D cars, reactive rivals and recoverable collisions.",

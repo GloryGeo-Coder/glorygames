@@ -1,0 +1,110 @@
+#saveWarning {
+  position: fixed;
+  z-index: 10000;
+  top: 4px;
+  left: 5%;
+  width: 90%;
+  padding: 0.45rem;
+  background: #472706;
+  color: #fff;
+  font: 600 14px/1.4 system-ui;
+  pointer-events: none;
+}
+#garagePayouts,
+#jobPayouts {
+  color: #8af9df;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#showroom {
+  padding: 12px;
+  background: #091022;
+  border: 1px solid #29566d;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+#showroom iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2;
+  border: 0;
+  pointer-events: none;
+}
+#bayToggle {
+  background: #88ffdf;
+  color: #092220;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  min-height: 44px;
+  font-weight: bold;
+}
+#bayControls label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: white;
+}
+#bayAngle {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: #88ffdf;
+}
+#bayControls small {
+  color: #c9d9e9;
+}
+#baySpin {
+  width: 22px;
+  height: 22px;
+}
+#showroom [hidden],
+#showroom[hidden],
+#saveWarning[hidden] {
+  display: none !important;
+}
+
+.career-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #38617f;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #102a3b, #191637);
+}
+.career-strip > div {
+  flex: 1 1 245px;
+  font-size: 0.93rem;
+  line-height: 1.45;
+}
+#jobMeter {
+  display: block;
+  width: 100%;
+  height: 12px;
+  accent-color: #64fbd9;
+  margin: 6px 0;
+}
+.career-strip #garagePayouts {
+  margin: 0;
+}
+#garageJob {
+  padding: 12px 16px;
+  min-height: 44px;
+  background: #ffce59;
+  color: #131122;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: normal;
+}
+.wallet-note {
+  display: block;
+  color: #c5cadd;
+  margin: 10px 0 16px;
+  line-height: 1.45;
+}
