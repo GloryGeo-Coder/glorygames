@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Scripting;
 
 public sealed class Garage : MonoBehaviour {
-    public Shader paint;
+
     Material finish;
     Transform turntable;
     readonly List<Transform> wheels = new List<Transform>();
@@ -77,12 +77,14 @@ public sealed class Garage : MonoBehaviour {
 
     void Start() {
         Application.targetFrameRate=30;
-        finish=new Material(paint);
+        finish=Resources.Load<Material>("WorkshopFinish");
+        if (!finish || !finish.shader || !finish.shader.isSupported)
+            throw new System.InvalidOperationException("WorkshopFinish unavailable on this device");
         turntable=new GameObject("Display").transform;
         var cam=new GameObject("Camera").AddComponent<Camera>();
         cam.clearFlags=CameraClearFlags.SolidColor;
         cam.backgroundColor=new Color32(9,16,34,255);
-        cam.fieldOfView=34;
+        cam.fieldOfView=39;
         cam.transform.position=new Vector3(0,3.05f,8.1f);
         cam.transform.LookAt(new Vector3(0,.74f,0));
         float circle=2*Mathf.PI;
@@ -97,6 +99,7 @@ public sealed class Garage : MonoBehaviour {
             bars.Add(Strip(a,a+.069f,2.97f,3.15f,0,0,i<5?ice:i<10?gold:new Color32(226,112,255,255),3));
         }
         Load("coupe_blue");
+        if (wheels.Count!=4) throw new System.InvalidOperationException("Incomplete car mesh");
         GarageReady();
     }
 
@@ -109,6 +112,7 @@ public sealed class Garage : MonoBehaviour {
         for(int i=0;i<15;i++) bars[i].SetActive(i%5<int.Parse(fields[3+i/5]));
     }
     void Update() {
+        if (!turntable) return;
         turntable.localRotation=Quaternion.Euler(0,yaw,0);
         if(spinning) foreach(var wheel in wheels) wheel.Rotate(320*Time.deltaTime,0,0);
     }

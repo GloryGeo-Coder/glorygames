@@ -25,6 +25,7 @@
   canvas.addEventListener("webglcontextlost", () => send("error"));
   const loader = document.createElement("script");
   loader.src = root + "loader.js";
+  window.addEventListener("error", () => send("error"));
   loader.onerror = () => send("error");
   loader.onload = async () => {
     try {

@@ -35,12 +35,20 @@
     let blocked=false;
     const fail=()=>{blocked=true;warn();};
     try { for(const k of keys) snapshot.set(k,storage.getItem(k)); } catch {fail();}
+    function current(){
+      if(blocked)return false;
+      try {
+        if(keys.every(key=>storage.getItem(key)===snapshot.get(key)))return true;
+      } catch {}
+      fail();
+      return false;
+    }
     return {
+      current,
       getItem:k=>snapshot.get(k),
       setItem(k,v){
-        if(blocked)return;
+        if(!current())return;
         try {
-          if(keys.some(key=>storage.getItem(key)!==snapshot.get(key)))return fail();
           storage.setItem(k,v);
           snapshot.set(k,v);
         } catch {fail();}

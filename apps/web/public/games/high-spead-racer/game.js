@@ -259,6 +259,7 @@
       toast(`${car.name} selected`);
       return;
     }
+    if (!careerStorage.current()) return;
     if (profile.coins >= car.price) {
       profile.coins -= car.price;
       profile.owned[car.id] = true;
@@ -266,13 +267,14 @@
       saveProfile();
       refreshGarageUi();
       refreshPlayerCarModel();
-      toast(`${car.name} unlocked`);
+      if (careerStorage.current()) toast(`${car.name} unlocked`);
     } else {
       toast(`Need ${car.price - profile.coins} more coins`);
     }
   }
 
   function buyUpgrade(type) {
+    if (!careerStorage.current()) return;
     const lvl = profile.upgrades[type] || 0;
     if (lvl >= 5) return;
     const cost = upgradeCost(type);
@@ -284,7 +286,7 @@
     profile.upgrades[type] = lvl + 1;
     saveProfile();
     refreshGarageUi();
-    toast(`${type.toUpperCase()} upgraded`);
+    if (careerStorage.current()) toast(`${type.toUpperCase()} upgraded`);
   }
 
   function refreshPlayerCarModel() {
@@ -298,12 +300,6 @@
     playerCar.glbWheels = false;
     playerCar.fallbackMesh.enabled = true;
     applyImportedCarModel(playerCar);
-  }
-
-  function awardCoins(amount) {
-    profile.coins += Math.max(0, Math.floor(amount));
-    saveProfile();
-    refreshGarageUi();
   }
 
   const career = window.RacerCareer.create(careerStorage);
@@ -2036,7 +2032,7 @@
     if (ui.gameOverTitle) ui.gameOverTitle.textContent = result ? (win ? "Job Complete!" : "Try This Job Again") : win ? (state.singleStreet ? "Street Complete!" : "Campaign Complete!") : "Race Finished";
     const coinReward = result ? result.payment : Math.max(20, Math.floor(state.score / 320) + state.level * 35 + (win ? 500 : 0));
     if(result) career.settle(profile,saveProfile);
-    else awardCoins(coinReward);
+    else profile.coins = Math.min(9999999, profile.coins + coinReward);
     profile.bestScore = Math.max(profile.bestScore, Math.floor(state.score));
     saveProfile();
     refreshGarageUi();

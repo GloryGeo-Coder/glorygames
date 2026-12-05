@@ -99,7 +99,15 @@ module.exports = (browser, base) =>
         await game.waitForSelector("#bayControls:not([hidden])", {
           timeout: 95000,
         });
+        const view = game.locator("#showroom iframe");
+        const before = await view.screenshot();
         await game.locator("#bayAngle").fill("120");
+        // Allow a software-rendered WebGL frame to reach the compositor.
+        let rotated = false;
+        for (let attempt = 0; attempt < 10 && !rotated; attempt++) {
+          rotated = !before.equals(await view.screenshot());
+        }
+        assert.ok(rotated, "Unity must repaint the car after rotation");
         if (width < 500) await game.locator("#baySpin").tap();
         else await game.locator("#baySpin").press("Space");
         if (process.env.DASH_SHOTS)
