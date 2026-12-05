@@ -14,7 +14,9 @@ const pilotKeys = [
   "novax",
   "campaign",
 ].map((name) => "wga_space_pilot_" + name + "_v1");
+const orbKey = "wga_neon_orb_campaign_v2";
 export const adventureKeys = [
+  orbKey,
   "high-spead-racer-city-legends-v1",
   "high-spead-racer-profile-v1",
   fruitKey,
@@ -180,6 +182,21 @@ async function storyCard(raw) {
 export async function adventureCards(storage) {
   // A damaged save or an unavailable optional chunk must not hide other games.
   const readers = [
+    async () => {
+      const saved = read(storage, orbKey);
+      if (!saved) return;
+      const { default: rules } = await import("../../public/games/neon-orb-defender/orb-levels.js");
+      const point = rules.destination(saved);
+      if (!point) return;
+      const label = {resume:"Resume", next:"Next", retry:"Retry", replay:"Replay"}[point.kind];
+      const detail = point.kind === "resume"
+        ? "Wave " + point.run.wave + "/3 · " + Math.floor(point.run.levelTime) + "s · "
+        : "";
+      const item = card("neon-orb-defender","Neon Orb: Base Defence",
+        label + " · " + (point.index + 1) + ". " + rules.levels[point.index].name,
+        detail + point.stars + "/75 stars");
+      return { ...item, href: item.href + "?resume=1" };
+    },
     async () => {
       if (!storage.getItem("high-spead-racer-city-legends-v1") &&
           !storage.getItem("high-spead-racer-profile-v1")) return;

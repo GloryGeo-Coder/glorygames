@@ -10,3 +10,12 @@
 .sprite-icon.life{background-position:0 0}.sprite-icon.health{background-position:33.333% 0}.sprite-icon.orb{background-position:66.667% 66.667%}.sprite-icon.weapon{background-position:0 33.333%}.sprite-icon.score{background-position:100% 66.667%}.sprite-icon.armor{background-position:33.333% 66.667%}.sprite-icon.dash{background-position:0 100%}.sprite-icon.jump{background-position:33.333% 100%}.sprite-icon.emp{background-position:33.333% 33.333%}
 @media(max-width:540px){.stats .sprite-icon{width:12px;height:12px;display:block;margin:0 auto 1px}.stats div{min-width:0}.stats b{font-size:10px}.mobile-controls .sprite-icon{display:none}}
 @media(max-height:480px) and (orientation:landscape){.stats .sprite-icon{display:none}}
+
+.overlay-card{background:radial-gradient(ellipse at 35% 0%,#153c57,transparent 48%),linear-gradient(135deg,#0b1d36,#0e1231 75%);border-color:#47cde178}
+#pilot{float:right;width:32%;height:auto;background:radial-gradient(ellipse,#0abac444,transparent 70%);pointer-events:none}
+.intro .missionBrief{clear:both}
+.intro .phaseTip{margin:12px 0 16px;padding:9px 12px;border-left:3px solid #64f9ea;background:#02132688;color:#d4ebff;font-size:13px;line-height:1.45}
+.phaseTip strong{color:#66ffea;margin-right:5px}
+#startBtn{background:linear-gradient(120deg,#0b6981,#5047bf);border-color:#64f9ea}
+@media(max-width:420px){#pilot{width:28%}.intro .phaseTip{font-size:12px}}
+@media(max-height:440px){#pilot{display:none}}
