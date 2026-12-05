@@ -33,7 +33,7 @@
         dataUrl: root + "data.unityweb",
         frameworkUrl: root + "framework.js.unityweb",
         codeUrl: root + "wasm.unityweb",
-        devicePixelRatio: 1,
+        devicePixelRatio: 2,
         companyName: "WebGameArena",
         productName: "Veyra Bay",
         productVersion: "1",
