@@ -103,8 +103,9 @@
   function safeGet(key, fallback = "") {
     try { return localStorage.getItem(key) ?? fallback; } catch (_) { return fallback; }
   }
+  const commitSave = window.watchArcadeSave([RUN_KEY, PROGRESS_KEY, WALLET_KEY, UPGRADES_KEY, STARS_KEY, DAILY_KEY, BEST_KEY]);
   function safeSet(key, value) {
-    try { localStorage.setItem(key, String(value)); } catch (_) {}
+    commitSave(() => { try { localStorage.setItem(key, String(value)); } catch (_) {} });
   }
   function safeJsonGet(key, fallback) {
     try {
@@ -113,7 +114,7 @@
     } catch (_) { return fallback; }
   }
   function safeJsonSet(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    commitSave(() => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} });
   }
   function levelUrl(n) { return `./levels/level-${String(n).padStart(2, "0")}.json`; }
 

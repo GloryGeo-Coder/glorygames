@@ -11,6 +11,7 @@
   const GAME_SLUG = 'lost-jungle-3d-temple-of-the-sun';
   const SAVE_KEY = 'wga_lost_jungle_2d_save_v1';
   const BEST_KEY = 'wga_lost_jungle_2d_best_v1';
+  const commitSave = window.watchArcadeSave([SAVE_KEY, BEST_KEY]);
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -277,7 +278,7 @@
     const cleared = state.started && game.levelComplete;
     const levelIndex = cleared ? Math.min(LEVELS.length-1,state.levelIndex+1) : state.levelIndex;
     const expeditionWon = state.started ? state.completed || (cleared && state.levelIndex===LEVELS.length-1) : state.expeditionWon;
-    try{localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));localStorage.setItem(SAVE_KEY,JSON.stringify({...state,levelIndex,expeditionWon,started:false,paused:false,gameOver:false,completed:false}));}catch{}
+    commitSave(() => { try{localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));localStorage.setItem(SAVE_KEY,JSON.stringify({...state,levelIndex,expeditionWon,started:false,paused:false,gameOver:false,completed:false}));}catch{} });
   }
 
   async function loadAssets(){

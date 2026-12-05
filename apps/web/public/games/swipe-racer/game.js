@@ -105,8 +105,12 @@ function done(){
   const score=pace+race.gates*20+race.cleanStrips*20+(won?100:0);
   $('#raceScore').textContent='Race score: '+score;
   window.GG?.endRound?.({gameSlug:'swipe-racer',score});
-  const old=best;
   if(course.ice.length)$('#copy').textContent+=' '+race.cleanStrips+'/'+course.ice.length+' clean ice strips · '+race.skids+(race.skids===1?' skid.':' skids.');
+  try {
+    const latest=Number(localStorage.getItem(course.recordKey));
+    if(latest>0 && Number.isFinite(latest))best=Math.min(best??Infinity,latest);
+  }catch{}
+  const old=best;
   if(best===null||race.time<best){best=race.time;try{localStorage.setItem(course.recordKey,String(best));}catch{}}
   $('#hint').textContent=(old===null?'First finish':race.time<old?'New personal best':'Personal best')+' · '+best.toFixed(2)+' s';
   $('#btnStart').textContent='Race again →';$('#btnStart').focus();

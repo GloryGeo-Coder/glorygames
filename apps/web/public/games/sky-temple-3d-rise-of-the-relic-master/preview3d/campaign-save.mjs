@@ -104,6 +104,10 @@ export function createCampaignSave({world, relicIds, checkpointIds, enemyIds, gu
   const store = getStorage(storage);
   const key = `${PREFIX}:${world}`;
   const options = { world, relicIds, checkpointIds, enemyIds, guardianMaxHp };
+  // A different world may become the active destination while this tab sleeps.
+  const revision = () => JSON.stringify([storageRead(store, key), storageRead(store, LAST_WORLD_KEY)]);
+  let expected = revision();
+  const current = () => revision() === expected;
   return {
     key,
     available: Boolean(store),
@@ -117,18 +121,25 @@ export function createCampaignSave({world, relicIds, checkpointIds, enemyIds, gu
       const payload = validateCampaignSnapshot({
         ...progress, version: CAMPAIGN_SAVE_VERSION, world, savedAt: now(),
       }, options);
-      if (!payload) return false;
+      if (!payload || !current()) return false;
       if (!storageWrite(store, key, JSON.stringify(payload))) return false;
       storageWrite(store, LAST_WORLD_KEY, world);
+      expected = revision();
       return true;
     },
-    clear() { return storageRemove(store, key); },
+    clear() {
+      if (!current() || !storageRemove(store, key)) return false;
+      expected = revision();
+      return true;
+    },
     complete(nextWorld = null) {
+      if (!current()) return false;
       // Keep legacy completion flags and best scores owned by the game runtime.
       storageRemove(store, key);
       if (nextWorld && CAMPAIGN_WORLD_IDS.includes(nextWorld))
         storageWrite(store, LAST_WORLD_KEY, nextWorld);
       else storageRemove(store, LAST_WORLD_KEY);
+      expected = revision();
     },
     lastWorld() {
       const value = storageRead(store, LAST_WORLD_KEY);

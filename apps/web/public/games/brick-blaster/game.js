@@ -369,7 +369,16 @@
     if (!campaign || missionCleared) return;
     window.WgaPassport?.award("brick-blaster");
     missionCleared = true; campaign.resolve(); resetInput(); stopSounds(); running = false; paused = false; drops = [];
-    score += 350 + (missionIndex + 1) * 100; progress = campaignRules.record(progress, missionIndex, score, livesLost);
+    score += 350 + (missionIndex + 1) * 100;
+    // Replaying an earlier board in another tab must preserve later unlocks.
+    try {
+      const latest = campaignRules.readProgress(JSON.parse(localStorage.getItem(campaignRules.SAVE_KEY)));
+      progress.unlocked = Math.max(progress.unlocked, latest.unlocked);
+      for (const field of ['stars', 'best']) {
+        progress[field] = progress[field].map((value, i) => Math.max(value, latest[field][i]));
+      }
+    } catch (_) {}
+    progress = campaignRules.record(progress, missionIndex, score, livesLost);
     try { localStorage.setItem(campaignRules.SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
     sfx("level"); postScore("level_complete", { completedLevel: level, missionStars: livesLost === 0 ? 3 : livesLost === 1 ? 2 : 1 }); updateHud();
     const ending = missionIndex === 4 ? "Neon Grid restored! The repair drones bring the city back online. Every mission is now yours to replay." : "Uplink secured. The next mission is unlocked.";

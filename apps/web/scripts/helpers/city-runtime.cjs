@@ -81,6 +81,8 @@ async function boot({ audioEnv={}, bitmapSupport=false, width = 1280, height = 7
   const images = new Map();
   if (nativeCanvas) { const draw = ctx.drawImage.bind(ctx); ctx.drawImage = (img,...args) => draw(images.get(img) || img,...args); }
   const context = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, '../_shared/checkpoint-guard.js'), 'utf8'), context);
+
   for(const file of ['city-campaign.js','city-township.js','city-animation-data.js','city-animation.js','city-music.js','city-audio.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
   let code=fs.readFileSync(path.join(root,'game.js'),'utf8');
   code=code.replace('  loadImages().then(() => {', `

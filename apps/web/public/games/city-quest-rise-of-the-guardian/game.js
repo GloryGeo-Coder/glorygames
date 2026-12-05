@@ -4,6 +4,7 @@
   const GAME_SLUG = 'city-quest-rise-of-the-guardian';
   const SAVE_KEY = 'gg_city_quest_guardian_save_v2';
   const BEST_KEY = 'gg_city_quest_guardian_best_v2';
+  const commitSave = window.watchArcadeSave([SAVE_KEY, BEST_KEY]);
   const DESIGN_H = 720;
   const art = window.CityAnimation;
   let simulationTime=0, cameraY=0, jumpBuffer=0, coyote=0, shootHeld=false;
@@ -425,7 +426,7 @@
         saved.missionReturn = run;
       }
     }
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));}catch{}
+    commitSave(() => { try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));localStorage.setItem(BEST_KEY,String(Math.floor(state.best)));}catch{} });
   }
 
   function restoreMission(run) {
