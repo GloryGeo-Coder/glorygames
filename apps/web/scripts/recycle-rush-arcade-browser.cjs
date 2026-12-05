@@ -34,7 +34,15 @@ for(const[width,height,touch]of [[320,568,true],[390,844,true],[844,390,true],[7
   const level=bossLevels[chapter],boss=A.bosses[chapter];await page.evaluate(({key,save})=>localStorage.setItem(key,JSON.stringify(save)),{key,save:saved(level)});await page.reload();await page.waitForFunction(()=>window.RecycleArcade&&window.__wgaGameTab);
   await activate(page.locator('#startNextBtn'));assert.equal(await page.locator('.arcade-comic-boss').count(),1);await activate(page.locator('#comicContinueBtn'));await noOverflow();
   for(const id of ['leftBtn','rightBtn','powerBtn','pauseBtn','muteBtn','restartBtn']){const b=await page.locator('#'+id).boundingBox();assert.ok(b&&b.width>=44&&b.height>=44&&b.x>=0&&b.y>=0&&b.x+b.width<=page.viewportSize().width+1&&b.y+b.height<=page.viewportSize().height+1,id+' fits '+width);}
-  const bins=await page.evaluate(()=>window.__arcadePaints?.filter(p=>p.w===28)||[]);assert.ok(bins.length>=3);const area=await page.locator('#gameCanvas').boundingBox();for(const bin of bins)assert.ok(bin.x>=0&&bin.y>=0&&bin.x<=area.width&&bin.y<=area.height);
+  // The first playable canvas paint can arrive after the controls are ready.
+  // Inspect one complete frame, keeping the count and bounds assertions below.
+  const binFrame=await page.waitForFunction(()=>{
+   const bins=window.__arcadePaints?.filter(p=>p.w===28);
+   return bins?.length>=3 ? bins : false;
+  });
+  const bins=await binFrame.jsonValue();
+  await binFrame.dispose();
+  assert.ok(bins.length>=3);const area=await page.locator('#gameCanvas').boundingBox();for(const bin of bins)assert.ok(bin.x>=0&&bin.y>=0&&bin.x<=area.width&&bin.y<=area.height);
   await page.waitForFunction(({sheet,row})=>window.__arcadePaints?.some(p=>p.src.endsWith(sheet)&&p.sy===row*256),{sheet:boss.sheet,row:boss.row});
   const drawn=await page.evaluate(({sheet,row})=>window.__arcadePaints.find(p=>p.src.endsWith(sheet)&&p.sy===row*256),{sheet:boss.sheet,row:boss.row});assert.ok(drawn.x-drawn.w/2>=0&&drawn.x+drawn.w/2<=area.width+1&&drawn.y-drawn.h/2>=0&&drawn.y+drawn.h/2<=area.height+1);
   const mapping=Object.fromEntries(Object.entries(A.variants).flatMap(([cat,list])=>list.map(id=>[id+'.webp',cat]))),binArt=Object.fromEntries(Object.entries(A.variants).map(([cat,list])=>[cat,list[0]+'.webp']));
