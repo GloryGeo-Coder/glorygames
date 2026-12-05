@@ -108,3 +108,143 @@
   margin: 10px 0 16px;
   line-height: 1.45;
 }
+
+@media (min-width: 761px) {
+  body.is-playing .drive-readout {
+    left: 18px;
+    bottom: 20px;
+    transform: none;
+    width: min(26vw, 310px);
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+@media (orientation: portrait) {
+  body.is-playing .drive-readout {
+    left: 8px;
+    transform: none;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: calc(100% - 108px);
+    align-items: flex-start;
+    text-align: left;
+  }
+  body.is-playing #missionHud {
+    background: #071324df;
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  body.is-playing .drive-readout {
+    left: 8px;
+    bottom: 8px;
+    width: 24vw;
+    transform: none;
+    align-items: flex-start;
+    text-align: left;
+  }
+  body.is-playing #missionHud {
+    font-size: 10px;
+  }
+}
+
+body:not(.is-playing) :is(#pauseBtn, #muteBtn) {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  body.is-playing .hud-top {
+    right: calc(66px + env(safe-area-inset-right));
+  }
+  body.is-playing #levelOverlay {
+    top: calc(122px + env(safe-area-inset-top)) !important;
+    padding: 7px 10px !important;
+  }
+  body.is-playing #levelTitle {
+    font-size: 16px !important;
+  }
+  body.is-playing #levelText {
+    font-size: 12px !important;
+  }
+  body.is-playing .mini-map {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  body.is-playing #distanceValue {
+    font-size: 12px;
+  }
+}
+
+/* Leave room for both the lap and job chips above the distance in metres. */
+body.is-playing .distance-card .label {
+  visibility: hidden;
+}
+@media (min-width: 641px) and (max-width: 1050px) {
+  body.is-playing .hud-top {
+    left: max(8px, env(safe-area-inset-left));
+    right: calc(68px + env(safe-area-inset-right));
+    width: auto;
+    transform: none;
+    gap: 5px;
+    grid-template-columns: 1fr 1fr 1.1fr 1.3fr;
+  }
+  body.is-playing .hud-top > * {
+    grid-area: auto;
+    min-width: 0;
+    height: 76px;
+  }
+  body.is-playing .hud-card {
+    padding: 8px;
+  }
+  body.is-playing .hud-card .value {
+    font-size: 16px;
+  }
+  body.is-playing .hud-card .icon {
+    top: 6px;
+    left: 9px;
+    font-size: 13px;
+  }
+  body.is-playing .speed-gauge {
+    height: 76px;
+  }
+  body.is-playing .hud-card .label {
+    font-size: 10px;
+  }
+  body.is-playing :is(.lap-chip, .level-chip) {
+    font-size: 9px;
+    padding: 2px 4px;
+    top: 6px;
+  }
+  body.is-playing .lap-chip {
+    left: 6px;
+  }
+  body.is-playing .level-chip {
+    right: 6px;
+  }
+  body.is-playing :is(.rival-mini, .overtake-mini, .checkpoint-mini) {
+    font-size: 9px;
+    bottom: 4px;
+    right: 6px;
+  }
+  body.is-playing .rival-mini {
+    bottom: 16px;
+  }
+  body.is-playing .speed-value {
+    font-size: 30px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+  .start-overlay .menu-panel {
+    justify-self: start;
+    margin-left: 0;
+  }
+  body.is-playing .mini-map {
+    display: none;
+  }
+  body.is-playing #missionHud {
+    background: #071324df;
+    padding: 3px 6px;
+    border-radius: 8px;
+  }
+}

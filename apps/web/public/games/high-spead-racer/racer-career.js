@@ -58,7 +58,7 @@
   const JOBS = Object.freeze([
     {id:'first-green',title:'First Green',district:'Under the highway',route:9,distance:1100,baseSpeed:27,maxSpeed:43,rivals:1,weather:'rain',goal:'duel',limit:1,pace:1.025,reward:180,rep:45,
       brief:'Back in Veyra Bay, you have one worn family coupe and a garage facing closure. Your sibling’s championship crash still hangs over its name. Ivo’s immaculate car waits beneath the highway. Win your first duel.',
-      radio:'Mara · His car is faster. Watch how early he brakes. Use Brake to make space, then Nitro to pass.',
+      radio:'Mara · His car is faster. Watch how early he brakes. Follow his line until CHANGE LANE appears. Pull out into a clear lane for a slingshot, then hold Nitro.',
       outro:'Ivo · That old coupe still has something. Tell Mara I remember your sibling’s last race.'},
     {id:'precious-cargo',title:'Precious Cargo',district:'Old Town → workshop',route:7,distance:1500,baseSpeed:27,maxSpeed:42,rivals:0,weather:'dry',goal:'delivery',limit:55,pace:1,reward:340,rep:55,loaner:true,
       brief:'A client’s restored Silver GT must reach the showcase. Bring it home with at least 55% condition. Scrapes reduce your payment. The loan car returns to its owner after the job.',

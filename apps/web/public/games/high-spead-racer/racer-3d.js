@@ -89,7 +89,7 @@
     });
     function theme(next) {
       env=next;
-      const city=['coast','metro','final','harbour','oldtown','industrial','airport','skyway'].includes(env);
+      const city=['coast','metro','final','harbour','oldtown','industrial','airport','skyway','tunnel'].includes(env);
       objects.forEach(e=>{e.enabled=city;});
       cyan.light.intensity=city?1.4:.8; pink.light.intensity=city?1.2:.4;
       const colors={oldtown:[[1,.45,.12],[1,.12,.08]],industrial:[[1,.2,.05],[1,.03,.08]],
@@ -115,8 +115,8 @@
       for(let i=0;i<count;i++){
         const e=asset.resource.instantiateRenderEntity({castShadows:false});e.name=`Street ${next} ${i}`;
         root.addChild(e);const side=i%2?1:-1;
-        e.streetSpacing=next==='tunnel'?24:next==='skyway'?40:30;
-        e.streetCount=count;e.setLocalPosition(centered?0:side*(19+(i%3)*3),.02,12-i*e.streetSpacing);
+        e.streetSpacing=next==='tunnel'?76:next==='skyway'?40:30;
+        e.streetCount=count;e.setLocalPosition(centered?0:side*(19+(i%3)*3),.02,(next==='tunnel'?-28:12)-i*e.streetSpacing);
         if(!centered)e.setLocalEulerAngles(0,side>0?-90:90,0);
         streetObjects.push(e);
       }

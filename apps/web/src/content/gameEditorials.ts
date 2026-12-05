@@ -577,7 +577,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   "high-spead-racer": {
     "opening": {
       "objective": "Choose Career and beat your rival through the rain in First Green.",
-      "tip": "Look several cars ahead before changing lanes. Spend Nitro on an open straight so traffic cannot cut the burst short.",
+      "tip": "Follow one car a few lengths back for one second. When CHANGE LANE appears, move into a clear lane for a slingshot and up to 14 Nitro. Hold Nitro on the open straight.",
       "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop."
     },
     "category": "Racing",
