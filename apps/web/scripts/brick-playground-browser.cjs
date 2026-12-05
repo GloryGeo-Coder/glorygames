@@ -22,6 +22,12 @@ async function run() {
     const listing = await ctx.newPage();
     await listing.goto(origin + '/games/brick-playground-3d/');
     await listing.getByText('Game Chat', { exact: true }).first().waitFor();
+    // The mobile guide can briefly contain both layouts during hydration.
+    // Wait for one usable input, then still reject duplicate hidden controls.
+    await listing.waitForFunction(() => {
+      const inputs = document.querySelectorAll('input.ggChatInput');
+      return inputs.length === 1 && inputs[0].getClientRects().length > 0;
+    });
     assert.equal(await listing.locator('input.ggChatInput').count(), 1);
     assert.equal(await listing.getByText('Chat is paused', { exact: true }).count(), 0);
     const launch = listing.getByRole('link', { name: /Play Game/ }).first();
