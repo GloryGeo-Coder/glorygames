@@ -33,6 +33,8 @@ async function replace(name, before, after) {
   if (text.split(before).length !== 2) throw Error(`Expected exactly one export transform: ${name}`);
   await writeFile(path, text.replace(before, after));
 }
+await copyFile(join(source, '../_shared/checkpoint-guard.js'), join(target, 'checkpoint-guard.js'));
+await replace('index.html', '/games/_shared/checkpoint-guard.js', './checkpoint-guard.js');
 await replace('index.html', '  <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />', '  <!-- Basic Launch export: no own-site navigation or tracking. -->');
 await replace('index.html', '  <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>', '  <!-- Fullscreen is supplied by CrazyGames; no custom fullscreen control. -->');
 const game = await readFile(join(target, 'game.js'), 'utf8');

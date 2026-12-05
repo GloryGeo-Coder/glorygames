@@ -5,7 +5,7 @@ import { createCampaignPresentation } from "./campaign-presentation.mjs";
 import { worldBalance, createJumpAssist, nextForwardCheckpoint, questDirection, canChargeDrone, droneWarningTime } from "./campaign-balance.mjs";
 import { createCampaignVisuals } from "./campaign-visuals.mjs";
 import { createCampaignPerformanceController } from "./campaign-performance.mjs";
-import { CAMPAIGN_SAVE_INTERVAL_SECONDS, CAMPAIGN_WORLD_TITLES, CAMPAIGN_WORLD_PATHS, createCampaignSave } from "./campaign-save.mjs";
+import { CAMPAIGN_SAVE_INTERVAL_SECONDS, CAMPAIGN_WORLD_TITLES, CAMPAIGN_WORLD_PATHS, createCampaignSave } from "./campaign-save.mjs?resume=1";
 import { buildAtlas } from "./atlas-scenery.mjs";
 import { CAMPAIGN_DEPTH, buildCampaignDepth, enemyMaxHp, enemyCooldown, droneOffset, poseDroneWings } from "./campaign-depth.mjs";
 import {
@@ -122,7 +122,7 @@ function saveProgress() {
   if (!initialized || (currentMode !== "playing" && currentMode !== "paused")) return;
   if (!progressStore.write(progressSnapshot()) && !saveErrorNotified) {
     saveErrorNotified = true;
-    announce("Device storage is unavailable. This run will not be saved.", 4);
+    announce("Cannot save. Reopen to check for newer progress or unavailable storage.", 4);
   }
 }
 function restoreProgress(snapshot, retry = false) {

@@ -79,6 +79,8 @@ async function boot({ width = 1280, height = 720, saved = new Map(), failAssets 
   const images = new Map();
   if (nativeCanvas) { const draw = ctx.drawImage.bind(ctx); ctx.drawImage = (img,...args) => draw(images.get(img) || img,...args); }
   const context = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, '../_shared/checkpoint-guard.js'), 'utf8'), context);
+
   vm.runInContext(fs.readFileSync(path.join(root, 'campaign-progress.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-presentation.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-enemies.js'), 'utf8'), context);

@@ -46,7 +46,13 @@
     for(const button of keyboard.values())button.disabled=mode!=='play';
     $('release').disabled=mode!=='play';
   }
-  function save(){write(key,JSON.stringify(flight));if(flight.score>best){best=flight.score;write(bestKey,String(best));}}
+  const saveFlight=roomPlay ? () => {} : window.watchArcadeSave([key,bestKey]);
+  function save(){
+    saveFlight(()=>{
+      write(key,JSON.stringify(flight));
+      if(flight.score>best){best=flight.score;write(bestKey,String(best));}
+    });
+  }
   function overlay(next,title,brief,action){
     mode=next;$('panel').hidden=false;$('contacts').inert=true;
     $('eyebrow').textContent=next==='intro'?'WORD DASH':spec().name.toUpperCase();
@@ -57,10 +63,10 @@
     sync();if(next!=='intro')$('btnStart').focus({preventScroll:true});
   }
   function intro(){
+    if(flight && (!flight.hull || flight.done===spec().goal)){result();return;}
     let brief='Pilot a salvage ship through four sectors. Shoot loose letters and spell word comets before they reach your shield.';
     if(flight && flight.hull && flight.done<spec().goal)brief='Checkpoint: '+spec().name+' · '+flight.done+'/'+spec().goal+' salvaged · '+flight.hull+' shield. Incoming targets return fresh.';
-    overlay('intro','Letter Salvage',brief,flight?'Open flight log':'Launch flight');
-    if(flight && flight.hull && flight.done<spec().goal)$('btnStart').textContent='Continue flight';
+    overlay('intro','Letter Salvage',brief,flight?'Continue flight':'Launch flight');
   }
   function erase(t){t.button.remove();targets=targets.filter(item=>item!==t);if(locked===t)locked=null;}
   function clearSky(){targets.forEach(t=>t.button.remove());targets=[];locked=null;}
@@ -131,7 +137,6 @@
   $('btnStart').onclick=()=>{
     if(mode==='help'){intro();return;}
     if(mode==='paused'){play(false);return;}
-    if(mode==='intro' && flight && (!flight.hull||flight.done===spec().goal)){result();return;}
     if(mode==='won'||!flight)flight=newSector(0,0);
     else if(mode==='failed')flight=newSector(flight.sector,flight.base);
     else if(mode==='clear')flight=newSector(flight.sector+1,flight.score);

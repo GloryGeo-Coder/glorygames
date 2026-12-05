@@ -5,6 +5,7 @@
   const root = $('storyRoot');
   const P = L.play;
   let modalKind = '', circuitPainter, grimePainter, battlePainter, workPainter, walkTimer, drag = null;
+  const commitSave = window.watchArcadeSave([L.SAVE_KEY]);
   let store = L.normalize(read());
   let session = store.session, active = false, paused = true, routePage = 0, returnFocus = null, poseTimer, lastTick = 0, lastSecond = 0, lastPublished = -1;
   const sound = window.RecycleSound.create(window, preferences());
@@ -13,8 +14,10 @@
   function preferences() { return window.RecycleArcade?.preferences() || { music: .45, sfx: .75, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches }; }
   function persist() {
     store.session = session;
-    try { localStorage.setItem(L.SAVE_KEY, JSON.stringify(store)); $('storySaveStatus').textContent = 'Checkpoint saved on this device'; }
-    catch { $('storySaveStatus').textContent = 'Saving unavailable · keep this tab open'; }
+    if (!commitSave(() => {
+      try { localStorage.setItem(L.SAVE_KEY, JSON.stringify(store)); $('storySaveStatus').textContent = 'Checkpoint saved on this device'; }
+      catch { $('storySaveStatus').textContent = 'Saving unavailable · keep this tab open'; }
+    })) $('storySaveStatus').textContent = 'Reopen to load newer progress';
   }
   function mission() { return L.missions.find(m => m.id === session?.mission) || L.missions[0]; }
   function index() { return L.missions.indexOf(mission()); }
