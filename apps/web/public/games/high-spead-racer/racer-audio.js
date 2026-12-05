@@ -113,7 +113,24 @@
       for(const key of ['low','high','nitro','road','tyres','gravel'])void startLoop(key);
       mix();
     }
+    // A single continuous two-tone siren, mixed with effects and stopped with the motor.
+    let siren=null;
+    function patrol(level){
+      if(!level){
+        if(siren){siren.osc.stop();siren.osc.disconnect();siren.gain.disconnect();siren=null;}
+        return;
+      }
+      if(!siren){
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type='triangle';gain.gain.value=0;
+        osc.connect(gain);gain.connect(effectsBus);osc.start();
+        siren={osc,gain};
+      }
+      ramp(siren.osc.frequency,540+290*(.5+.5*Math.sin(ctx.currentTime*5)),.035);
+      ramp(siren.gain.gain,.095*level,.09);
+    }
     function stopEngine(){
+      patrol(0);
       engineWanted=false;gear=0;boosting=false;drafting=false;
       for(const v of loops.values())v.stop();loops.clear();
       if(fallback){try{fallback.osc.stop();fallback.osc.disconnect();fallback.volume.disconnect();}catch{}fallback=null;}
@@ -135,6 +152,7 @@
     function updateEngine(){
       if(!ctx||disposed||!engineWanted||paused||settings.muted)return;
       const state=getState(),running=state.mode==='running',route=getRoute();
+      patrol(running && state.siren);
       const speed=Math.max(0,Number(state.roadSpeed)||0),nextGear=Math.max(1,Math.min(6,Math.floor((speed-28)/13)+1));
       if(running&&gear&&gear!==nextGear&&ctx.currentTime-lastShift>.55){effect('gear');lastShift=ctx.currentTime;}
       gear=nextGear;

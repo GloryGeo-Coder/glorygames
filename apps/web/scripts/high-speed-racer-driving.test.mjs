@@ -49,7 +49,7 @@ test('six jobs have real, different win conditions and rewards only on successfu
 test('delivery payment reflects damage, time limit is exact and fake completed jobs do not inflate reputation',()=>{
  const c=C.create();const job=C.JOBS[1];const clean=c.result(job,{condition:100,time:30});const scraped=c.result(job,{condition:55,time:33});
  assert.ok(clean.payment>scraped.payment);assert.equal(c.result(job,{condition:54.99,time:30}).success,false);
- assert.equal(c.result(C.JOBS[3],{time:44}).success,true);assert.equal(c.result(C.JOBS[3],{time:44.001}).success,false);
+ assert.equal(c.result(C.JOBS[3],{time:66}).success,true);assert.equal(c.result(C.JOBS[3],{time:66.001}).success,false);
  const forged=C.create({getItem:()=>JSON.stringify({reputation:999999,completed:{'fake-job':true,'first-green':true}})});
  assert.equal(forged.data.reputation,C.JOBS[0].rep);assert.equal(Object.keys(forged.data.completed).length,1);
 });

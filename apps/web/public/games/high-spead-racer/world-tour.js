@@ -6,6 +6,11 @@
   function line(r, s) {
     const t = (s * TAU) / r.period,
       phase = r.seed * 1.73;
+    if (r.waves) {
+      const lap=t/r.waves;
+      return r.amplitude*(Math.sin(t+phase)+0.25*Math.sin(lap*Math.round(r.waves*1.65)+phase*.6)
+        +0.58*Math.sin(lap*Math.round(r.waves*.41)+phase));
+    }
     return (
       r.amplitude *
       (Math.sin(t + phase) +
@@ -212,6 +217,64 @@
         box(x, i, z + 2.52, 4.8, 0.3, 0.06, i % 6 ? a : w);
     };
     switch (r.landmark) {
+      case "palms":
+      case "jungle":
+        if (side>0 && r.landmark==="palms") break;
+        beam(x,0,x-side,9,z,.48,"664338");
+        for(let k=-2;k<=2;k++){
+          const u=x-side+k*1.5;
+          beam(x-side,9,u,10-Math.abs(k)*.45,z,.8,k%2?"56a443":"268263");
+          beam(u,10-Math.abs(k)*.45,u+k*.45,8,z,.5,"297345");
+        }
+        if(r.landmark==="jungle") cone(x+side*4,1,z,5,t,"24664a");
+        else tower(x+side*12,z,t*1.6);
+        break;
+      case "cactus":
+        box(x,0,z,.8,5,.8,"317452");
+        for(const sign of [-1,1]){
+          box(x+sign*.6,2,z,1.4,.5,.6,"428555");
+          box(x+sign*1.25,2,z,.5,sign>0?2:1,.6,"428555");
+        }
+        cone(x+side*10,0,z,6,t,b,7,4);
+        break;
+      case "harbour":
+        if(side>0)break;
+        for(let k=0;k<3;k++)box(x,k*2,z,5,1.95,9,[red,"286894",a][(j+3+k)%3]);
+        box(x,6,z,1,11,1,a);
+        beam(x,17,center,13,z,.35,w);
+        box((x+center)/2,13,z,Math.abs(x-center),.6,.6,a);
+        break;
+      case "oldtown":
+        x+=side*4;
+        box(x,0,z,9,t,13,b);
+        cone(x,t,z,7,3,"a3432d",4);
+        for(let k=-4;k<=4;k+=4){
+          box(x-side*4.52,2,z+k,.1,3,2,a);
+          box(x-side*4.52,6,z+k,.1,1.5,1,w);
+        }
+        break;
+      case "tunnel":
+      case "final":
+        if(r.landmark==="final")tower(x,z,t*2);
+        box(center+side*8,0,z,.55,9,.6,a);
+        box(center+side*4,9,z,8.4,.45,.6,j%2?w:a);
+        if(r.landmark==="tunnel"){
+          box(center,9.5,z,36,1,16.02,b);
+          box(x,0,z,1,10,12,dark);
+        }
+        break;
+      case "airport":
+        if(j%4===0){
+          box(x,0,z,4,14,4,w);
+          box(x,14,z,8,3,7,b);
+          box(x,16,z,8.1,.7,7.1,a);
+          box(x,17,z,.25,4,.25,red);
+        } else {
+          box(x,0,z,7,4,9,b);
+          box(x,4,z,7.1,.35,9.1,w);
+          box(center+side*7,0,z,.25,.6,.25,a);
+        }
+        break;
       case "forest":
       case "alpine":
         pine(x, z, t, "195538");
@@ -395,7 +458,7 @@
         snow: "b5d3dc",
         wet: "172440",
       }[r.surface] || "353848";
-    const sea = ["marina", "coast"].includes(r.landmark);
+    const sea = ["marina", "coast", "palms","harbour"].includes(r.landmark);
     for (let k = 0; k < span; k += 2) {
       const s = index * span + k,
         x = line(r, s),
@@ -485,7 +548,7 @@
               [u - 5, 0.001, z - 1],
               shadow,
             );
-            if (!["salt", "rain", "crown", "factory"].includes(r.landmark)) {
+            if (!["salt", "rain", "crown", "factory","airport","tunnel","oldtown","metro","final","harbour"].includes(r.landmark)) {
               coneHill(g, u + side * 24, z, r, rand);
               for (let n = 0; n < 12; n++) {
                 // Sample the centre at the rock itself, even on a sharp switchback.
