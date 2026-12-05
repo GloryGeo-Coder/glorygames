@@ -135,6 +135,6 @@ test('each sector has two distinct scenery layers and the sky clock respects pau
  r.elements.get('resumeBtn').click();r.quality.reducedMotion=true;
  const star=r.pools.stars[0].position.clone();r.step(.1);assert.deepEqual(snapshot(),paused);assert.ok(star.equals(r.pools.stars[0].position));
  r.quality.reducedMotion=false;r.step(.03);assert.notDeepEqual(snapshot(),paused);
- const mount=r.scene.getTransformNodeByName('Pathfinder exhaust');assert.equal(mount.getChildMeshes().length,2);
+ const mount=r.scene.getTransformNodeByName('Meridian exhaust');assert.equal(mount.getChildMeshes().length,2);
  await close(r);
 });

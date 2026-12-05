@@ -1,7 +1,7 @@
 /* Original GLBs augment the existing Babylon scene. Solid geometry remains usable if a download fails. */
 (() => {
   'use strict';
-  const FILES={player:'pathfinder.glb',scout:'red_scout.glb',darter:'red_scout.glb',turret:'siege_fighter.glb',heavy:'siege_fighter.glb',shield:'warden_drone.glb',boss:'sovereign_citadel.glb',rock:'lava_asteroid.glb',ice:'cryo_shard.glb',relay:'command_relay.glb',ark:'dawn_ark.glb',ring:'orbital_ring.glb',pod:'escape_pod.glb'};
+  const FILES={player:'meridian.glb',scout:'skate.glb',darter:'needle.glb',turret:'bastion.glb',heavy:'mantle.glb',shield:'halo.glb',crescent:'crescent.glb',orchid:'orchid.glb',boss:'sovereign_citadel.glb',rock:'lava_asteroid.glb',ice:'cryo_shard.glb',relay:'command_relay.glb',ark:'dawn_ark.glb',ring:'orbital_ring.glb',pod:'escape_pod.glb'};
   function create(B,scene,quality,onStatus=()=>{}){
     const containers=new Map(),pending=new Map(),roots=new Set(),decor=[];let disposed=false,generation=0;
     const key=new B.DirectionalLight('Starfall key light',new B.Vector3(-.4,-.8,.6),scene);key.diffuse=B.Color3.FromHexString('#e3edff');key.intensity=1.65;
@@ -26,16 +26,16 @@
       return true;
     }
     function clearDecor(){while(decor.length)decor.pop().dispose();}
-    // Modelled on the two aft reactor outlets of the Pathfinder GLB.
+    // Modelled on the two aft reactor outlets of the Meridian GLB.
     function thrusters(root,scale){
       const blue=new B.StandardMaterial('Ion exhaust sheath',scene);
       blue.disableLighting=true;blue.emissiveColor=B.Color3.FromHexString('#598dff');blue.alpha=.43;
       const white=new B.StandardMaterial('Ion exhaust core',scene);
       white.disableLighting=true;white.emissiveColor=B.Color3.FromHexString('#a7ecff');white.alpha=.93;
-      const mount=new B.TransformNode('Pathfinder exhaust',scene);mount.parent=root;
-      mount.position.set(0,.015*scale,-1.83*scale);mount.scaling.setAll(scale);
+      const mount=new B.TransformNode('Meridian exhaust',scene);mount.parent=root;
+      mount.position.set(0,.27*scale,-2.14*scale);mount.scaling.setAll(scale);
       for(const [radius,length,mat] of [[.185,1.06,blue],[.095,.70,white]]){
-        const pair=[-.59,.59].map(x=>{
+        const pair=[-1.38,1.38].map(x=>{
           const jet=B.MeshBuilder.CreateCylinder('Ion jet',{diameterTop:0,diameterBottom:radius*2,height:length,tessellation:10},scene);
           jet.position.set(x,0,-length*.5);jet.rotation.x=-Math.PI/2;jet.material=mat;return jet;
         });

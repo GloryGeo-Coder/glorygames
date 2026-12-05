@@ -14,8 +14,10 @@ const pilotKeys = [
   "novax",
   "campaign",
 ].map((name) => "wga_space_pilot_" + name + "_v1");
+const starfallKey = "wga_starfall_campaign_v4";
 const orbKey = "wga_neon_orb_campaign_v2";
 export const adventureKeys = [
+  starfallKey,
   orbKey,
   "high-spead-racer-city-legends-v1",
   "high-spead-racer-profile-v1",
@@ -182,6 +184,19 @@ async function storyCard(raw) {
 export async function adventureCards(storage) {
   // A damaged save or an unavailable optional chunk must not hide other games.
   const readers = [
+    async () => {
+      const saved = read(storage, starfallKey);
+      if (!saved) return;
+      const { default: rules } = await import("../../public/games/space-dodger/starfall-systems.js");
+      const point = rules.destination(saved);
+      if (!point) return;
+      const label = {resume:"Resume", entry:"Continue", retry:"Retry", replay:"Replay"}[point.kind];
+      const detail = point.flight
+        ? Math.floor(point.flight.elapsed) + "s · " + point.flight.cores + " cores · "
+        : "";
+      return card("space-dodger", "Space Dodger 3D",
+        label + " · Sector " + (point.level + 1) + "/18", detail + point.medals + "/18 medals");
+    },
     async () => {
       const saved = read(storage, orbKey);
       if (!saved) return;
