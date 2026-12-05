@@ -1,5 +1,4 @@
-// Fort Nova defender. The feet, armour, scarf and aiming arm have independent
-// joints. Draw at the canvas resolution so the same silhouette reads on phones.
+// Fort Nova defender. All coordinates are local to a 96-unit standing pose.
 (function(root){
   'use strict';
   function pose(p,quiet){
@@ -12,74 +11,108 @@
       bob:dash?10:air?-2:lift+(quiet?0:run?Math.abs(Math.sin(phase))*4:Math.sin(p.anim*3)*1.4),
       lean:quiet?0:p.hitT>0?-.18:dash?.42:run?.12*Math.sign(p.vx)*face:0};
   }
+  // The transparent atlas has six separate parts. Each draw uses the actual
+  // joint centre inside the cutout, leaving a little overlap over the socket.
+  const parts={
+    helmet:[160,0,350,406], chest:[742,0,360,408],
+    shoulder:[198,412,242,380], glove:[626,480,580,248],
+    thigh:[216,796,224,455], boot:[785,796,304,448]
+  };
+  const atlas=root.Image?new root.Image():null;
+  if(atlas)atlas.src='./assets/fort-nova-armour.webp';
+  const ready=()=>!!atlas?.naturalWidth;
+  function glow(c,x,y,r,color){
+    const light=c.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,color);light.addColorStop(1,color.slice(0,7)+'00');
+    c.fillStyle=light;c.fillRect(x-r,y-r,2*r,2*r);
+  }
   function draw(c,p,quiet){
     const q=pose(p,quiet),u=p.h/96,dash=q.action==='dash',air=!p.onGround;
-    const ink='#051329',blue='#3567c5',steel='#7694c8',white='#f1fcff',cyan='#55fff9',gold='#ffbb39';
-    const poly=(fill,points,edge=ink,size=2)=>{
-      c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
-      c.fillStyle=fill;c.fill();if(edge){c.lineWidth=size;c.strokeStyle=edge;c.stroke()}
-    };
-    const disc=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
-    const bar=(x,y,X,Y,w,color)=>{c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=w;c.strokeStyle=color;c.stroke()};
-    c.save();c.translate(p.x+p.w/2,p.y+p.h);c.scale(q.face*u,u);
-    c.lineJoin='round';c.lineCap='round';
-    const halo=c.createRadialGradient(0,-54,8,0,-54,67);
-    halo.addColorStop(0,p.hitT>0?'#ff526daa':'#14eaff55');halo.addColorStop(1,'#00bfff00');
-    c.fillStyle=halo;c.fillRect(-68,-122,136,136);
+    const pulse=q.action==='pulse',moving=Math.abs(p.vx)>2&&!quiet;
+    const hip=-40+q.bob,phase=p.stepPhase||0;
+    const lit=p.muzzle>0,angle=Math.max(-Math.PI/2,Math.min(Math.PI/2,q.angle));
+    const recoil=quiet?0:(p.muzzle||0)*43;
+    function plate(id,x,y,w,h){
+      if(ready())c.drawImage(atlas,...parts[id],x,y,w,h);
+      else{
+        // Keep the player visible on a slow or failed download.
+        c.fillStyle='#122343';c.strokeStyle='#71dfff';c.lineWidth=1;
+        c.beginPath();c.ellipse(x+w/2,y+h/2,w*.45,h*.45,0,0,Math.PI*2);c.fill();c.stroke();
+        if(id==='helmet'){c.fillStyle='#66ffff';c.fillRect(x+w*.32,y+h*.56,w*.64,h*.15)}
+      }
+    }
+    function segment(id,x,y,tx,ty,width,top,bottom,horizontal=false){
+      const length=Math.hypot(tx-x,ty);
+      c.save();c.translate(x,y);c.rotate(Math.atan2(ty-y,tx-x)-(horizontal?0:Math.PI/2));
+      if(horizontal)plate(id,-top,-width/2,length+top+bottom,width);
+      else plate(id,-width/2,-top,width,length+top+bottom);
+      c.restore();
+    }
+    c.save();c.translate(p.x+p.w/2,p.y+p.h);c.scale(q.face*u*1.08,u);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    glow(c,0,-53,64,p.hitT>0?'#ff456aaa':'#387ff299');
+    glow(c,-14,-67,32,'#ee36c766');
+    glow(c,13,-59,34,'#00eaff66');
     if(dash){
-      for(let i=0;i<4;i++)poly(i%2?cyan:'#3286ff',[[-13,-64+i*13],[-(quiet?36:78+i*9),-61+i*13],[-14,-57+i*13]],null);
+      for(let i=0;i<4;i++){
+        c.fillStyle=i%2?'#ff23b9':'#41ffff';
+        c.beginPath();c.moveTo(-9,-61+i*12);c.lineTo(quiet?-40:-76-i*9,-56+i*12);
+        c.lineTo(-8,-55+i*12);c.fill();
+      }
     }
-    // Feet plant on alternating beats. The trailing leg folds under the hip.
-    function leg(sign){
-      const front=sign===1,s=q.stride*sign;
-      const x=dash?(front?8:-33):air?(front?15:-18):sign*10+s*15;
-      const y=dash?(front?-7:-14):air?(front?(p.vy<0?-20:-8):-12):
-        -3-(quiet||Math.abs(p.vx)<2?0:Math.max(0,-sign*Math.cos(p.stepPhase))*13);
-      const kneeX=x*.46+7+(air?6:0)+q.bob*.4,kneeY=(y-39+q.bob)*.5;
-      bar(sign*6,-38+q.bob,kneeX,kneeY,15,ink);bar(kneeX,kneeY,x,y-4,14,ink);
-      bar(sign*6,-38+q.bob,kneeX,kneeY,9,front?blue:'#273865');
-      bar(kneeX,kneeY+1,x,y-6,9,front?white:steel);
-      disc(kneeX,kneeY,6,ink);disc(kneeX,kneeY,3,cyan);
-      poly(front?blue:'#2e4775',[[x-6,y-6],[x+5,y-7],[x+12,y-2],[x+11,y+2],[x-7,y+2]]);
-      bar(x-4,y+1,x+9,y+1,2,cyan);
+    // Plant the sole during the support beat. A flexing knee absorbs landings.
+    function leg(near){
+      const side=near?-1:1,step=q.stride*side,hipX=side*6;
+      const ankleX=dash?(near?-32:11):air?(near?-22:16):moving?step*22:side*13;
+      const lift=dash?(near?15:4):air?(near?11:p.vy<0?21:9):
+        moving?Math.max(0,-side*Math.cos(phase))*15:0;
+      const ankleY=-5-lift,dx=ankleX-hipX,dy=ankleY-hip,len=Math.max(1,Math.hypot(dx,dy));
+      const bend=Math.sqrt(Math.max(4,18.7**2-(len/2)**2));
+      const kneeX=hipX+dx*.5+dy/len*bend,kneeY=hip+dy*.5-dx/len*bend;
+      segment('thigh',hipX,hip,kneeX,kneeY,15,4,3);
+      const tilt=Math.atan2(kneeX-ankleX,ankleY-kneeY);
+      c.save();c.translate(kneeX,kneeY);c.rotate(tilt);
+      plate('boot',-6.8,-5,19,Math.hypot(ankleX-kneeX,ankleY-kneeY)+9);
+      c.restore();
     }
-    leg(-1);leg(1);
-    c.translate(0,-39+q.bob);c.rotate(q.lean);
-    const flutter=quiet?0:Math.sin(p.anim*8)*4,tail=dash?62:Math.abs(p.vx)>2?45:31;
-    poly('#fa427e',[[-5,-30],[-23,-24],[-tail,-30+flutter],[-tail+8,-20],[-tail-2,-16+flutter],[-24,-14],[-6,-20]]);
-    poly('#ff9b43',[[-8,-26],[-24,-22],[-tail+5,-26+flutter],[-23,-19]],null);
-    poly(blue,[[-20,-24],[-9,-28],[-8,-1],[-18,0],[-24,-8]],cyan,1.4);
-    if(dash||air)poly(cyan,[[-23,-6],[-16,0],[dash?-55:-23,air?17:9]],null);
-    const pulse=p.pulseT>0;
-    bar(-9,-21,-21,-9,13,ink);bar(-21,-9,pulse?-32:-14,pulse?-24:-3,11,steel);
-    disc(pulse?-32:-14,pulse?-24:-3,6,pulse?cyan:ink);
-    poly('#203769',[[-14,-25],[3,-31],[15,-22],[10,1],[-9,3]]);
-    poly(white,[[-14,-24],[8,-27],[15,-21],[10,-14],[1,-10],[-11,-16]]);
-    poly(cyan,[[-4,-18],[6,-20],[2,-12]],blue,1);
-    bar(-9,-2,9,-3,5,ink);bar(-2,-2,3,-2,3,gold);
-    // Helmet shell, inset visor, side comms unit and scarf collar.
-    c.save();c.translate(0,-32);c.rotate(Math.max(-.36,Math.min(.18,q.angle*.28)));
-    poly(steel,[[-19,-9],[-15,-24],[-5,-31],[10,-30],[21,-21],[20,-8],[12,1],[-9,1],[-16,-3]],'#7defff',1.5);
-    poly(white,[[-16,-17],[-10,-27],[4,-30],[15,-26],[23,-17],[4,-18],[-6,-13]],ink,1.5);
-    poly(blue,[[-10,-26],[-4,-30],[1,-30],[-3,-18],[-9,-15]],null);
-    poly(ink,[[-6,-16],[22,-18],[20,-8],[10,-4],[1,-6]]);
-    poly(p.hitT>0?'#ff7b74':cyan,[[-1,-14],[20,-15],[17,-11],[5,-9]],null);
-    disc(-13,-10,7,ink);disc(-13,-10,4,blue);disc(-13,-10,2,cyan);
-    bar(-17,-17,-20,-29,2,ink);disc(-20,-30,2,gold);
-    poly('#ff547a',[[-13,-3],[12,0],[6,5],[-14,2]]);
+    leg(false);leg(true);
+    c.translate(0,hip);c.rotate(q.lean);
+    // Far arm extends underneath the lead hand. Pulse opens the stance.
+    const a=angle-q.lean,dx=Math.cos(a),dy=Math.sin(a);
+    const reach=Math.max(0,-dy);
+    const handX=9+reach*18+dx*(22-recoil),handY=-14+dy*(25-recoil);
+    const elbowX=handX-dx*24,elbowY=handY-dy*24;
+    segment('shoulder',8,-22,12,-6,13,6,4);
+    segment('glove',12,-6,pulse?39:handX-1,pulse?-5:handY+4,10,4,4,true);
+    if(pulse)glow(c,39,-5,17,'#60ffffee');
+    plate('chest',-15.5,-31,31,36);
+    // Look toward the action while the torso leans into acceleration.
+    c.save();c.translate(1,-26);c.rotate(Math.max(-.47,Math.min(.22,a*.32)));
+    plate('helmet',-18,-37,36,42);
+    glow(c,8,-13,13,lit?'#31e8ff77':'#28cfff33');
     c.restore();
-    // Articulated forearm follows the actual shot angle, even on a double jump.
-    c.save();c.translate(0,-20);c.rotate(q.angle-q.lean);
-    c.translate(quiet?0:-p.muzzle*54,0);
-    bar(0,0,19,3,13,ink);bar(0,0,17,3,8,blue);
-    disc(0,0,8,ink);disc(0,0,6,white);disc(0,0,3,blue);
-    poly(steel,[[11,-6],[28,-6],[33,-3],[33,4],[15,6],[10,2]]);
-    bar(15,-3,27,-3,3,white);bar(18,2,31,2,3,cyan);
-    if(p.muzzle>0){
-      disc(35,0,quiet?4:8,cyan);disc(35,0,4,white);
-      if(!quiet)poly(white,[[35,-3],[49,0],[35,3]],null);
+    // Reach around the visor when aiming up so it stays readable.
+    const ex=elbowX-reach*5,ey=elbowY+Math.abs(dx)*3;
+    segment('shoulder',-10,-21,ex,ey,14,6,4);
+    segment('glove',ex,ey,handX,handY,12,4,4,true);
+    // A floating shard of the Fort Nova orb lights the glove as it charges.
+    c.save();c.translate(handX,handY);c.rotate(a);
+    const swell=quiet?0:Math.sin(p.anim*6)*.7;
+    glow(c,8,0,lit?18:11,'#00cfff99');
+    c.translate(8+swell,0);
+    c.fillStyle='#158aff';c.beginPath();c.moveTo(-5,0);c.lineTo(0,-6);
+    c.lineTo(6,0);c.lineTo(0,6);c.closePath();c.fill();
+    c.strokeStyle='#8fffff';c.lineWidth=1;c.stroke();
+    c.fillStyle='#ddffff';c.beginPath();c.moveTo(-4,0);c.lineTo(0,-5);
+    c.lineTo(5,0);c.lineTo(0,2);c.closePath();c.fill();
+    c.restore();
+    if(lit||pulse){
+      const x=handX+dx*13,y=handY+dy*13;
+      glow(c,x,y,quiet?7:17,'#16cfffdd');
+      c.fillStyle='#eaffff';c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();
     }
-    c.restore();c.restore();
+    c.restore();
+    return ready();
   }
-  root.OrbHero={pose,draw};
+  root.OrbHero={pose,draw,ready};
 })(typeof window!=='undefined'?window:globalThis);

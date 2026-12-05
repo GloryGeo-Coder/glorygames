@@ -12,10 +12,10 @@
 @media(max-height:480px) and (orientation:landscape){.stats .sprite-icon{display:none}}
 
 .overlay-card{background:radial-gradient(ellipse at 35% 0%,#153c57,transparent 48%),linear-gradient(135deg,#0b1d36,#0e1231 75%);border-color:#47cde178}
-#pilot{float:right;width:32%;height:auto;background:radial-gradient(ellipse,#0abac444,transparent 70%);pointer-events:none}
+#pilot{float:right;width:36%;height:auto;mask-image:linear-gradient(black 78%,transparent);background:radial-gradient(ellipse,#0abac444,transparent 70%);pointer-events:none}
 .intro .missionBrief{clear:both}
 .intro .phaseTip{margin:12px 0 16px;padding:9px 12px;border-left:3px solid #64f9ea;background:#02132688;color:#d4ebff;font-size:13px;line-height:1.45}
 .phaseTip strong{color:#66ffea;margin-right:5px}
 #startBtn{background:linear-gradient(120deg,#0b6981,#5047bf);border-color:#64f9ea}
-@media(max-width:420px){#pilot{width:28%}.intro .phaseTip{font-size:12px}}
+@media(max-width:420px){#pilot{width:33%}.intro .phaseTip{font-size:12px}}
 @media(max-height:440px){#pilot{display:none}}
