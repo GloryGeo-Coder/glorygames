@@ -1147,8 +1147,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   "neon-orb-defender": {
     "opening": {
       "objective": "Start Base Perimeter Breach, gather five energy cells, defeat at least 24 enemies and take down the Gatekeeper Sentry.",
-      "tip": "Stay low to catch drifting cells. When the Sentry arrives in wave three, face it and hold Fire between its low volleys.",
-      "save": "Complete the defence to keep your stars and unlock Hangar Recovery on the campaign map."
+      "tip": "Follow the gold markers to the cells. Dash through a hostile bolt for 75 points and two seconds of shield. When the Sentry arrives in wave three, jump its low volleys.",
+      "save": "Continue Playing reopens the saved wave paused on this browser. Finish the defence to bank stars and open Hangar Recovery."
     },
     "category": "Defense",
     "summary": "Defend Fort Nova across 25 missions, with 15 robot and drone types, a boss in every mission, animated supplies, reserve lives and original level music.",
@@ -1193,7 +1193,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "progression": [
       "Complete 25 progressively unlocked defence missions, each with a boss, its own scene and its own musical arrangement. Fifteen enemy types and five boss families vary formation, attack timing and priority.",
-      "Mission Complete saves your stars and unlocks in this browser. On a return visit, open the Campaign map, choose Hangar Recovery and select Start Mission. Selecting a mission starts a fresh score run. Closing during a wave discards that wave’s progress."
+      "The game saves every two seconds during play and when paused. Continue Playing restores your mission, score, health, supplies, enemies and boss progress. Tap Resume mission when ready. Finishing opens the next briefing. Starting a different mission replaces the current run and keeps your stars."
     ],
     "tips": [
       "Watch the orb's immediate surroundings before pursuing enemies at the edge of the screen.",

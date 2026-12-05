@@ -45,4 +45,12 @@ test('malformed or denied storage never prevents boot, settings changes or a pla
 
 test('keyboard shortcuts respect range inputs, selectors, focused buttons and fullscreen chords',()=>{const r=boot();r.elements.get('startBtn').click();const x=r.probe.state.player.x;r.win.emit('keydown',{key:'d',target:r.elements.get('musicVolume')});r.step(.1);assert.equal(r.probe.state.player.x,x);r.win.emit('keydown',{key:'d',target:r.canvas});r.step(.1);assert.ok(r.probe.state.player.x>x);r.win.emit('keydown',{key:'p',target:r.canvas});assert.ok(r.probe.state.paused);r.win.emit('keydown',{key:'p',target:r.elements.get('startBtn')});assert.ok(!r.probe.state.paused);r.win.emit('keydown',{key:'Enter',altKey:true,target:r.canvas});assert.ok(r.probe.state.started);});
 
-for(const [name,w,h]of[['portrait',390,580],['landscape',844,235]])test('touch-only play unlocks and completes all 25 missions in '+name,t=>{const r=boot({width:w,height:h,seed:120}),out=require('./helpers/orb-campaign-driver.cjs').drive(r);assert.equal(out.result.length,25,JSON.stringify(out));assert.ok(r.probe.state.won);assert.equal(r.probe.progress.unlocked,25);assert.ok(r.probe.progress.stars.every(n=>n>0));assert.ok(out.result.some(v=>v.health<80||v.revives));t.diagnostic(JSON.stringify({viewport:name,retries:out.retries,missions:out.result.map(v=>({id:v.mission,health:Math.round(v.health),orb:Math.round(v.orb),spawned:v.stats.spawned,peak:v.stats.peakEnemies,damage:Math.round(v.stats.damageTaken),revives:v.revives}))}));});
+for(const [name,w,h]of[['portrait',390,580],['landscape',844,235]])test('touch-only play unlocks and completes all 25 missions in '+name,t=>{const saved=new Map(),invalid=[];
+  saved.set=function(key,value){
+    if(key===rules.SAVE_KEY){
+      const raw=JSON.parse(value),c=raw.checkpoint;
+      if(c&&rules.destination(raw)?.kind!==c.kind)invalid.push([c.index,c.kind,c.run?.levelTime]);
+    }
+    return Map.prototype.set.call(this,key,value);
+  };
+  const r=boot({width:w,height:h,seed:120,saved}),out=require('./helpers/orb-campaign-driver.cjs').drive(r);assert.deepEqual(invalid.slice(0,4),[],'All campaign checkpoints must reopen');assert.equal(out.result.length,25,JSON.stringify(out));assert.ok(r.probe.state.won);assert.equal(r.probe.progress.unlocked,25);assert.ok(r.probe.progress.stars.every(n=>n>0));assert.ok(out.result.some(v=>v.health<80||v.revives));t.diagnostic(JSON.stringify({viewport:name,retries:out.retries,missions:out.result.map(v=>({id:v.mission,health:Math.round(v.health),orb:Math.round(v.orb),spawned:v.stats.spawned,peak:v.stats.peakEnemies,damage:Math.round(v.stats.damageTaken),revives:v.revives}))}));});

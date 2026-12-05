@@ -23,5 +23,40 @@
  const bound=(n,max)=>Number.isFinite(n)?Math.max(0,Math.min(max,Math.floor(n))):0;
  function progress(v){return {unlocked:Math.max(1,bound(v?.unlocked,25)),stars:Array.from({length:25},(_,i)=>bound(v?.stars?.[i],3)),best:Array.from({length:25},(_,i)=>bound(v?.best?.[i],99999999))};}
  function record(v,index,score,health,orb=100,revives=0){const p=progress(v);if(!Number.isInteger(index)||index<0||index>=p.unlocked)return p;p.unlocked=Math.min(25,Math.max(p.unlocked,index+2));p.best[index]=Math.max(p.best[index],bound(score,99999999));p.stars[index]=Math.max(p.stars[index],revives?1:health>=80&&orb>=80?3:health>=50&&orb>=50?2:1);return p;}
- const api={levels,progress,record,SAVE_KEY,PREFS_KEY,BEST_KEY};if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbLevels=api;
+ // Shared with My Arcade so the card always describes a loadable checkpoint.
+ const inRange=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
+ const whole=(n,max=99999999)=>Number.isInteger(n)&&inRange(n,0,max);
+ const numbers=(obj,keys)=>keys.split(' ').every(k=>inRange(obj?.[k],-1e8,1e8));
+ const body=o=>numbers(o,'x y w h')&&o.w>0&&o.h>0;
+ const list=(xs,max,check)=>Array.isArray(xs)&&xs.length<=max&&xs.every(check);
+ const warning=o=>numbers(o,'age fire warning stun')&&(!o.aim||numbers(o.aim,'x y'))&&(!(o.warning>0)||!!o.aim);
+ const bolt=o=>numbers(o,'x y vx vy r damage life')&&o.r>0&&o.life>0&&typeof o.color==='string';
+ const counts=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(n=>whole(n));
+ function validRun(point){
+   const s=point.run,l=levels[point.index],p=s?.player,m=s?.mission;
+   return inRange(point.width,1,16384)&&inRange(point.height,1,16384)&&
+     numbers(s,'score time levelTime levelStartScore spawnClock itemClock rescueClock supplyClock goalClock repairClock attackClock orbStrikeCd formation revives')&&
+     whole(s.score)&&whole(s.levelStartScore)&&s.score>=s.levelStartScore&&s.levelTime>=0&&s.wave===Math.min(3,1+Math.floor(s.levelTime/(l.minDuration/3)))&&
+     body(p)&&numbers(p,'vy health armor reserves jumps fireCd dashCd dashT shield empCd invuln anim muzzle aimAngle stepPhase landT pulseT hitT')&&
+     p.health>0&&p.health<=100&&[1,-1].includes(p.facing)&&['Blaster','Laser','Plasma','Spread','Pulse'].includes(p.weapon)&&
+     body(s.orb)&&numbers(s.orb,'health invuln')&&(!l.orb||s.orb.health>0)&&
+     whole(m?.kills)&&whole(m.rescued)&&counts(m.collected)&&m.complete===false&&
+     numbers(s.stats,'spawned peakEnemies shotsTaken damageTaken bossShots')&&counts(s.stats.types)&&
+     list(s.enemies,22,o=>body(o)&&l.enemies.includes(o.type)&&warning(o)&&numbers(o,'hp maxHp speed side entry baseY score repairClock repairBudget orbAttack'))&&
+     list(s.items,14,o=>body(o)&&numbers(o,'age')&&['life','health','shield','energy','weapon','emp','key','chip','repair','armor'].includes(o.kind))&&
+     list(s.npcs,4,o=>body(o)&&numbers(o,'age'))&&list(s.bullets,80,bolt)&&list(s.enemyBullets,128,bolt)&&
+     (s.boss===null||(!s.bossDefeated&&body(s.boss)&&warning(s.boss)&&s.boss.family===l.bossFamily&&numbers(s.boss,'health maxHealth phase baseY open')));
+ }
+ function destination(raw){
+   if(!whole(raw?.unlocked,25)||!raw.unlocked)return null;
+   const campaign=progress(raw),point=raw.checkpoint;
+   const stars=campaign.stars.slice(0,campaign.unlocked).reduce((a,b)=>a+b,0);
+   if(point?.version===1&&whole(point.index,campaign.unlocked-1)){
+     if(point.kind==='resume'&&validRun(point))return {...point,stars};
+     if(['next','retry','replay'].includes(point.kind)&&whole(point.score))return {...point,stars};
+   }
+   if(!stars&&campaign.unlocked===1)return null;
+   return {kind:campaign.stars[24]?'replay':'next',index:campaign.unlocked-1,score:0,stars};
+ }
+ const api={levels,progress,record,destination,SAVE_KEY,PREFS_KEY,BEST_KEY};if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbLevels=api;
 })(typeof window!=='undefined'?window:globalThis);

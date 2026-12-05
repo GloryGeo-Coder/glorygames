@@ -19,21 +19,21 @@
    for(const list of[state.enemies,state.items,state.npcs,state.bullets,state.enemyBullets,state.particles,state.floaters,state.effects])for(const o of list){o.x*=W/ow;o.y*=H/oh;if('vx'in o)o.vx*=W/ow;if('vy'in o)o.vy*=H/oh;if(o.w){o.w*=U/oldU;o.h*=U/oldU;}if(o.r)o.r*=U/oldU;if(o.size)o.size*=U/oldU;if(o.gravity)o.gravity*=H/oh;if(o.baseY!==undefined)o.baseY*=H/oh;if(o.aim){o.aim.x*=W/ow;o.aim.y*=H/oh;}if(o.ground)o.y=groundY()-o.h;}
    p.x=clamp((p.x||ow*.18)*W/ow,8,W-64*U-8);p.y*=H/oh;p.w=64*U;p.h=96*U;p.vx*=W/ow;p.vy*=H/oh;if(p.onGround)p.y=groundY()-p.h;else p.y=clamp(p.y,0,groundY()-p.h);
    Object.assign(state.orb,{x:W*.48-35*U,y:groundY()-75*U,w:70*U,h:70*U});
-   if(state.boss){const b=state.boss;b.w=185*U;b.h=175*U;b.x=W-b.w-18*U;b.y=b.ground?groundY()-b.h:H*.35;b.baseY=b.y;if(b.aim){b.aim.x*=W/ow;b.aim.y*=H/oh;}}
+   if(state.boss){const b=state.boss;b.w=185*U;b.h=175*U;b.x=clamp(b.x*W/ow,0,W-b.w);b.y=b.ground?groundY()-b.h:clamp(b.y*H/oh,0,groundY()-b.h);b.baseY*=H/oh;if(b.aim){b.aim.x*=W/ow;b.aim.y*=H/oh;}}
   }
   resize(W,H);
   function reset(index=0,{score=0}={}){
    if(!Number.isInteger(index)||!levels[index])throw new RangeError('Unknown mission');
    Object.assign(state,{levelIndex:index,started:false,paused:false,won:false,failed:false,score,levelStartScore:score,levelTime:0,time:0,wave:1,spawnClock:.7,itemClock:4,rescueClock:5,supplyClock:14,goalClock:3,repairClock:4,attackClock:0,orbStrikeCd:0,formation:0,lifeDelivered:false,revives:0,stats:{spawned:0,peakEnemies:0,shotsTaken:0,damageTaken:0,types:{},bossShots:0},bossDefeated:false,transition:0,boss:null,mission:{kills:0,rescued:0,collected:{},complete:false},keys:{}});
    for(const a of[state.enemies,state.bullets,state.enemyBullets,state.items,state.npcs,state.particles,state.floaters,state.effects])a.length=0;
-   Object.assign(p,{x:W*.16,y:groundY()-p.h,vx:0,vy:0,health:100,reserves:0,armor:0,onGround:true,jumps:0,fireCd:0,dashCd:0,dashT:0,shield:0,empCd:0,weapon:level().weapon,facing:1,invuln:1.5,anim:0,muzzle:0});state.orb.health=100;state.orb.invuln=0;events=[];
+   Object.assign(p,{x:W*.16,y:groundY()-p.h,vx:0,vy:0,health:100,reserves:0,armor:0,onGround:true,jumps:0,fireCd:0,dashCd:0,dashT:0,shield:0,empCd:0,weapon:level().weapon,facing:1,invuln:1.5,anim:0,muzzle:0,aimAngle:0,stepPhase:0,landT:0,pulseT:0,hitT:0,parried:false,dashDir:1});state.orb.health=100;state.orb.invuln=0;events=[];
   }
   const active=()=>state.started&&!state.paused&&!state.failed&&!state.won&&!state.mission.complete;
   function start(){if(!state.failed&&!state.won&&!state.mission.complete){state.started=true;state.paused=false;}}
   function pause(value=true){state.paused=value;state.keys={};p.vx=0;}
   function jump(){if(!active())return;if(p.onGround||p.jumps<2){p.vy=-650*U;p.onGround=false;p.jumps++;emit('sfx',{name:'jump'});}}
-  function dash(){if(!active()||p.dashCd>0)return;p.dashCd=1.5;p.dashT=.2;p.invuln=Math.max(p.invuln,.35);emit('sfx',{name:'dash'});}
-  function emp(){if(!active()||p.empCd>0)return;p.empCd=8;for(const e of state.enemies)e.stun=2.2;if(state.boss){state.boss.stun=.9;state.boss.open=2.4;state.boss.warning=0;state.boss.fire=1.2;}state.enemyBullets.length=0;effect('emp',p.x+p.w/2,p.y+p.h/2,280*U);note('EMP BLAST',W*.5,H*.4);particles(W*.5,H*.4,'#74ffc1',36);emit('sfx',{name:'emp'});}
+  function dash(){if(!active()||p.dashCd>0)return;p.dashCd=1.5;p.dashT=.2;p.parried=false;p.dashDir=(Number(!!state.keys.right)-Number(!!state.keys.left))||p.facing;p.invuln=Math.max(p.invuln,.35);emit('sfx',{name:'dash'});}
+  function emp(){if(!active()||p.empCd>0)return;p.empCd=8;p.pulseT=.45;for(const e of state.enemies)e.stun=2.2;if(state.boss){state.boss.stun=.9;state.boss.open=2.4;state.boss.warning=0;state.boss.fire=1.2;}state.enemyBullets.length=0;effect('emp',p.x+p.w/2,p.y+p.h/2,280*U);note('EMP BLAST',W*.5,H*.4);particles(W*.5,H*.4,'#74ffc1',36);emit('sfx',{name:'emp'});}
   function shoot(forceUp=false,assist=false){
    if(!active()||p.fireCd>0)return false;
    const up=forceUp||state.keys.up,weapon=p.weapon,spd=Math.max(W*.95,880*U),damage=weapon==='Plasma'?30:weapon==='Pulse'?26:weapon==='Laser'?20:weapon==='Spread'?17:16;
@@ -41,6 +41,7 @@
    if(assist&&!up){const targets=[...state.enemies.filter(e=>e.x+e.w>0&&e.x<W),...(state.boss?[state.boss]:[])];const t=targets.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(t){angle=Math.atan2(t.y+t.h*.5-(p.y+p.h*.4),t.x+t.w*.5-(p.x+p.w*.5));p.facing=Math.cos(angle)<0?-1:1;}}
    const color=weapon==='Plasma'?'#ff4dbd':weapon==='Pulse'?'#74ffc1':weapon==='Spread'?'#ffd76d':'#45dcff';
    for(const offset of weapon==='Spread'?[-.14,0,.14]:[0]){if(state.bullets.length>=80)state.bullets.shift();state.bullets.push({x:p.x+p.w*.5,y:p.y+p.h*.4,vx:Math.cos(angle+offset)*spd,vy:Math.sin(angle+offset)*spd,r:Math.max(2.5,5*U),damage:damage*(assist?.9:1),color,life:2.4});}
+   p.aimAngle=angle;
    p.fireCd=(weapon==='Laser'?.13:weapon==='Pulse'?.16:.2)*(assist?1.1:1);p.muzzle=.07;emit('sfx',{name:up?'shootUp':'shoot'});return true;
   }
   function spawnEnemy(type=choose(level().enemies),side=1){
@@ -70,7 +71,7 @@
    if(!active()||p.invuln>0)return;
    if(p.shield>0){p.shield=Math.max(0,p.shield-amount*.09);p.invuln=.2;emit('sfx',{name:'shield'});return;}
    const absorbed=Math.min(p.armor,amount*.6);p.armor-=absorbed;amount-=absorbed;
-   p.health=Math.max(0,p.health-amount);state.stats.shotsTaken++;state.stats.damageTaken+=amount;p.invuln=1;note('-'+Math.ceil(amount),p.x,p.y,'#ff5b7c');emit('sfx',{name:'hit'});
+   p.health=Math.max(0,p.health-amount);state.stats.shotsTaken++;p.hitT=.22;state.stats.damageTaken+=amount;p.invuln=1;note('-'+Math.ceil(amount),p.x,p.y,'#ff5b7c');emit('sfx',{name:'hit'});
    if(!p.health){if(p.reserves){p.reserves--;state.revives++;p.health=45;p.invuln=2.5;state.enemyBullets.length=0;effect('emp',p.x+p.w/2,p.y+p.h/2,180*U);note('RESERVE LIFE',p.x,p.y);emit('sfx',{name:'shield'});}else fail('Your defender armour failed.');}
   }
   function damageOrb(amount){if(!active()||!level().orb||state.orb.invuln>0)return;state.orb.invuln=.35;state.orb.health=Math.max(0,state.orb.health-amount);emit('sfx',{name:'shield'});if(!state.orb.health)fail('The Neon Orb was destabilised.');}
@@ -100,11 +101,12 @@
    if(!state.started||state.paused||state.failed||state.won)return;
    if(state.mission.complete){state.transition=Math.max(0,state.transition-dt);if(!state.transition&&state.started){state.started=false;emit('complete',{stars:state.revives?1:p.health>=80&&(!level().orb||state.orb.health>=80)?3:p.health>=50&&(!level().orb||state.orb.health>=50)?2:1});}return;}
    state.time+=dt;state.levelTime+=dt;state.attackClock=Math.max(0,state.attackClock-dt);state.orbStrikeCd=Math.max(0,state.orbStrikeCd-dt);state.orb.invuln=Math.max(0,state.orb.invuln-dt);const wave=Math.min(3,1+Math.floor(state.levelTime/(level().minDuration/3)));if(wave!==state.wave){state.wave=wave;p.health=Math.min(100,p.health+6);state.orb.health=Math.min(100,state.orb.health+6);note(`WAVE ${wave}`,W*.5,H*.25);emit('sfx',{name:'level'});}
-   for(const k of['fireCd','dashCd','dashT','shield','empCd','invuln','muzzle'])p[k]=Math.max(0,p[k]-dt);p.anim+=dt;
+   for(const k of['fireCd','dashCd','dashT','shield','empCd','invuln','muzzle','landT','pulseT','hitT'])p[k]=Math.max(0,p[k]-dt);p.anim+=dt;
    const dir=Number(!!state.keys.right)-Number(!!state.keys.left);if(dir)p.facing=dir;
-   p.vx=(p.dashT>0?(dir||p.facing)*2.3:dir)*Math.max(W*.34,290*U);
+   p.vx=(p.dashT>0?p.dashDir*2.3:dir)*Math.max(W*.34,290*U);
    if(state.keys.shoot||state.keys.upFire||state.autoFire)shoot(state.keys.upFire, state.autoFire&&!state.keys.shoot&&!state.keys.upFire);
-   p.vy+=1500*U*dt;p.x=clamp(p.x+p.vx*dt,8,W-p.w-8);p.y+=p.vy*dt;if(p.y+p.h>=groundY()){p.y=groundY()-p.h;p.vy=0;p.onGround=true;p.jumps=0;}else p.onGround=false;
+   if(p.onGround)p.stepPhase+=Math.abs(p.vx)*dt/(18*U);
+   p.vy+=1500*U*dt;p.x=clamp(p.x+p.vx*dt,8,W-p.w-8);p.y+=p.vy*dt;if(p.y+p.h>=groundY()){if(!p.onGround&&p.vy>120*U)p.landT=.16;p.y=groundY()-p.h;p.vy=0;p.onGround=true;p.jumps=0;}else p.onGround=false;
    if((state.spawnClock-=dt)<=0){
     const pool=level().enemies,air=pool.filter(t=>defs[t].fly),ground=pool.filter(t=>!defs[t].fly),f=state.formation++;
     // Alternating cohorts guarantee both kinds in every mission, including the opening wave.
@@ -133,15 +135,39 @@
     if(target){const bossHit=target===state.boss,damage=b.damage*(target.shield?.6:1)*(bossHit&&target.family==='core'&&target.open<=0&&target.warning>0?.5:1);if(bossHit){target.health-=damage;particles(nx,ny,'#e879f9',4);if(target.health<=0){state.boss=null;state.bossDefeated=true;p.health=Math.min(100,p.health+20);state.orb.health=Math.min(100,state.orb.health+12);state.score+=2000;state.enemyBullets.length=0;note(level().boss+' DISABLED',W*.5,H*.35,'#ffd76d');emit('sfx',{name:'boom'});}}else{target.hp-=damage;if(target.hp<=0)enemyDefeated(target);}state.bullets.splice(i,1);}
     else{b.x=nx;b.y=ny;if(b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30)state.bullets.splice(i,1);}
    }
-   for(let i=state.enemyBullets.length-1;i>=0;i--){const b=state.enemyBullets[i];if(!b)continue;const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;b.life-=dt;if(b.gravity)b.vy+=b.gravity*dt;if(segmentRect(b.x,b.y,nx,ny,p,b.r)){damagePlayer(b.damage);state.enemyBullets.splice(i,1);}else if(level().orb&&segmentRect(b.x,b.y,nx,ny,state.orb,b.r)){damageOrb(b.damage*.6);state.enemyBullets.splice(i,1);}else{b.x=nx;b.y=ny;if(b.life<=0||b.x<-40||b.x>W+40||b.y<-40||b.y>H+40)state.enemyBullets.splice(i,1);}if(!active())return;}
+   for(let i=state.enemyBullets.length-1;i>=0;i--){const b=state.enemyBullets[i];if(!b)continue;const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;b.life-=dt;if(b.gravity)b.vy+=b.gravity*dt;if(segmentRect(b.x,b.y,nx,ny,p,b.r)){
+     // One reward per dash, even when several bolts cross the player together.
+     if(p.dashT>0&&!p.parried){
+       p.parried=true;p.shield=Math.min(9,p.shield+2);state.score+=75;
+       note('PHASE DASH +75 · SHIELD',p.x+p.w/2,p.y-8,'#68ffdf');
+       particles(b.x,b.y,'#68ffdf',16);emit('sfx',{name:'pickup'});
+     }
+     damagePlayer(b.damage);state.enemyBullets.splice(i,1);}else if(level().orb&&segmentRect(b.x,b.y,nx,ny,state.orb,b.r)){damageOrb(b.damage*.6);state.enemyBullets.splice(i,1);}else{b.x=nx;b.y=ny;if(b.life<=0||b.x<-40||b.x>W+40||b.y<-40||b.y>H+40)state.enemyBullets.splice(i,1);}if(!active())return;}
    for(let i=state.items.length-1;i>=0;i--){const it=state.items[i];it.x-=Math.max(W*.13,115*U)*dt;it.age+=dt;if(rect(it,p)){collectItem(it);state.items.splice(i,1);}else if(it.x<-it.w)state.items.splice(i,1);}
    for(let i=state.npcs.length-1;i>=0;i--){const n=state.npcs[i];n.x-=Math.max(W*.085,65*U)*dt;n.age+=dt;if(rect(n,p)){state.mission.rescued++;state.score+=250;note('AI RESCUED',n.x,n.y);emit('sfx',{name:'pickup'});state.npcs.splice(i,1);}else if(n.x<-n.w)state.npcs.splice(i,1);}
    for(const list of[state.particles,state.floaters,state.effects])for(let i=list.length-1;i>=0;i--){const o=list[i];o.age+=dt;if(o.vx!==undefined){o.x+=o.vx*dt;o.y+=o.vy*dt;}else if(!o.kind)o.y-=30*U*dt;if(o.age>=o.life)list.splice(i,1);}
    if(completeGoals()){state.mission.complete=true;state.transition=1;state.enemyBullets.length=0;state.keys={};state.score+=600+Math.floor(p.health*3)+(level().orb?Math.floor(state.orb.health*2):0);note('MISSION COMPLETE',W*.5,H*.35,'#ffd76d');emit('sfx',{name:'level'});}
    else if(level().timed&&state.levelTime>level().duration&&!Object.entries(level().collect||{}).every(([k,n])=>(state.mission.collected[k]||0)>=n))fail('The launch window expired. Recover all mission supplies on the next attempt.');
   }
+  // Only simulation state belongs in a checkpoint. Never replay input, audio,
+  // transient artwork, outgoing events or a completed mission on restoration.
+  const fields='score time levelTime levelStartScore wave spawnClock itemClock rescueClock supplyClock goalClock repairClock bossDefeated enemies bullets enemyBullets items npcs stats attackClock orbStrikeCd formation lifeDelivered revives boss mission player orb'.split(' ');
+  function snapshot(){
+    return {version:1,kind:'resume',index:state.levelIndex,width:W,height:H,
+      run:Object.fromEntries(fields.map(key=>[key,state[key]]))};
+  }
+  function restore(point){
+    const w=W,h=H,s=point.run;
+    reset(point.index);
+    for(const key of fields)if(key!=='player'&&key!=='orb')state[key]=s[key];
+    Object.assign(p,s.player,{vx:0});
+    Object.assign(state.orb,s.orb);
+    W=point.width;H=point.height;U=clamp(Math.min(W/600,H/480),.35,1);
+    if(W!==w||H!==h)resize(w,h);
+    state.started=true;state.paused=true;
+  }
   reset(0);
-  return {state,level,start,reset,pause,jump,dash,emp,shoot,step,resize,spawnEnemy,spawnItem,spawnNpc,spawnBoss,collectItem,damagePlayer,damageOrb,enemyDefeated,completeGoals,goalText,drain:()=>{const e=events;events=[];return e;},get W(){return W;},get H(){return H;},get U(){return U;},groundY};
+  return {state,level,start,reset,snapshot,restore,pause,jump,dash,emp,shoot,step,resize,spawnEnemy,spawnItem,spawnNpc,spawnBoss,collectItem,damagePlayer,damageOrb,enemyDefeated,completeGoals,goalText,drain:()=>{const e=events;events=[];return e;},get W(){return W;},get H(){return H;},get U(){return U;},groundY};
  }
  const api={create,defs,rect,segmentRect};if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
