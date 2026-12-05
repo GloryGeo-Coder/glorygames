@@ -135,6 +135,45 @@ test('each sector has two distinct scenery layers and the sky clock respects pau
  r.elements.get('resumeBtn').click();r.quality.reducedMotion=true;
  const star=r.pools.stars[0].position.clone();r.step(.1);assert.deepEqual(snapshot(),paused);assert.ok(star.equals(r.pools.stars[0].position));
  r.quality.reducedMotion=false;r.step(.03);assert.notDeepEqual(snapshot(),paused);
- const mount=r.scene.getTransformNodeByName('Meridian exhaust');assert.equal(mount.getChildMeshes().length,2);
+ const mount=r.scene.getTransformNodeByName('Sunskipper exhaust');assert.equal(mount.getChildMeshes().length,2);
  await close(r);
+});
+
+test('the courier crosses a real arch, boost accelerates travel, and scenery stays outside gameplay pools',async()=>{
+ const r=boot();await wait();r.startGame();await wait();
+ const gate=r.scene.getMeshByName('Transit arch 0'),dust=r.scene.getMeshByName('Flight dust');
+ assert.ok(gate.getTotalVertices()>500);assert.equal(gate.isPickable,false);
+ const z=gate.position.z;r.updateWorld(.5);const normal=z-gate.position.z;
+ r.state.input.boost=true;r.state.boostEnergy=90;r.updateWorld(.5);
+ assert.ok(z-normal-gate.position.z>normal*1.5);
+ r.updateWorld(1);assert.ok(gate.position.z<0,'arch passes behind the ship');
+ assert.ok(!r.pools.objects.some(o=>o.mesh===gate));
+ const frozen=gate.position.z;r.quality.reducedMotion=true;r.updateWorld(1);
+ assert.equal(gate.position.z,frozen);assert.equal(dust.isEnabled(),false);
+ r.quality.reducedMotion=false;r.updateWorld(.5);assert.ok(gate.position.z>250,'arch recycles beyond the lane');
+ r.beginLevel(6);await wait();
+ assert.ok(gate.isDisposed());assert.equal(r.scene.meshes.filter(m=>m.name.startsWith('Transit arch')).length,2);
+ await close(r);
+});
+test('chase camera follows a bank, widens on boost, then settles under reduced motion',async()=>{
+ const r=boot({width:844,height:390});await wait();r.startGame();
+ const fov=r.camera.fov;
+ r.state.input.x=1;r.state.input.boost=true;
+ for(let i=0;i<15;i++)r.updatePlayer(.03);
+ assert.ok(r.playerRoot.rotation.z<-.1);assert.ok(r.camera.position.x>0);
+ assert.ok(r.camera.fov>fov+.08);assert.ok(Math.abs(r.camera.rotation.z)>.001);
+ assert.equal(r.scene.getMeshByName('Flight alignment').position.x,r.playerRoot.position.x);
+ r.quality.reducedMotion=true;
+ for(let i=0;i<70;i++)r.updatePlayer(.03);
+ assert.ok(Math.abs(r.camera.rotation.z)<.0001);assert.ok(Math.abs(r.camera.fov-fov)<.0001);
+ await close(r);
+});
+test('hangar, compatibility and WebGL use the original swept-wing courier',()=>{
+ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(read('index.html'),/sunskipper-portrait[.]webp/);
+ assert.match(read('game.js'),/fleet\/sunskipper[.]webp/);
+ assert.match(read('starfall-3d.js'),/sunskipper[.]glb/);
+ for(const name of ['assets/fleet/sunskipper.webp','assets/fleet/sunskipper-portrait.webp','assets/models/starfall/sunskipper.glb']){
+   assert.ok(fs.statSync(path.join(root,name)).size>1000);
+ }
 });

@@ -46,8 +46,8 @@ button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid
   background:radial-gradient(ellipse,transparent 20%,#040d26aa),url('./assets/backgrounds/starfall-nebula-0-v41.jpg') center/cover;
 }
 @media (prefers-reduced-motion:no-preference) {
-  .launch-card img { animation:meridianDrift 7s ease-in-out infinite alternate; }
-  @keyframes meridianDrift { from {object-position:50% 42%} to {object-position:50% 58%} }
+  .launch-card img { animation:sunskipperDrift 7s ease-in-out infinite alternate; }
+  @keyframes sunskipperDrift { from {object-position:50% 42%} to {object-position:50% 58%} }
 }
 
 @media (max-height:620px) and (orientation:landscape) {
@@ -58,3 +58,8 @@ button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid
   .launch-copy .sector-label {margin-top:8px;}
   .launch-copy .launch-actions {margin:10px 0;}
 }
+
+@media (min-width:761px) and (min-height:621px) {
+  .flight-readout {bottom:calc(18px + env(safe-area-inset-bottom));}
+}
+.flight-readout {background:rgba(3,12,31,.72);border-radius:12px;padding:6px 10px;pointer-events:none;}

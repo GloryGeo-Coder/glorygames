@@ -81,11 +81,11 @@
       "sha256": "54a077f9b5baef2eb0811056a5763f8268a89fdc3ec284566ff55142b44b927b"
     },
     {
-      "file": "meridian.glb",
-      "bytes": 156620,
-      "triangles": 2112,
+      "file": "sunskipper.glb",
+      "bytes": 114732,
+      "triangles": 1520,
       "draw_primitives": 7,
-      "sha256": "54e88379683bbdb00bcb8bf2ebce27935d6c595a49f1d59d46cc47ff28a82dcd"
+      "sha256": "8cc6eac70c5e034f984d68d6e60689f202409f41b05704630c35580fc71aa40e"
     },
     {
       "file": "skate.glb",
