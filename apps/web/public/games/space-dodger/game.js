@@ -292,17 +292,56 @@
   let inputControls = null;
   const settings = {muted:false,music:.16,effects:.46};
   try { const saved=JSON.parse(storage?.getItem('wga_starfall_audio_v4')||'null');if(saved){settings.muted=!!saved.muted;for(const k of ['music','effects'])if(Number.isFinite(saved[k]))settings[k]=Math.max(0,Math.min(1,saved[k]));} } catch {}
+  const fleet={scout:'skate',darter:'needle',turret:'bastion',heavy:'mantle',shield:'halo',crescent:'crescent',orchid:'orchid'};
+  function squadron(spawn,announce){
+    if(state.elapsed<formationAt)return;
+    const wave=Math.round((formationAt-12)/18);
+    formationAt+=18;
+    const type=(wave+state.levelIndex)%2?'orchid':'crescent';
+    announce(type==='orchid'?'ORCHID PAIR · WEAVING':'CRESCENT PAIR · CROSSING');
+    for(const side of [-1,1])spawn(type,side);
+  }
+  let flightPosition=null,lastSave=0,entryScore=0,formationAt=12;
+  function checkpoint(force=false){
+    if(state.status!=='playing'||!flightPosition||(!force&&state.elapsed-lastSave<2))return;
+    const [x,y,hp,age]=flightPosition();
+    campaign.capture(state,entryScore,x,y,hp,age);
+    lastSave=state.elapsed;
+    if(campaign.blocked)$('campaignStatus').textContent='Saving unavailable. Check storage or reopen your latest tab.';
+  }
+  function departure(point){
+    if(point)campaign.restore(state,point);
+    entryScore=point?.flight?.startScore??state.score;
+    formationAt=12+Math.max(0,Math.floor((state.elapsed-12)/18)+1)*18;
+    checkpoint(true);
+    refreshCampaignMenu();
+  }
+  function selectedSave(){
+    const p=campaign.data.checkpoint;
+    return $('sectorSelect').value==='continue'&&p?.level===requestedSector()?p:null;
+  }
+  function retryPoint(){
+    return {level:state.levelIndex,score:entryScore,hull:100,shield:25,lives:3,kind:'retry'};
+  }
+  function describeFlight(){
+    const p=selectedSave(),f=p?.flight;
+    ui.startBtn.textContent=f?'Resume flight':p?.kind==='retry'?'Retry sector':p?.kind==='replay'?'Replay finale':'Launch Mission';
+    $('flightSummary').textContent=f?LEVELS[p.level].name+' · '+Math.floor(f.elapsed)+'s · '+'Cores '+f.cores+' · Targets '+f.kills+' · '+Math.ceil(p.hull)+'% hull'+(f.bossHP?' · Boss engaged':'')+'. Contacts regroup on return.':
+      'Choosing a numbered sector starts a fresh flight and replaces the active checkpoint. Medals stay on this device.';
+  }
   function refreshCampaignMenu() {
     const select = $('sectorSelect'), value = select.value || 'continue';
     select.innerHTML = `<option value="continue">Continue · Sector ${campaign.data.last+1}</option>` + LEVELS.map((level,i)=>`<option value="${i}" ${i>=campaign.data.unlocked?'disabled':''}>${i+1}. ${level.name}${campaign.data.best[i]?` · ${'★'.repeat(campaign.data.best[i].medal)}`:''}</option>`).join('');
     select.value = value;
     $('campaignStatus').textContent = `${campaign.data.unlocked}/${LEVELS.length} sectors unlocked · ${Object.keys(campaign.data.best).length} cleared · Best ${Math.floor(state.bestScore).toLocaleString()}`;
+    if(campaign.blocked)$('campaignStatus').textContent='Saving unavailable. Check storage or reopen your latest tab.';
+    describeFlight();
   }
   function requestedSector(){const value=$('sectorSelect').value;return value==='continue'||!value?campaign.data.last:Math.max(0,Math.min(campaign.data.unlocked-1,Number(value)||0));}
   function resetFlightInput(){inputControls?.clear();state.motion.x=0;state.motion.y=0;}
   function updateFlightHud(){
     $('boostFill').style.width=`${state.boostEnergy}%`;
-    $('powerText').textContent=`${state.lives} lives · ${state.doubleLaser>0?'DOUBLE ':''}${state.slowMo>0?'SLOW ':''}${state.magnet>0?'MAGNET ':''}Plasma ${state.plasma}`;
+    $('powerText').textContent=`${state.lives} lives · ${state.doubleLaser>0?'DOUBLE ':''}${state.slowMo>0?'SLOW ':''}${state.magnet>0?'MAGNET ':''}Plasma ${state.plasma} · Tractor ${state.scoops%3}/3`;
     document.body.dataset.status=state.status;
   }
   let pausedStatus='playing';
@@ -311,15 +350,15 @@
     function pause(force){
       if(!['playing','transition','paused'].includes(state.status))return;
       const on=typeof force==='boolean'?force:state.status!=='paused';
-      if(on&&state.status!=='paused'){pausedStatus=state.status;state.status='paused';resetFlightInput();adapter.suspend?.();}
+      if(on&&state.status!=='paused'){checkpoint(true);pausedStatus=state.status;state.status='paused';resetFlightInput();adapter.suspend?.();}
       else if(!on&&state.status==='paused'){state.status=pausedStatus;adapter.resume?.();}
       $('pauseOverlay').classList.toggle('hidden',state.status!=='paused');$('pauseBtn').textContent=state.status==='paused'?'▶':'Ⅱ';updateFlightHud();
     }
     const mute=()=>{settings.muted=!settings.muted;mix();if(!settings.muted&&state.status!=='paused')adapter.ensure();};
-    function menu(){transitionRemaining=0;transitionTarget=-1;state.status='menu';resetFlightInput();adapter.menu?.();refreshCampaignMenu();ui.startOverlay.classList.remove('hidden');ui.gameOverOverlay.classList.add('hidden');$('pauseOverlay').classList.add('hidden');updateFlightHud();}
+    function menu(){checkpoint(true);$('sectorSelect').value='continue';transitionRemaining=0;transitionTarget=-1;state.status='menu';resetFlightInput();adapter.menu?.();refreshCampaignMenu();ui.startOverlay.classList.remove('hidden');ui.gameOverOverlay.classList.add('hidden');$('pauseOverlay').classList.add('hidden');updateFlightHud();}
     inputControls=systems.bindInput({window,document,canvas:ui.canvas,getState:()=>state,ensureAudio:adapter.ensure,onPause:pause,onMute:mute,onPlasma:adapter.plasma,onPointer:adapter.pointer});
     ui.startBtn.addEventListener('click',()=>{resetFlightInput();$('pauseBtn').textContent='\u2161';adapter.ensure();adapter.start();});
-    ui.startBtn.textContent='Launch Mission';
+    $('sectorSelect').addEventListener('change',describeFlight);refreshCampaignMenu();
     ui.startBtn.disabled=false;
     ui.retryBtn.addEventListener('click',()=>{resetFlightInput();adapter.ensure();adapter.retry();});
     ui.restartBtn.addEventListener('click',()=>{$('sectorSelect').value='0';adapter.ensure();adapter.start();});
@@ -404,7 +443,8 @@
     }
 
     const fallbackSprites = {
-      player: loadFallbackSprite(ASSET_PATHS.player),
+      player: loadFallbackSprite('assets/fleet/meridian.webp'),
+      fleet:Object.fromEntries(Object.entries(fleet).map(([type,file])=>[type,loadFallbackSprite('assets/fleet/'+file+'.webp')])),
       enemy: loadFallbackSprite(ASSET_PATHS.enemy),
       boss: loadFallbackSprite(ASSET_PATHS.boss),
       asteroid: loadFallbackSprite(ASSET_PATHS.asteroid),
@@ -577,6 +617,7 @@
       ui.toast._fallbackTimer = setTimeout(() => ui.toast.classList.add("hidden"), 1700);
     }
 
+    flightPosition=()=>[ship.x/fb.w,1-ship.y/fb.h,fb.bossActive?fb.bossHp:0,0];
     function startGameFallback(fresh = false) {
       fallbackAudio.ensure();
       if (fresh) {
@@ -589,8 +630,18 @@
       ui.startOverlay.classList.add("hidden");
       ui.gameOverOverlay.classList.add("hidden");
       resetRunStats();
-      if($('sectorSelect').value==='continue'&&campaign.data.checkpoint?.level===state.levelIndex){for(const key of ['score','hull','shield','lives'])state[key]=campaign.data.checkpoint[key];}
-      campaign.enter(state.levelIndex,state);refreshCampaignMenu();
+      const point=selectedSave(),f=point?.flight;
+      if(f){
+        ship.x=clamp(f.x*fb.w,32,fb.w-32);ship.y=clamp((1-f.y)*fb.h,fb.h*.22,fb.h-84);
+        fb.coreCount=f.cores;fb.killCount=f.kills;fb.levelTime=f.elapsed;
+        if(f.bossHP&&currentLevel().boss){
+          spawnBossFallback();
+          fb.bossHp=Math.min(f.bossHP,fb.bossMax);
+          fb.objects.find(o=>o.kind==='boss').hp=fb.bossHp;
+        }
+      }
+      departure(point);
+      inputControls.sync();
       const lvl = currentLevel();
       showToastFallback(`Sector ${state.levelIndex+1} · ${lvl.name}`);
       updateUIFallback();
@@ -601,12 +652,13 @@
       state.status = "playing";
       ui.gameOverOverlay.classList.add("hidden");
       resetRunStats();
-      state.lives=3;
-      updateUIFallback();
+      departure(retryPoint());
+      inputControls.sync();updateUIFallback();
     }
 
     function endFallback(win) {
       if(state.status==='ended')return;
+      if(!win)campaign.enter(state.levelIndex,retryPoint(),'retry');
       state.status = "ended";
       transitionRemaining=0;transitionTarget=-1;resetFlightInput();
       state.bestScore=Math.max(state.bestScore,Math.floor(state.score));try{storage?.setItem(SAFE_LOCAL_KEY,JSON.stringify({bestScore:state.bestScore}));}catch{}
@@ -703,7 +755,12 @@
       if(kind==='gate')Object.assign(base,{r:36,color:'#ffd44a'});
       if(kind==='relay')Object.assign(base,{r:25,hp:6,vy:24,vx:0,color:'#ff668d'});
 
+      if(kind==='enemy'||kind==='heavy'){
+        const ships=lvl.enemyTypes.filter(type=>fleet[type]);
+        base.design=kind==='heavy'?'heavy':ships[Math.floor(Math.random()*ships.length)]||'scout';
+      }
       fb.objects.push(base);
+      return base;
     }
 
     function spawnBossFallback() {
@@ -738,7 +795,7 @@
     }
 
     function updateFallback(dt) {
-      if(state.status==='transition'){transitionRemaining-=dt;if(transitionRemaining<=0&&transitionTarget>=0){const next=transitionTarget;state.levelIndex=next;resetRunStats();state.status='playing';campaign.enter(next,state);refreshCampaignMenu();showToastFallback(`Sector ${next+1} · ${currentLevel().name}`);}updateFlightHud();return;}
+      if(state.status==='transition'){transitionRemaining-=dt;if(transitionRemaining<=0&&transitionTarget>=0){const next=transitionTarget;state.levelIndex=next;resetRunStats();state.status='playing';departure(null);showToastFallback(`Sector ${next+1} · ${currentLevel().name}`);}updateFlightHud();return;}
       if (state.status !== "playing") return;
       if(!quality.reducedMotion){
         window.StarfallSpace.advanceStars(fb.stars,dt,state.input.boost);
@@ -788,6 +845,10 @@
         fb.spawnTimer = Math.max(0.24, (lvl.asteroidRate || 1) * (0.72 - state.levelIndex * 0.025));
       }
 
+      if(!fb.bossActive)squadron((type,side)=>{
+        const o=spawnObject('enemy');
+        Object.assign(o,{design:type,side,age:0,x:fb.w*(.5+.26*side),vx:0,vy:Math.min(155,fb.h*.21)});
+      },showToastFallback);
       fb.enemyTimer -= dt;
       if (fb.enemyTimer <= 0) {
         spawnObject(state.levelIndex > 8 && Math.random() > 0.55 ? "heavy" : "enemy");
@@ -812,6 +873,11 @@
             fallbackAudio.beep(160, 0.08, "sawtooth", 0.018);
           }
         } else {
+          if(o.side){
+            o.age+=dt;
+            const t=o.design==='orchid'?.25+.12*Math.sin(o.age*3):.28*Math.cos(o.age*.95);
+            o.vx=(fb.w*(.5+o.side*t)-o.x)/Math.max(.001,dt);
+          }
           o.x += o.vx * dt;
           o.y += o.vy * dt * (state.slowMo > 0 ? 0.62 : 1);
           if ((o.kind === "enemy" || o.kind === "heavy") && o.y > 60) {
@@ -822,6 +888,9 @@
               o.fire = Math.max(0.48, 1.1 - state.levelIndex * 0.035);
               o.recoil = 1;
             }
+          }
+          if(o.kind==='core'&&boost>1&&Math.hypot(ship.x-o.x,ship.y-o.y)<108){
+            o.x+=(ship.x-o.x)*Math.min(1,dt*9);o.y+=(ship.y-o.y)*Math.min(1,dt*9);
           }
           if (state.magnet > 0 && o.kind === "core") {
             o.x += (ship.x - o.x) * dt * 2.4;
@@ -877,6 +946,8 @@
             if(o.kind==='rescue')state.rescues++;else state.gates++;
             state.score+=o.kind==='rescue'?350:180;state.combo++;fallbackAudio.beep(880,.1,'triangle',.03);
           } else if (o.kind === "core") {
+            const reward=systems.scoop(state);if(reward)showToastFallback(reward);
+            globalThis.WgaPassport?.award("space-dodger");
             fb.coreCount += 1;
             state.cores = fb.coreCount;
             state.score += 120 + state.combo * 6;
@@ -929,6 +1000,7 @@
       }
 
       updateUIFallback();
+      checkpoint();
       fallbackAudio.music(dt);
     }
 
@@ -1010,6 +1082,9 @@
       if ((o.kind === "asteroid" || o.kind === "mine") && drawFallbackSprite(fallbackSprites.asteroid, o.frame || 0, 0, 0, o.r * 2.9, o.r * 2.45, angle, o.color, 20)) {
         ctx.restore();
         return;
+      }
+      if(o.design&&drawFallbackSprite(fallbackSprites.fleet[o.design],0,0,0,o.r*3.1,o.r*3.1,0,o.color,10)){
+        ctx.restore();return;
       }
       if ((o.kind === "enemy" || o.kind === "heavy") && drawFallbackSprite(fallbackSprites.enemy, o.frame || 0, 0, 0, o.r * 3.25, o.r * 2.6, Math.PI, o.color, 22)) {
         ctx.restore();
@@ -1107,13 +1182,16 @@
       ctx.rotate(lean);
       const frame = Math.abs(lean) > 0.16 ? (lean > 0 ? 1 : 2) : (state.input.boost ? 3 : 0);
       const jetLength=state.input.boost && state.boostEnergy>2 ? 30 : 16;
-      for(const x of [-13,13]){
+      if(state.input.boost&&state.boostEnergy>4){
+        ctx.strokeStyle='#64faff88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,106,0,Math.PI*2);ctx.stroke();
+      }
+      for(const x of [-24,24]){
         const plume=ctx.createLinearGradient(x,28,x,30+jetLength);
         plume.addColorStop(0,'#defaff');plume.addColorStop(.30,'#65c8ff');plume.addColorStop(1,'rgba(91,102,255,0)');
         ctx.fillStyle=plume;ctx.beginPath();ctx.moveTo(x-3.8,28);
         ctx.lineTo(x+3.8,28);ctx.lineTo(x,30+jetLength);ctx.closePath();ctx.fill();
       }
-      if (drawFallbackSprite(fallbackSprites.player, frame, 0, 0, 116, 116, Math.PI, "#36dfff", 26)) {
+      if (drawFallbackSprite(fallbackSprites.player, 0, 0, 0, 86, 86, 0, "#36dfff", 12)) {
         ctx.restore();
         return;
       }
@@ -1396,7 +1474,7 @@
     trail.color2 = new BABYLON.Color4(0.5, 0.2, 1, 0.5);
     trail.colorDead = new BABYLON.Color4(0, 0, 0.15, 0);
     trail.minSize = 0.08;
-    trail.maxSize = 0.4;
+    trail.maxSize = 0.13;
     trail.minLifeTime = 0.15;
     trail.maxLifeTime = 0.38;
     trail.emitRate = 140;
@@ -1409,6 +1487,7 @@
 
     playerRoot = root;
     const modelScale=quality.compact ? .85 : 1;
+    root.rotation.x=-.47;
     void presentation.attach(root,'player',modelScale);
     exhaustMount=presentation.thrusters(root,modelScale);
     engineTrail = trail;
@@ -1788,7 +1867,7 @@
       sprite.angle = Math.PI;
     }
 
-    pools.objects.push({
+    const contact={
       mesh,
       sprite,
       baseSpriteSize: spriteSize,
@@ -1804,7 +1883,7 @@
       fireTimer: randRange(0.45, 1.6),
       movePhase: randRange(0, 6.28),
       baseX: mesh.position.x
-    });
+    };pools.objects.push(contact);return contact;
   }
 
   function spawnPowerup(forcedType, position) {
@@ -1908,7 +1987,7 @@
 
   function spawnBoss() {
     const lv = LEVELS[state.levelIndex];
-    if (!lv.boss || state.boss) return;
+    if (!lv.boss || state.boss || state.bossDefeated) return;
     const mesh = createBossMesh(lv.boss.color);
 
     const bossFrame =
@@ -1962,13 +2041,14 @@
     }
   }
 
-  function beginLevel(index) {
+  function beginLevel(index,point=null) {
     clearWorld(true);
     state.levelIndex = clamp(index, 0, LEVELS.length - 1);
     state.elapsed = 0;
     state.cores = 0;
     state.kills = 0;
     state.levelStarted = true;
+    state.motion.x=0;state.motion.y=0;
     state.levelCompletePending = false;
     state.boss = null;
     state.slowMo = 0;
@@ -1985,7 +2065,16 @@
     ui.missionTitle.textContent = `${lv.name} — ${lv.zone}`;
     ui.missionText.textContent = lv.mission;
     applyLevelBackground(state.levelIndex);
-    campaign.enter(state.levelIndex,state);refreshCampaignMenu();
+    const f=point?.flight;
+    if(f){
+      playerRoot.position.set((f.x*2-1)*PLAYER_LIMIT.x,PLAYER_LIMIT.yMin+f.y*(PLAYER_LIMIT.yMax-PLAYER_LIMIT.yMin),0);
+      if(f.bossHP&&lv.boss){
+        spawnBoss();state.boss.hp=Math.min(state.boss.maxHp,f.bossHP);
+        state.boss.spawnAt=f.elapsed-f.bossAge;
+        state.boss.mesh.position.z=48;
+      }
+    }
+    departure(point);
     if(lv.escort)createEscort();
     updateUI();
 
@@ -2004,14 +2093,14 @@
       state.boostEnergy = 100;
       state.doubleLaser = 0;
       state.plasma = 0;
-      if($('sectorSelect').value==='continue'&&campaign.data.checkpoint?.level===state.levelIndex){const checkpoint=campaign.data.checkpoint;for(const key of ['score','hull','shield','lives'])state[key]=checkpoint[key];}
+
     }
     state.status = "playing";
     ui.startOverlay.classList.add("hidden");
     ui.gameOverOverlay.classList.add("hidden");
     ui.canvas.focus();
     audio.ensure();
-    beginLevel(state.levelIndex);
+    beginLevel(state.levelIndex,reset?selectedSave():null);
   }
 
   function completeLevel() {
@@ -2034,6 +2123,7 @@
   }
 
   function endGame(won) {
+    if(!won)campaign.enter(state.levelIndex,retryPoint(),'retry');
     state.status = "ended";
     transitionRemaining=0;transitionTarget=-1;resetFlightInput();
     clearWorld(true);
@@ -2059,7 +2149,8 @@
     state.lives=3;
     state.status = "playing";
     ui.gameOverOverlay.classList.add("hidden");
-    beginLevel(state.levelIndex);
+    state.doubleLaser=0;state.plasma=0;state.boostEnergy=100;
+    beginLevel(state.levelIndex,retryPoint());
   }
 
   function launchPlasma(){if(state.status!=='playing'||state.plasma<1)return;state.plasma--;firePlayerLaser(true);}
@@ -2105,6 +2196,7 @@
     const type = obj.type;
     if(type==='rescue'){state.rescues++;state.score+=350;sfx.power();setMentor('Escape pod secured. The Dawn Ark will carry these survivors home.');return;}
     if (type === "core") {
+      const reward=systems.scoop(state);if(reward)showToast(reward);
       state.cores++; globalThis.WgaPassport?.award("space-dodger");
       state.score += 120 + state.combo * 4;
       state.combo++;
@@ -2215,7 +2307,7 @@
 
   function updatePlayer(dt) {
     const boost = state.input.boost && state.boostEnergy > 2 ? 1.75 : 1;
-    const jetLength=boost>1 ? 1.72 : .84;
+    const jetLength=(boost>1 ? 1.72 : .84)*(quality.reducedMotion?1:1+.085*Math.sin(state.elapsed*17));
     exhaustMount.scaling.z=exhaustMount.scaling.x*jetLength;
     const accel = 18 * boost;
     state.motion.x += state.input.x * accel * dt;
@@ -2226,7 +2318,7 @@
     playerRoot.position.x = clamp(playerRoot.position.x + state.motion.x * dt, -PLAYER_LIMIT.x, PLAYER_LIMIT.x);
     playerRoot.position.y = clamp(playerRoot.position.y + state.motion.y * dt, PLAYER_LIMIT.yMin, PLAYER_LIMIT.yMax);
     playerRoot.rotation.z = BABYLON.Scalar.Lerp(playerRoot.rotation.z, -state.motion.x * 0.08, 0.12);
-    playerRoot.rotation.x = BABYLON.Scalar.Lerp(playerRoot.rotation.x, state.motion.y * 0.04, 0.12);
+    playerRoot.rotation.x = BABYLON.Scalar.Lerp(playerRoot.rotation.x, -.47-state.motion.y * 0.023, 0.12);
 
     pointLight.position.x = playerRoot.position.x;
     pointLight.position.y = playerRoot.position.y;
@@ -2234,7 +2326,7 @@
 
     if (engineTrail) {
       engineTrail.emitter = new BABYLON.Vector3(playerRoot.position.x, playerRoot.position.y - 0.04, playerRoot.position.z - 1.85);
-      engineTrail.emitRate = quality.reducedMotion?35:quality.compact?(boost>1?160:70):(boost>1?300:140);
+      engineTrail.emitRate = quality.reducedMotion?0:boost>1?80:15;
     }
 
     if (state.input.boost && state.boostEnergy > 0) {
@@ -2278,6 +2370,11 @@
       updateSpawns.special=6;
     }
 
+    if(!state.boss)squadron((type,side)=>{
+      const ship=spawnEnemy(type);if(!ship)return;
+      ship.side=side;ship.movePhase=0;ship.speed=lv.speed*.88;
+      ship.mesh.position.set(side*PLAYER_LIMIT.x*.62,side>0?1.35:0,94);
+    },showToast);
     updateSpawns.asteroid = (updateSpawns.asteroid || 0) - dt;
     updateSpawns.enemy = (updateSpawns.enemy || 0) - dt;
     updateSpawns.pickup = (updateSpawns.pickup || 0) - dt;
@@ -2329,6 +2426,11 @@
         if (obj.type === "darter" || obj.type === "mine") {
           pos.x = obj.baseX + Math.sin(obj.movePhase * 2.3) * 1.2;
         }
+        if(obj.side){
+          const t=obj.movePhase;
+          pos.x=obj.side*PLAYER_LIMIT.x*(obj.type==='orchid'?.54+.24*Math.sin(t*2.7):.62*Math.cos(t*obj.speed/94*Math.PI));
+          pos.y=(obj.side>0?1.35:0)+.48*Math.sin(t*2);
+        }
         pos.x=clamp(pos.x,-PLAYER_LIMIT.x,PLAYER_LIMIT.x);
         obj.fireTimer -= dt;
         if (!["mine","relay"].includes(obj.type) && obj.fireTimer <= 0 && pos.z < 62) {
@@ -2340,15 +2442,23 @@
           const phase = obj.movePhase;
           let bank = Math.sin(phase * 1.6) * .06;
           if (obj.type === "darter") bank = Math.cos(phase * 2.3) * .24;
+          if(obj.side)bank=-obj.side*.38*Math.cos(phase*(obj.type==='orchid'?2.7:1));
           if (obj.type === "mine") bank = phase * .8;
           if (obj.type === "turret" || obj.type === "heavy") bank *= .35;
           mesh.rotation.z = quality.reducedMotion ? 0 : bank;
           obj.recoil = Math.max(0, (obj.recoil || 0) - dt * 5);
-          mesh.rotation.x = quality.reducedMotion ? 0 : -.16 * obj.recoil;
+          mesh.rotation.x = (obj.type==="mine"?0:-.38)+(quality.reducedMotion?0:.08*Math.sin(phase*2)-.16*obj.recoil);
           if (obj.sprite) obj.sprite.angle = Math.PI - mesh.rotation.z;
         }
       }
 
+      if(obj.kind==='pickup'&&obj.type==='core'&&state.input.boost&&state.boostEnergy>4&&pos.z<18&&pos.z>-1){
+        const dx=playerRoot.position.x-pos.x,dy=playerRoot.position.y-pos.y;
+        if(Math.hypot(dx,dy)<3.7){
+          pos.x+=dx*Math.min(1,dt*10);pos.y+=dy*Math.min(1,dt*10);
+          mesh.scaling.setAll(1.35);
+        }
+      }
       if (obj.kind === "pickup" && state.magnet > 0) {
         const dx = playerRoot.position.x - pos.x;
         const dy = playerRoot.position.y - pos.y;
@@ -2636,7 +2746,7 @@
       if(state.status!=='playing')return;
       updateParticles(dt);
       updateWorld(dt);
-      checkLevelComplete();
+      checkLevelComplete();checkpoint();
       updateUI();
       postScore(false);
     } else if(state.status==='transition'){
@@ -2808,6 +2918,9 @@
   };
 
   function wireControls() {
+    flightPosition=()=>[(playerRoot.position.x/PLAYER_LIMIT.x+1)/2,
+      (playerRoot.position.y-PLAYER_LIMIT.yMin)/(PLAYER_LIMIT.yMax-PLAYER_LIMIT.yMin),
+      state.boss?.hp||0,state.boss?Math.max(0,state.elapsed-state.boss.spawnAt):0];
     setupFlightControls({ensure:()=>audio.ensure(),start:()=>startGame(true),retry:retryMission,
       menu:()=>{music.stop();clearWorld(true);},plasma:launchPlasma,
       suspend:()=>{try{audio.ctx?.suspend()?.catch?.(()=>{});}catch{}},

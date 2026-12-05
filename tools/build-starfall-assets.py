@@ -185,6 +185,125 @@ def fighter(filename, variant):
     save(m, filename)
 
 
+def expedition_fleet():
+    # Original Meridian survey cruiser and seven alien silhouettes. +Z is forward.
+    # Work in the flight collision envelope. Small markings are emissive geometry.
+    def paint(color, light):
+        return [mat('Hull ceramic', color,.23,.34,coat=True),
+                mat('Recessed graphite',(.025,.044,.081),.38,.4),
+                mat('Panel alloy',tuple(v*.52 for v in color),.32,.34),
+                mat('Drive light',light,.1,.26,light),
+                mat('Warm ports',(1,.56,.18),.12,.32,(1,.38,.07)),
+                mat('Navigation red',(.75,.013,.03),.12,.28,(1,.018,.012))]
+    def deck(m,x,z,rx,rz,rings,n=32):
+        def point(i,r,y):
+            a=math.tau*i/n
+            return x+rx*r*math.sin(a),y,z+rz*r*math.cos(a)
+        for (ra,ya,_),(rb,yb,material) in zip(rings,rings[1:]):
+            for i in range(n):
+                shade=material if material!=-1 else (2 if i%8 in (0,4) else 0)
+                m.quad('Hull',shade,point(i,ra,ya),point(i+1,ra,ya),
+                       point(i+1,rb,yb),point(i,rb,yb))
+    def spar(m,material,a,b,width,height):
+        # Swept, tapered solid plate between two transverse stations.
+        x,y,z=a; X,Y,Z=b
+        if X<x: x,y,z,X,Y,Z=X,Y,Z,x,y,z; width=width[::-1]
+        def ring(x,y,z,w):
+            return [(x,y-height,z-w),(x,y+height,z-w),(x,y+height,z+w),(x,y-height,z+w)]
+        l,r=ring(x,y,z,width[0]),ring(X,Y,Z,width[1])
+        m.quad('Hull',material,*reversed(l));m.quad('Hull',material,*r)
+        for i in range(4):
+            j=(i+1)%4
+            m.quad('Hull',material,l[i],l[j],r[j],r[i])
+    m=Model('Meridian survey cruiser',paint((.78,.87,.99),(.035,.65,1)))
+    deck(m,0,1.04,1.53,1.19,[(0,-.19,0),(.85,.04,2),(1,.13,0),
+        (1,.225,1),(.97,.26,0),(.86,.29,-1),(.84,.29,2),(.43,.38,-1),(.41,.38,1),(0,.46,0)])
+    deck(m,0,.92,.39,.44,[(1,.36,0),(.85,.49,0),(.8,.54,3),(.63,.59,0),(0,.61,2)],16)
+    for i in range(40):
+        a=i*math.tau/40
+        if i%5!=2:
+            m.box('Hull',4 if i%4 else 3,(1.53*math.sin(a),.18,1.04+1.19*math.cos(a)),(.046,.037,.043))
+    # Inlaid deck rings, radial seams and paired observation galleries.
+    def panel(m,a,b,r,R,y,Y,material):
+        def at(t,k,h):
+            return 1.53*k*math.sin(t),h,1.04+1.19*k*math.cos(t)
+        m.quad('Hull',material,at(a,r,y),at(a,R,Y),at(b,R,Y),at(b,r,y))
+    for i in range(32):
+        a=i*math.tau/32;b=(i+1)*math.tau/32
+        panel(m,a,b,.72,.735,.326,.323,1)
+        panel(m,a,b-.032,.91,.946,.285,.274,2)
+        panel(m,a,a+.012,.44,.89,.385,.29,1)
+        if i%4!=3:panel(m,a+.015,b-.05,.745,.763,.32,.317,3 if i%2 else 1)
+    m.box('Nose beacon',3,(0,.19,2.234),(.16,.036,.025))
+    m.loft('Hull',0,[(-1.72,.18,-.38,-.13),(-1.2,.38,-.46,.06),(-.45,.51,-.52,.18),(.79,.29,-.26,.36)])
+    m.box('Hull',1,(0,.14,-.38),(.37,.06,.93))
+    m.box('Hull',5,(0,.19,-.65),(.29,.038,.11))
+    for side in (-1,1):
+        x=side*1.38
+        spar(m,2,(side*.2,-.23,-.62),(x,.25,-1.25),(.35,.18),.085)
+        spar(m,3,(side*.48,-.024,-.79),(x,.341,-1.25),(.026,.026),.009)
+        tube(m,'Hull',0,x,.27,[(-2.14,.135),(-1.85,.205),(-.39,.205),(-.17,.16)],12)
+        disk(m,'Hull',3,x,.27,-2.145,.14,12,True)
+        tube(m,'Hull',5,x,.27,[(-.17,.161),(-.06,.09)],12)
+        disk(m,'Hull',4,x,.27,-.06,.09,12)
+        for sign in (-1,1):
+            m.box('Hull',3,(x+sign*.195,.27,-1.12),(.025,.09,1.34))
+        m.box('Hull',1,(x,.465,-1.15),(.16,.028,1.32))
+        m.box('Hull',3,(x,.482,-1.15),(.065,.012,1.18))
+        for i in range(5):
+            m.box('Hull',4,(side*.27,-.04,-.99+i*.15),(.045,.04,.06))
+        m.box('Hull',5,(side*.59,.309,.26),(.13,.028,.22))
+        for i in range(6):
+            m.box('Hull',2,(x,.476,-1.84+i*.23),(.24,.016,.044))
+        for i in range(4):
+            m.box('Hull',4,(side*.17,.187,-.21+i*.085),(.053,.022,.031))
+    save(m,'meridian.glb')
+
+    # Each family has its own planform, light colour and recognisable central core.
+    for name,color,light,stations in [
+      ('skate',(.62,.105,.09),(1,.13,.026),[(.18,0,.17,.52),(1,.08,-.3,.38),(1.65,.46,-1.1,.06)]),
+      ('needle',(.45,.18,.7),(.95,.08,.85),[(.18,0,-.4,.38),(.76,-.1,-.82,.32),(.95,.2,1.35,.025)]),
+      ('bastion',(.59,.32,.07),(1,.49,.035),[(.22,0,0,.65),(1,.4,0,.76),(1.45,.36,.32,.29)]),
+      ('mantle',(.34,.18,.72),(.54,.22,1),[(.24,0,.2,.62),(1.25,.24,.28,.84),(1.86,-.14,-.35,.28),(2,.13,-1,.05)]),
+      ('halo',(.11,.47,.4),(.12,1,.55),[(.22,0,0,.33),(1.25,.04,0,.23),(1.55,.56,.08,.09)]),
+      ('crescent',(.15,.34,.65),(.1,.75,1),[(.22,0,-.42,.36),(1.04,.15,-.2,.35),(1.58,.34,.42,.3),(1.76,.45,1.36,.02)]),
+      ('orchid',(.69,.08,.35),(1,.13,.54),[(.18,0,.15,.31),(.85,.38,.06,.53),(1.45,.72,-.5,.045)])]:
+        m=Model(name,paint(color,light))
+        wide=name in ('mantle','bastion')
+        deck(m,0,0,.69 if wide else .46,1.15 if name=='needle' else .81,
+             [(0,-.41,0),(.85,-.18,2),(1,.05,1),(.94,.24,0),(.52,.43,-1),(.48,.44,1),(.28,.53,3),(0,.57,3)],12)
+        tube(m,'Hull',1,0,.02,[(.43,.24),(.8,.21)],12)
+        disk(m,'Hull',3,0,.02,.81,.18,12)
+        for side in (-1,1):
+            for j,((x,y,z,w),(X,Y,Z,W)) in enumerate(zip(stations,stations[1:])):
+                a=(side*x,y,z);b=(side*X,Y,Z)
+                spar(m,j%2*2,a,b,(w,W),.11)
+                spar(m,3,(a[0],y+.12,z+w*.54),(b[0],Y+.12,Z+W*.54),(.041,.023),.012)
+                if name=='orchid':
+                    spar(m,2,(a[0],-y,z),(b[0],-Y,Z),(.76*w,.76*W),.09)
+                if name=='needle' and j==1:
+                    spar(m,1,(side*.76,0,-.62),(side*1.55,.06,-1.4),(.22,.04),.07)
+            if wide:
+                x=side*1.02
+                bevel(m,'Hull',1,(x,.28,.65),(.57,.57,.84))
+                for i in range(3):
+                    m.box('Hull',3,(x,.13+i*.15,1.077),(.36,.054,.018))
+        # Concentric armour and a luminous segmented collar around each core.
+        deck(m,0,0,.41 if wide else .28,.46,[(1,.372,1),(.82,.46,1),(.71,.472,3),(.57,.493,1)],12)
+        for side in (-1,1):
+            for i in range(4):
+                t=.22+i*.16
+                x,y,z,w=stations[0];X,Y,Z,W=stations[1]
+                at=(side*(x+t*(X-x)),y+t*(Y-y)+.13,z+t*(Z-z))
+                m.box('Hull',1,at,(.068,.044,(w+t*(W-w))*.74))
+                m.box('Hull',3,(at[0],at[1]+.027,at[2]),(.028,.012,.091))
+        if name=='halo':
+            for i in range(16):
+                a=i*math.tau/16
+                m.box('Hull',3,(1.12*math.cos(a),1.12*math.sin(a),0),(.16,.16,.16))
+        save(m,name+'.glb')
+
+
 def fortress():
     materials = [mat("Citadel armour", (.075, .09, .135), .4, .38),
                  mat("Reactor conduits", (.8, .018, .055), .12, .28, (1, .01, .045)),
@@ -341,8 +460,9 @@ if __name__ == "__main__":
     ark()
     ring()
     pod()
+    expedition_fleet()
     (g.OUT / "assets.json").write_text(json.dumps({
-        "license": "Original WebGameArena assets; Glory Mulopo", "forward": "+Z", "revision": "4.1",
+        "license": "Original WebGameArena assets; Glory Mulopo", "forward": "+Z", "revision": "5.0",
         "assets": assets
     }, indent=2) + "\n")
     print(json.dumps(assets, indent=2))

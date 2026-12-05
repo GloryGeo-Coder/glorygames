@@ -1623,12 +1623,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   },
   "space-dodger": {
     "opening": {
-      "objective": "Fly through Launch Corridor and collect eight star cores in the opening asteroid lane.",
-      "tip": "Make small steering corrections as the rocks drift past. Save Boost for a gap you can already see.",
-      "save": "Finish the sector to keep its medal. On your next visit, Continue takes you into Meteor Scar."
+      "objective": "Fly the Meridian through Launch Corridor. Aim for eight cores and four targets in the first 45 seconds.",
+      "tip": "Tap Boost near a core to pull it in. Every third core collected under boost restores up to 15 shield points. Watch for pairs crossing your path.",
+      "save": "Pause to bank your flight. Continue Playing restores mission progress in this browser, with two seconds of protection as hazards regroup. Clear a sector to unlock the next one."
     },
     "category": "Adventure",
-    "summary": "Pilot a GLB spacecraft through 18 story sectors with cinematic space backgrounds, rescue and escort objectives, reactive bosses, saved checkpoints and separate audio controls.",
+    "summary": "Command the Meridian across 18 sectors. Read alien flight patterns, rescue stranded crews and escort the Dawn Ark home.",
     "overview": [
       "Space Dodger 3D: Starfall Odyssey is an eighteen-sector campaign with original GLB spacecraft, cinematic backgrounds and forward-moving star effects. Survive asteroids and plasma gates, complete rescue and relay objectives, escort the Ark, navigate gravity gates and confront the Sovereign.",
       "Built as a Babylon.js space adventure, Starfall Odyssey includes asteroid fields, plasma gates, glowing engine trails, collectible power-ups, enemy fire and major boss encounters. Solid spacecraft and fortress models give depth to the action. Rescue pods, disable command relays, escort the Dawn Ark and cross charged ion lanes. Staying aware of the space around your ship matters as much as firing quickly."
@@ -1659,7 +1659,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Enemy spacecraft and bosses",
-        "body": "AI opponents fire back; survival requires movement and attacking at the right time."
+        "body": "Watch the silhouettes. Orchids weave across the lane and Crescents cross in pairs. Leave room to turn when they arrive."
       },
       {
         "title": "Powers and effects",
