@@ -32,7 +32,7 @@ const tourRoutes=worldStages.map(([title,landmark,surface,targetDistance,period,
  spawnBase:surface==='asphalt'?1.48:2.1,pickupRate:1.85,hazardRate:999,curve:amplitude,
  seed:i+1,bonus:2100+i*100,musicRoot:110,music:i%2?'summit':'pursuit'
 }));
-window.RacerRoutes = Object.freeze([
+const classicRoutes = [
   {
     "title": "Coastal Sprint",
     "mission": "Palm trees, smooth roads, and light traffic.",
@@ -573,7 +573,32 @@ window.RacerRoutes = Object.freeze([
     "musicRoot": 170,
     "bonus": 4450
   },
-  ...tourRoutes
+ ];
+// Each Classic lap closes on the same tangent. Keep the original route IDs for Career.
+const circuits = [
+  // bends per lap, width, landmark, sky, horizon, ground, ridge, trim
+  [6,14,'palms','151438','fd906d','293940','483451','20f0ed'],
+  [9,16,'cactus','236990','ffc273','d78742','893e28','ffbb40'],
+  [11,17,'metro','080f29','393982','15172f','242143','19eaff'],
+  [16,16,'alpine','416197','d0eeff','446452','364964','abedff'],
+  [17,18,'jungle','16394b','72a790','234733','164339','d7ed45'],
+  [22,18,'final','100f2e','8532af','171332','281754','ff3187'],
+  [13,15,'harbour','091f36','336782','142a3a','152745','ffb537'],
+  [15,16,'oldtown','503a64','fb9961','5e4140','8d5040','ffd177'],
+  [16,16,'factory','20283b','cc6054','3c3339','453746','ff532a'],
+  [17,17,'tunnel','080c20','263369','162138','142244','4af3ff'],
+  [18,17,'airport','202746','f09777','323844','363352','75ecff'],
+  [20,17,'bridge','13193a','825bb0','153342','30214a','ffd249']
+];
+window.RacerRoutes = Object.freeze([
+  ...classicRoutes.map((r,i)=>{
+    const [waves,amplitude,landmark,skyHex,horizon,ground,ridge,accent]=circuits[i];
+    const targetDistance=r.targetDistance*1.5;
+    return {...r,targetDistance,waves,period:targetDistance/(.92*waves),amplitude,
+      landmark,skyHex,horizon,ground,ridge,accent,seed:101+i,
+      surface:['metro','harbour','tunnel','jungle'].includes(landmark)?'wet':'asphalt'};
+  }),
+  ...tourRoutes.map(r=>({...r,targetDistance:Math.round(r.targetDistance*1.75)}))
 ].map(Object.freeze));
 
 })();

@@ -43,9 +43,11 @@ pc.AssetRegistry.prototype.loadFromUrl=function(url,type,cb){
   return realLoad.call(this,url,type,cb);
 };
 function boot(profile,{failAssets=false}={}){
+  // Each boot represents a new page. Never dispatch clicks into a destroyed app.
+  for(const el of [...elements.values(),document,win])el.listeners={};
   globalThis.__failRacerAssets=failAssets;
   if(profile) storage.setItem('high-spead-racer-profile-v1',JSON.stringify(profile));
-  for(const file of ['world-tour.js','racer-routes.js','racer-driving.js','racer-career.js','racer-audio.js','racer-3d.js']) vm.runInThisContext(fs.readFileSync(path.join(base,file),'utf8'),{filename:file});
+  for(const file of ['racer-league.js','world-tour.js','racer-routes.js','racer-driving.js','racer-career.js','racer-audio.js','racer-3d.js']) vm.runInThisContext(fs.readFileSync(path.join(base,file),'utf8'),{filename:file});
   let code=fs.readFileSync(path.join(base,'game.js'),'utf8');
   code=code.replace(/\}\)\(\);\s*$/,`globalThis.__racerProbe={state,profile,LEVELS,app,playerCar,trafficCars,rivalCars,pickups,hazards,modelCars,CONTINUOUS_ROAD,presentation,startGame,resetWorld,updateGame,updatePlayer,updateTraffic,updateRivals,updatePickups,updateLapState,applyLevelTheme,audio,handleKeyboard,moveLeft,moveRight,setNitro,togglePause,advanceLevel,endGame,spawnTrafficCar,spawnHazard,updateHazards,resolveContact,rectHit,selectOrBuyCar,buyUpgrade,postScore,career,launchCareer,returnToMenu,missionGoal,levelRaceDistance};})();`);
   vm.runInThisContext(code,{filename:'game.js'});

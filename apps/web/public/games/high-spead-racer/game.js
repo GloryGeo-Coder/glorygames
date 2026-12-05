@@ -157,18 +157,30 @@
     return spec;
   });
   const routeSelect = $("routeSelect");
-  const firstTour=LEVELS.findIndex(r=>r.period);
-  const options=(a,b)=>LEVELS.slice(a,b).map((r,i)=>`<option value="${a+i}">${a+i}. ${r.title}</option>`).join("");
-  if(routeSelect)routeSelect.innerHTML='<option value="career">City of Legends · Chapter One</option><option value="tour">World Tour · 20 stages</option><option value="campaign">Classic · 12 streets</option>'+
-    '<optgroup label="World Tour · single stage">'+options(firstTour)+'</optgroup><optgroup label="Classic · three laps">'+options(0,firstTour)+'</optgroup>';
+  const firstTour=LEVELS.findIndex(r=>r.env==="tour");
+  const number=i=>i<firstTour?i+1:i-firstTour+1;
+  const routeIndex=value=>value==="campaign"?ladder.next(0):value==="tour"?ladder.next(firstTour):Number(value);
+  function refreshRoutes(){
+    const selected=routeSelect.value||"career";
+    const options=(a,b)=>LEVELS.slice(a,b).map((r,k)=>{
+      const i=a+k,medal=ladder.label(i),locked=!ladder.open(i);
+      return `<option value="${i}"${locked?" disabled":""}>${k+1}. ${r.title}${locked?" · Locked":medal?" · "+medal:""}</option>`;
+    }).join("");
+    routeSelect.innerHTML='<option value="career">City of Legends · Chapter One</option>'+
+      '<option value="campaign">Classic · '+number(ladder.next(0))+'/12 · '+LEVELS[ladder.next(0)].title+'</option>'+
+      '<option value="tour">World Tour · '+number(ladder.next(firstTour))+'/20 · '+LEVELS[ladder.next(firstTour)].title+'</option>'+
+      '<optgroup label="Classic · three laps">'+options(0,firstTour)+'</optgroup><optgroup label="World Tour · single stage">'+options(firstTour)+'</optgroup>';
+    routeSelect.value=selected;
+    previewRoute();
+  }
   function previewRoute(){
-    const value=routeSelect?.value,r=LEVELS[Number(value)];
-    let copy="Save the family garage in Career, or choose World Tour for 20 new stages, including Pine Ridge Rally.";
-    if(value==="campaign")copy="Race all 12 original streets, three laps each. Finish the campaign in one sitting.";
-    if(value==="tour")copy="Start at Cape Ribbon and race 20 stages in one sitting. Best times save here. Pick a single stage below to race it separately.";
+    const i=routeIndex(routeSelect.value),r=LEVELS[i];
+    let copy="Save the family garage in six story jobs. Choose Classic or World Tour to unlock streets with top-three finishes.";
     if(r){
-      const best=r.period?bestTime(r):Infinity;
-      copy=(r.period?r.surface.toUpperCase()+" · "+(r.targetDistance/1000).toFixed(2)+" km":"3 laps")+" · "+(Number.isFinite(best)?"Best "+(best/1000).toFixed(2)+"s · ":"")+r.mission;
+      const best=bestTime(r),laps=i<firstTour?3:1,n=number(i);
+      const warning=n>=5?"Police pursuit · ":n>=3?"Police blocks · ":n>=2?"Barriers · ":"";
+      copy=r.title+" · "+(r.targetDistance*laps/1000).toFixed(2)+" km · "+(laps===3?"3 laps":"sprint")+" · "+
+        (Number.isFinite(best)?"Best "+(best/1000).toFixed(2)+"s · ":"")+warning+"Finish in the top 3. "+r.mission;
     }
     $("routeBrief").textContent=copy;
   }
@@ -178,6 +190,7 @@
   const {GARAGE_CARS,PROFILE_KEY} = window.RacerCareer;
   let backing;
   try { backing=localStorage; } catch {}
+  const ladder=window.RacerLeague.ladder(backing,LEVELS,firstTour);
   const careerStorage=window.RacerCareer.session(backing,()=>{
     const warning=$("saveWarning");
     if(warning) warning.hidden=false;
@@ -792,8 +805,8 @@
       app.scene.fogColor = new pc.Color(.025,.045,.10);
       camera.camera.clearColor = new pc.Color(.008,.016,.04);
     }
-    presentation.theme(spec.env);
-    if (night) night.theme(spec.env);
+    presentation.theme(road()?"tour":spec.env);
+    if (night) night.theme(road()?"tour":spec.env);
     mountains.forEach(m => { m.enabled = !["metro","final","harbour","oldtown","industrial","tunnel","airport","skyway"].includes(spec.env); });
     const seenMaterials = new Set();
     for (const segment of CONTINUOUS_ROAD.instances) segment.forEach(node => {
@@ -816,13 +829,14 @@
     mat.mountainB.diffuse = spec.terrainB.clone();
     mat.mountainB.update();
 
-    const touring=!!spec.period;
-    if(world)world.theme(spec);
+    const touring=!!road();
+    if(world)world.theme(road());
     for(const e of [...CONTINUOUS_ROAD.instances,...roadsideLights,...signs])e.enabled=!touring;
     roadSegments.forEach(e=>e.enabled=!touring&&!CONTINUOUS_ROAD.loaded);
     floor.enabled=!touring&&!CONTINUOUS_ROAD.loaded;
     app.scene.fog.start=95;app.scene.fog.end=370;app.scene.fog.color=app.scene.fogColor;
     if(touring){
+      camera.camera.clearColor=spec.sky.clone();
       destroyScenery();mountains.forEach(e=>e.enabled=false);
       app.scene.fogStart=56;app.scene.fogEnd=245;app.scene.fog.color=spec.fog.clone();app.scene.fog.start=56;app.scene.fog.end=245;
     }else rebuildScenery(spec.env);
@@ -946,7 +960,7 @@
         // the next level/theme change.
         const spec = LEVELS[state.level] || LEVELS[0];
         if (scenery.length) {
-          if(!spec.period)rebuildScenery(spec.env);
+          if(!road())rebuildScenery(spec.env);
         }
       });
     });
@@ -1012,8 +1026,8 @@
         assetReady(err);
         if (err) {
           console.warn("Could not load continuous road GLB:", CONTINUOUS_ROAD.url, err);
-          CONTINUOUS_ROAD.instances.forEach(seg=>seg.enabled=!stage());
-          roadSegments.forEach((seg) => (seg.enabled = !stage()));
+          CONTINUOUS_ROAD.instances.forEach(seg=>seg.enabled=!road());
+          roadSegments.forEach((seg) => (seg.enabled = !road()));
           floor.enabled = true;
           toast("Track details unavailable. The race is still playable.");
           return;
@@ -1030,8 +1044,8 @@
 
           // Keep the procedural road available as a safety fallback for one moment.
           // The imported GLB road is positioned slightly above it and should be visible.
-          CONTINUOUS_ROAD.instances.forEach(seg=>seg.enabled=!stage());
-          roadSegments.forEach((seg) => (seg.enabled = !stage()));
+          CONTINUOUS_ROAD.instances.forEach(seg=>seg.enabled=!road());
+          roadSegments.forEach((seg) => (seg.enabled = !road()));
           floor.enabled = false;
 
           setTimeout(() => {
@@ -1112,12 +1126,12 @@
   }
 
   function roadCenterAt(z) {
-    const r=stage();
+    const r=road();
     return r ? tour.line(r,state.roadS+8-z)-tour.line(r,state.roadS) : 0;
   }
 
   function trackCurveAt(z = 0) {
-    const r=stage();
+    const r=road();
     return r ? -Math.atan(tour.slope(r,state.roadS+8-z))*180/Math.PI : 0;
   }
 
@@ -1377,14 +1391,16 @@
   const world = !app.graphicsDevice.isNull && tour.create(app,root);
   // Keep arcade scoring and traffic difficulty within the original twelve tiers.
   function tier(){return stage()?Math.min(11,4+Math.floor((state.level-firstTour)/3)):state.level}
-  function stage(){return LEVELS[state.level]?.period ? LEVELS[state.level] : null}
-  function stageBestKey(r){return "high-speed-racer-stage-ms-v1-"+r.landmark}
+  function stage(){return state.level>=firstTour ? LEVELS[state.level] : null}
+  // The original straight street is the stationary menu backdrop only.
+  function road(){return state.mode==="menu"?null:LEVELS[state.level]}
+  function stageBestKey(r){return "high-speed-racer-stage-ms-v2-"+r.env+"-"+r.landmark}
   function bestTime(r){
     let ms;try{ms=Number(backing?.getItem(stageBestKey(r)))}catch{return Infinity}
     return Number.isSafeInteger(ms)&&ms>0?ms:Infinity;
   }
   function finishStage(){
-    const r=stage(),ms=Math.round((state.raceTime-state.stageStart)*1000);
+    const r=road(),ms=Math.round((state.raceTime-state.stageStart)*1000);
     if(!r||ms<=0)return "";
     const best=Math.min(ms,bestTime(r));try{if(!backing)throw Error();backing.setItem(stageBestKey(r),String(best));}catch{return r.title+" · "+(ms/1000).toFixed(2)+"s · Time not saved";}
     return r.title+" · "+(ms/1000).toFixed(2)+"s · Best "+(best/1000).toFixed(2)+"s";
@@ -1595,7 +1611,7 @@
 
   function showLevelBanner(levelIndex) {
     const spec = LEVELS[levelIndex] || LEVELS[0];
-    $("levelKicker").textContent = state.careerJob ? `City of Legends · Job ${career.JOBS.indexOf(state.careerJob)+1}/${career.JOBS.length}` : spec.period ? `World Tour · ${levelIndex-firstTour+1}/${LEVELS.length-firstTour} · ${spec.surface}` : `Classic · ${levelIndex+1}/${firstTour}`;
+    $("levelKicker").textContent = state.careerJob ? `City of Legends · Job ${career.JOBS.indexOf(state.careerJob)+1}/${career.JOBS.length}` : stage() ? `World Tour · ${levelIndex-firstTour+1}/${LEVELS.length-firstTour} · ${spec.surface}` : `Classic · ${levelIndex+1}/${firstTour}`;
     $("levelTitle").textContent = state.careerJob?.title || spec.title;
     $("levelText").textContent = state.careerJob?.radio || spec.mission;
     levelOverlay.style.display = "block";
@@ -1714,8 +1730,8 @@
     if (!checkpointGate || !finishGate) return;
 
     const gateDistance = nextGateDistance();
-    const visible = gateDistance > 0 && gateDistance < (stage()?110:720);
-    const gateZ = stage()?8-gateDistance/driving.DISTANCE_SCALE:pc.math.clamp(8 - gateDistance * 0.16, -108, 18);
+    const visible = gateDistance > 0 && gateDistance < (road()?110:720);
+    const gateZ = road()?8-gateDistance/driving.DISTANCE_SCALE:pc.math.clamp(8 - gateDistance * 0.16, -108, 18);
     const y = Math.max(0, trackCrestAt(gateZ));
     const yaw = trackCurveAt(gateZ);
 
@@ -1845,9 +1861,17 @@
         targetSpeed = driving.followingSpeed(targetSpeed, rival.rivalSpeed, separation, other.rivalSpeed ?? other.baseSpeed);
       }
       if (state.careerJob?.id === "first-green" && state.levelDistance > 420 && state.levelDistance < 640) targetSpeed *= .72;
-      if(stage())targetSpeed*=tour.pace(stage(),rival.progress/driving.DISTANCE_SCALE,rival.laneIndex,rival.rivalSpeed).factor*.94;
+      const difficulty=state.careerJob?.pace ? .96 : .85+.062*Math.min(1,(number(state.level)-1)/10);
+      targetSpeed*=tour.pace(road(),rival.progress/driving.DISTANCE_SCALE,rival.laneIndex,rival.rivalSpeed).factor*difficulty;
+      const barrier=state.events.find(e=>e.blocked.length && e.at>rival.progress-3 && e.at<rival.progress+90);
+      if(barrier && barrier.blocked.includes(rival.laneIndex)){
+        rival.laneIndex=barrier.kind==="block"?barrier.lane:(barrier.lane+1)%3;
+        targetSpeed*=.8;
+      }
       rival.rivalSpeed = driving.approachSpeed(rival.rivalSpeed, targetSpeed * rival.impactFactor, dt);
       rival.lastProgress = rival.progress;
+      rival.beforeStep=rival.progress;
+      rival.crossed ||= rival.progress>=levelRaceDistance();
       rival.progress += rival.rivalSpeed * dt * driving.DISTANCE_SCALE;
       const z = driving.visibleZ(rival.progress, playerProgress + state.roadSpeed * dt * driving.DISTANCE_SCALE);
       rival.enabled = z > -200 && z < 38;
@@ -1868,7 +1892,7 @@
 
       const targetX = laneWorldX(rival.laneIndex, z);
       const p = rival.getLocalPosition();
-      if(stage())p.x+=targetX-state.laneX[rival.laneIndex]-(rival.lastCenter||0);
+      p.x+=targetX-state.laneX[rival.laneIndex]-(rival.lastCenter||0);
       rival.lastCenter=targetX-state.laneX[rival.laneIndex];
       p.z = z;
       p.x += (targetX - p.x) * Math.min(1, dt * (3.8 + tier() * 0.28 + stats.handling * 0.08));
@@ -1910,6 +1934,8 @@
     const z = fast ? 33 : -135 - Math.random() * 30;
     const lanes = [0,1,2].filter(lane => ![...trafficCars,...rivalCars].some(other => other.laneIndex === lane && Math.abs(other.getLocalPosition().z-z)<14));
     if (!lanes.length) return;
+    const along=state.levelDistance+(8-z)*driving.DISTANCE_SCALE;
+    if(state.events?.some(e=>e.blocked.length && e.at>along-90 && e.at<along+240))return;
     const lane = lanes[Math.floor(Math.random() * lanes.length)];
     const car = buildTrafficCar(trafficMats[Math.floor(Math.random() * trafficMats.length)]);
     car.laneIndex = lane;
@@ -1957,7 +1983,16 @@
   }
 
   // ---------- state management ----------
-  function resetWorld() {
+  function resetWorld(retry=false) {
+    const street=String(routeSelect?.value||"campaign");
+    const requested=retry?state.level:routeIndex(street);
+    const job=street==="career" && career.data.driver && career.unlocked(chosenJob)?career.JOBS[chosenJob]:null;
+    if(!job && !ladder.open(requested)){
+      $("routeBrief").textContent="Finish in the top three on the previous street to unlock this race.";
+      ui.startOverlay?.classList.remove("hidden");
+      return;
+    }
+    clearPursuit();
     [...trafficCars, ...rivalCars, ...pickups, ...hazards].forEach((e) => e.destroy());
     trafficCars.length = 0;
     rivalCars.length = 0;
@@ -1968,13 +2003,14 @@
 
     state.mode = "countdown";
     state.elapsed = 0;
-    const street = String(routeSelect?.value || "campaign");
-    state.careerJob = street === "career" && career.data.driver && career.unlocked(chosenJob) ? career.JOBS[chosenJob] : null;
-    if (state.careerJob) career.accept(chosenJob);
-    state.singleStreet = !!state.careerJob || /^\d+$/.test(street) && Number(street) < LEVELS.length;
-    state.level = state.careerJob ? state.careerJob.route : state.singleStreet ? Number(street) : street==="tour"?firstTour:0;
+    state.careerJob=job;
+    if(job)career.accept(chosenJob);
+    state.singleStreet=!!job || /^\d+$/.test(street);
+    state.level=job?job.route:requested;
     state.roadS=0;state.stageStart=0;state.lastStage="";state.corner=null;
     state.totalLaps = state.careerJob || stage() ? 1 : 3;
+    state.chaseCamera=0;
+    state.events=window.RacerLeague.schedule(job?0:number(state.level),levelRaceDistance());
     state.rivalsTotal = state.careerJob ? state.careerJob.rivals : stage()?3:7;
     Object.assign(state, {raceTime:0,boostSeconds:0,condition:100,impacts:0,impactFactor:1,impactVelocity:0,contactCooldown:0,brakeHeld:false});
     pointerBrake = false;
@@ -2035,7 +2071,7 @@
     pauseBtn.textContent = "Ⅱ";
 
     applyLevelTheme(state.level);
-    document.body.classList.toggle("rain-race", state.careerJob?.weather === "rain" || stage()?.surface==="wet");
+    document.body.classList.toggle("rain-race", state.careerJob?.weather === "rain" || road()?.surface==="wet");
     if (state.careerJob?.weather === "fog") { app.scene.fog.start = 35; app.scene.fog.end = 170; }
     $("missionHud").textContent = state.careerJob ? `${state.careerJob.title} · ${missionGoal(state.careerJob)}` : "Contact costs speed. Recover and keep racing.";
     showLevelBanner(state.level);
@@ -2060,12 +2096,18 @@
     countdownEl.style.display = "none";
     levelOverlay.style.display = "none";
     pauseOverlay.style.display = "none";
-    const result = state.careerJob ? career.result(state.careerJob, {time:state.raceTime,condition:state.condition,boostSeconds:state.boostSeconds,position:calculateRacePosition()}) : null;
+    const result = state.careerJob ? career.result(state.careerJob, {time:state.raceTime,condition:state.condition,boostSeconds:state.boostSeconds,position:state.levelDistance>=levelRaceDistance()?state.racePosition:calculateRacePosition()}) : null;
     if (result) win = result.success;
     if (win) audio.sfxLevel();
     audio.stopEngine();
     audio.stopMusic();
-    if (ui.gameOverTitle) ui.gameOverTitle.textContent = stage() && win ? (state.singleStreet?"Stage Complete!":"World Tour Complete!") : result ? (win ? "Job Complete!" : "Try This Job Again") : win ? (state.singleStreet ? "Street Complete!" : "Campaign Complete!") : "Race Finished";
+    clearPursuit();
+    if (ui.gameOverTitle) ui.gameOverTitle.textContent=result?(win?"Job Complete!":"Try This Job Again"):
+      !win?"Finish in the top three":state.finishedCampaign?(stage()?"World Tour Complete!":"Classic Complete!"):
+      ["","Gold","Silver","Bronze"][state.racePosition]+" · "+LEVELS[state.level].title;
+    const next=$("nextStreetBtn");
+    next.classList.toggle("hidden",!!result||!win||state.finishedCampaign);
+    if(!result && win && !state.finishedCampaign)next.textContent="Next · "+LEVELS[state.level+1].title+" →";
     const coinReward = result ? result.payment : Math.max(20, Math.floor(state.score / 320) + tier() * 35 + (win ? 500 : 0));
     if(result) career.settle(profile,saveProfile);
     else profile.coins = Math.min(9999999, profile.coins + coinReward);
@@ -2080,6 +2122,10 @@
         `Final Score: ${Math.floor(state.score)} • Position: ${state.racePosition}/${state.rivalsTotal + 1} • Laps: ${state.passedFinishLines}/${state.totalLaps} • Checkpoints: ${state.passedCheckpoints} • Overtakes: ${state.overtakes} • Coins Earned: ${coinReward} • Total Coins: ${Math.floor(profile.coins)} • ${progress}${state.lastStage?" • "+state.lastStage:""}`;
     }
     $("careerResult").textContent = result ? `${win ? state.careerJob.outro : "Mara · The garage is still here. Bring what you learned and try again."}  ${state.raceTime.toFixed(1)}s · ${Math.round(state.condition)}% condition · ${state.boostSeconds.toFixed(1)}s under boost · +${result.reputation} reputation.` : `${state.impacts} contacts · ${state.raceTime.toFixed(1)}s · ${Math.round(state.condition)}% condition`;
+    if(!result)$("careerResult").textContent=!win?"Try this street again. Only first, second or third earns a podium.":
+      !state.podium.saved?"Podium earned for this session. Browser storage unavailable.":
+      state.finishedCampaign?"Every street in this series has a podium. Replay any street for gold.":
+      "Podium saved here. "+LEVELS[state.level+1].title+" is open.";
     $("nextJobBtn").classList.toggle("hidden", !result || !win || chosenJob >= career.JOBS.length - 1);
     refreshCareerUi();
     ui.gameOverOverlay?.classList.remove("hidden");
@@ -2088,50 +2134,27 @@
   }
 
   function advanceLevel() {
-    const current = LEVELS[state.level];
+    if(state.mode==="ended")return;
+    // Rank at the finish line, without the in-race HUD's four-metre tolerance.
+    const finish=levelRaceDistance();
+    const fraction=Math.max(0,1-Math.max(0,state.levelDistance-finish)/Math.max(.001,state.lastStep||1));
+    state.racePosition=1+rivalCars.filter(car=>car.crossed ||
+      (Number.isFinite(car.beforeStep)?car.beforeStep+(car.progress-car.beforeStep)*fraction:car.progress)>finish).length;
+    if(state.careerJob){endGame();return;}
     state.lastStage=finishStage();
-    state.score += state.careerJob ? 0 : current.bonus;
-    state.nitro = Math.min(100, state.nitro + 45);
-
-    if (state.singleStreet) { endGame(true); return; }
-
-    if (state.level >= (stage()?LEVELS.length:firstTour) - 1) {
-      state.finishedCampaign = true;
-      state.score += 5000;
-      endGame(true);
-      return;
-    }
-
-    if(stage()){
-      for(const list of [trafficCars,pickups,hazards])list.splice(0).forEach(e=>e.destroy());
-      state.stageStart=state.raceTime;state.roadS=0;state.draftTime=0;state.draftTarget=null;state.slingshot=0;
-      state.trafficTimer=state.pickupTimer=state.difficultyTimer=0;
-      toast(state.lastStage);
-    }
-    audio.sfxLevel();
-    state.level += 1;
-    state.levelDistance = 0;
-    setupLapState();
-    const next = LEVELS[state.level];
-    const stats = selectedCarStats();
-    state.baseSpeed = next.baseSpeed + stats.speed;
-    state.maxBaseSpeed = next.maxSpeed + stats.speed;
-    if(stage()){
-      // Line up on a fresh grid. The briefing and countdown do not count toward the stage time.
-      Object.assign(state,{mode:"countdown",countdown:3.4,roadSpeed:state.baseSpeed,previousSpeed:state.baseSpeed,
-        steer:0,corner:null,impactFactor:1,impactVelocity:0,contactCooldown:0,boostFactor:1,targetLaneIndex:1,laneIndex:1});
-      playerCar.setLocalPosition(0,.05,8);
-      playerCar.setLocalEulerAngles(0,trackCurveAt(8),0);
-      courseGates.forEach(g=>g.enabled=false);
-      countdownEl.style.display="grid";
-      document.body.classList.toggle("rain-race",stage().surface==="wet");
-    }
-    applyLevelTheme(state.level);
-    showLevelBanner(state.level);
-    resetRivalsForLevel();
-    createPopText(stage()?next.title:`LEVEL ${state.level + 1}`, playerCar.getLocalPosition().x, 3.2, playerCar.getLocalPosition().z - 8, "#ffffff");
-    postScore(false);
+    state.podium=ladder.finish(state.level,state.racePosition);
+    const passed=state.podium.passed;
+    state.finishedCampaign=passed && state.level===ladder.end(state.level);
+    if(passed)state.score+=LEVELS[state.level].bonus;
+    if(state.finishedCampaign)state.score+=5000;
+    endGame(passed);
   }
+
+  $("nextStreetBtn")?.addEventListener("click",()=>{
+    if(state.mode!=="ended" || state.careerJob || !state.podium?.passed || state.level>=ladder.end(state.level))return;
+    routeSelect.value=String(state.level+1);
+    startGame();
+  });
 
   let pausedMode = null;
   function togglePause(force = null) {
@@ -2192,7 +2215,7 @@
   bindPress(ui.nitroBtn, () => setNitro(true), () => setNitro(false));
   bindPress($("brakeBtn"), () => { pointerBrake = true; }, () => { pointerBrake = false; });
   ui.startBtn?.addEventListener("click", startGame);
-  ui.restartBtn?.addEventListener("click", () => { audio.ensure(); resetWorld(); });
+  ui.restartBtn?.addEventListener("click", () => { audio.ensure(); resetWorld(true); });
   pauseBtn.addEventListener("click", () => togglePause());
   $("resumeBtn")?.addEventListener("click", () => togglePause(false));
 
@@ -2283,10 +2306,10 @@
     if (overtakesEl) overtakesEl.textContent = `${state.overtakes} overtakes`;
     const nearest = rivalCars.reduce((best, r) => Math.min(best, Math.abs(r.progress-state.levelDistance)), Infinity);
     $("driveStatus").textContent = `G${Math.max(1,Math.min(6,Math.floor((state.roadSpeed-28)/13)+1))} · ${Math.round(state.condition)}% · ${state.brakeHeld ? "BRAKING" : state.impactFactor < .97 ? "RECOVERING" : state.slingshot>0 ? "SLINGSHOT" : state.draftTime>=1 ? "CHANGE LANE" : state.drafting ? "DRAFT "+Math.floor(state.draftTime*100)+"%" : state.boostFactor>1 ? "NITRO" : "GRIP"}${Number.isFinite(nearest) ? ` · gap ${(nearest/Math.max(1,state.roadSpeed*driving.DISTANCE_SCALE)).toFixed(1)}s` : ""}`;
-    if(stage()){
-      const bend=tour.turn(stage(),state.roadS+Math.min(28,state.roadSpeed*.48));
+    if(road()){
+      const bend=tour.turn(road(),state.roadS+Math.min(28,state.roadSpeed*.48));
       const cue=Math.abs(bend)<.25?"STRAIGHT":bend>0?"RIGHT →":"← LEFT";
-      $("missionHud").textContent=cue+" · "+stage().surface+" · "+(state.raceTime-state.stageStart).toFixed(1)+"s"+(state.corner?.slip>.5?" · SLIDING":"");
+      $("missionHud").textContent=cue+" · "+road().surface+" · "+(state.raceTime-state.stageStart).toFixed(1)+"s"+(state.corner?.slip>.5?" · SLIDING":"");
     }
     if (state.careerJob) $("missionHud").textContent = `${state.careerJob.title} · ${state.raceTime.toFixed(1)}s${state.careerJob.goal === "test" ? ` · boost ${state.boostSeconds.toFixed(1)}/${state.careerJob.limit}s` : ""} · ${missionGoal(state.careerJob)}`;
     if (ui.score) ui.score.textContent = Math.floor(state.score).toString();
@@ -2380,8 +2403,8 @@
     const targetZ = 8;
     const targetX = laneWorldX(state.targetLaneIndex, targetZ);
     const oldX = pos.x;
-    const wet = state.careerJob?.weather === "rain";
-    state.corner=stage()?tour.pace(stage(),state.roadS,state.targetLaneIndex,state.roadSpeed):null;
+    const wet = state.careerJob?.weather === "rain" || road()?.surface==="wet";
+    state.corner=road()?tour.pace(wet && road().surface!=="wet"?{...road(),surface:"wet"}:road(),state.roadS,state.targetLaneIndex,state.roadSpeed):null;
     const grip = state.corner?.traction ?? (wet ? .78 : 1);
     const drift=state.corner ? -state.corner.bend*state.corner.slip*.85 : 0;
     state.contactCooldown = Math.max(0, state.contactCooldown - dt);
@@ -2432,7 +2455,7 @@
   }
 
   function updateRoad(dt) {
-    if(stage()){
+    if(road()){
       state.roadS+=state.roadSpeed*dt;
       if(world)world.update(state.roadS,playerCar.getLocalPosition(),state.corner?.slip||0);
       return;
@@ -2527,21 +2550,16 @@
     state.hazardTimer += dt;
     state.difficultyTimer += dt;
 
-    const spawnInterval = Math.max(0.34, spec.spawnBase - (state.baseSpeed - spec.baseSpeed) * 0.0125);
+    const spawnInterval = Math.max(state.careerJob?.id ? .34 : 1.28, spec.spawnBase - (state.baseSpeed - spec.baseSpeed) * 0.0125);
     if (!["forest","dunes","alpine"].includes(stage()?.landmark) && state.trafficTimer >= spawnInterval) {
       state.trafficTimer = 0;
       spawnTrafficCar();
-      if (state.baseSpeed > spec.baseSpeed + 12 && Math.random() > 0.62) spawnTrafficCar();
+      if (state.careerJob && state.baseSpeed > spec.baseSpeed + 12 && Math.random() > 0.62) spawnTrafficCar();
     }
 
     if (state.pickupTimer >= spec.pickupRate) {
       state.pickupTimer = 0;
       if (Math.random() > 0.18) spawnPickup();
-    }
-
-    if (!state.careerJob && state.hazardTimer >= spec.hazardRate) {
-      state.hazardTimer = 0;
-      if (state.level > 0 && Math.random() > 0.28) spawnHazard();
     }
 
     if (state.difficultyTimer >= 3.4) {
@@ -2565,8 +2583,20 @@
       }
       car.baseSpeed = driving.approachSpeed(car.baseSpeed, targetSpeed * car.impactFactor, dt);
       p.z += (state.roadSpeed - car.baseSpeed) * dt;
+      // Divert civilian cars onto the shoulder before a closure. Keep the
+      // opening clear and retire them only once they have left the road.
+      const along=state.levelDistance+(8-p.z)*driving.DISTANCE_SCALE;
+      if(!car.exitSide && state.events.some(e=>e.blocked.length && e.at>=along && e.at-along<160))
+        car.exitSide=car.laneIndex===0?-1:1;
+      if(car.exitSide){
+        car.exitX=(car.exitX??state.laneX[car.laneIndex])+car.exitSide*dt*14;
+        if(Math.abs(car.exitX)>10){car.destroy();trafficCars.splice(i,1);continue}
+        car.setLocalPosition(roadCenterAt(p.z)+car.exitX,.05,p.z);
+        car.setLocalEulerAngles(0,trackCurveAt(p.z)-car.exitSide*18,0);
+        continue;
+      }
       const targetX = laneWorldX(car.laneIndex, p.z);
-      if(stage()){const center=roadCenterAt(p.z);p.x+=center-car.lastCenter;car.lastCenter=center;}
+      {const center=roadCenterAt(p.z);p.x+=center-car.lastCenter;car.lastCenter=center;}
 
       if (!car.nextLaneTimer) car.nextLaneTimer = 1.2 + Math.random() * 2.8;
       car.nextLaneTimer -= dt;
@@ -2643,6 +2673,121 @@
     }
   }
 
+  // One reusable set of props. Patrol cars never enter the competitive grid.
+  let equipment;
+  function roadEquipment(){
+    const paint=(hex,glow=0)=>{
+      const color=new pc.Color().fromString("#"+hex);
+      return makeMaterial({diffuse:color,emissive:color,emissiveIntensity:glow});
+    };
+    const black=paint("101729"),white=paint("edf5ff",.48),orange=paint("ff850c",.6),
+      red=paint("ff1544",2),blue=paint("147aff",2),green=paint("32ffb0",1);
+    function group(name){const e=new pc.Entity(name);root.addChild(e);e.enabled=false;return e}
+    const box=(e,m,x,y,z,w,h,l)=>makeBox(e,"trim",new pc.Vec3(w,h,l),new pc.Vec3(x,y,z),m);
+    function cruiser(){
+      const e=group("Patrol");
+      box(e,black,0,.56,0,2.1,.64,4.35);
+      box(e,white,0,.74,0,2.14,.42,2.5);
+      box(e,mat.windshield,0,1.09,-.1,1.74,.53,2.03);
+      box(e,white,0,1.38,-.1,1.78,.09,1.97);
+      box(e,black,0,1.49,0,1.63,.12,.33);
+      e.beacons=[box(e,red,-.42,1.59,0,.76,.17,.34),box(e,blue,.42,1.59,0,.76,.17,.34)];
+      for(const side of [-1,1]){
+        box(e,red,side*.71,.72,2.19,.57,.15,.06);
+        box(e,white,side*.71,.72,-2.19,.57,.15,.06);
+        for(const z of [-1.4,1.4])makeCylinder(e,"tyre",new pc.Vec3(.7,.25,.7),new pc.Vec3(side,.34,z),mat.wheel).setLocalEulerAngles(0,0,90);
+        for(let k=0;k<5;k++)box(e,k%2?blue:white,side*1.08,.78,k*.34-.7,.025,.17,.34);
+      }
+      return e;
+    }
+    const barriers=[0,1].map(()=>{
+      const e=group("Striped barrier");
+      box(e,black,0,.69,0,3.82,1.18,.48);
+      for(let k=-3;k<=3;k++)box(e,k%2?white:orange,k*.49,.7,.26,.29,.9,.03).setLocalEulerAngles(0,0,-22);
+      for(const side of [-1,1])box(e,orange,side*1.62,1.36,0,.18,.24,.2);
+      return e;
+    });
+    const gap=group("Open lane");
+    for(const side of [-1,1]){
+      box(gap,green,side*1.86,1.45,0,.08,2.9,.09);
+      box(gap,green,side*.45,3.25,0,1.17,.2,.15).setLocalEulerAngles(0,0,side*38);
+    }
+    return {barriers,gap,cars:[cruiser(),cruiser()]};
+  }
+  function hideProps(){
+    if(equipment)for(const e of [...equipment.cars,...equipment.barriers,equipment.gap])e.enabled=false;
+  }
+  function clearPursuit(){
+    hideProps();
+    state.siren=0;
+    $("pursuitCue").hidden=true;
+  }
+  function updatePursuit(dt){
+    clearPursuit();
+    const dist=state.levelDistance+state.roadSpeed*dt*driving.DISTANCE_SCALE;
+    const event=state.events.find(e=>!e.done);
+    if(!event)return;
+    const left=event.at-dist;
+    if(left>Math.max(180,state.roadSpeed*3.2))return;
+    const names=["LEFT","CENTRE","RIGHT"],hud=$("pursuitCue");
+    // Keep the lane cue and the physical gap unobstructed by score callouts.
+    toastEl.style.display="none";
+    for(const p of particles)p.el?.remove?.();
+    particles.length=0;
+    const cue=text=>{hud.hidden=false;hud.dataset.kind=event.kind;if(hud.textContent!==text)hud.textContent=text};
+    const finish=text=>{event.done=true;clearPursuit();toast(text)};
+    equipment??=roadEquipment();
+    const {cars,barriers,gap}=equipment;
+    function place(e,lane,z,angle=0){
+      e.enabled=true;
+      e.setLocalPosition(laneWorldX(lane,z),0,z);
+      e.setLocalEulerAngles(0,trackCurveAt(z)+angle,0);
+      if(e.beacons)e.beacons.forEach((b,i)=>b.enabled=quality.reducedMotion||Math.floor(state.elapsed*4)%2===i);
+    }
+    if(event.kind==="chase"){
+      if(left>0){cue("Patrol ahead · Save Nitro");return}
+      let result=window.RacerLeague.pursue(event,dt,state.roadSpeed,state.baseSpeed,state.targetLaneIndex);
+      const next=state.events[state.events.indexOf(event)+1];
+      // At exceptional upgraded speeds resolve the chase before the next cue.
+      if(result==="active" && dist>=(next?next.at-Math.max(180,state.roadSpeed*3.2):levelRaceDistance()-40))
+        result=event.patrol.gap>=1?"clear":"caught";
+      const p=event.patrol;
+      state.siren=Math.max(.1,1-p.gap/23);
+
+      // Keep the patrol alongside if the player moves into its lane.
+      const playerX=playerCar.getLocalPosition().x;
+      if(Math.abs(playerX-state.laneX[p.lane])<2.5)p.lane=playerX>0?0:2;
+      p.x=(p.x??state.laneX[p.lane]);
+      p.x+=(state.laneX[p.lane]-p.x)*Math.min(1,dt*4);
+      const z=8+(Math.abs(playerX-p.x)<2.5?Math.max(5,p.gap):p.gap);
+      place(cars[0],p.lane,z);
+      cars[0].setLocalPosition(roadCenterAt(z)+p.x,0,z);
+      cue("POLICE · Hold speed or boost · "+Math.ceil(Math.max(0,8-p.age))+"s");
+      if(result==="clear"){state.nitro=Math.min(100,state.nitro+15);finish("Pursuit cleared · +15 Nitro")}
+      if(result==="caught"){
+        state.impactFactor=Math.min(.64,state.impactFactor);
+        state.roadSpeed*=.72;
+        audio.sfxCrash();finish("Patrol caught up · Speed reduced");
+      }
+      return;
+    }
+    const block=event.kind==="block",z=8-left/driving.DISTANCE_SCALE;
+    const metres=Math.max(0,Math.ceil(left/10)*10);
+    cue((block?"POLICE · Take "+names[event.lane]:"BARRIER · Avoid "+names[event.lane])+" · "+metres+" m");
+    if(block)place(gap,event.lane,z);
+    event.blocked.forEach((lane,i)=>{
+      place(barriers[i],lane,z);
+      if(block)place(cars[i],lane,z-4,90);
+    });
+    if(left<=1.8){
+      const hit=event.blocked.findIndex(lane=>Math.abs(playerCar.getLocalPosition().x-state.laneX[lane])<2.75);
+      if(hit>=0){
+        barriers[hit].contactCooldown=0;
+        resolveContact(barriers[hit],0,true);
+        finish("Barrier contact · Recover");
+      } else finish(block?"Roadblock cleared":"Clean pass");
+    }
+  }
   function updateHazards(dt) {
     const playerPos = playerCar.getLocalPosition();
     for (let i = hazards.length - 1; i >= 0; i--) {
@@ -2709,11 +2854,11 @@
       return;
     }
     if (state.mode==="countdown") camera.camera.fov=58;
-    if(stage()){
+    if(road()){
       const portrait=window.innerHeight>window.innerWidth;
-      const back=portrait?12.8:10.2;
-      const slope=tour.slope(stage(),state.roadS+3);
-      camera.setLocalPosition(pos.x*(portrait?.94:.60)-slope*back,portrait?5.4:4.7,pos.z+back);
+      const back=(portrait?12.8:10.2)+(state.chaseCamera||0)*6;
+      const slope=tour.slope(road(),state.roadS+3);
+      camera.setLocalPosition(pos.x*(portrait?.94:.60)-slope*back,(portrait?5.4:4.7)+(state.chaseCamera||0)*2.5,pos.z+back);
       camera.lookAt(pos.x*.62+roadCenterAt(-10),portrait?-1.7:.9,-10);
       return;
     }
@@ -2756,11 +2901,14 @@
     updateRivals(dt);
     updatePickups(dt);
     updateHazards(dt);
+    updatePursuit(dt);
+    state.chaseCamera+=(Number(state.siren>0)-state.chaseCamera)*Math.min(1,dt*4);
     updateCourseGates(dt);
     updateParticles(dt);
     updateCamera(dt);
 
     const distanceStep = state.roadSpeed * dt * driving.DISTANCE_SCALE;
+    state.lastStep=distanceStep;
     state.distance += distanceStep;
     state.levelDistance += distanceStep;
     updateLapState(distanceStep);
@@ -2860,8 +3008,9 @@
   });
 
   function returnToMenu() {
-    if(stage()){
-      state.level=0;state.corner=null;state.roadS=0;
+    clearPursuit();
+    if(road()){
+      state.mode="menu";state.level=0;state.corner=null;state.roadS=0;
       applyLevelTheme(0);playerCar.setLocalPosition(0,.05,8);
       for(const e of [...rivalCars,...trafficCars,...pickups,...courseGates])e.enabled=false;
     }
@@ -2871,7 +3020,7 @@
     pointerBrake = false; pointerNitro = false;
     document.body.classList.remove("rain-race");
     ui.gameOverOverlay?.classList.add("hidden"); ui.startOverlay?.classList.remove("hidden");
-    previewRoute();refreshPlayerCarModel(); refreshGarageUi(); setOverlayState();
+    refreshRoutes();refreshPlayerCarModel(); refreshGarageUi(); setOverlayState();
   }
 
   function bindGarageControls() {
@@ -2916,6 +3065,7 @@
   const soundtrack=$("soundtrack");
   try{const saved=audioStorage?.getItem("high-speed-racer-music");if(["pursuit","summit","auto"].includes(saved))soundtrack.value=saved}catch{}
   soundtrack?.addEventListener("change",()=>{try{audioStorage?.setItem("high-speed-racer-music",soundtrack.value)}catch{}});
+  refreshRoutes();
   bindGarageControls();
   refreshGarageUi();
 

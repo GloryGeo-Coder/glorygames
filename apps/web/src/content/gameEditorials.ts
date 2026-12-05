@@ -578,10 +578,10 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Choose Career and beat your rival through the rain in First Green.",
       "tip": "Follow one car a few lengths back for one second. When CHANGE LANE appears, move into a clear lane for a slingshot and up to 14 Nitro. Hold Nitro on the open straight.",
-      "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop. World Tour saves each stage’s best time on this device. A full tour runs in one sitting."
+      "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop. Classic and World Tour each remember your podiums and best times here. Select the series to continue at the next unlocked street. An interrupted race restarts from the grid."
     },
     "category": "Racing",
-    "summary": "Save the family garage in six career jobs, race 12 classic streets or chase personal bests on 20 World Tour stages, including Pine Ridge Rally.",
+    "summary": "Save the family garage in six story jobs or race for podiums across 12 Classic circuits and 20 World Tour stages. Read the bends, dodge barriers and save Nitro for police chases.",
     "overview": [
       "High Speed Racer: City of Legends combines a six-job career chapter with 32 streets. Choose your driver’s name, appearance and driving identity, race original 3D cars, improve the garage and compete with rivals that accelerate, defend space and recover from contact.",
       "Career jobs reward clean deliveries, engine tests, a timed downtown run and crew races. Arcade streets cover coastal, city, mountain, harbour, old-town, industrial, tunnel, airport and skyway settings. Garage upgrades, unlocked cars, driver identity and career reputation save on the same device."
@@ -591,11 +591,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Six playable career jobs move from that first race to a careful customer-car delivery, an engine test, a downtown time challenge, a harbour race and the Precision crew’s mountain invitation. Photographs, parts and reputation mark the garage’s recovery as Lena and Sora begin to recognise your driving."
     ],
     "howToPlay": [
-      "Choose City of Legends for the story, Classic for 12 three-lap streets, or World Tour for 20 point-to-point races. You can also choose any street directly.",
-      "Try Pine Ridge Rally. Follow the chevrons and brake early on gravel. The car follows the curve automatically. Take the inside lane when clear, then hold Nitro on the exit. Three rivals share the road without civilian traffic.",
+      "Choose City of Legends for the story, Classic for 12 three-lap streets, or World Tour for 20 point-to-point races. Each series starts on its first road. Finish first, second or third to unlock the next street. Replay any unlocked race for gold.",
+      "Earn a podium at Cape Ribbon to open Pine Ridge Rally. Follow the chevrons and brake early on gravel. The car follows the curve automatically. Take the inside lane when clear, then hold Nitro on the exit. Three rivals share the road without civilian traffic.",
       "Build speed carefully and hold Nitro when a clear stretch makes a boost worthwhile.",
       "Contact costs speed and can push the car sideways. Correct your line and rebuild momentum; collisions do not automatically end an arcade race. Career delivery condition affects its objective and reward.",
-      "Aim for checkpoints and finish lines while tracking the current lap and remaining competition.",
+      "In both series, level two adds striped barriers. From level three, follow the green opening at police roadblocks. From level five, save Nitro for patrol chases. Pull clear for a refill. Getting caught costs speed, and the race continues.",
       "Use earned coins and available upgrades between attempts to plan your next race."
     ],
     "desktop": [
@@ -639,7 +639,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "faqs": [
       {
         "q": "How many levels or missions can I play?",
-        "a": "The opening career chapter contains six jobs, from First Green to The Precision Invitation. Classic has 12 three-lap streets. World Tour adds 20 point-to-point stages with separate best times. Choose any of the 32 streets directly from the menu."
+        "a": "The opening career chapter contains six jobs, from First Green to The Precision Invitation. Classic has 12 three-lap streets. World Tour adds 20 point-to-point stages with separate best times. A podium opens the next street in that series. Career jobs have their own objectives."
       },
       {
         "q": "How do I use Nitro?",

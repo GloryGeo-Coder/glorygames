@@ -12,6 +12,12 @@
   <link rel="stylesheet" href="./racer-3d.css?v=2.2" />
   <link rel="stylesheet" href="./racer-career.css?v=2.2" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
+  <style>
+    #pursuitCue{position:absolute;top:clamp(82px,16vh,148px);left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#09172bf5;color:#fff;border:1px solid #ffc754;border-radius:10px;padding:6px 12px;text-align:center;font:bold clamp(12px,2vw,16px)/1.35 system-ui;pointer-events:none}
+    #pursuitCue[data-kind="chase"]{border-color:#53d9ff;box-shadow:-4px 0 #ec4965,4px 0 #278cff}
+    .end-panel{max-height:94dvh;overflow:auto}
+    #nextStreetBtn{margin-bottom:10px;background:#76f6d1;color:#081f2c}
+  </style>
 </head>
 <body class="is-menu">
   <aside id="saveWarning" role="alert" hidden>Saving stopped. Close other racer tabs, allow browser storage and reload before spending coins. New changes here are temporary.</aside>
@@ -73,7 +79,7 @@
           <div id="nitroFill" class="nitro-fill"></div>
         </div>
       </div>
-      <div class="drive-readout"><span id="driveStatus">G1 · 100% · GRIP</span><span id="missionHud">Recover and keep racing.</span></div>
+      <div id="pursuitCue" role="status" hidden></div><div class="drive-readout"><span id="driveStatus">G1 · 100% · GRIP</span><span id="missionHud">Recover and keep racing.</span></div>
     </div>
 
     <div id="startOverlay" class="overlay start-overlay">
@@ -81,7 +87,7 @@
       <div class="menu-panel">
         <div class="kicker">Veyra Bay · City of Legends</div>
         <h1><span>HIGH SPEED</span><strong>RACER</strong></h1>
-        <p id="routeBrief" aria-live="polite">Save the family garage in Career, or choose World Tour for 20 new stages, including Pine Ridge Rally.</p>
+        <p id="routeBrief" aria-live="polite">Save the family garage in Career or earn podiums to open new streets in Classic and World Tour.</p>
 
         <label class="street-label" for="routeSelect">Choose your street</label>
         <select id="routeSelect" class="street-select" aria-label="Race route"><option value="career">City of Legends · Chapter One</option><option value="campaign">Classic · 12 streets</option></select>
@@ -118,6 +124,7 @@
         <h2 id="gameOverTitle">Race Report</h2>
         <p id="finalStats">Final Score: 0</p>
         <p id="careerResult" role="status"></p>
+        <button id="nextStreetBtn" class="change-street-btn hidden" type="button">Next street</button>
         <button id="nextJobBtn" class="change-street-btn hidden" type="button">Next story job</button>
         <button id="restartBtn" class="play-btn small">
           <span class="play-icon">↻</span>
@@ -230,7 +237,9 @@
 
   <div id="helpPanel" class="help-panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <section><h2 id="helpTitle">Own the night</h2>
-      <p>Start City of Legends to save the family garage through six story jobs. Choose Classic for the original 12 three-lap streets, or World Tour for 20 point-to-point stages. You can also pick any street directly. On bends the car follows the road. Move to the inside lane for a faster exit. Brake early on loose surfaces, then use Nitro on straights. Pine Ridge Rally has three rivals and no civilian traffic. Each new stage keeps its best time in this browser. Leaving a tour ends the run. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
+      <p>Start City of Legends to save the family garage through six story jobs. Classic has 12 three-lap circuits. World Tour has 20 point-to-point races. Each series starts on its first road. Finish first, second or third to unlock the next street. Choose the series to continue or replay an unlocked street.</p>
+      <p>From level 2, watch for striped barriers. From level 3, take the marked gap at police roadblocks. From level 5, keep your speed up during patrol chases. Pull clear for extra Nitro. Getting caught costs speed. Patrols do not count towards your position.</p>
+      <p>On bends the car follows the road. Move to the inside lane for a faster exit. Brake early on loose surfaces, then use Nitro on straights. Pine Ridge Rally has three rivals and no civilian traffic. Podiums and best times save in this browser after each finish. Leaving mid-race restarts that street from the grid. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
       <p><b>Slingshot</b> — Follow a car in its lane, about two to five car lengths back. Hold the draft for one second. When CHANGE LANE appears, pull into a clear lane for a short speed burst and 14 Nitro. Braking or contact breaks the draft.</p>
       <p><b>Desktop:</b> A/D or arrow keys to steer. Hold S or Down to brake. Hold Space or Shift for Nitro. P or Escape pauses; M toggles audio.</p>
       <p><b>Mobile:</b> use the steering buttons or swipe. Hold BRAKE to slow down or NITRO to boost. Landscape gives a wider view.</p>
@@ -240,14 +249,15 @@
   </div>
   <script src="./night-city.js?v=1"></script>
   <script src="./racer-3d.js?v=3"></script>
-  <script src="./world-tour.js?v=1"></script>
-  <script src="./racer-routes.js?v=4"></script>
-  <script src="./racer-audio.js?v=4"></script>
+  <script src="./world-tour.js?v=2"></script>
+  <script src="./racer-routes.js?v=5"></script>
+  <script src="./racer-audio.js?v=5"></script>
   <script src="./racer-driving.js?v=2.2"></script>
   <script src="./garage-build.js?v=3"></script>
   <script src="./showroom.js?v=1"></script>
-  <script src="./racer-career.js?v=3"></script>
-  <script src="./game.js?v=4&passport=2"></script>
+  <script src="./racer-career.js?v=4"></script>
+  <script src="./racer-league.js?v=1"></script>
+  <script src="./game.js?v=5&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

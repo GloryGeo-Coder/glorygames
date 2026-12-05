@@ -9,7 +9,7 @@ const routes=context.window.RacerRoutes;
 test('32 streets retain the original routes and landmark environments',()=>{
  assert.equal(routes.length,32);assert.equal(new Set(routes.map(r=>r.title)).size,32);
  assert.deepEqual(Array.from(routes.slice(0,6),r=>r.title),['Coastal Sprint','Desert Boostway','Metro Night Run','Alpine Hyperpass','Jungle Storm Route','Final Velocity']);
- assert.deepEqual(Array.from(routes.slice(0,6),r=>r.targetDistance),[1200,1500,1800,2100,2400,2800]);
+ assert.deepEqual(Array.from(routes.slice(0,6),r=>r.targetDistance),[1800,2250,2700,3150,3600,4200]);
  for(const route of routes){assert.ok(route.baseSpeed<route.maxSpeed);assert.ok(route.spawnBase>=.6);assert.ok(route.targetDistance>=1200);assert.ok(route.music);}
  assert.equal(new Set(routes.slice(6,12).map(r=>r.env)).size,6);
 });

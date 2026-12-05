@@ -5,11 +5,11 @@ async function close(r){await wait();r.audio.dispose();r.app.destroy();}
 function selectJob(index){elements.get('careerJobs').emit('click',{target:{closest:()=>({dataset:{job:String(index)}})}});}
 test('actual traffic and rival collisions slow the player, react and permit recovery without a game over',async()=>{
  saved.clear();elements.get('routeSelect').value='0';const r=boot();await wait();r.startGame();r.state.mode='running';
- r.spawnTrafficCar();const other=r.trafficCars.at(-1);const before=r.state.roadSpeed;other.setLocalPosition(r.playerCar.getLocalPosition());r.updateTraffic(0);
+ r.spawnTrafficCar();const other=r.trafficCars.at(-1);const before=r.state.roadSpeed;other.lastCenter=0;other.setLocalPosition(r.playerCar.getLocalPosition());r.updateTraffic(0);
  assert.equal(r.state.mode,'running');assert.ok(r.state.roadSpeed<before);assert.equal(r.state.impacts,1);assert.ok(r.state.condition<100);assert.ok(other.getLocalPosition().z<8);
  other.setLocalPosition(r.playerCar.getLocalPosition());r.updateTraffic(0);assert.equal(r.state.impacts,1,'contact cooldown prevents repeated penalties');
  r.setNitro(true);r.updatePlayer(.1);assert.ok(r.state.impactFactor<1,'Nitro does not erase impact recovery');r.setNitro(false);
- for(let i=0;i<400;i++)r.updatePlayer(1/60);assert.equal(r.state.impactFactor,1);assert.ok(r.state.roadSpeed>=r.state.baseSpeed*.99);
+ for(let i=0;i<400;i++)r.updatePlayer(1/60);assert.equal(r.state.impactFactor,1);assert.ok(r.state.roadSpeed>=r.state.baseSpeed*r.state.corner.factor*.99);
  r.state.contactCooldown=0;const rival=r.rivalCars[0];rival.progress=r.state.levelDistance;rival.setLocalPosition(r.playerCar.getLocalPosition());
  assert.ok(r.resolveContact(rival,rival.rivalSpeed));assert.equal(r.state.mode,'running');assert.ok(rival.progress>r.state.levelDistance);assert.ok(rival.impactFactor<1);
  r.spawnHazard();const h=r.hazards.at(-1);h.setLocalPosition(r.playerCar.getLocalPosition());r.state.contactCooldown=0;r.updateHazards(0);assert.equal(r.hazards.length,0);assert.equal(r.state.mode,'running');
@@ -27,7 +27,7 @@ test('rival progress is not pinned, wheel motion uses each car speed and pause f
 test('the actual career flow retains legacy purchases, starts the family coupe, evaluates jobs and restores the arcade car',async()=>{
  saved.clear();elements.get('routeSelect').value='campaign';const r=boot({coins:2222,bestScore:777,owned:{'mclaren-senna':true,'audi-r8':true},selectedCar:'audi-r8',upgrades:{speed:1,handling:1,nitro:1}});await wait();
  elements.get('driverName').value='Rae';elements.get('driverLook').value='ocean';elements.get('driverIdentity').value='precision';r.launchCareer();
- assert.equal(r.state.careerJob.id,'first-green');assert.equal(r.state.rivalsTotal,1);assert.equal(r.state.totalLaps,1);assert.equal(r.levelRaceDistance(),1100);assert.equal(r.profile.selectedCar,'audi-r8');
+ assert.equal(r.state.careerJob.id,'first-green');assert.equal(r.state.rivalsTotal,1);assert.equal(r.state.totalLaps,1);assert.equal(r.levelRaceDistance(),1650);assert.equal(r.profile.selectedCar,'audi-r8');
  assert.equal(r.career.data.driver.name,'Rae');assert.equal(r.state.level,9);assert.ok(document.body.classList.contains('rain-race'));
  let paint;r.playerCar.importedModel.forEach(node=>node.render?.meshInstances.forEach(mi=>{if(mi.material.name==='Ceramic metallic paint')paint=mi.material;}));
  assert.ok(paint);assert.ok(Math.abs(paint.diffuse.r-.025)<1e-6 && Math.abs(paint.diffuse.g-.63)<1e-6,'the family coupe uses the selected ocean paint');
