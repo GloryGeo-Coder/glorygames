@@ -117,3 +117,26 @@ test('draft one car, pull out for a single reward, and cancel on braking or cont
   assert.ok(s.boostFactor>1);
  }finally{await close(r);}
 });
+
+test('First Green can be won by drafting Ivo using only steering and Nitro',async()=>{
+ const originalRandom=Math.random;let seed=4107;
+ Math.random=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+ let r;
+ try{
+  saved.clear();elements.get('routeSelect').value='campaign';r=boot();await wait();
+  selectJob(0);elements.get('driverName').value='Alex';r.launchCareer();
+  let earned=false;
+  for(let i=0;i<4000 && r.state.mode!=='ended';i++){
+   const s=r.state,lead=r.rivalCars[0];
+   if(s.mode==='running'){
+    const lane=earned || s.draftTime>=1 ? (lead.laneIndex===0?1:lead.laneIndex-1) : lead.laneIndex;
+    if(s.targetLaneIndex<lane)r.moveRight();
+    else if(s.targetLaneIndex>lane)r.moveLeft();
+    r.setNitro(earned || lead.progress-s.levelDistance>17);
+   }
+   r.updateGame(1/30);
+   if(r.state.slingshot>0)earned=true;
+  }
+  assert.ok(earned);assert.ok(r.career.data.completed['first-green']);
+ }finally{Math.random=originalRandom;if(r)await close(r);}
+});

@@ -2659,16 +2659,19 @@
     if (state.mode==="countdown") camera.camera.fov=58;
     const bendLook = trackCurveAt(-42) * 0.045;
     const crestLift = trackCrestAt(-35) * 0.55;
-    const desired = new pc.Vec3(pos.x * 0.55 + bendLook, 4.35 + crestLift, pos.z + (window.innerHeight>window.innerWidth?12.8:10.2));
+    const portrait = window.innerHeight > window.innerWidth;
+    const desired = new pc.Vec3(portrait ? pos.x : pos.x * .55 + bendLook, 4.35 + crestLift, pos.z + (portrait ? 12.8 : 10.2));
     const cp = camera.getLocalPosition();
     cp.lerp(cp, desired, Math.min(1, dt * 5.3));
+    // Limit lateral lag on narrow phones so the outside wing stays in frame.
+    if (portrait) cp.x = pc.math.clamp(cp.x, pos.x - .55, pos.x + .55);
     if (state.cameraShake > 0) {
       cp.x += (Math.random() - 0.5) * state.cameraShake;
       cp.y += (Math.random() - 0.5) * state.cameraShake * 0.8;
       state.cameraShake = Math.max(0, state.cameraShake - dt * 1.8);
     }
     camera.setLocalPosition(cp);
-    camera.lookAt(pos.x * 0.7 + trackCurveAt(-55) * 0.05, (window.innerHeight>window.innerWidth?-1.5:1.15) + trackCrestAt(-55) * 0.4, pos.z - 17);
+    camera.lookAt(pos.x * 0.7 + trackCurveAt(-55) * 0.05, (portrait ? -1.5 : 1.15) + trackCrestAt(-55) * 0.4, pos.z - 17);
   }
 
   function updateGame(dt, countdownTime = dt) {
