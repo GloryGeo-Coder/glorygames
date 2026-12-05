@@ -4,75 +4,75 @@
   "tracks": [
     {
       "file": "engine_low.wav",
-      "seconds": 1.0,
-      "bytes": 176444,
-      "peak": 0.84,
-      "rms": 0.604,
-      "sha256": "9f8c1f0bd81e4932a435c9c3d57ef77fb1693b8c619e6cae929edf446dae584d"
-    },
-    {
-      "file": "engine_high.wav",
-      "seconds": 1.0,
-      "bytes": 176444,
-      "peak": 0.84,
-      "rms": 0.6039,
-      "sha256": "f42c6187bdcdc3d1a240e3a61a91fb7040d101452592e0bd5bc822cf02b1f5c1"
-    },
-    {
-      "file": "gear_shift.wav",
-      "seconds": 0.28,
-      "bytes": 49436,
-      "peak": 0.84,
-      "rms": 0.1079,
-      "sha256": "01a3e68370d7d549267ef6c47c5392e98285cb54514bdd951622fff9b6897470"
-    },
-    {
-      "file": "pass_whoosh.wav",
-      "seconds": 0.45,
-      "bytes": 79424,
-      "peak": 0.84,
-      "rms": 0.129,
-      "sha256": "f8749be4b96898d01c9aa90a7f5d542bc5d81e5cda2ec23f47db8805fc3473fc"
-    },
-    {
-      "file": "impact.wav",
-      "seconds": 0.7,
-      "bytes": 123524,
-      "peak": 0.84,
-      "rms": 0.0983,
-      "sha256": "deecbbae4e76fe3dae547a51df9b66719b2d0c7b30d9f39b5fa2ffcd6e1b2651"
-    },
-    {
-      "file": "pickup.wav",
-      "sha256": "6ca536c656d603c50611ef2698effecaf1fb7ba155e3a40ada1bab14c6332744",
-      "seconds": 0.6,
-      "bytes": 105884,
-      "peak": 0.84,
-      "rms": 0.1875
-    },
-    {
-      "file": "finish.wav",
-      "sha256": "4090ed777ad9afec8b07e1096f270695ce0ce5b0a3fadadc171bc420b858f02d",
       "seconds": 1.6,
       "bytes": 282284,
       "peak": 0.84,
-      "rms": 0.1762
+      "rms": 0.3453,
+      "sha256": "3ce6b8b83001dc3750b7fbe5c9b8c5b04d5b5c1acd260248eec25a21a6644c6d"
+    },
+    {
+      "file": "engine_high.wav",
+      "seconds": 1.6,
+      "bytes": 282284,
+      "peak": 0.84,
+      "rms": 0.3296,
+      "sha256": "e90390049346ec3eb0d04ab89485cfe8b5df0c63f2e2217a9ce78a28b7407779"
+    },
+    {
+      "file": "gear_shift.wav",
+      "seconds": 0.32,
+      "bytes": 56492,
+      "peak": 0.84,
+      "rms": 0.1804,
+      "sha256": "a48ff4f1e5071b21341bf4d09d1a2ffd6390f78ae063abd001ab8ce8100b2c80"
+    },
+    {
+      "file": "pass_whoosh.wav",
+      "seconds": 0.55,
+      "bytes": 97064,
+      "peak": 0.84,
+      "rms": 0.2351,
+      "sha256": "3e01bdbfeaab3369d63fd0730f1ddf7d131828d7564753b6f9c3e181d47c4c3d"
+    },
+    {
+      "file": "impact.wav",
+      "seconds": 1.04,
+      "bytes": 183500,
+      "peak": 0.84,
+      "rms": 0.1836,
+      "sha256": "a0214a11a6181c874c2df6042404f504c44d71bebfabf8c282bdc583f80b7767"
+    },
+    {
+      "file": "pickup.wav",
+      "seconds": 0.61,
+      "bytes": 107648,
+      "peak": 0.84,
+      "rms": 0.2451,
+      "sha256": "e3ed07433a80876b77e266a51fa433d48de31b3c9fd13f383557e7ea0795bd72"
+    },
+    {
+      "file": "finish.wav",
+      "seconds": 1.95,
+      "bytes": 344024,
+      "peak": 0.84,
+      "rms": 0.2258,
+      "sha256": "5aa83daac0e22c70a220b18e328c2329673c2e4089c41bc744ec39d39c54c60e"
     },
     {
       "file": "nitro_air.wav",
-      "seconds": 1.0,
-      "bytes": 176444,
+      "seconds": 1.6,
+      "bytes": 282284,
       "peak": 0.84,
-      "rms": 0.1838,
-      "sha256": "4047237f62d4f49ec412cd91beb14b04f03a9c134bdf6824981b3deef7d2488d"
+      "rms": 0.2676,
+      "sha256": "4ded691d2da0c0c8a1c66328259f56e9e48fc345597e973c4263a46ba1e69c8d"
     },
     {
       "file": "road_air.wav",
-      "seconds": 1.0,
-      "bytes": 176444,
+      "seconds": 1.6,
+      "bytes": 282284,
       "peak": 0.84,
-      "rms": 0.2703,
-      "sha256": "d591d382868b17bf0088f015f493212b11566276c0b269e8c6dcee124a55109e"
+      "rms": 0.269,
+      "sha256": "fe7b9a3f6d871609de5d08f0a4f5e556bfce287a196fb45246cfa1e0026e822f"
     },
     {
       "file": "midnight_grid.mp3",
@@ -105,6 +105,38 @@
       "peak": 0.84,
       "rms": 0.1823,
       "sha256": "6eaf013352da4f64949fa934e6529efaf24f38b85cf8d8281f18e9278dd3d83c"
+    },
+    {
+      "file": "gravel.wav",
+      "seconds": 1.6,
+      "bytes": 282284,
+      "peak": 0.84,
+      "rms": 0.2163,
+      "sha256": "5860c97bc95066e8227aeae79f0dd4a121457e3c64a1dc5126b8e20cfec07359"
+    },
+    {
+      "file": "tyres.wav",
+      "seconds": 1.6,
+      "bytes": 282284,
+      "peak": 0.84,
+      "rms": 0.3303,
+      "sha256": "9eac0ba1f5ab713c1ddcb6ffbd1af72d73cf6c946bb6a3a333b8511b3a5319da"
+    },
+    {
+      "file": "pursuit.mp3",
+      "seconds": 32.0,
+      "bytes": 512878,
+      "peak": 0.84,
+      "rms": 0.245,
+      "sha256": "e02c61c83c1d8db4bfaf22b4bab5927a3d0a5039ef8d4ef61c2f9092d837aaaf"
+    },
+    {
+      "file": "summit.mp3",
+      "seconds": 30.0,
+      "bytes": 481114,
+      "peak": 0.84,
+      "rms": 0.2457,
+      "sha256": "03ac614b2eaa1420d027027f1a03782f1e9697a787d978acfef995034be18ea1"
     }
   ]
 }

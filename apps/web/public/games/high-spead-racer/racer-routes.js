@@ -1,4 +1,37 @@
-/* Existing six routes, followed by six new authored street environments. */
+(()=>{
+// Keep the original route indices stable for existing career jobs and saves.
+// Name, landmark, surface, length, bend wavelength/amplitude, sky, horizon,
+// ground, ridge, accent and the first driving cue.
+const worldStages = [
+ ['Cape Ribbon','coast','asphalt',1680,236,14,'166eb0','ffcb88','689b63','385d76','ffbf42','Follow the cliff road. Take the inside lane as the lighthouse comes into view.'],
+ ['Pine Ridge Rally','forest','gravel',2240,156,13,'397582','ffdb9c','59733d','234846','ff7336','Gravel slides wide. Brake before the chevrons and cut inside for a clean exit.'],
+ ['Red Mesa Switchbacks','mesa','asphalt',1940,175,14,'52397a','ffad62','c96737','8d3d32','ffe579','Read the arrows between the sandstone towers. Save Nitro for the long exits.'],
+ ['Glacier Run','ice','snow',1880,202,12,'3261aa','d3ffff','b3d6ef','547ca2','00dcff','Snow slows lane changes. Move early between the blue ice spires.'],
+ ['Sakura River','blossom','asphalt',1750,251,15,'866399','ffe2c8','689786','655578','ff7bbd','Follow the blossom-lined river through the red gates. Draft on the gentle sweeps.'],
+ ['Foundry Mile','factory','asphalt',1640,193,11,'242035','f28552','443233','39283b','ff852d','Slip past the furnaces and bank Nitro before the tighter second bend.'],
+ ['Savanna Gold','acacia','dirt',2120,226,17,'ca6249','ffe48d','b68a38','805236','ffe565','Keep a clear exit between the thorn trees. Loose earth rewards a smooth line.'],
+ ['Polar Signal','aurora','snow',2180,192,15,'101746','27bdaf','779aad','25395a','61ffbe','Watch the reflective posts under the northern lights. Ease off on snowy bends.'],
+ ['Marina Grand Prix','marina','asphalt',2010,184,13,'115ba6','ffcda5','538a85','354e70','ff436d','Race past the sails and hotels. Set up an inside pass before the next corner.'],
+ ['Basalt Caldera','lava','asphalt',2270,164,14,'241c38','ff6137','392c38','552934','ff541a','Use the glowing barriers to trace the road through the volcanic rock.'],
+ ['Highveld Wind Farm','wind','asphalt',1760,273,16,'356ab6','fff3bc','94a849','4d765e','fff5cc','Build a draft on the long bends below the turbines. Pull out before boosting.'],
+ ['Bamboo Narrows','bamboo','dirt',1940,149,12,'236263','ffedab','497239','214b47','ffcb45','Brake early in the bamboo slalom. Leave room for the car to slide.'],
+ ['Salt Pan Express','salt','asphalt',2360,318,16,'389bcd','fff4d8','e6dac9','ab889e','f33672','Use the long sightlines across the salt flats to chain passes.'],
+ ['Copper Canyon Rail','trestle','gravel',2150,184,15,'474077','ffb979','b15d38','633344','ffce48','Read the gravel bends under the railway spans. Brake before turning.'],
+ ['Lavender Hills','mill','asphalt',1860,216,14,'7061ae','ffd2ab','8460aa','56538b','ffc556','Follow the alternating bends between windmills. Hold Nitro until the road opens.'],
+ ['Monsoon Boulevard','rain','wet',2090,201,15,'101838','52578c','182137','212447','28fafa','Wet streets take longer to cross. Watch for tail lights in the reflected signs.'],
+ ['Dune Rally Raid','dunes','sand',2390,198,17,'23789f','ffe8af','e5a254','ae6435','ff4023','Follow the striped route flags through deep sand. Slow for the tightest turns.'],
+ ['Skybridge Circuit','bridge','asphalt',2210,232,17,'263c86','ff8093','27426c','302b5d','ffdc4c','Race between the cable towers. Pick an inside lane before the next span.'],
+ ['Alpine Fir Pass','alpine','gravel',2460,157,14,'344589','ffc995','5c846c','465579','ffad38','Link the tight gravel bends below the snow line with short bursts of Nitro.'],
+ ['Crown City Finale','crown','asphalt',2800,173,15,'120d35','9150b4','201938','332360','ffd541','Read the gold arrows through the skyline and time a final slingshot.']
+];
+const rgb=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+const tourRoutes=worldStages.map(([title,landmark,surface,targetDistance,period,amplitude,sky,fog,ground,ridge,accent,mission],i)=>({
+ title,mission,targetDistance,period,amplitude,landmark,surface,accent,ground,ridge,skyHex:sky,horizon:fog,
+ env:'tour',sky:rgb(sky),fog:rgb(fog),road:rgb('30313a'),shoulder:rgb(ground),terrainA:rgb(ground),terrainB:rgb(ridge),
+ baseSpeed:surface==='asphalt'?39+i*.45:34+i*.32,maxSpeed:surface==='asphalt'?72:62,
+ spawnBase:surface==='asphalt'?1.48:2.1,pickupRate:1.85,hazardRate:999,curve:amplitude,
+ seed:i+1,bonus:2100+i*100,musicRoot:110,music:i%2?'summit':'pursuit'
+}));
 window.RacerRoutes = Object.freeze([
   {
     "title": "Coastal Sprint",
@@ -539,5 +572,8 @@ window.RacerRoutes = Object.freeze([
     ],
     "musicRoot": 170,
     "bonus": 4450
-  }
+  },
+  ...tourRoutes
 ].map(Object.freeze));
+
+})();

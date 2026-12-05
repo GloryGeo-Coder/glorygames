@@ -81,16 +81,16 @@
       <div class="menu-panel">
         <div class="kicker">Veyra Bay · City of Legends</div>
         <h1><span>HIGH SPEED</span><strong>RACER</strong></h1>
-        <p>Return to Veyra Bay. Save the family garage. Build a name the streets remember.</p>
+        <p id="routeBrief" aria-live="polite">Save the family garage in Career, or choose World Tour for 20 new stages, including Pine Ridge Rally.</p>
 
         <label class="street-label" for="routeSelect">Choose your street</label>
-        <select id="routeSelect" class="street-select" aria-label="Race route"><option value="career">City of Legends · Chapter One</option><option value="campaign">Full 12-street campaign</option></select>
+        <select id="routeSelect" class="street-select" aria-label="Race route"><option value="career">City of Legends · Chapter One</option><option value="campaign">Classic · 12 streets</option></select>
         <button id="startBtn" class="play-btn" disabled>
           <span class="play-icon">▶</span>
           <span>PLAY</span>
         </button>
 
-        <div class="route-badges"><span>12 streets</span><span>6 story jobs</span><span>5 garage cars</span></div>
+        <div class="route-badges"><span>32 streets</span><span>6 story jobs</span><span>5 garage cars</span></div>
         <p id="loadingStatus" role="status">Preparing your car and track…</p>
         <div class="menu-actions">
           <button id="careerBtn" type="button">City of Legends</button>
@@ -100,6 +100,7 @@
         </div>
 
         <details class="audio-settings"><summary>Audio mix</summary>
+          <label for="soundtrack">Race music <select id="soundtrack" class="street-select"><option value="auto">Match the route</option><option value="pursuit">Midnight Pursuit</option><option value="summit">Race to the Summit</option></select></label>
           <label for="musicVolume">Music <input id="musicVolume" type="range" min="0" max="100" value="28" /></label>
           <label for="engineVolume">Engine <input id="engineVolume" type="range" min="0" max="100" value="48" /></label>
           <label for="effectsVolume">Effects <input id="effectsVolume" type="range" min="0" max="100" value="65" /></label>
@@ -229,7 +230,7 @@
 
   <div id="helpPanel" class="help-panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <section><h2 id="helpTitle">Own the night</h2>
-      <p>Start City of Legends to save the family garage through six story jobs. Or race three laps on a single street or all twelve streets. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
+      <p>Start City of Legends to save the family garage through six story jobs. Choose Classic for the original 12 three-lap streets, or World Tour for 20 point-to-point stages. You can also pick any street directly. On bends the car follows the road. Move to the inside lane for a faster exit. Brake early on loose surfaces, then use Nitro on straights. Pine Ridge Rally has three rivals and no civilian traffic. Each new stage keeps its best time in this browser. Leaving a tour ends the run. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
       <p><b>Slingshot</b> — Follow a car in its lane, about two to five car lengths back. Hold the draft for one second. When CHANGE LANE appears, pull into a clear lane for a short speed burst and 14 Nitro. Braking or contact breaks the draft.</p>
       <p><b>Desktop:</b> A/D or arrow keys to steer. Hold S or Down to brake. Hold Space or Shift for Nitro. P or Escape pauses; M toggles audio.</p>
       <p><b>Mobile:</b> use the steering buttons or swipe. Hold BRAKE to slow down or NITRO to boost. Landscape gives a wider view.</p>
@@ -239,13 +240,14 @@
   </div>
   <script src="./night-city.js?v=1"></script>
   <script src="./racer-3d.js?v=3"></script>
-  <script src="./racer-routes.js?v=2.1"></script>
-  <script src="./racer-audio.js?v=3"></script>
+  <script src="./world-tour.js?v=1"></script>
+  <script src="./racer-routes.js?v=4"></script>
+  <script src="./racer-audio.js?v=4"></script>
   <script src="./racer-driving.js?v=2.2"></script>
   <script src="./garage-build.js?v=3"></script>
   <script src="./showroom.js?v=1"></script>
   <script src="./racer-career.js?v=3"></script>
-  <script src="./game.js?v=3&passport=2"></script>
+  <script src="./game.js?v=4&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
