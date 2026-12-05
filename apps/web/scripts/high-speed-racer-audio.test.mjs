@@ -11,7 +11,7 @@ function harness({fetcher,storage,car='mclaren'}={}){
  const requests=[],state={mode:'menu',roadSpeed:43,nitroHeld:false,nitro:100},route={music:'midnight'},saved=new Map();
  const win={AudioContext:Context};const context={window:win,AbortController,setTimeout,clearTimeout,console};
  vm.runInNewContext(code,context);
- const api=win.RacerAudio.create({window:win,getState:()=>state,getRoute:()=>route,getCar:()=>car,storage:storage||{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},fetcher:fetcher|| (async(url)=>{requests.push(url);return {ok:true,arrayBuffer:async()=>({key:url.split('/').at(-1)})};})});
+ const api=win.RacerAudio.create({window:win,getState:()=>state,getRoute:()=>route,getCar:()=>car,storage:storage||{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},fetcher:fetcher|| (async(url)=>{requests.push(url);return {ok:true,arrayBuffer:async()=>({key:url.split('?')[0].split('/').at(-1)})};})});
  return {api,state,route,win,requests,saved};
 }
 test('audio is silent and makes no downloads until a user gesture unlocks it',async()=>{
@@ -19,14 +19,14 @@ test('audio is silent and makes no downloads until a user gesture unlocks it',as
 });
 test('engine layers, gear shifts and route music start after unlock; pause/resume and mute work',async()=>{
  const h=harness();h.state.mode='running';h.api.ensure();h.api.startMusic();h.api.startEngine();await flush();
- assert.equal(h.api.state().loops,4);assert.equal(h.api.state().track,'midnight');
+ assert.equal(h.api.state().loops,6);assert.equal(h.api.state().track,'midnight');
  h.api.updateEngine();const first=Context.last.sources.find(n=>n.buffer?.key==='engine_low.wav');const rate=first.playbackRate.value;
  h.state.roadSpeed=92;h.state.nitroHeld=true;Context.last.currentTime=2;h.api.updateEngine();
  assert.notEqual(first.playbackRate.value,rate);assert.ok(Context.last.sources.some(n=>n.buffer?.key==='gear_shift.wav'));
  h.api.pause();assert.equal(h.api.state().loops,0);assert.equal(Context.last.state,'suspended');
- h.api.resume();await flush();assert.equal(h.api.state().loops,4);assert.equal(Context.last.state,'running');
+ h.api.resume();await flush();assert.equal(h.api.state().loops,6);assert.equal(Context.last.state,'running');
  h.api.toggleMute();assert.equal(h.api.muted,true);assert.equal(h.api.state().loops,0);
- h.api.toggleMute();await flush();assert.equal(h.api.muted,false);assert.equal(h.api.state().loops,4);h.api.dispose();assert.equal(Context.last.state,'closed');
+ h.api.toggleMute();await flush();assert.equal(h.api.muted,false);assert.equal(h.api.state().loops,6);h.api.dispose();assert.equal(Context.last.state,'closed');
 });
 test('music switches families without retaining more than two decoded tracks',async()=>{
  const h=harness();h.state.mode='running';h.api.ensure();h.api.startMusic();await flush();
@@ -34,7 +34,7 @@ test('music switches families without retaining more than two decoded tracks',as
  h.api.stopMusic();assert.equal(h.api.state().track,null);h.api.dispose();
 });
 test('late downloads cannot restart music after pause or disposal',async()=>{
- let finish;const h=harness({fetcher:url=>url.endsWith('.mp3')?new Promise(r=>{finish=()=>r({ok:true,arrayBuffer:async()=>({key:'late'})});}):Promise.resolve({ok:true,arrayBuffer:async()=>({key:'engine'})})});
+ let finish;const h=harness({fetcher:url=>url.split('?')[0].endsWith('.mp3')?new Promise(r=>{finish=()=>r({ok:true,arrayBuffer:async()=>({key:'late'})});}):Promise.resolve({ok:true,arrayBuffer:async()=>({key:'engine'})})});
  h.state.mode='running';h.api.ensure();h.api.startMusic();await flush();h.api.pause();finish();await flush();assert.equal(h.api.state().track,null);
  h.api.dispose();h.api.startEngine();assert.equal(h.api.state().loops,0);assert.equal(h.api.state().disposed,true);
 });
@@ -60,4 +60,14 @@ test('an impact stumbles the engine mix and the soundtrack builds toward the fin
  h.state.contactCooldown=.5;h.api.updateEngine();assert.ok(engine.output.gain.value<clean*.5);
  h.state.contactCooldown=0;h.state.lapDistance=990;h.api.updateEngine();assert.ok(music.output.gain.value>opening);
  assert.equal(engine.output.gain.value,clean);h.api.dispose();
+});
+
+test('loose gravel, paved tyre slip and both orchestral tracks follow the selected stage',async()=>{
+ const h=harness();h.state.mode='running';h.route.music='summit';h.route.surface='gravel';
+ h.state.corner={slip:.8};h.api.startEngine();h.api.startMusic();await flush();h.api.updateEngine();
+ const gain=file=>Context.last.sources.find(n=>n.buffer?.key===file).output.gain.value;
+ assert.equal(h.api.state().track,'summit');assert.ok(gain('gravel.wav')>0);assert.equal(gain('tyres.wav'),0);
+ h.route.surface='asphalt';h.route.music='pursuit';h.api.startMusic();await flush();h.api.updateEngine();
+ assert.equal(h.api.state().track,'pursuit');assert.equal(gain('gravel.wav'),0);assert.ok(gain('tyres.wav')>0);
+ h.api.dispose();
 });

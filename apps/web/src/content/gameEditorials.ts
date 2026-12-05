@@ -578,12 +578,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Choose Career and beat your rival through the rain in First Green.",
       "tip": "Follow one car a few lengths back for one second. When CHANGE LANE appears, move into a clear lane for a slingshot and up to 14 Nitro. Hold Nitro on the open straight.",
-      "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop."
+      "save": "My Arcade opens your next briefing or restarts an accepted job from the grid. Coins, cars and upgrades stay in this browser. Garage-only saves reopen the workshop. World Tour saves each stage’s best time on this device. A full tour runs in one sitting."
     },
     "category": "Racing",
-    "summary": "Rebuild your family garage in High Speed Racer: City of Legends through six career jobs, twelve arcade streets, 3D cars, reactive rivals and recoverable collisions.",
+    "summary": "Save the family garage in six career jobs, race 12 classic streets or chase personal bests on 20 World Tour stages, including Pine Ridge Rally.",
     "overview": [
-      "High Speed Racer: City of Legends combines a six-job opening career chapter with twelve arcade streets. Choose your driver’s name, appearance and driving identity, race original 3D cars, improve the garage and compete with rivals that accelerate, defend space and recover from contact.",
+      "High Speed Racer: City of Legends combines a six-job career chapter with 32 streets. Choose your driver’s name, appearance and driving identity, race original 3D cars, improve the garage and compete with rivals that accelerate, defend space and recover from contact.",
       "Career jobs reward clean deliveries, engine tests, a timed downtown run and crew races. Arcade streets cover coastal, city, mountain, harbour, old-town, industrial, tunnel, airport and skyway settings. Garage upgrades, unlocked cars, driver identity and career reputation save on the same device."
     ],
     "story": [
@@ -591,8 +591,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Six playable career jobs move from that first race to a careful customer-car delivery, an engine test, a downtown time challenge, a harbour race and the Precision crew’s mountain invitation. Photographs, parts and reputation mark the garage’s recovery as Lena and Sora begin to recognise your driving."
     ],
     "howToPlay": [
-      "Choose Career for the six-job opening chapter or Arcade for the twelve street routes. Set your driver identity and review the job objective before starting.",
-      "Watch the road ahead and use left/right movement to change lanes when traffic or rivals threaten your route.",
+      "Choose City of Legends for the story, Classic for 12 three-lap streets, or World Tour for 20 point-to-point races. You can also choose any street directly.",
+      "Try Pine Ridge Rally. Follow the chevrons and brake early on gravel. The car follows the curve automatically. Take the inside lane when clear, then hold Nitro on the exit. Three rivals share the road without civilian traffic.",
       "Build speed carefully and hold Nitro when a clear stretch makes a boost worthwhile.",
       "Contact costs speed and can push the car sideways. Correct your line and rebuild momentum; collisions do not automatically end an arcade race. Career delivery condition affects its objective and reward.",
       "Aim for checkpoints and finish lines while tracking the current lap and remaining competition.",
@@ -600,7 +600,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "desktop": [
       "Use Left/Right or A/D to change lanes, Down or S to brake, and hold Space or Shift for Nitro.",
-      "Hold Space or Shift for Nitro, P or Esc to pause, and M to mute."
+      "Press P or Esc to pause and M to mute. In Audio mix, choose Midnight Pursuit, Race to the Summit or the automatic route soundtrack."
     ],
     "mobile": [
       "Tap the left/right lane controls or swipe horizontally to change lanes.",
@@ -627,7 +627,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "progression": [
       "Complete the six career jobs in order, earning reputation and visible garage improvements. Each job has a specific objective, such as delivery condition, Nitro test time, beating the clock or reaching a race position.",
-      "Arcade retains twelve street routes, vehicle choices, checkpoints, laps and garage upgrades. Recover from impacts by correcting your line and rebuilding speed. Rain affects grip and fog shortens the view."
+      "Classic runs three laps per street. World Tour runs from Cape Ribbon to Crown City Finale. Select a stage again to see your best time. Try braking before the gravel bends on Pine Ridge Rally, then compare your time with a run that uses Nitro on every straight."
     ],
     "tips": [
       "Look several car lengths ahead and make lane changes before reaching a blockage.",
@@ -639,7 +639,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "faqs": [
       {
         "q": "How many levels or missions can I play?",
-        "a": "The opening career chapter contains six jobs, from First Green to The Precision Invitation. Arcade offers twelve street routes. Career and arcade progression retain their own objectives."
+        "a": "The opening career chapter contains six jobs, from First Green to The Precision Invitation. Classic has 12 three-lap streets. World Tour adds 20 point-to-point stages with separate best times. Choose any of the 32 streets directly from the menu."
       },
       {
         "q": "How do I use Nitro?",

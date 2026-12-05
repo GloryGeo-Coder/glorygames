@@ -6,12 +6,12 @@ import vm from 'node:vm';
 const root=new URL('../public/games/high-spead-racer/',import.meta.url);
 const context={window:{}};vm.runInNewContext(readFileSync(new URL('racer-routes.js',root),'utf8'),context);
 const routes=context.window.RacerRoutes;
-test('twelve streets retain the original six routes and add six distinct landmark environments',()=>{
- assert.equal(routes.length,12);assert.equal(new Set(routes.map(r=>r.title)).size,12);
+test('32 streets retain the original routes and landmark environments',()=>{
+ assert.equal(routes.length,32);assert.equal(new Set(routes.map(r=>r.title)).size,32);
  assert.deepEqual(Array.from(routes.slice(0,6),r=>r.title),['Coastal Sprint','Desert Boostway','Metro Night Run','Alpine Hyperpass','Jungle Storm Route','Final Velocity']);
  assert.deepEqual(Array.from(routes.slice(0,6),r=>r.targetDistance),[1200,1500,1800,2100,2400,2800]);
  for(const route of routes){assert.ok(route.baseSpeed<route.maxSpeed);assert.ok(route.spawnBase>=.6);assert.ok(route.targetDistance>=1200);assert.ok(route.music);}
- assert.equal(new Set(routes.slice(6).map(r=>r.env)).size,6);
+ assert.equal(new Set(routes.slice(6,12).map(r=>r.env)).size,6);
 });
 const landmarks=JSON.parse(readFileSync(new URL('assets/models/streets/assets.json',root))).assets;
 for(const entry of landmarks)test(`${entry.file}: landmark is a compact self-contained GLB`,()=>{

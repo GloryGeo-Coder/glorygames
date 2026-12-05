@@ -1,5 +1,5 @@
 """Original racing sound design and four composed instrumental loops.
-Requires NumPy and ffmpeg; never downloads audio. Existing audio is untouched.
+Requires NumPy and ffmpeg. Run build-racer-tour-audio.py afterwards to restore the current engine, effects, World Tour scores and combined manifest.
 """
 from pathlib import Path
 import json, math, subprocess, tempfile, wave, hashlib

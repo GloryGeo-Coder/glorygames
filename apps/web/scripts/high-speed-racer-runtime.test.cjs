@@ -3,7 +3,7 @@ const {boot,elements,document,win,saved}=require('./helpers/racer-runtime.cjs');
 test('actual PlayCanvas parses the new GLBs and retains the full playable racer',async()=>{
   const r=boot({coins:5000,bestScore:1777,owned:{'red-viper':true,'blue-bolt':true},selectedCar:'blue-bolt',upgrades:{speed:2,handling:1,nitro:2}});
   await new Promise(resolve=>setTimeout(resolve,100));
-  assert.equal(r.LEVELS.length,12);assert.equal(r.state.totalLaps,3);assert.equal(r.profile.selectedCar,'dodge-challenger');
+  assert.equal(r.LEVELS.length,32);assert.equal(r.state.totalLaps,3);assert.equal(r.profile.selectedCar,'dodge-challenger');
   assert.equal(r.profile.coins,5000);assert.equal(r.profile.bestScore,1777);assert.equal(r.profile.upgrades.speed,2);
   assert.ok(r.playerCar.importedModel,'real GLB vehicle attached');assert.equal(r.playerCar.wheels.length,4);assert.ok(r.playerCar.glbWheels);
   assert.ok(r.CONTINUOUS_ROAD.loaded,'real GLB road attached');assert.equal(r.CONTINUOUS_ROAD.instances.length,5);
