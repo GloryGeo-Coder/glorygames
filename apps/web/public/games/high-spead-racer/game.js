@@ -163,59 +163,16 @@
 
 
   // ---------- garage, coins, unlocks and upgrades ----------
-  const GARAGE_CARS = [
-    { id: "veyra-starter", name: "Family Coupe", model: "audi", price: 0, speed: 0, handling: 3, nitro: 2, label: "Worn RWD starter" },
-    { id: "mclaren-senna", name: "Crimson Apex", model: "mclaren", price: 0, speed: 7, handling: 5, nitro: 4, label: "Hypercar" },
-    { id: "dodge-challenger", name: "Golden Charger", model: "challenger", price: 850, speed: 4, handling: 1, nitro: 6, label: "Muscle" },
-    { id: "porsche-911-gt2", name: "Silver GT", model: "porsche", price: 1500, speed: 6, handling: 5, nitro: 3, label: "Track Focused" },
-    { id: "audi-r8", name: "Azure Coupe", model: "audi", price: 2200, speed: 5, handling: 4, nitro: 5, label: "Balanced Supercar" }
-  ];
-
-  const PROFILE_KEY = "high-spead-racer-profile-v1";
-
-  const profile = {
-    coins: 0,
-    bestScore: 0,
-    owned: { "veyra-starter": true, "mclaren-senna": true },
-    selectedCar: "veyra-starter",
-    upgrades: { speed: 0, handling: 0, nitro: 0 }
-  };
-
-  function clampNumber(value, min, max) {
-    return Math.max(min, Math.min(max, Number(value) || 0));
-  }
-
-  function loadProfile() {
-    try {
-      const raw = localStorage.getItem(PROFILE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      profile.coins = clampNumber(saved.coins, 0, 9999999);
-      profile.bestScore = clampNumber(saved.bestScore, 0, 999999999);
-      profile.selectedCar = saved.selectedCar || profile.selectedCar;
-      profile.owned = { ...profile.owned, ...(saved.owned || {}) };
-      profile.upgrades = {
-        speed: clampNumber(saved.upgrades?.speed, 0, 5),
-        handling: clampNumber(saved.upgrades?.handling, 0, 5),
-        nitro: clampNumber(saved.upgrades?.nitro, 0, 5)
-      };
-      const carIdMap = {
-        "red-viper": "mclaren-senna",
-        "blue-bolt": "dodge-challenger",
-        "cargo-blast": "porsche-911-gt2",
-        "purple-phantom": "audi-r8"
-      };
-      Object.entries(carIdMap).forEach(([oldId, newId]) => {
-        if (profile.owned[oldId]) profile.owned[newId] = true;
-      });
-      if (carIdMap[profile.selectedCar]) profile.selectedCar = carIdMap[profile.selectedCar];
-      profile.owned["mclaren-senna"] = true;
-      if (!profile.owned[profile.selectedCar]) profile.selectedCar = "mclaren-senna";
-    } catch {}
-  }
-
+  const {GARAGE_CARS,PROFILE_KEY} = window.RacerCareer;
+  let backing;
+  try { backing=localStorage; } catch {}
+  const careerStorage=window.RacerCareer.session(backing,()=>{
+    const warning=$("saveWarning");
+    if(warning) warning.hidden=false;
+  });
+  const profile=window.RacerCareer.garageSave(careerStorage);
   function saveProfile() {
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}
+    careerStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   }
 
   function getSelectedCar() {
@@ -246,6 +203,8 @@
   }
 
   function refreshGarageUi() {
+    window.RacerShowroom?.update(profile);
+    refreshCareerUi();
     const coinsEl = $("coinValue");
     const bestEl = $("bestScoreValue");
     if (coinsEl) coinsEl.textContent = Math.floor(profile.coins).toLocaleString();
@@ -347,10 +306,8 @@
     refreshGarageUi();
   }
 
-  loadProfile();
-  let careerStorage = null;
-  try { careerStorage = localStorage; } catch {}
   const career = window.RacerCareer.create(careerStorage);
+  career.settle(profile,saveProfile);
   let chosenJob = career.garageJob();
   const driving = window.RacerDriving;
 
@@ -2078,7 +2035,8 @@
     audio.stopMusic();
     if (ui.gameOverTitle) ui.gameOverTitle.textContent = result ? (win ? "Job Complete!" : "Try This Job Again") : win ? (state.singleStreet ? "Street Complete!" : "Campaign Complete!") : "Race Finished";
     const coinReward = result ? result.payment : Math.max(20, Math.floor(state.score / 320) + state.level * 35 + (win ? 500 : 0));
-    awardCoins(coinReward);
+    if(result) career.settle(profile,saveProfile);
+    else awardCoins(coinReward);
     profile.bestScore = Math.max(profile.bestScore, Math.floor(state.score));
     saveProfile();
     refreshGarageUi();
@@ -2213,6 +2171,10 @@
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
       }
+      return;
+    }
+    if (!$("garagePanel").classList.contains("hidden")) {
+      if (e.code === "Escape") { e.preventDefault(); $("garageCloseBtn").click(); $("garageBtn").focus(); }
       return;
     }
     if (["INPUT","SELECT","TEXTAREA"].includes(e.target?.tagName)) return;
@@ -2657,10 +2619,10 @@
     camera.lookAt(pos.x * 0.7 + trackCurveAt(-55) * 0.05, 1.15 + trackCrestAt(-55) * 0.4, pos.z - 17);
   }
 
-  function updateGame(dt) {
+  function updateGame(dt, countdownTime = dt) {
     if (state.mode !== "paused") state.elapsed += dt;
     presentation.update(dt, state, playerCar);
-    updateCountdown(dt);
+    updateCountdown(countdownTime);
     updateLevelBanner(dt);
     audio.updateEngine();
 
@@ -2698,7 +2660,15 @@
     postScore(false);
   }
 
-  app.on("update", (dt) => updateGame(Math.min(dt, 1/30)));
+  // Keep the starting lights on wall time on slow GPUs, without increasing
+  // the collision step or letting a suspended tab skip the whole countdown.
+  app.on("update", (dt) => {
+    const covered = state.mode === "menu" && ["careerPanel","garagePanel"].some(
+      id => $(id) && !$(id).classList.contains("hidden")
+    );
+    app.autoRender = !covered;
+    if (!covered) updateGame(Math.min(dt, 1/30), Math.min(dt, .25));
+  });
 
   function missionGoal(job) {
     if (job.goal === "delivery") return `Deliver with ${job.limit}%+ condition`;
@@ -2724,7 +2694,16 @@
     $("jobRadio").textContent = job.radio;
     $("jobBest").textContent = career.data.best[job.id] ? `Personal best: ${career.data.best[job.id].time.toFixed(1)}s · ${Math.round(career.data.best[job.id].condition)}% condition` : `${job.weather === "rain" ? "Rain · reduced grip" : job.weather === "fog" ? "Fog · shorter visibility" : "Dry roads"} · ${job.distance}m`;
     $("careerChapter").textContent = count === career.JOBS.length ? "Chapter One complete · Revisit any job or race all twelve streets." : "Chapter One · Save the Family Garage";
-    $("garageCareer").textContent = `${career.garage()} · ${career.data.reputation} reputation`;
+    const ledger = count + "/6 jobs · " + career.data.reputation + " reputation";
+    const earnings = "Tracked job payouts " + career.data.earnings + " coins" + (career.data.lastPayment ? " · Last +" + career.data.lastPayment : "");
+    $("garageCareer").textContent = career.garage() + " · " + ledger;
+    if ($("jobMeter")) $("jobMeter").value = count;
+    if ($("garageJob")) {
+      const label = career.data.acceptedJob ? "Retry" : career.next() < 0 ? "Replay" : "Briefing";
+      $("garageJob").textContent = label + " · " + career.JOBS[career.garageJob()].title + " →";
+    }
+    $("careerProgress").textContent += " · " + count + "/6 jobs · " + profile.coins + " coins";
+    for (const id of ["garagePayouts","jobPayouts"]) if ($(id)) $(id).textContent = earnings;
   }
 
   function openCareer() {
@@ -2771,13 +2750,19 @@
     pointerBrake = false; pointerNitro = false;
     document.body.classList.remove("rain-race");
     ui.gameOverOverlay?.classList.add("hidden"); ui.startOverlay?.classList.remove("hidden");
-    refreshPlayerCarModel(); refreshGarageUi(); refreshCareerUi(); setOverlayState();
+    refreshPlayerCarModel(); refreshGarageUi(); setOverlayState();
   }
 
   function bindGarageControls() {
     const garageBtn = $("garageBtn");
     const garagePanel = $("garagePanel");
     const garageCloseBtn = $("garageCloseBtn");
+
+    $("garageJob")?.addEventListener("click", () => {
+      garagePanel.classList.add("hidden");
+      chosenJob = career.garageJob();
+      openCareer();
+    });
 
     garageBtn?.addEventListener("click", () => {
       refreshGarageUi();
@@ -2809,11 +2794,20 @@
   $("changeStreetBtn")?.addEventListener("click", returnToMenu);
   bindGarageControls();
   refreshGarageUi();
-  refreshCareerUi();
 
   camera.setLocalPosition(0, 4.35, 17.8);
   camera.lookAt(0, 1, -8);
   applyLevelTheme(0);
   updateHUD();
   setOverlayState();
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).get("resume")==="1") {
+    const point=window.RacerCareer.destination(careerStorage);
+    if(point?.panel==="career") {
+      openCareer();
+      $("jobTitle").scrollIntoView({block:"center"});
+    } else if(point?.panel==="garage") {
+      $("garageBtn").click();
+      $("garageCloseBtn").focus();
+    }
+  }
 })();

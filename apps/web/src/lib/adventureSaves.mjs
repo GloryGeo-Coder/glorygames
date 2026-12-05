@@ -15,6 +15,8 @@ const pilotKeys = [
   "campaign",
 ].map((name) => "wga_space_pilot_" + name + "_v1");
 export const adventureKeys = [
+  "high-spead-racer-city-legends-v1",
+  "high-spead-racer-profile-v1",
   fruitKey,
   "wga_space_pilot_last_v1",
   ...pilotKeys,
@@ -178,6 +180,17 @@ async function storyCard(raw) {
 export async function adventureCards(storage) {
   // A damaged save or an unavailable optional chunk must not hide other games.
   const readers = [
+    async () => {
+      if (!storage.getItem("high-spead-racer-city-legends-v1") &&
+          !storage.getItem("high-spead-racer-profile-v1")) return;
+      const { default: racer } = await import(
+        "../../public/games/high-spead-racer/racer-career.js"
+      );
+      const point = racer.destination(storage);
+      if (!point) return;
+      const item = card("high-spead-racer", "High Speed Racer", point.title, point.detail);
+      return { ...item, href: item.href + "?resume=1" };
+    },
     () => cityCard(read(storage, cityKey)),
     () => jungleCard(read(storage, jungleKey)),
     () => climateCard(read(storage, climateKey), read(storage, climateLegacy)),
