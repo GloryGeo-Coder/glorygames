@@ -104,8 +104,9 @@ export function createCampaignSave({world, relicIds, checkpointIds, enemyIds, gu
   const store = getStorage(storage);
   const key = `${PREFIX}:${world}`;
   const options = { world, relicIds, checkpointIds, enemyIds, guardianMaxHp };
-  // A different world may become the active destination while this tab sleeps.
-  const revision = () => JSON.stringify([storageRead(store, key), storageRead(store, LAST_WORLD_KEY)]);
+  // Each world owns an independent save. The shared last-world pointer is
+  // navigation only and must never invalidate a different world's checkpoint.
+  const revision = () => storageRead(store, key);
   let expected = revision();
   const current = () => revision() === expected;
   return {
