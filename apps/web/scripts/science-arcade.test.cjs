@@ -7,7 +7,9 @@ function labs(){const src=fs.readFileSync(path.join(root,'game.js'),'utf8'),box=
 test('new arcade atlas has twelve unique padded transparent poses with reproducible source provenance',()=>{
  const data=art.data,im=require('./helpers/kasi-png.cjs').rgba(path.join(root,data.src));assert.equal(im.w,768);assert.equal(im.h,576);assert.ok(fs.statSync(path.join(root,data.src)).size<650000);
  const frames=new Set();for(let n=0;n<12;n++){const cell=Buffer.alloc(192*192*4);let visible=0;for(let y=0;y<192;y++)for(let x=0;x<192;x++){const at=((Math.floor(n/4)*192+y)*im.w+n%4*192+x)*4;im.out.copy(cell,(y*192+x)*4,at,at+4);if(im.out[at+3]>8)visible++;if(x===0||x===191||y===0||y===191)assert.equal(im.out[at+3],0);}assert.ok(visible>3000);frames.add(crypto.createHash('sha256').update(cell).digest('hex'));}assert.equal(frames.size,12);
- assert.equal(data.sourceHash,hash(path.resolve(__dirname,'../../../tools/science-arcade-source/creatures.webp')));assert.equal(data.builderHash,hash(path.resolve(__dirname,'../../../tools/build-science-arcade.cjs')));
+ assert.equal(data.sourceHash,hash(path.resolve(__dirname,'../../../tools/science-arcade-source/creatures.webp')));
+ const builder=fs.readFileSync(path.resolve(__dirname,'../../../tools/build-science-arcade.cjs'),'utf8').replace(/\r\n/g,'\n');
+ assert.equal(data.builderHash,crypto.createHash('sha256').update(builder).digest('hex'));
 });
 test('slime, robot and guardian sequences animate and reduced motion holds a stable pose',()=>{
  for(const kind of ['slime','robot','guardian']){const seen=new Set();for(let n=0;n<40;n++)seen.add(art.frame(kind,n/20).index);assert.equal(seen.size,4);for(const t of [0,.2,1,5,100])assert.equal(art.frame(kind,t,true).index,art.frame(kind,0,true).index);assert.equal(art.frame(kind,NaN).index,art.frame(kind,0).index);}assert.equal(art.frame('unknown'),null);

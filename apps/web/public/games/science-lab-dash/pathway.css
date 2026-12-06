@@ -1,0 +1,80 @@
+#homePath,.fieldCall,#roomReward {
+  display:flex;align-items:center;gap:12px;padding:14px 16px;margin:12px 0;
+  border:1px solid #52aeaf;border-radius:16px;
+  background:radial-gradient(ellipse at top right,#106a70,transparent 75%),#0b263f;color:#fff
+}
+#homePath {width:100%;text-align:left;justify-content:space-between;flex-wrap:wrap}
+#homePath strong {font-size:18px;color:#ffe39b}
+#homePath small {display:block;color:#c8f6ef;font-weight:500}
+#roomReward {display:grid;grid-template-columns:auto 1fr}
+#roomReward[hidden],.fieldPanel [hidden]{display:none!important}
+#roomReward p,#roomReward button {grid-column:1/-1;margin:0}
+.fieldPanel {width:min(640px,calc(100vw - var(--left) - var(--right) - 24px));overflow-wrap:anywhere;scroll-padding-top:80px}
+.fieldPanel header {display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#10273c;padding:8px 16px;margin:-15px -15px 14px;border-bottom:1px solid #416777;z-index:2}
+.fieldPanel h2,.fieldPanel h3 {margin:8px 0}
+.fieldPanel header h2 {font-size:19px}
+.fieldPanel label {display:block;font-weight:700}
+.fieldPanel select,.fieldPanel input {width:100%;min-width:0;height:48px;padding:8px;background:#071c30;color:white;border:1px solid #79b7be;border-radius:9px;margin:6px 0;font-size:16px}
+.fieldPanel button,#roomReward button {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.fieldPanel :focus-visible {outline:3px solid #ffe08b;outline-offset:2px}
+#pathTotal,#fieldPin,#fieldFeedback,#roomReward strong {color:#ffe39b;font-weight:800}
+#gradeMeter {width:100%;height:12px;accent-color:#51daba}
+.fieldCall button {flex:1;background:#113248}
+.labSeal {display:inline-flex;vertical-align:middle}
+.labSeal:not(.lit){filter:grayscale(1);opacity:.6}
+.labSeal.lit {filter:drop-shadow(0 3px 7px #ffa80045)}
+#badgeList {display:grid;gap:10px;margin:0;padding:0}
+.labStep {display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:15px;background:#091e33;border:1px solid #395670}
+.labStep.next {border-color:#ffce66;background:#193850}
+.labStep small {font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#ffe39b}
+.labStep p {margin:6px 0 12px;color:#c1dbe6}
+#fieldSteps {padding-left:24px}
+#fieldSteps li {margin:9px 0}
+.labChoices {display:grid;gap:7px;margin:12px 0}
+.labChoices button {text-align:left}
+.labChoices [aria-pressed=true] {border-color:#84ffdb;background:#11665c;opacity:1}
+.labChoices [aria-pressed=true]::before {content:"✓  "}
+#readings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#readings label {display:flex;flex-direction:column;justify-content:space-between}
+#observations,#interpretation {border-top:1px solid #538099;margin-top:14px;padding-top:10px}
+#bars div {margin:10px 0}
+#bars span {display:block;height:15px;margin-top:3px;border-radius:5px;background:#55dec4}
+#bars div+div span {background:#ffcf66}
+@media(max-width:420px){
+  .labStep{padding:11px;gap:9px}
+  .labStep svg,.fieldCall svg{width:39px;height:auto}
+  #compareReadings,#useExample{width:100%;margin:4px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.reduce-motion) #roomReward .lit {animation:fieldBadge .45s ease-out}
+  @keyframes fieldBadge{from{transform:scale(.7) rotate(-12deg);opacity:.2}to{transform:none;opacity:1}}
+}
+.awardPaper {box-sizing:border-box;text-align:center;margin:16px 0 0;padding:clamp(14px,4vw,36px);color:#142e42;background:#fffdf6;border:6px double #a4701b;outline:1px solid #167169;outline-offset:-12px;font:16px/1.45 Georgia,serif;overflow-wrap:anywhere}
+.awardPaper h2 {font:700 clamp(24px,5vw,38px)/1.13 Georgia,serif;color:#142e42;margin:10px 0}
+.awardPaper .issuer {font:700 12px/1.5 system-ui;color:#14635f;letter-spacing:.09em}
+.awardPaper .awardTitle {font:bold 22px Georgia,serif;color:#80531a}
+.awardPaper .recipient {min-height:1.45em;width:85%;margin:0 auto 16px;border-bottom:1px solid #365673;font:italic 26px/1.4 Georgia,serif}
+.awardPaper small {display:block;font:13px/1.45 system-ui;color:#374b56}
+#sciencePrint {display:none}
+.awardPaper .signature {margin:40px auto 12px;border-top:1px solid #365673;width:75%;padding-top:5px;font:12px system-ui}
+@page {margin:14mm;size:portrait}
+@media print {
+  html:has(#scienceAward[open]),body:has(#scienceAward[open]) {display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;background:white!important;margin:0!important;padding:0!important}
+  body:has(#scienceAward[open]) > :not(#sciencePrint),#scienceAward::backdrop,dialog::backdrop {display:none!important}
+  body:has(#scienceAward[open]) > #sciencePrint {display:block!important;margin:0;padding:12mm 10mm;break-inside:avoid;color:black;background:white;font-size:14pt}
+  #sciencePrint .labSeal {filter:none}
+  body:has(#scienceAward[open]) > #sciencePrint {min-height:224mm;padding-top:17mm}
+  #sciencePrint .signature {margin:15mm auto 5mm;font-size:10pt}
+  #sciencePrint svg {width:23mm}
+  #sciencePrint h2 {font-size:26pt}
+  #sciencePrint p {margin:4mm 0}
+  #sciencePrint .recipient {font-size:19pt}
+  #sciencePrint .issuer,#sciencePrint small {font-size:10pt}
+}
+
+#fieldSketch {background:linear-gradient(120deg,#093143,#0c1e39);border:1px solid #377789;border-radius:14px;margin:14px 0}
+#fieldSketch svg {display:block;width:100%;max-height:164px}
+.awardPaper {color-scheme:light}
+.awardPaper p:not(.issuer):not(.awardTitle),.awardPaper strong {color:#142e42}
+.awardPaper .issuer {text-transform:uppercase}
+.awardPaper .recipient {color:#142e42}
