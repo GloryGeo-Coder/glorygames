@@ -942,12 +942,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Choose Grade 4 Adventure and help Pi-Bot build the target number in Place Value Power.",
       "tip": "Read the heading above each column before using its plus or minus button. Check answer when the digits match the target.",
-      "save": "Continue in My Arcade reopens your grade, mode and puzzle with your unfinished answer and hint. Finish all five activities to unlock Number Line Bridge."
+      "save": "Continue in My Arcade reopens your grade, mode and puzzle with your unfinished answer and hint. Finish all five activities to unlock Number Line Bridge, earn Trail Starter and print your first certificate."
     },
     "category": "Educational",
     "summary": "Explore Grades 4–10 through seven independent maths paths: 140 untimed missions, 1 400 Adventure and practice activities, visual tools, saved checkpoints and focused revision, plus a 52-level Sprint.",
     "overview": [
-      "Math Sprint Arena turns selected Grade 4–10 CAPS mathematics skills into seven journeys with Pi-Bot. Restore Number City, explore Discovery District, launch Innovation Harbour, open Research Ridge, connect Skyline Lab launch Horizon Station and open Infinity Summit. Each grade can be started immediately and progresses independently.",
+      "Math Sprint Arena turns selected Grade 4–10 CAPS mathematics skills into seven journeys with Pi-Bot. Open My maths pathway in any grade. Earn badges after Adventure missions 1, 5, 10, 15 and 20. Each badge unlocks a printable practice certificate. Hints and retries count, and existing Adventure results carry over. Each grade can be started immediately and progresses independently.",
       "Each grade contains twenty missions, 100 Adventure activities and 100 alternate practice activities. Review with Pi-Bot revisits practised questions within the selected grade, prioritising completed activities that used hints or retries. The separate 52-level Sprint retains its timed arithmetic, fraction, multiplication, geometry and algebra challenges."
     ],
     "story": [

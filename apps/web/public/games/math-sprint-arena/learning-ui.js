@@ -39,6 +39,10 @@
     $('curriculumScope').textContent=`This path practises selected Grade ${route.grade} CAPS skills: ${route.grade===4?'place value, whole-number calculations, patterns, money, common fractions, shapes, symmetry, length, area, mass, capacity, time, tallies and graphs':route.grade===5?'six-digit place value, rounding, five-digit calculations, multiplication and division, factors, patterns, common fractions, money and rates, angles, solid objects, symmetry, measurement, area, cubic units, time and scaled pictographs':route.grade===10?'real numbers and accuracy, rational exponents, cubic products and factorisation, algebraic fractions, quadratic and simultaneous equations, linear inequalities, sequences, analytical geometry, straight lines, parabolas, hyperbolas, exponential and trigonometric functions, special-angle and right-triangle ratios, simple and compound growth, midpoint geometry, cones, spheres, pyramids, quartiles, grouped data and Venn probability':route.grade===9?'real numbers, negative exponents, scientific notation, direct and inverse proportion, compound growth, geometric patterns, binomial products, factorisation, algebraic fractions, linear and zero-product equations, gradients and intercepts, similarity, polygons, Pythagoras, transformations, cylinder measurement, outliers, scatter plots, sampling and compound probability':route.grade===8?'integer products and quotients, HCF and LCM, ratio changes, exponent laws, scientific notation, rational powers and roots, decimal calculations, finance, geometric patterns, functions, algebraic expressions and equations, Cartesian coordinates, transformations, graphs, angle relationships, Pythagoras, circles, composite area, triangular prisms, data and probability':route.grade===7?'integers, exponents and roots, HCF and LCM, fraction operations, three-place decimals, percentages, simple interest, ratio and rate, geometric patterns, functions, variables, substitution, equations, global graphs, lines, angles, circle parts, enlargement, triangle area, surface area, volume, mean, median, range and sampling':'nine-digit place value, larger calculations, primes, ratio and rate, mixed fractions, decimals, percentages, rules, angles, transformations, nets, area, volume, units, time, data and chance'}. The twenty missions contain 100 Adventure activities and 100 alternate practice activities. Each set has five tasks with hints and worked explanations. It is a practice resource, rather than a complete Grade ${route.grade} course or a formal assessment.`;
     $('chapterProgress').textContent=`${done} / ${route.count}`;
     const checkpoint=sessions().adventure;
+    window.MathPath.renderHome(L,profile,more=>{
+      if(more)start('adventure');
+      else $('missionList').querySelector('button')?.focus();
+    });
     $('adventureStart').textContent=checkpoint&&checkpoint.index<5?'Continue Adventure':done===route.count?'Replay Adventure':'Start Adventure';
     $('reviewStart').textContent=sessions().revision&&sessions().revision.index<5?'Continue Review':'Review with Pi-Bot';
     const supported=L.reviewPlan(profile,profile.activeGrade).filter(r=>profile.review[L.taskAt(r).id]?.lastSupported).map(r=>L.missions[r.mission].skill);
@@ -184,6 +188,8 @@
   }
   function summary(){
     view('summary');
+    window.MathPath.summary(L,profile,session);
+    $('learningSummary').scrollTop=0;
     const independent=session.steps.filter(p=>p.mistakes===0&&p.hints===0).length;
     const last=session.mission===path().start+path().count-1,review=mode==='revision',practice=mode==='learn';
     const title=L.missions[session.mission].title;

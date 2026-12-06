@@ -1,0 +1,67 @@
+#pathOpen,.pathDialog,#pathReward {
+  color:#effaff; border:1px solid #429a99; border-radius:18px;
+  background:radial-gradient(ellipse at top right,#156065,transparent 70%),#0a203d;
+  line-height:1.45; text-align:left; overflow-wrap:anywhere;
+}
+#pathOpen { display:grid; gap:6px; padding:14px 18px; width:100%; height:auto; margin:12px 0; white-space:normal }
+.pathLine,#pathIcons,.pathDialog header { display:flex; align-items:center; justify-content:space-between; gap:6px }
+.pathLine strong {font-size:18px}
+.pathLine b,.pathLink,.step small {color:#ffe394}
+#pathIcons {padding:4px 0}
+.seal {display:inline-flex;flex:none;vertical-align:middle}
+.seal svg {width:clamp(30px,9vw,52px);height:auto}
+.seal:not(.earned) {filter:grayscale(1);opacity:.48}
+.seal.earned {filter:drop-shadow(0 3px 6px #ffa80044)}
+#pathMeter {width:100%;height:9px;accent-color:#42e6bc}
+#pathStatus,.pathLink {font-size:14px}
+.pathDialog {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(620px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 18px 18px;box-shadow:0 22px 80px #000a}
+.pathDialog::backdrop {background:#030b20ce}
+.pathDialog header {position:sticky;top:0;background:#102b43;padding:9px 16px;margin:0 -18px 16px;z-index:1;border-bottom:1px solid #47637d}
+.pathDialog h2,.pathDialog h3,.pathDialog p {margin:6px 0 12px}
+.pathDialog button,#pathReward button {min-height:44px;height:auto;white-space:normal;max-width:100%}
+.pathDialog input {display:block;box-sizing:border-box;width:100%;margin:6px 0;padding:10px;background:#fff;color:#102641;border:2px solid #6dbecc;border-radius:8px;font-size:17px}
+#nameNote,.step .skillList {font-size:14px;color:#c0d5e1}
+#pathSteps {margin:16px 0 0;padding:0;display:grid;gap:12px}
+.step {display:flex;align-items:flex-start;gap:14px;border:1px solid #45647b;background:#081933;padding:16px;border-radius:16px}
+.step.current {border-color:#ffd77a;background:#173448}
+.step div {min-width:0}
+.step small,.issuer {letter-spacing:.11em;text-transform:uppercase;font-weight:800}
+.step summary {cursor:pointer;color:#83efda;padding:12px 0;min-height:24px}
+.step details details {padding-left:12px;border-left:2px solid #429a99}
+.learning-summary {align-items:safe center}
+#pathReward {padding:12px;margin:14px auto;text-align:center}
+#pathReward strong,#pathReward button {display:block;margin:6px auto}
+#pathReward p {margin:4px auto}
+@media(prefers-reduced-motion:no-preference){
+  #pathReward .earned {animation:mathMedal .5s ease-out}
+  @keyframes mathMedal {from{transform:scale(.75) rotate(-14deg);opacity:.3}to{transform:none;opacity:1}}
+}
+.awardPaper {box-sizing:border-box;text-align:center;margin:16px 0 0;padding:clamp(14px,4vw,36px);color:#142e42;background:#fffdf6;border:6px double #a4701b;outline:1px solid #167169;outline-offset:-12px;font:16px/1.45 Georgia,serif;overflow-wrap:anywhere}
+.awardPaper h2 {font:700 clamp(24px,5vw,38px)/1.13 Georgia,serif;color:#142e42;margin:10px 0}
+.awardPaper .issuer {font:700 12px/1.5 system-ui;color:#14635f;letter-spacing:.09em}
+.awardPaper .awardTitle {font:bold 22px Georgia,serif;color:#80531a}
+.awardPaper .recipient {min-height:1.45em;width:85%;margin:0 auto 16px;border-bottom:1px solid #365673;font:italic 26px/1.4 Georgia,serif}
+.awardPaper small {display:block;font:13px/1.45 system-ui;color:#374b56}
+#awardPrint {display:none}
+@media(max-width:410px){
+  .step {padding:12px;gap:10px}
+  .pathDialog {padding-inline:12px}
+  .pathDialog header {margin-inline:-12px}
+  #pathOpen {padding:12px}
+  .awardPaper {padding:20px}
+}
+.awardPaper .signature {margin:40px auto 12px;border-top:1px solid #365673;width:75%;padding-top:5px;font:12px system-ui}
+@page {margin:14mm;size:portrait}
+@media print {
+  html:has(#awardDialog[open]),body:has(#awardDialog[open]) {display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;background:white!important;margin:0!important;padding:0!important}
+  body:has(#awardDialog[open]) > :not(#awardPrint),#awardDialog::backdrop,#pathMap::backdrop {display:none!important}
+  body:has(#awardDialog[open]) > #awardPrint {display:block!important;margin:0;padding:12mm 10mm;break-inside:avoid;color:black;background:white;font-size:14pt}
+  #awardPrint .seal {filter:none}
+  body:has(#awardDialog[open]) > #awardPrint {min-height:224mm;padding-top:17mm}
+  #awardPrint .signature {margin:15mm auto 5mm;font-size:10pt}
+  #awardPrint svg {width:23mm}
+  #awardPrint h2 {font-size:26pt}
+  #awardPrint p {margin:4mm 0}
+  #awardPrint .recipient {font-size:19pt}
+  #awardPrint .issuer,#awardPrint small {font-size:10pt}
+}

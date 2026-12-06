@@ -45,7 +45,25 @@ await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.
   // An in-progress manipulative and hint checkpoint survives a real reload.
   await tap('.place-column:nth-child(1) button:first-of-type');await page.reload();await tap('#adventureStart');assert.equal(await page.locator('#entryValue').textContent(),'1000');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1\/3/);
   for(const t of L.missions[0].tasks){await enter(t);await tap('#learningNext');}
-  assert.match(await page.locator('#summaryResult').textContent(),/4 independent · 1 with support/);await tap('#summaryHome');assert.equal(await page.locator('.mission-choice:disabled').count(),18);
+  assert.match(await page.locator('#summaryResult').textContent(),/4 independent · 1 with support/);assert.match(await page.innerText('#pathReward'),/Trail Starter/);
+  await tap('#pathReward button');
+  assert.match(await page.innerText('#awardSheet'),/5 activities/);
+  await page.fill('#awardName','River');
+  assert.equal(await page.innerText('.recipient'),'River');
+  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('River')),false);
+  // Exercise the browser print layout, including beforeprint and afterprint.
+  for(const format of ['A4','Letter']){
+    const bytes=await page.pdf({format,printBackground:false});
+    assert.equal((bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1);
+    assert.ok(bytes.length>10000,'certificate should contain printable content');
+    assert.equal(await page.locator('#awardPrint > *').count(),0);
+  }
+  await tap('#closeAward');
+  assert.equal(await page.inputValue('#awardName'),'');
+  await tap('#summaryHome');assert.equal(await page.locator('.mission-choice:disabled').count(),18);
+  await tap('#pathOpen');assert.equal(await page.locator('#pathSteps button').count(),1);
+  await tap('#pathSteps button');assert.equal(await page.inputValue('#awardName'),'');
+  await tap('#closeAward');await tap('#closeMap');
   const full=width===390;
   if(full){
    for(let m=1;m<20;m++){
@@ -91,7 +109,7 @@ await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.
   await page.locator('#practiceBrowse').uncheck();await tap('.mission-choice[data-mission="1"]');await tap('[data-key="5"]');await tap('#arenaHome');const adventure=await page.evaluate(()=>window.MathArenaApp.profile.sessions.adventure);await tap('#reviewStart');const plan=await page.evaluate(()=>window.MathArenaApp.profile.sessions.revision.plan);assert.equal(plan.length,5);await enter(await current());await tap('#learningNext');await page.reload();await tap('#reviewStart');assert.deepEqual(await page.evaluate(()=>window.MathArenaApp.profile.sessions.revision.plan),plan);assert.equal(await page.locator('#taskCount').textContent(),'2 / 5');for(let i=1;i<5;i++){await enter(await current());await tap('#learningNext');}assert.match(await page.locator('#summaryMode').textContent(),/Review/);assert.deepEqual(await page.evaluate(()=>window.MathArenaApp.profile.results),before.results);await tap('#summaryHome');await tap('#adventureStart');assert.deepEqual(await page.evaluate(()=>window.MathArenaApp.profile.sessions.adventure),adventure);assert.equal(await page.locator('#entryValue').textContent(),'5');await tap('#arenaHome');
   // Grade 5 is independently selectable and keeps all Grade 4 checkpoints untouched.
   const grade4=await page.evaluate(()=>({sessions:window.MathArenaApp.profile.sessions,results:window.MathArenaApp.profile.results}));
-  await page.selectOption('#gradeSelect','5');assert.equal(await page.locator('#chapterProgress').textContent(),'0 / 20');assert.equal(await page.locator('.mission-choice:disabled').count(),19);await noOverflow();await bounds('#gradeSelect');
+  await page.selectOption('#gradeSelect','5');assert.equal(await page.innerText('#pathCount'),'0 / 5');assert.equal(await page.locator('#chapterProgress').textContent(),'0 / 20');assert.equal(await page.locator('.mission-choice:disabled').count(),19);await noOverflow();await bounds('#gradeSelect');
   await tap('#adventureStart');assert.match(await page.locator('#learningSkill').textContent(),/Grade 5/);await tap('[data-key="3"]');await tap('#learningHint');await page.reload();assert.equal(await page.locator('#gradeSelect').inputValue(),'5');await tap('#adventureStart');assert.equal(await page.locator('#entryValue').textContent(),'3');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1/);
   for(let i=0;i<5;i++){await enter(await current());await tap('#learningNext');}await tap('#summaryHome');assert.equal(await page.locator('.mission-choice:disabled').count(),18);
   if(full){for(let m=21;m<40;m++){await tap(`.mission-choice[data-mission="${m}"]`);for(let i=0;i<5;i++){await bounds('#learningPrompt');await bounds('#learningCheck');await enter(await current());await tap('#learningNext');}if(m===39){assert.match(await page.locator('#summaryTitle').textContent(),/Discovery Festival ready/);assert.equal(await page.locator('#nextMission').isVisible(),false);}await tap('#summaryHome');}assert.equal(await page.locator('#chapterProgress').textContent(),'20 / 20');}
