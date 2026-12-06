@@ -1854,7 +1854,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Pick Harbour Duel to race Kai through Breakwater and Crane Row, or choose Frostline Pass to chase Mara up the mountain.",
       "tip": "Drive between the two gold posts to earn Boost. On Frostline, coast over clean ice before spending the charge on a clear stretch.",
-      "save": "Each course keeps its own fastest finish in this browser. You can set a personal best even when your rival wins."
+      "save": "Each course keeps your fastest finish, best sector times and medals in this browser. Reopen to start a fresh race. You can set a personal best even when your rival wins."
     },
     "category": "Racing",
     "summary": "Race Kai through Harbour Duel or chase Mara up Frostline Pass. Steer through gold gates, coast across ice to earn Boost, and beat your best time on each course.",
@@ -1870,7 +1870,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Choose your course and press Race Kai or Race Mara. After the countdown, swipe or use the arrow keys to pick a lane.",
       "Drive between the two gold posts to gain one Boost charge. You start with one and can hold three.",
       "Spend Boost on a clear stretch. A traffic hit slows the car and ends an active boost.",
-      "Cross the chequered line to see your time, position outcome and race score. Replay or switch courses from the result screen."
+      "Watch for your split at each overhead sign. At the finish, compare all three sectors with your previous bests. Try the suggested sector again or switch courses."
     ],
     "desktop": [
       "Press the left or right arrow to change lanes and Space to boost. You can also drag across the road.",
@@ -1895,7 +1895,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "Each course records its own fastest finish in this browser. A faster time counts even if your rival wins.",
+      "Earn three medals per course across as many races as you like. Beat the rival, finish without a traffic hit or skid, and collect all eight harbour gates or coast across all six mountain ice strips in one race.",
       "Reopening the game brings back the last course you selected. A new race starts at the grid."
     ],
     "tips": [
@@ -1913,7 +1913,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "q": "How do I keep my personal best?",
-        "a": "Finish a race and return using the same browser profile. The game stores one best time per course when local storage is available."
+        "a": "Finish a race and return using the same browser profile. With local storage available, each course keeps its fastest complete run, three individual sector bests and earned medals. Sector bests can come from different runs."
       }
     ]
   },

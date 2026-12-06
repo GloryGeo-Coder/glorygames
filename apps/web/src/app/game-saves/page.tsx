@@ -10,7 +10,7 @@ export default function Saves(){
     <p>Keep one game tab open at a time. If another tab changes a save, reopen the game from My Arcade to load the latest progress.</p>
     <h2>Word Dash</h2><p>Return to the last salvaged target with your score and shield. Incoming letters start fresh. At a sector boundary, choose Next sector. If your shield ran out, Retry sector restores your entry score. Finishing the fourth sector retires the card.</p>
     <Link href="/play/word-dash">Open Word Dash</Link>
-    <h2>Swipe Racer</h2><p>Harbour Duel and Frostline Pass keep separate best times. Reopen to race from the start of your last course. Like Bubble Pop Arena and Stack Tower, this game keeps records without a Continue card.</p>
+    <h2>Swipe Racer</h2><p>Harbour Duel and Frostline Pass keep separate finish times, sector bests and course medals. Reopen to race from the start of your last course. Like Bubble Pop Arena and Stack Tower, this game keeps records without a Continue card.</p>
     <Link href="/play/swipe-racer">Open Swipe Racer</Link>
     <h2>Neon Hover Runner</h2><p>Reach the Metro Surge briefing and you can leave straight away. Choose <strong>Resume Metro Surge</strong> when you return. You start at the district entrance with the score, lives, rewards and boost charge you brought into it. To take a break halfway down the road, use Pause and leave the tab open. Confirm Restart to clear the checkpoint and keep your best score. Finishing the last district also removes the card.</p>
     <Link href="/play/neon-hover-runner">Open Neon Hover Runner</Link>

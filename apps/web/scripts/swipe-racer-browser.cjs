@@ -1,0 +1,177 @@
+// Run with Playwright or set PLAYWRIGHT_PATH and CHROME_PATH. Only local assets
+// are served. Advance the game's own simulation between real input events so
+// narrow gate and ice routes do not depend on CI rendering speed.
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const path = require('node:path'),
+  assert = require('node:assert/strict');
+const base = 'https://arcade.test',
+  pub = path.resolve(__dirname, '../public');
+async function setup(b, phone) {
+  const c = await b.newContext({
+    viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    isMobile: phone,
+    hasTouch: phone,
+    serviceWorkers: 'block',
+  });
+  await c.route('**/*', (r) => {
+    const u = new URL(r.request().url());
+    if (u.origin !== base || r.request().method() !== 'GET' || !/^\/(games|sdk)\//.test(u.pathname))
+      return r.abort();
+    const file = path.resolve(pub, '.' + u.pathname);
+    if (!file.startsWith(pub + path.sep)) return r.abort();
+    return r.fulfill({ path: file }).catch(() => r.abort());
+  });
+  return c.newPage();
+}
+
+(async () => {
+  let b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    await Promise.all(
+      [1440, 390, 320].map(async (w) => {
+        const phone = w < 500,
+          p = await setup(b, phone, 'swipe-racer'),
+          errors = [];
+        p.on('pageerror', (e) => errors.push(e.message));
+        p.setDefaultTimeout(45000);
+        if (w === 320) await p.setViewportSize({ width: 320, height: 568 });
+        await p.addInitScript(() => {
+          const raf = requestAnimationFrame.bind(window);
+          window.requestAnimationFrame = (f) => (f.name === 'frame' ? 0 : raf(f));
+        });
+
+        await p.goto(base + '/games/swipe-racer/index.html');
+        const tap = async (id) => {
+            await p.locator('#' + id)[phone ? 'tap' : 'click']();
+            if (phone) await p.waitForTimeout(420);
+          },
+          cd = await p.context().newCDPSession(p);
+        const state = () =>
+          p.evaluate(() => ({
+            mode,
+            lane: race.lane,
+            dist: race.dist,
+            courseId,
+            splits: race.splits,
+            medals: book[courseId].medals,
+            secs: book[courseId].sectors,
+            best,
+            hits: race.hits,
+            skids: race.skids,
+            clean: race.cleanStrips,
+            gates: race.gates,
+            won: race.rivalFinish === null,
+          }));
+        async function drive(d) {
+          await p.evaluate((d) => {
+            for (let i = 0; race.dist < d && i < 5000 && ['race', 'count'].includes(mode); i++) step(1 / 120);
+            draw();
+          }, d);
+        }
+        async function steer(to, swipe = false) {
+          let from = (await state()).lane;
+          while (from !== to) {
+            let sign = Math.sign(to - from);
+            if (!phone) await p.keyboard.press(sign > 0 ? 'ArrowRight' : 'ArrowLeft');
+            else if (swipe) {
+              for (let [type, x] of [
+                ['touchStart', 160],
+                ['touchMove', 160 + sign * 74],
+                ['touchEnd', 0],
+              ])
+                await cd.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 380 }] : [] });
+            } else await tap(sign > 0 ? 'right' : 'left');
+            from += sign;
+          }
+          assert.equal((await state()).lane, to);
+        }
+        async function boost() {
+          if (phone) await tap('boost');
+          else await p.keyboard.press('Space');
+        }
+        for (let id of ['harbour', 'frostline']) {
+          if ((await state()).courseId !== id) await tap('other');
+          await p.evaluate(() => draw());
+          await tap('btnStart');
+          await drive(1);
+          await boost();
+          if (id === 'frostline') await steer(-1, true);
+          await drive(82);
+          await tap('pause');
+          assert.equal((await state()).mode, 'pause');
+          let held = (await state()).dist;
+          await p.evaluate(() => step(0.05));
+          assert.equal((await state()).dist, held);
+          await tap('btnStart');
+          let plan =
+            id === 'harbour'
+              ? [
+                  [128, -1, true],
+                  [313, 1, true],
+                  [485, 1],
+                  [495, 0, true],
+                  [688, 1, true],
+                  [894, -1, true],
+                  [1078, 0, true],
+                  [1224, 1, true],
+                  [1343, 1, true],
+                ]
+              : [
+                  [128, 0],
+                  [306, 0, true],
+                  [400, -1],
+                  [532, 1, true],
+                  [558, 0],
+                  [793, 1],
+                  [1040, 0],
+                  [1099, -1],
+                  [1313, 0, true],
+                ];
+          let captured = false;
+          for (let [at, l, power] of plan) {
+            await drive(at);
+            if (!captured && (await state()).splits.length) {
+              assert.ok(await p.locator('#splitNotice').isVisible());
+              captured = true;
+            }
+            await steer(l, at === 128);
+            if (power && (await p.locator('#boost').isEnabled())) await boost();
+          }
+          await drive(1700);
+          let first = await state();
+          console.log(w, id, JSON.stringify(first));
+          assert.equal(first.mode, 'result');
+          assert.equal(first.splits.length, 3);
+          assert.equal(await p.locator('#times tr').count(), 3);
+          assert.ok(first.medals.every(Boolean));
+          assert.ok(Math.abs(first.splits.reduce((a, b) => a + b) - first.best) < 1e-6);
+          assert.equal(
+            await p.evaluate(() => document.querySelector('.overlay').scrollWidth <= innerWidth),
+            true,
+          );
+          await tap('btnStart');
+          await drive(1700);
+          let second = await state();
+          assert.equal(second.best, first.best);
+          assert.deepEqual(second.medals, first.medals);
+          assert.match(await p.locator('#times').innerText(), /slower/);
+          assert.match(await p.locator('#coach').innerText(), /Beat/);
+          await p.reload();
+          assert.equal((await state()).courseId, id);
+          assert.deepEqual((await state()).secs, second.secs);
+          assert.deepEqual((await state()).medals, first.medals);
+          await p.locator('#records summary').click();
+          assert.match(await p.locator('#recordList').innerText(), / s/);
+        }
+        await tap('other');
+        assert.equal((await state()).courseId, 'harbour');
+        assert.ok((await state()).medals.every(Boolean));
+        assert.deepEqual(errors, []);
+        console.log('PASS', w);
+        await p.context().close();
+      }),
+    );
+  } finally {
+    await b.close();
+  }
+})();
