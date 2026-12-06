@@ -293,7 +293,77 @@
     postScore('live');
   }
 
+  const medals=[[3,'Bronze'],[6,'Silver'],[10,'Gold'],[20,'Skyline']];
+  let bestChain=skyline.readChain(localStore),runChain=0,lastLanding=null,drill=null;
+  function collection(){
+    bestChain=Math.max(bestChain,skyline.readChain(localStore));
+    $('chainLabel').textContent='Perfect streak · Best '+bestChain+(state.gameOver?' · This run '+runChain:'');
+    $('medals').replaceChildren(...medals.map(([count,name])=>{
+      const tag=document.createElement('span'),earned=bestChain>=count;
+      tag.className=earned?'earned':'';
+      tag.textContent=(earned?'★ ':'☆ ')+name+' · '+count;
+      return tag;
+    }));
+    const next=medals.find(([count])=>count>bestChain);
+    $('nextGoal').textContent=next?'Land '+next[0]+' perfect drops in a row for '+next[1]+'.':
+      'All medals earned. Try a streak of '+(bestChain+1)+'.';
+  }
+  function cue(message){
+    $('landingCue').textContent=message;
+    $('landingCue').hidden=!message;
+  }
+  function bars(sample,span){
+    const target=$('targetBar').style,block=$('movingBar').style;
+    target.width=100*sample.roof/span+'%';
+    target.left=50-50*sample.roof/span+'%';
+    block.width=100*sample.width/span+'%';
+    block.left=50+100*(sample.offset-sample.width/2)/span+'%';
+  }
+  function review(sample){
+    drill=null;
+    $('analysis').hidden=!sample;
+    if(!sample)return;
+    const span=2.2*Math.max(sample.roof/2,Math.abs(sample.offset)+sample.width/2);
+    bars(sample,span);
+    $('reviewTitle').textContent='Last drop · Gold block over teal roof';
+    $('advice').textContent=sample.advice;
+    $('practice').textContent='Practise this drop';
+  }
+  // Practice only moves the two diagram bars. It never enters the scoring,
+  // timer, storage or Passport paths, even after a perfect rehearsal.
+  $('practice').onclick=()=>{
+    if(!lastLanding||!state.gameOver)return;
+    if(drill){
+      const {sample}=drill;
+      $('advice').textContent=sample.advice;
+      $('reviewTitle').textContent=sample.perfect?'Perfect practice drop':'Practice result';
+      $('practice').textContent='Practise again';
+      drill=null;return;
+    }
+    const sample={...lastLanding};
+    const limit=Math.max(sample.roof*1.4,Math.abs(sample.speed)*.6);
+    sample.offset=sample.speed>0?-limit:limit;
+    drill={sample:skyline.landing(sample.offset,sample.width,sample.roof,sample.speed,sample.tolerance,sample.minimum),limit,span:2*limit+sample.width};
+    bars(sample,drill.span);
+    $('reviewTitle').textContent='Practice · Match the white marks';
+    $('advice').textContent='Drop as the gold block lines up with the teal roof.';
+    $('practice').textContent='Drop now';
+  };
+  function animatePractice(dt){
+    if(!drill||document.hidden)return;
+    const {sample:s,limit,span}=drill;
+    const offset=s.offset+s.speed*dt;
+    const speed=Math.abs(offset)>=limit?-s.speed:s.speed;
+    drill.sample=skyline.landing(Math.max(-limit,Math.min(limit,offset)),s.width,s.roof,speed,s.tolerance,s.minimum);
+    bars(drill.sample,span);
+  }
   function showPanel(title, text) {
+    collection();
+    $('collection').hidden=state.running;
+    $('btnStart').textContent=state.gameOver?'Build again':state.paused?'Resume':'Start';
+    if(!state.gameOver)review(null);
+    const inner=panel?.firstElementChild;
+    if(inner)inner.scrollTop=0;
     if (panelTitle) panelTitle.textContent = title;
     if (panelText) panelText.textContent = text;
     if (panel) panel.style.display = 'flex';
@@ -307,6 +377,7 @@
     state.running = false;
     state.paused = false;
     state.gameOver = false;
+    runChain=0;lastLanding=null;review(null);cue("");
     state.minWidth = MIN_W;
     state.height = 0;
     state.combo = 0;
@@ -328,7 +399,7 @@
     updateCamera(true);
     updateHUD();
     setup.hidden=false;refreshSetup();
-    showPanel('Stack Tower: Skyline Adventure', 'Build from the harbour to the clouds and the aurora. Land three perfect drops in each stage for a contract bonus. Four perfect drops earn a repair; use it to widen your tower.');
+    showPanel('Stack Tower: Skyline Adventure', 'Tap or press Space when the gold markers line up. Keep the overlap and climb ten floors to Cloud Gardens. Three perfect drops in a stage earn a bonus and four earn a repair.');
   }
 
   function startGame() {
@@ -351,7 +422,7 @@
     if (state.paused) {
       stopMusic();
       setup.hidden=true;
-      showPanel('Paused', 'Tap Start or Pause to continue.');
+      showPanel('Paused', 'Choose Resume or Pause to continue.');
     } else {
       hidePanel();
       last=performance.now();
@@ -374,13 +445,17 @@
     postScore('game_over');
     sfx(won?'focus':'gameover');
     setup.hidden=false;refreshSetup();
-    showPanel(won?'Challenge complete':'Game Over', `${reason}\n\nHeight: ${state.height} • Score: ${Math.floor(state.score)} • Best: ${state.best}\nTap Start to try again.`);
+    review(lastLanding);
+    cue('');
+    showPanel(won?'Challenge complete':'Game Over', `${reason}\n\nHeight: ${state.height} • Score: ${Math.floor(state.score)} • Best: ${state.best}\nBuild again to beat your record.`);
   }
 
   function updateCamera(immediate = false) {
     const cur = state.current || state.stack[state.stack.length - 1];
     if (!cur) return;
-    state.targetCamY = ch() * 0.42 - cur.y;
+    // Leave room for the meters and the direction arrow on short phones.
+    const playLine=Math.min(ch()-78, Math.max(150, ch()*.42));
+    state.targetCamY = playLine - cur.y;
     if (immediate) state.camY = state.targetCamY;
   }
 
@@ -391,7 +466,9 @@
     const fromLeft = state.height % 2 === 0;
     const speedBase = 175 + Math.min(260, state.height * 10) + Math.min(110, state.combo * 7);
     const speed = speedBase;
-    const x = fromLeft ? -w * 0.65 : cw() + w * 0.65;
+    // Bring the next floor into view promptly on wide displays.
+    const approach=Math.max(240,w+100);
+    const x = fromLeft ? Math.max(-w*.65,top.x-approach) : Math.min(cw()+w*.65,top.x+approach);
     const colorIdx = (state.height + state.combo) % TEXTURES.length;
     state.current = {
       x, y, w, h: BLOCK_H, d: BLOCK_D,
@@ -403,8 +480,9 @@
     updateCamera();
   }
 
+  function perfectTolerance(){return Math.min(15,10+state.combo*.25);}
   function isPerfectAlignment(offset) {
-    return Math.abs(offset) <= Math.min(15, 10 + state.combo * .25);
+    return Math.abs(offset) <= perfectTolerance();
   }
 
   function dropBlock() {
@@ -417,9 +495,10 @@
     const curR = cur.x + cur.w / 2;
     const topL = top.x - top.w / 2;
     const topR = top.x + top.w / 2;
-    const overlapL = Math.max(curL, topL);
-    const overlapR = Math.min(curR, topR);
-    const overlap = overlapR - overlapL;
+
+    const offset=cur.x-top.x;
+    lastLanding=skyline.landing(offset,cur.w,top.w,cur.vx*(state.focusTimer > 0 ? .63 : 1),perfectTolerance(),state.minWidth);
+    const overlap=lastLanding.overlap;
 
     sfx('drop');
 
@@ -431,15 +510,19 @@
       return;
     }
 
-    const offset = cur.x - top.x;
-    const perfect = isPerfectAlignment(offset);
+    const perfect=lastLanding.perfect;
     let newW = overlap;
-    let newX = (overlapL + overlapR) / 2;
+    let newX = top.x+(lastLanding.left+lastLanding.right)/2;
 
     if (perfect) {
       newW = Math.min(top.w + 2, Math.min(300, cw() * 0.62));
       newX = top.x;
       state.combo += 1;
+      runChain=Math.max(runChain,state.combo);
+      const previous=bestChain;
+      if(runChain>bestChain)bestChain=skyline.recordChain(localStore,bestChain,runChain);
+      const medal=medals.find(([n])=>previous<n&&state.combo===n);
+      cue(medal?medal[1]+' streak medal earned!':'Perfect · '+state.combo+' in a row');
       state.focus = Math.min(1, state.focus + 0.16);
       state.precision = 1;
       state.score += 100 + state.combo * 35;
@@ -458,6 +541,7 @@
       state.precision = Math.max(0, 1 - Math.abs(offset) / Math.max(1, top.w * 0.5));
       state.score += 70 + Math.round(state.precision * 45);
       sfx('land');
+      cue(lastLanding.percent+'% kept · Drop '+lastLanding.when+' on a '+(cur.vx>0?'rightward':'leftward')+' pass');
 
       // falling cut piece
       if (curR > topR) {
@@ -476,6 +560,7 @@
       h: cur.h,
       d: cur.d,
       colorIdx: cur.colorIdx,
+      floor: state.height+1, perfect,
       texture: cur.texture,
       just: 0.16,
     };
@@ -541,9 +626,10 @@
     if (state.paused) { state.paused = false; hidePanel(); last=performance.now(); startMusic(); return; }
     dropBlock();
   }
-  canvas.addEventListener('pointerdown', handleDropInteraction, { passive: false });
+  canvas.addEventListener('pointerdown', e=>{if(e.button===0&&e.isPrimary!==false)handleDropInteraction(e);}, { passive: false });
   window.addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || /^(BUTTON|INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
+    if(e.target?.tagName==='BUTTON' && (e.key==='Enter'||e.key===' '))return;
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
       e.preventDefault();
       handleDropInteraction(e);
@@ -562,8 +648,8 @@
   btnOverlay.onclick = () => {
     state.paused = state.running && !state.gameOver ? true : state.paused;
     stopMusic();
-    setup.hidden=state.running;
-    showPanel('How to play', 'Line up the moving block with the top floor. Tap the play area or Drop, or press Space, Enter or ↓.\n\n• Overhangs fall away. A complete miss ends the run.\n• Three perfect drops in a stage earn a contract bonus. Four earn a repair. Perfect drops also charge Focus to slow the next blocks.\n• Reach floor 10 for Cloud Gardens and floor 20 for Aurora Summit.\n• Pause keeps this tower in the open tab. Closing starts a fresh tower. Your best height, earned styles and completed challenges stay in this browser.');
+    review(state.gameOver ? lastLanding : null);setup.hidden=state.running;
+    showPanel('How to play', 'Match the gold pointers. They turn mint when the block is centred. Tap the play area or Drop, or press Space, Enter or ↓.\n\n• Overhangs fall away. A complete miss ends the run.\n• Three perfect drops in a stage earn a contract bonus. Four earn a repair. Perfect drops also charge Focus to slow the next blocks.\n• Reach floor 10 for Cloud Gardens and floor 20 for Aurora Summit.\n• Pause keeps this tower in the open tab. Closing starts a fresh tower. Your best height, perfect streak medals, styles and completed challenges stay here when browser storage is available.');
   };
   btnPause.onclick = togglePause;
   btnDrop.onclick = (e) => handleDropInteraction(e);
@@ -595,6 +681,7 @@
     const elapsed = Math.max(0, (now - last) / 1000);
     const dt = Math.min(0.033, elapsed);
     last = now;
+    animatePractice(dt);
     step(dt,elapsed);
     draw(now);
     requestAnimationFrame(loop);
@@ -658,23 +745,21 @@
   }
 
   function draw(now) {
-    const shakeX = state.shake > 0 ? (Math.random() * 2 - 1) * state.shake : 0;
-    const shakeY = state.shake > 0 ? (Math.random() * 2 - 1) * state.shake : 0;
+    const shakeX = !skyMotion?.matches && state.shake > 0 ? (Math.random() * 2 - 1) * state.shake : 0;
+    const shakeY = !skyMotion?.matches && state.shake > 0 ? (Math.random() * 2 - 1) * state.shake : 0;
     ctx.save();
     ctx.translate(shakeX, shakeY);
 
     drawBackground();
-    drawTowerGuide();
-
-    const blocks = [...state.stack];
-    blocks.sort((a, b) => a.y - b.y);
-    for (const b of blocks) drawBlock(b, state.camY, 1, 0);
+    skylineLife();
+    foundation(state.stack[0]);
+    for(const b of state.stack) drawBlock(b,state.camY);
 
     if (state.current) {
-      const bob = Math.sin(state.current.phase) * 2.2;
+      const bob = skyMotion?.matches ? 0 : Math.sin(state.current.phase) * 2.2;
       drawGhostLanding();
       drawBlock(state.current, state.camY + bob, 1, 0);
-      drawDropLaser(state.current);
+      alignment(state.current,bob);
     }
 
     for (const f of state.falling) drawBlock(f, state.camY, Math.max(0, 1 - f.age / f.life), f.rot);
@@ -697,7 +782,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('Paused', cw() * 0.5, ch() * 0.45);
       ctx.font = '800 14px system-ui';
-      ctx.fillText('Tap Start or Pause to continue', cw() * 0.5, ch() * 0.50);
+      ctx.fillText('Choose Resume or Pause to continue', cw() * 0.5, ch() * 0.50);
       ctx.restore();
     }
   }
@@ -744,22 +829,6 @@
     ctx.restore();
   }
 
-  function drawTowerGuide() {
-    const top = state.stack[state.stack.length - 1];
-    if (!top) return;
-    const y = top.y + state.camY - 4;
-    ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.strokeStyle = 'rgba(255,255,255,.8)';
-    ctx.setLineDash([8, 10]);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(top.x - top.w / 2, y);
-    ctx.lineTo(top.x + top.w / 2, y);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function drawGhostLanding() {
     const top = state.stack[state.stack.length - 1];
     const cur = state.current;
@@ -780,16 +849,119 @@
     ctx.restore();
   }
 
-  function drawDropLaser(cur) {
+  function skylineLife(){
+    const t=skyMotion?.matches?0:state.bgShift;
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.strokeStyle = 'rgba(255,255,255,.8)';
-    ctx.setLineDash([5, 8]);
-    ctx.beginPath();
-    ctx.moveTo(cur.x, 0);
-    ctx.lineTo(cur.x, ch());
-    ctx.stroke();
+    if(state.progress.stage===0){
+      for(let i=0;i<7;i++){
+        const x=(cw()*.59+t*2+i*23)%(cw()+100)-50;
+        const y=ch()*.32+Math.sin(i*.8)*22, flap=5+3*Math.sin(t*.36+i);
+        ctx.strokeStyle='#26374c';ctx.lineWidth=1.8;
+        ctx.beginPath();ctx.moveTo(x-9,y-flap);ctx.quadraticCurveTo(x-2,y-flap,x,y);
+        ctx.quadraticCurveTo(x+3,y-flap,x+9,y-flap);ctx.stroke();
+      }
+    }else if(state.progress.stage===1){
+      for(let i=0;i<3;i++){
+        ctx.save();
+        ctx.translate((cw()*(.16+i*.33)+t)%(cw()+80)-40,ch()*(.31+i*.09)+6*Math.sin(t*.13+i));
+        ctx.scale(.6+.25*i,.6+.25*i);
+        ctx.fillStyle='#543944';ctx.fillRect(-3,22,6,5);
+        drawPoly([[-10,6],[10,6],[3,19],[-3,19]],'#ef7152');
+        for(const [r,c] of [[14,'#bc384b'],[10,'#ffbe5c'],[5,'#fff0ac']]){
+          ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,r,15,0,0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+    }else{
+      ctx.globalCompositeOperation='screen';
+      for(let i=0;i<54;i++){
+        const x=(i*.618%1)*cw(),y=(i*31%47)/100*ch();
+        ctx.globalAlpha=.55+.4*Math.sin(i+t*.22);
+        ctx.fillStyle='#d7fff9';ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5);
+      }
+    }
     ctx.restore();
+  }
+
+  function foundation(base){
+    if(!base)return;
+    const y=base.y+state.camY+base.h;
+    if(y>=ch())return;
+    const left=base.x-base.w/2;
+    ctx.save();ctx.translate(left,y);
+    ctx.fillStyle='#112737';ctx.fillRect(0,0,base.w,ch()-y);
+    drawPoly([[base.w,0],[base.w+base.d,-base.d*.6],[base.w+base.d,ch()],[base.w,ch()]],'#081321');
+    const n=Math.max(2,Math.floor(base.w/24)),bay=base.w/n;
+    for(let i=0;i<n;i++){
+      ctx.fillStyle='#416474';ctx.fillRect(i*bay,0,4,ch()-y);
+      ctx.fillStyle='#ffcf73';ctx.fillRect(i*bay+5,6,bay-10,3);
+      const glass=ctx.createLinearGradient(0,14,0,190);
+      glass.addColorStop(0,'#51809b');glass.addColorStop(.42,'#18384e');glass.addColorStop(1,'#081323');
+      ctx.fillStyle=glass;ctx.fillRect(i*bay+6,14,bay-12,ch()-y);
+      for(let level=0;level*36<ch()-y-16;level++){
+        const sill=16+36*level;
+        ctx.fillStyle='#0a1c2b';ctx.fillRect(i*bay,sill+25,bay,7);
+        ctx.fillStyle=(i+level*3)%5===1?'#ffc773':'#87bed277';
+        ctx.fillRect(i*bay+6,sill,bay-12,4);
+        ctx.fillStyle='#fff6ce55';ctx.fillRect(i*bay+6,sill,2,24);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Mark the true collision centres on the front faces, independent of roof perspective.
+  function alignment(cur,bob){
+    const top=state.stack.at(-1),aligned=isPerfectAlignment(cur.x-top.x);
+    const ink=aligned?'#62ffda':'#ffd65b';
+    const y=cur.y+state.camY+bob,roof=top.y+state.camY;
+    ctx.save();
+    for(const [x,tip,dir] of [[top.x,roof,-1],[cur.x,y+cur.h,1]]){
+      const points=[[x,tip+dir*3],[x-9,tip-dir*11],[x+9,tip-dir*11]];
+      ctx.strokeStyle='#051126';ctx.lineWidth=4;ctx.lineJoin='round';
+      pathPoly(points);ctx.stroke();drawPoly(points,ink);
+    }
+    const sign=Math.sign(cur.vx),cy=y-24;
+    ctx.translate(cur.x,cy);ctx.scale(sign,1);
+    ctx.strokeStyle='#051126';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.lineTo(4,-6);ctx.moveTo(12,0);ctx.lineTo(4,6);
+    ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  }
+
+  function facade(b,w,h,d){
+    const x=-w/2,trim=b.perfect?'#ffdc7b':'#c4eeff';
+    const glass=ctx.createLinearGradient(0,0,0,h);
+    glass.addColorStop(0,'#10243f');glass.addColorStop(.55,'#205372');
+    glass.addColorStop(.58,'#10304b');glass.addColorStop(1,'#06182c');
+    const bays=Math.floor((w-6)/15);
+    if(bays>0){
+      const pitch=(w-6)/bays;
+      for(let i=0;i<bays;i++){
+        const left=x+4+i*pitch,lit=((b.floor||0)*7+i*13)%11<3;
+        ctx.fillStyle=glass;ctx.fillRect(left,5,pitch-2,h-12);
+        ctx.fillStyle=lit?'#ffba54':'#87dcff4d';
+        ctx.fillRect(left+1,7,pitch-4,lit?h-16:3);
+        ctx.fillStyle=lit?'#fff2b4':'#bdfaff55';
+        ctx.fillRect(left+1,7,pitch-4,2);
+        ctx.fillStyle='#0d243b';ctx.fillRect(left+pitch*.5-1,6,1,h-14);
+      }
+      ctx.save();ctx.beginPath();ctx.rect(x+3,5,w-6,h-12);ctx.clip();
+      for(let i=x+10;i<w/2+24;i+=87)
+        drawPoly([[i,5],[i+17,5],[i-1,h],[i-18,h]],'#ecfbff30');
+      ctx.restore();
+    }
+    ctx.fillStyle=trim;ctx.fillRect(x,0,w,2);ctx.fillRect(x,h-4,w,1);
+    ctx.fillStyle='#03132899';ctx.fillRect(x,h-2,w,2);
+    ctx.save();ctx.transform(1,-.6,0,1,w/2,0);
+    ctx.fillStyle='#071831c9';ctx.fillRect(2,5,d-4,h-12);
+    ctx.fillStyle=trim;ctx.fillRect(0,0,d,1);
+    ctx.fillStyle='#a6eaff99';ctx.fillRect(4,7,d-8,2);ctx.fillRect(d/2,7,1,h-14);
+    ctx.restore();
+    if(b.floor && b.floor%5===0 && w>76){
+      ctx.fillStyle='#091c30';ctx.fillRect(x+6,4,30,h-9);
+      ctx.strokeStyle=trim;ctx.strokeRect(x+6,4,30,h-9);
+      ctx.fillStyle=trim;ctx.font='bold 13px system-ui';ctx.textAlign='center';
+      ctx.fillText(String(b.floor),x+21,h/2+4);
+    }
   }
 
   function drawBlock(b, camOffset, alpha = 1, rot = 0) {
@@ -850,6 +1022,7 @@
     ctx.strokeStyle = 'rgba(0,0,0,.18)';
     ctx.beginPath(); ctx.moveTo(x0, h); ctx.lineTo(x1, h); ctx.stroke();
 
+    facade(b,w,h,d);
     if (b.just) {
       ctx.globalAlpha = alpha * (b.just / 0.16) * 0.7;
       ctx.strokeStyle = 'rgba(255,255,255,.95)';
@@ -882,7 +1055,7 @@
       ctx.fill();
       ctx.restore();
     }
-    for (const f of state.floaters) {
+    for (const f of state.floaters.slice(-3)) {
       const a = 1 - f.age / f.life;
       ctx.save();
       ctx.globalAlpha = a;

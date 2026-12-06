@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#060a16" />
   <title>Stack Tower • WebGameArena</title>
   <meta name="description" content="Stack Tower — tap to drop glowing 3D blocks, build perfect combos, and climb higher." />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 
@@ -42,17 +42,33 @@
       </div>
     </div>
 
+    <div id="landingCue" role="status" hidden></div>
     <div class="gestureHint">
-      <div class="hintPill">Tap the play area or press Space to drop. Aim for the gold outline.</div>
+      <div class="hintPill">Tap the play area or press Space to drop. Line up the gold centre marks.</div>
     </div>
 
     <div class="panel" id="panel">
       <div class="panelInner">
         <div class="panelTitle" id="panelTitle">Stack Tower</div>
         <div class="panelText" id="panelText">
-          Tap to drop each moving block. Align perfectly to build combos, charge Focus Mode, and keep your tower wide.
+          Tap to drop each moving block. Match the gold markers for a perfect landing.
         </div>
 
+        <section id="analysis" hidden aria-label="Landing review">
+          <strong id="reviewTitle"></strong>
+          <div class="diagram" aria-hidden="true"><i id="targetBar"></i><i id="movingBar"></i></div>
+          <p id="advice" role="status"></p>
+          <button type="button" class="btn" id="practice">Practise this drop</button>
+          <small>Practice never changes your score or records.</small>
+        </section>
+        <div class="panelButtons">
+          <button class="btn primary" id="btnStart">Start</button>
+          <button class="btn" id="btnOverlay">How to play</button>
+        </div>
+
+        <section id="collection" aria-label="Perfect streak medals">
+          <strong id="chainLabel"></strong><div id="medals"></div><p id="nextGoal"></p>
+        </section>
         <div class="setup" id="setup">
           <label for="modeSelect">Build mode</label>
           <select id="modeSelect"><option value="endless">Skyline Adventure</option><option value="daily">Daily construction challenge</option><option value="timed">Timed objectives</option></select>
@@ -62,11 +78,6 @@
           <select id="styleSelect"></select>
           <p id="styleDetails" class="setupDetails"></p>
         </div>
-        <div class="panelButtons">
-          <button class="btn primary" id="btnStart">Start</button>
-          <button class="btn" id="btnOverlay">How to play</button>
-        </div>
-
         <div class="panelHint">
           <span class="pill">One-thumb</span>
           <span class="pill">Perfect combos</span>
@@ -89,9 +100,9 @@
 
   <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
-  <script src="./skyline-logic.js?v=1"></script>
+  <script src="./skyline-logic.js?v=2"></script>
   <script src="./challenges.js?v=2"></script>
-  <script src="./game.js?v=5&passport=2"></script>
+  <script src="./game.js?v=6&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

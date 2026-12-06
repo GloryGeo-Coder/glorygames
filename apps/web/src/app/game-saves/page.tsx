@@ -40,7 +40,7 @@ export default function Saves(){
     <Link href="/play/neon-orb-defender">Open Neon Orb</Link>
     <h2>Fruit Slice</h2><p>After your first cut in the campaign, Continue takes you to your furthest unfinished trial, even after playing Endless. The timer and fruit reset on reopening. Finish First Slice to unlock Orange Orbit. You can close the tab on the result screen. When you return, choose <strong>Play Level 2</strong> or open <strong>Level Map</strong> to see your stars. To take a break mid-trial, pause and leave the tab open. Closing it ends the attempt.</p>
     <Link href="/play/fruit-slice">Open Fruit Slice</Link>
-    <h2>Stack Tower</h2><p>Each new best height saves when the floor lands. Reach floor 10, then close the game, and your next tower starts at zero with the Sunset construction style available. To carry on building the current tower, pause it and leave its tab open.</p>
+    <h2>Stack Tower</h2><p>Each new best height and longest perfect streak saves when the floor lands. Streak medals carry over to the next visit. Practice drops never change records. Reach floor 10, then close the game, and your next tower starts at zero with the Sunset construction style available. To carry on building the current tower, pause it and leave its tab open.</p>
     <Link href="/play/stack-tower">Open Stack Tower</Link>
     <h2>Physics Force Lab</h2><p>Continue returns to an open Adventure bench with its settings, trials and selected explanation. Leave the bench first to return to the district instead. Restarting a district clears its current work after confirmation. Your notebook keeps completed repairs.</p>
     <Link href="/play/physics-force-lab">Open Physics Force Lab</Link>
