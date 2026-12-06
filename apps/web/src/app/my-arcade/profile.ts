@@ -1,3 +1,4 @@
+import { progression, rankStyles } from "./progression";
 import { prizes } from "./season";
 import type { Rewards } from "./useRewards";
 import type { Badge } from "./badgeCard";
@@ -90,7 +91,7 @@ export function profileFor(
     ...prizes(state.season.now),
     ...state.season.history.flatMap(prizes).filter((t) => t.unlocked),
   ];
-  const choices = [...regular, ...seasonal];
+  const choices = [...regular, ...rankStyles(progression(state, stamps).total), ...seasonal];
   const owned = (id?: string) =>
     choices.find((c) => c.id === id && c.unlocked) ?? choices[0];
   const options: Pin[] = [

@@ -228,12 +228,12 @@ export function PlayerProfile({
           Frames and titles
         </h3>
         <p>
-          Avatar milestones and championship tiers unlock matching pairs. Mix any two unlocked
+          Player ranks, avatar milestones and championship tiers unlock matching pairs. Mix any two unlocked
           pieces.
         </p>
         <ul className="playerStyles">
           {choices.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} id={c.id === "rank/rookie" ? "rank-rewards" : undefined}>
               <div className="playerStylePreview">
                 <span className="playerPortrait">
                   <Face item={state.avatar} />

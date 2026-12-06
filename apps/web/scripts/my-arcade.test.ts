@@ -1,3 +1,4 @@
+import "./my-arcade-xp-cases";
 import { profileFor, frameArt, styles } from "../src/app/my-arcade/profile";
 import { rewardsFor, stamps, type Rewards } from "../src/app/my-arcade/useRewards";
 import { caption } from "../src/app/my-arcade/playerCard";
