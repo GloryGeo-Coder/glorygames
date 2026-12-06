@@ -503,3 +503,34 @@ test('every Grade 10 diagram is accessible, finite and backed by the correct evi
  }
  for(const name of['finance','system','interval','sequence','segment','function','triangle','wave','trigPoint','survey','midline','solid','box','grouped','venn'])assert.ok(models.has(name),name);
 });
+
+const {pathway}=require('../public/games/math-sprint-arena/pathway.js');
+test('all seven pathways award at the exact Adventure boundaries, including older supported results',()=>{
+  const p=L.normalize(null);
+  for(const grade of [4,5,6,7,8,9,10]){
+    const route=L.pathFor(grade);
+    assert.equal(pathway(L,p,grade).done,0);
+    for(let i=0;i<20;i++){
+      const s=L.fresh('adventure',route.start+i,0);
+      complete(p,s,true);
+      const path=pathway(L,L.normalize(JSON.parse(JSON.stringify(p))),grade);
+      assert.equal(path.done,i+1);
+      assert.deepEqual(path.stages.filter(m=>m.earned).map(m=>m.end),[1,5,10,15,20].filter(n=>n<=i+1));
+      assert.equal(path.mission?.id,L.pathMissions(grade)[i+1]?.id);
+      assert.ok(path.stages.every(m=>m.skills.length===m.end-m.begin && m.question && m.answer && m.topic));
+    }
+    complete(p,L.fresh('adventure',route.start,0));
+    assert.equal(pathway(L,p,grade).stages.filter(m=>m.earned).length,5);
+  }
+});
+test('practice, incomplete sets and gaps never issue an Adventure certificate',()=>{
+  const p=L.normalize(null);
+  complete(p,L.fresh('learn',0,1));
+  const s=L.fresh('adventure',0,0);
+  for(let i=0;i<4;i++){L.submit(s,L.current(s).answer);L.advance(p,s);}
+  assert.equal(pathway(L,p,4).done,0);
+  p.results[L.missions[1].id]={independent:5,assisted:0};
+  p.results[L.missions[0].id]={independent:4,assisted:0};
+  assert.equal(pathway(L,p,4).done,0);
+  assert.equal(pathway(L,L.normalize(p),4).done,0);
+});

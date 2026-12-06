@@ -7,6 +7,7 @@
   <title>Math Sprint Arena</title>
   <link rel="stylesheet" href="./styles.css?v=4.7" />
   <link rel="stylesheet" href="./learning.css?v=4.7" />
+  <link rel="stylesheet" href="./pathway.css?v=1" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body data-view="home">
@@ -46,6 +47,12 @@
     </section>
     <section class="chapter-panel">
       <div class="chapter-heading"><div><p class="eyebrow">Your learning path</p><h2 id="pathTitle">Restore Number City</h2></div><b id="chapterProgress">0 / 20</b></div>
+      <button id="pathOpen" disabled type="button" aria-haspopup="dialog">
+        <span class="pathLine"><strong>My maths pathway</strong><b id="pathCount"></b></span>
+        <span id="pathIcons" aria-hidden="true"></span>
+        <progress id="pathMeter" max="20" value="0" aria-label="Adventure missions completed"></progress>
+        <span id="pathStatus"></span><span class="pathLink">Badges &amp; certificates →</span>
+      </button>
       <label class="practice-toggle"><input id="practiceBrowse" type="checkbox" /> Browse all missions for free practice</label>
       <div id="missionList" class="mission-list"></div>
       <details class="curriculum-note"><summary>What will I learn?</summary><p id="curriculumScope">This path practises selected Grade 4 CAPS skills: place value, whole-number calculations, patterns, money, common fractions, shapes, symmetry, length, area, mass, capacity, time, tallies and graphs. The twenty missions contain 100 Adventure activities and 100 alternate practice activities. Each set has five tasks with hints and worked explanations. It is a practice resource, rather than a complete Grade 4 course or a formal assessment.</p><p>Progress shows independent and assisted answers separately. You can repeat any unlocked Adventure mission or practise any topic in Learn mode.</p></details>
@@ -63,7 +70,7 @@
       <div class="learning-actions"><button id="learningHint">Show a hint</button><button id="learningCheck" class="primary">Check answer</button><button id="learningNext" class="primary" hidden>Continue</button></div>
     </section>
   </main>
-  <section id="learningSummary" class="learning-summary" hidden aria-labelledby="summaryTitle"><div class="summary-card"><img src="./assets/sprites/bot/bot-celebrate.png" alt="Pi-Bot celebrating" /><p class="eyebrow" id="summaryMode"></p><h1 id="summaryTitle">Mission restored!</h1><p id="summaryMessage"></p><p id="summaryResult"></p><div class="summary-actions"><button id="nextMission" class="primary">Next mission</button><button id="retryMission">Practise again</button><button id="summaryHome">Back to city</button></div></div></section>
+  <section id="learningSummary" class="learning-summary" hidden aria-labelledby="summaryTitle"><div class="summary-card"><img src="./assets/sprites/bot/bot-celebrate.png" alt="Pi-Bot celebrating" /><p class="eyebrow" id="summaryMode"></p><h1 id="summaryTitle">Mission restored!</h1><p id="summaryMessage"></p><p id="summaryResult"></p><section id="pathReward" hidden aria-label="Pathway progress"></section><div class="summary-actions"><button id="nextMission" class="primary">Next mission</button><button id="retryMission">Practise again</button><button id="summaryHome">Back to city</button></div></div></section>
 
   <main class="game-shell">
     <header class="topbar">
@@ -164,6 +171,21 @@
     </section>
   </main>
 
+  <dialog id="pathMap" class="pathDialog" aria-labelledby="mapHeading">
+    <header><strong>My maths pathway</strong><button id="closeMap" autofocus>Close</button></header>
+    <h2 id="mapHeading"></h2><p id="mapIntro"></p><button id="pathPlay" class="primary"></button>
+    <ol id="pathSteps"></ol>
+  </dialog>
+  <dialog id="awardDialog" class="pathDialog" aria-label="Printable achievement certificate">
+    <header><strong>My certificate</strong><button id="closeAward" autofocus>Close</button></header>
+    <label for="awardName">Nickname (optional)</label>
+    <input id="awardName" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="nameNote" />
+    <p id="nameNote">Leave blank to write a name by hand. The game clears this field when you close the certificate. Share printed copies and PDFs carefully.</p>
+    <button id="printAward" class="primary">Print or save PDF</button>
+    <article class="awardPaper" id="awardSheet"></article>
+  </dialog>
+  <article class="awardPaper" id="awardPrint" aria-hidden="true"></article>
+
   <dialog id="diagramDialog" class="diagram-dialog" aria-labelledby="diagramTitle">
     <header><h2 id="diagramTitle">Activity diagram</h2><button id="closeDiagram">Close diagram</button></header>
     <div id="diagramContent" class="diagram-content"></div>
@@ -187,7 +209,8 @@
   <script src="./learning-grade9-tools.js?v=4.7"></script>
   <script src="./learning-grade10-tools.js?v=4.7"></script>
   <script src="./learning-tools.js?v=4.8"></script>
-  <script src="./learning-ui.js?v=4.9&passport=2"></script>
+  <script src="./pathway.js?v=1"></script>
+  <script src="./learning-ui.js?v=5.0&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
