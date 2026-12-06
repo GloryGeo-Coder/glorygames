@@ -133,3 +133,34 @@ test('restart resets the minimum width in the current viewport', () => {
   assert.equal(q.state.gameOver, true);
   assert.match(q.elements.get('panelText').textContent, /too narrow/);
 });
+
+test('landing correction follows travel after a bounce and covers both sides',()=>{
+  for(const sign of [-1,1]){
+    const out=game.landing(sign*111,100,100,sign*180,10,34);
+    assert.equal(out.kind,'miss');
+    assert.match(out.advice,/11 px gap/);
+    assert.equal(out.when,'earlier');
+    const back=game.landing(sign*45,100,100,-sign*180,10,34);
+    assert.equal(back.when,'later');
+    assert.equal(back.percent,55);
+    assert.equal(back.kind,'trim');
+  }
+});
+test('landing diagram agrees with the edge, width and perfect thresholds',()=>{
+  const at=x=>game.landing(x,100,100,180,10,34);
+  assert.equal(at(10).kind,'perfect');
+  assert.equal(at(11).kind,'trim');
+  assert.equal(at(66).kind,'trim');
+  assert.equal(at(67).kind,'narrow');
+  assert.equal(at(96).kind,'miss');
+  assert.match(at(100).advice,/Edges just touched/);
+});
+test('streak records survive shorter runs and tolerate missing or blocked storage',()=>{
+  let raw='-8';
+  const store={getItem:()=>raw,setItem:(key,value)=>{assert.equal(key,'wga_stack_chain_v1');raw=value;}};
+  assert.equal(game.readChain(store),0);
+  assert.equal(game.recordChain(store,0,10),10);
+  assert.equal(game.recordChain(store,2,6),10);
+  assert.equal(game.readChain(store),10);
+  assert.equal(game.recordChain({getItem(){throw Error()},setItem(){throw Error()}},6,9),9);
+});

@@ -1810,13 +1810,13 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   "stack-tower": {
     "opening": {
       "objective": "Build ten floors above Harbour Heights to reach Cloud Gardens.",
-      "tip": "Watch the moving block against the edge of the one below. Drop when their edges line up to keep the next landing surface wide.",
-      "save": "A new visit starts a fresh tower. Your best height, unlocked styles and completed challenges stay in this browser."
+      "tip": "Match the two gold pointers. They turn mint when the moving floor is close enough for a perfect drop.",
+      "save": "A new visit starts a fresh tower. This browser keeps your best height, perfect streak medals, unlocked styles and completed challenges when storage is available."
     },
     "category": "Puzzle",
     "summary": "Build through three skylines, take on daily and timed construction challenges, and unlock tower styles.",
     "overview": [
-      "Stack Tower: Skyline Adventure turns a timing challenge into a journey above three spectacular environments. Line up each moving block, build your tower and see how high you can climb.",
+      "Build a glass tower above the harbour. Each overhang breaks away, leaving a smaller roof for the next floor. After a miss, compare the gold block with the teal roof and practise the same drop without changing your score.",
       "Perfect placements build combos and charge Focus Mode. Complete stage contracts, earn repairs and take on construction challenges to unlock new block and tower styles."
     ],
     "story": [
@@ -1835,6 +1835,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "mobile": ["Tap the game area or Drop button to place a block. Use Repair when it is available.", "Open the game in its dedicated tab and use Enter Fullscreen when your browser supports it."],
     "systems": [
       {"title":"Perfect combos and Focus Mode","body":"Accurate placements build a combo and automatically activate a short period of slower movement when Focus is full."},
+      {"title":"Perfect streak medals","body":"Land 3 perfect drops in a row for Bronze, 6 for Silver, 10 for Gold and 20 for Skyline. A trimmed floor breaks the streak. Your longest streak counts across attempts, even if you miss the next floor."},
       {"title":"Stage contracts","body":"Land three perfect drops within a ten-floor stage for a 400-point bonus."},
       {"title":"Earned repairs","body":"Four perfect drops in a stage earn a repair. Use it to widen the top of the tower, up to the permitted width."},
       {"title":"Daily and timed challenges","body":"Express Foundation gives you 45 seconds to build eight floors and land two perfect drops. City Builder and Precision Architect give you 90 seconds. Daily objectives change at midnight UTC."},

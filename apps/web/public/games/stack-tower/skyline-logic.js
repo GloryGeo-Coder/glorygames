@@ -13,5 +13,30 @@
     return events;
   }
   function repair(p,top,current,maxWidth){if(p.repairs<1||!top||!current)return false;const width=Math.min(maxWidth,top.w+Math.max(22,maxWidth*.14));if(width<=top.w)return false;p.repairs--;top.w=width;current.w=width;return true;}
-  return {worlds,stageForHeight,worldForStage,create,placement,repair};
+  // The correction depends on the actual travel direction, including rebounds.
+  function landing(offset, width, roof, speed, tolerance, minimum) {
+    const left=Math.max(-roof/2,offset-width/2), right=Math.min(roof/2,offset+width/2);
+    const overlap=right-left;
+    const perfect=overlap>4 && Math.abs(offset)<=tolerance;
+    const kind=overlap<=4?'miss':perfect?'perfect':overlap<minimum?'narrow':'trim';
+    const side=offset<0?'left':'right';
+    const when=offset*speed<0?'later':'earlier';
+    const percent=Math.round(100*Math.max(0,overlap)/roof);
+    const detail=overlap<0?Math.round(-overlap)+' px gap':overlap===0?'Edges just touched':percent+'% overlap';
+    const advice=perfect?'Perfect alignment. Keep that timing.':
+      detail+' · Too far '+side+'. Drop '+when+' when moving '+(speed<0?'left':'right')+'.';
+    return {offset,width,roof,speed,tolerance,minimum,overlap,left,right,kind,perfect,percent,advice,when};
+  }
+  function readChain(store) {
+    try {
+      const n=Number(store?.getItem('wga_stack_chain_v1'));
+      return Number.isSafeInteger(n)&&n>0?n:0;
+    } catch { return 0; }
+  }
+  function recordChain(store,known,chain) {
+    const saved=readChain(store),best=Math.max(known,saved,chain);
+    if(best>saved)try{store?.setItem('wga_stack_chain_v1',String(best));}catch{}
+    return best;
+  }
+  return {worlds,stageForHeight,worldForStage,create,placement,repair,landing,readChain,recordChain};
 });

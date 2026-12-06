@@ -173,3 +173,41 @@ button:disabled{opacity:.48;cursor:not-allowed}
 /* The setup panel scrolls inside the safe area, above the action bar. */
 .panel{position:fixed;z-index:30}
 .panelInner{min-height:0;max-height:100%;overflow:auto}
+
+.meters{pointer-events:none}
+#landingCue{position:fixed;z-index:15;top:calc(88px + var(--sat));right:14px;max-width:42vw;padding:8px 11px;background:#091e2af5;color:#fff1bb;border:1px solid #dfb653;border-radius:12px;font-size:13px;font-weight:800;pointer-events:none}
+#analysis,#collection{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px solid #486077;background:linear-gradient(120deg,#0b2033,#123447);font-size:14px}
+#analysis p,#collection p{margin:7px 0;line-height:1.4}
+#analysis small{display:block;margin-top:6px;color:#c2d9df}
+.diagram{height:52px;position:relative;margin-top:8px;background:repeating-linear-gradient(90deg,#ffffff0c 0 1px,transparent 1px 5%),#081624;border-radius:7px;overflow:hidden}
+.diagram i{position:absolute;height:15px;border-radius:3px;box-shadow:inset 0 2px #ffffff80}
+.diagram i:after{content:'';position:absolute;left:50%;width:2px;top:-4px;bottom:-4px;background:white}
+#movingBar{top:7px;background:linear-gradient(#ffe29b,#f39525)}
+#targetBar{top:29px;background:linear-gradient(#46dfc9,#067378)}
+#medals{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#medals span{padding:4px 9px;border-radius:14px;font-size:12px;background:#121e2c;color:#cfdeed;border:1px solid #60778c}
+#medals .earned{background:#47381c;color:#ffe285;border-color:#ffca59}
+#nextGoal{color:#99f6e4}
+.panelInner{background:linear-gradient(145deg,#142c43fa,#081624fc);border:1px solid #496679}
+.panelButtons{padding:6px 0;background:#0c1c2b;border-radius:12px}
+.panelButtons .primary{background:linear-gradient(135deg,#ffe8a0,#ffb633);color:#17232b}
+.panelInner:has(#analysis:not([hidden])) .panelHint{display:none}
+@media(max-width:760px){#landingCue{top:calc(81px + var(--sat));right:8px;font-size:11px;padding:6px 8px}#analysis,#collection{padding:10px;font-size:13px}.panelButtons{position:static}}
+@media(max-height:560px){#landingCue{top:64px}.panelButtons{position:static}}
+
+@media(max-height:560px) and (orientation:landscape){
+  .meters{top:74px;left:8px;right:8px;width:auto;display:flex;gap:5px;align-items:flex-start}
+  .meters .contract,.meters .meterCard{font-size:10px;padding:4px 7px;max-width:26vw}
+  .meters .meterCard{width:110px}
+  .meters .meterTop{font-size:10px}
+  .meters .meter{height:4px}
+  #landingCue{top:auto;bottom:calc(74px + var(--sab));font-size:11px}
+  .panel{padding:76px 10px calc(72px + var(--sab))}
+  .panelInner{padding:10px;width:min(760px,98%);display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
+  .panelTitle,.panelText,.panelButtons{grid-column:1;margin:0}
+  .panelText{font-size:12px}
+  .panelButtons{align-items:center;align-content:start;display:flex}
+  .panelButtons .btn{padding:9px;width:auto;min-height:44px}
+  #analysis{grid-column:2;grid-row:1/4;margin:0;font-size:12px;padding:8px}
+  #collection,.setup,.panelHint{grid-column:1/-1}
+}

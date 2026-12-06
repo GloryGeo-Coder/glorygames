@@ -8,7 +8,22 @@ await p.setViewportSize({width:320,height:568});await p.locator('#modeSelect').s
 for(let height=1;height<=21;height++){await p.evaluate(()=>{const q=stackQA;q.state.current.x=q.state.stack.at(-1).x;q.dropBlock();});assert.equal(await p.evaluate(()=>stackQA.state.height),height);if([1,10,20].includes(height)){if(process.env.STACK_SCREENSHOTS){fs.mkdirSync(process.env.STACK_SCREENSHOTS,{recursive:true});await p.screenshot({path:path.join(process.env.STACK_SCREENSHOTS,`stage-${height}.png`)});}}}
 assert.match(await p.locator('#worldLabel').textContent(),/Aurora Summit/);assert.equal(await p.evaluate(()=>stackQA.state.progress.stage),2);assert.ok(await p.evaluate(()=>stackQA.state.progress.repairs)>0);await p.evaluate(()=>{stackQA.state.stack.at(-1).w=60;stackQA.state.current.w=60;});await p.locator('#btnRepair').click();assert.ok(await p.evaluate(()=>stackQA.state.current.w)>60);
 await p.locator('#btnPause').click();const frozen=await p.evaluate(()=>{let q=stackQA;q.state.focusTimer=4;q.step(1);return q.state.focusTimer});assert.equal(frozen,4);await p.locator('#btnStart').click();await p.locator('#btnMute').click();assert.equal(await p.locator('#btnMute').textContent(),'Effects off');await p.locator('#btnMusic').click();assert.equal(await p.locator('#btnMusic').textContent(),'Music off');
-await p.evaluate(()=>{const q=stackQA;q.state.current.x=-10000;q.dropBlock()});assert.equal(await p.evaluate(()=>stackQA.state.gameOver),true);assert.ok(Number(await p.evaluate(()=>localStorage.getItem('wga_stack_tower_best_v2')))>=21);await p.reload();assert.ok(Number(await p.locator('#best').textContent())>=21);
+await p.evaluate(()=>{const q=stackQA;q.state.current.x=-10000;q.dropBlock()});assert.equal(await p.evaluate(()=>stackQA.state.gameOver),true);assert.match(await p.locator('#advice').textContent(),/Too far left/);
+assert.equal(await p.locator('#medals .earned').count(),4);
+const snapshot=()=>p.evaluate(()=>[stackQA.state.height,stackQA.state.score,stackQA.state.progress,JSON.stringify(localStorage)]);
+const before=await snapshot();
+for(let attempt=0;attempt<2;attempt++){
+  await p.locator('#practice').tap();
+  const left=await p.locator('#movingBar').evaluate(el=>el.style.left);
+  await p.waitForFunction(x=>document.querySelector('#movingBar').style.left!==x,left);
+  await p.locator('#practice').tap();
+  assert.match(await p.locator('#reviewTitle').textContent(),/practice/i);
+}
+assert.deepEqual(await snapshot(),before);
+await p.reload();
+assert.match(await p.locator('#chainLabel').textContent(),/Best 21/);
+assert.equal(await p.locator('#medals .earned').count(),4);
+assert.ok(Number(await p.evaluate(()=>localStorage.getItem('wga_stack_tower_best_v2')))>=21);await p.reload();assert.ok(Number(await p.locator('#best').textContent())>=21);
 // Rotate a genuinely active, narrow tower, not only the idle start screen.
 const rotate = async size => {
   await p.setViewportSize(size);
