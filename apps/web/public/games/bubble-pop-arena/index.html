@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#06101f" />
 <title>Bubble Pop Arena</title>
-<link rel="stylesheet" href="./styles.css?v=2.1" />
+<link rel="stylesheet" href="./styles.css?v=2.4" />
 <link rel="stylesheet" href="/sdk/gg-sdk.css" />
 <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
@@ -22,15 +22,21 @@
 </header>
 <main class="stage">
   <div class="statusBar"><div class="sceneInfo"><span class="wave" id="wave">Wave 1</span><strong id="scene">Coral Kingdom</strong></div><div class="statusPill">Freeze <strong id="freeze">0.0s</strong></div><div class="statusPill">Fever <strong id="fever">0%</strong></div></div>
-  <div class="playfield"><canvas id="c" tabindex="0" aria-label="Bubble arena. Tap or drag to pop bubbles, collect time, freeze and bonus bubbles, and avoid red bombs."></canvas><div class="sceneToast" id="sceneToast" role="status" aria-live="polite"></div></div>
+  <div class="roundGoal">
+    <strong id="goalNumber">Goal 1/4</strong><span id="goalName" aria-live="polite">Pop five safe bubbles</span>
+    <span id="goalCount">0/5</span><i id="goalFill"></i>
+  </div>
+  <span class="srOnly" id="targetHint" role="status"></span>
+  <div class="playfield"><canvas id="c" tabindex="0" aria-label="Bubble arena. Arrows select, N cycles, Enter pops, Space pauses. Tap or drag to pop bubbles, collect time, freeze and bonus bubbles, and avoid red bombs."></canvas><div class="sceneToast" id="sceneToast" role="status" aria-live="polite"></div></div>
   <nav class="actions" aria-label="Round controls"><button class="chip" id="btnPause" type="button">Pause</button><button class="chip" id="btnSubmit" type="button">Submit</button><button class="chip" id="btnRestart" type="button">Restart</button><button class="chip" id="btnChat" type="button">Chat</button></nav>
 </main>
 </div>
 <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
 <section class="panelInner"><div class="panelGrid">
   <div><div class="eyebrow">Endless bubble adventure</div><h1 class="panelTitle" id="panelTitle">Bubble Pop Arena</h1>
-    <p class="panelText" id="panelText">Start with 45 seconds. Pop time bubbles to keep going, chain combos and chase your best across six beautiful arenas.</p>
+    <p class="panelText" id="panelText">Pop five safe bubbles before time runs out. Chain four quick pops, reach 25 and make Wave 3 to clear all four goals. Gold clocks extend your 45 seconds.</p>
     <div class="panelButtons"><button class="btn primary" id="btnStart" type="button" disabled>Loading arena…</button><button class="btn" id="btnOverlay" type="button">Scoreboard</button></div>
+    <p class="panelHint">Tap or drag to pop. On a keyboard, use arrows to select, N to cycle, Enter to pop and Space to pause.</p>
     <p class="panelHint">Blue: points · Gold clock: +2.4s · Ice: slow bubbles · Purple star: bonus · Red bomb: −30 points</p>
     <p class="bestLine" id="roundSummary">20 pops or 25 seconds bring the next wave.</p>
     <p class="panelHint">Pause to keep this round open. Your best score and sound settings stay on this browser when you leave.</p>
@@ -45,7 +51,7 @@
 <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="/sdk/gg-sdk.js"></script><script src="/games/_shared/gg-sdk.js"></script>
-<script src="./bubble-rules.js?v=2.1"></script><script src="./bubble-music.js?v=2.1"></script><script src="./bubble-audio.js?v=2.1"></script><script src="./game.js?v=2.2&passport=2"></script>
+<script src="./bubble-rules.js?v=2.1"></script><script src="./bubble-music.js?v=2.1"></script><script src="./bubble-audio.js?v=2.1"></script><script src="./game.js?v=2.4&passport=2"></script>
 <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

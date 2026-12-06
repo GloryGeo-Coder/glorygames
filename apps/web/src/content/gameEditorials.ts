@@ -210,7 +210,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "desktop": [
       "Click bubbles with the mouse, or hold and drag the pointer across safe clusters.",
-      "Use the displayed buttons to pause, restart or submit a score."
+      "Use the arrows to select a bubble or N to cycle through targets. Enter pops the ringed bubble. Space pauses while the arena has focus. The buttons also let you restart or submit a score."
     ],
     "mobile": [
       "Tap individual bubbles or drag a finger through groups of safe bubbles.",
@@ -231,7 +231,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "This is a replay-focused score-attack game rather than a level-based narrative. Each run begins with the same core task and ends when its timed challenge is complete.",
+      "Each round has four goals. Pop five safe bubbles, build a chain of four, reach 25 safe pops and enter Wave 3. An early chain still counts. Clear all four and chase another 20 pops at a time until the clock runs out.",
       "Your highest score saves as you pop bubbles. Red bombs take 30 points off your current score and break your combo. Your personal best and sound settings carry over when you reopen the game in the same browser."
     ],
     "tips": [

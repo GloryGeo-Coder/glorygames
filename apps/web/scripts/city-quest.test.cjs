@@ -263,3 +263,27 @@ test('boss can be defeated by shots without inflating the collectible mission qu
  const r=await boot({saved:savedAt(9)});r.startGame();r.game.enemies=[];const b=r.game.boss;
  r.game.projectiles=[{x:b.x+20,y:b.y+10,w:34,h:16,vx:0,life:1,power:100}];r.updateProjectiles(1/120);assert.equal(b.alive,false);assert.equal(r.game.objectiveCount,0);assert.ok(r.state.score>=1000);
 });
+
+test('Guardian stride follows travel, freezes on pause and stops at the map edge',async()=>{
+ const r=await boot();r.startGame();
+ const step=(n)=>{while(n--)r.update(1/120)};
+ step(50);const x=r.player.x;
+ r.keys.ArrowRight=true;step(12);
+ assert.equal(r.player.running,true);
+ assert.ok(Math.abs(r.player.anim-(r.player.x-x)/112)<1e-6);
+ const phase=r.player.anim;r.setPaused(true);step(10);assert.equal(r.player.anim,phase);
+ r.setPaused(false);r.keys.ArrowRight=false;r.keys.ArrowLeft=true;step(120);
+ assert.equal(r.player.x,0);assert.equal(r.player.running,false);
+ const stopped=r.player.anim;step(10);assert.equal(r.player.anim,stopped);
+});
+test('Landing settles and rapid casts animate without changing their cooldown',async()=>{
+ const r=await boot();r.startGame();const tick=()=>r.update(1/120);
+ for(let i=0;i<50;i++)tick();
+ r.jump();tick();assert.equal(r.player.landing,0);
+ for(let i=0;i<180&&!r.player.onGround;i++)tick();
+ assert.ok(r.player.landing>0);
+ r.player.blasterTimer=2;r.shoot();assert.ok(r.player.castTime>0);assert.equal(r.player.shootCooldown,.15);
+ for(let i=0;i<24;i++)tick();
+ assert.equal(r.player.landing,0);assert.equal(r.player.castTime,0);
+ r.loadLevel(0);assert.equal(r.player.anim,0);
+});
