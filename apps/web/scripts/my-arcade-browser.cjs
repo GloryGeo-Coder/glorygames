@@ -164,6 +164,7 @@ async function run(width,height) {
   await require("./my-arcade-workshop.cjs")(browser,base);
   await require("./my-arcade-flight.cjs")(browser,base);
   await require("./my-arcade-racer.cjs")(browser,base);
+  for(const width of [1440,390,320]) await require("./my-arcade-xp-browser.cjs")(browser,base,width);
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
   for (const mobile of [false,true]) await require("./my-arcade-discovery.cjs")(browser, base, mobile);
   for (const mobile of [false,true]) await require("./my-arcade-adventures.cjs")(browser, base, mobile);

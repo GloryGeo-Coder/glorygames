@@ -14,6 +14,7 @@ import { Championship, SeasonHistory } from "./Championship";
 import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
 import { Identity, StreakPanel, Cabinet } from "./Rewards";
+import { RankPanel } from "./RankPanel";
 import { Statistics } from "./Statistics";
 
 const tabs = [
@@ -46,6 +47,7 @@ const groups = {
   profile: [
     "profile",
     "profile-styles",
+    "rank-rewards",
     "profile-pins",
     "passport",
     "avatars",
@@ -220,6 +222,7 @@ export default function MyArcade({
               </div>
             </div>
           </section>
+          <RankPanel state={state} />
           <Statistics
             earned={earned}
             saves={cards.map((c) => c.slug)}

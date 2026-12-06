@@ -1,0 +1,168 @@
+const assert = require("node:assert/strict");
+const passport = require("../public/games/_shared/arcade-passport.js");
+
+// Only browser-local guest fixtures. Never submit scores or send analytics.
+module.exports = async function checkRanks(browser, base, width, capture) {
+  const phone = width < 500,
+    prefix = passport.prefix,
+    day = 20787;
+  const ctx = await browser.newContext({
+    viewport: { width, height: phone ? 844 : 900 },
+    hasTouch: phone,
+    isMobile: phone,
+    serviceWorkers: "block",
+  });
+  try {
+    await ctx.route("**/*", (r) => {
+      const u = new URL(r.request().url());
+      if (u.origin !== base || r.request().method() !== "GET") return r.abort();
+      if (u.pathname.startsWith("/api/"))
+        return r.fulfill({ json: { user: null, scores: [], messages: [] } });
+      return r.continue();
+    });
+    // Pin a published season for deterministic bonuses. Keep game timers running.
+    await ctx.addInitScript((d) => {
+      const start = Date.now();
+      const clock = Date.now.bind(Date);
+      const today = Number(localStorage.testRankDay) || d;
+      Date.now = () => today * 86400000 + 43200000 + clock() - start;
+    }, day);
+    const hit = (l) => (phone ? l.tap() : l.click());
+    let p = await ctx.newPage();
+    const visit = async () => {
+      await p.goto(base + "/my-arcade", { waitUntil: "domcontentloaded" });
+      await p.locator(".rankPanel").waitFor();
+      const decline = p.getByRole("button", {
+        name: "Continue without analytics",
+        exact: true,
+      });
+      if (await decline.isVisible()) await hit(decline);
+    };
+    const total = async (n) => {
+      await p
+        .locator(".rankIdentity strong")
+        .filter({ hasText: n.toLocaleString("en-US") + " XP earned" })
+        .waitFor();
+      assert.equal(
+        await p.locator(".rankIdentity strong").innerText(),
+        n.toLocaleString("en-US") + " XP earned",
+      );
+    };
+    await visit();
+    await total(0);
+    const game = await ctx.newPage();
+    await game.goto(base + "/games/word-dash/index.html", {
+      waitUntil: "domcontentloaded",
+    });
+    await game.evaluate(
+      ({ prefix, day }) => {
+        // A legacy save, an undated stamp and two invalid records.
+        localStorage.gg_brick_blaster_campaign_v1 = JSON.stringify({
+          unlocked: 2,
+          stars: [2],
+        });
+        localStorage[prefix + "math-sprint-arena"] = "0";
+        localStorage[prefix + "stack-tower"] = String(day + 1);
+        localStorage[prefix + "fruit-slice"] = "bad";
+        localStorage[prefix + "avatar"] = "ember";
+        localStorage[prefix + "profile"] = JSON.stringify({
+          frame: "ember",
+          title: "ember",
+        });
+        localStorage.arenaXp = "1000000";
+      },
+      { prefix, day },
+    );
+    await total(300);
+    await hit(game.locator("#btnStart"));
+    for (let i = 0; i < 4; i++) {
+      const target = game.locator("#contacts button").first();
+      await target.waitFor();
+      const letters = await target.textContent();
+      for (const l of letters) {
+        if (phone)
+          await hit(
+            game
+              .locator("button.key")
+              .filter({ hasText: new RegExp("^" + l + "$") }),
+          );
+        else await game.keyboard.press(l);
+      }
+      await game.waitForFunction(
+        (i) => JSON.parse(localStorage["wga.word-dash.salvage.v1"]).done > i,
+        i,
+      );
+      if (letters.length > 1) break;
+    }
+    // Word Dash earned one stamp and one opening-season goal.
+    await total(500);
+    await game.evaluate(() => {
+      window.WgaPassport.award("word-dash");
+      window.WgaPassport.award("word-dash");
+    });
+    await game.close();
+    await p.close();
+    p = await ctx.newPage();
+    await visit();
+    await total(500);
+    assert.equal(await p.locator(".rankIdentity h2").innerText(), "Challenger");
+    assert.match(await p.locator(".rankTrack").innerText(), /1,000 XP to go/);
+    assert.deepEqual(
+      await p.evaluate(
+        (k) => [
+          localStorage[k + "avatar"],
+          JSON.parse(localStorage[k + "profile"]).frame,
+        ],
+        prefix,
+      ),
+      ["ember", "ember"],
+    );
+    await hit(p.locator(".rankPanel>details>summary"));
+    assert.equal(await p.locator(".rankLedger li").count(), 5);
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+    if (capture) await capture(p, width);
+    await hit(p.locator(".rankWear"));
+    const button = (name) => p.getByRole("button", { name, exact: true });
+    await button("Wear Polar Flare frame").waitFor();
+    assert.ok(await button("Wear Champion title").isDisabled());
+    await hit(button("Wear Polar Flare frame"));
+    await hit(button("Wear Challenger title"));
+    await p.reload();
+    await button("Wear Challenger title").waitFor();
+    for (const name of ["Wear Polar Flare frame", "Wear Challenger title"])
+      assert.equal(await button(name).getAttribute("aria-pressed"), "true");
+    // Full historic Passport plus 21 genuine-format weekly trophy markers.
+    // Move the test clock forward only in this browser context.
+
+    await p.evaluate(
+      ({ prefix, day, slugs }) => {
+        localStorage.testRankDay = String(day + 147);
+        for (const slug of slugs) localStorage[prefix + slug] = "0";
+        for (let i = 0; i < 21; i++)
+          localStorage[prefix + "cup:" + (day + i * 7)] = "1";
+      },
+      { prefix, day, slugs: passport.stamps.map((s) => s.slug) },
+    );
+    await visit();
+    await total(10100); // Includes the persisted Word Dash season goal.
+    assert.equal(
+      await p.locator(".rankIdentity h2").innerText(),
+      "Arena Legend",
+    );
+    assert.equal(
+      await p.locator(".rankBar").getAttribute("aria-valuenow"),
+      "100",
+    );
+    await p.reload();
+    await total(10100);
+    console.log(
+      "PASS earned ranks, replay, legacy credit, profile persistence and maximum",
+      width,
+    );
+  } finally {
+    await ctx.close();
+  }
+};

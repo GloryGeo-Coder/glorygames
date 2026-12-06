@@ -1,0 +1,199 @@
+.dashboard .rankPanel {
+  margin: 18px 0;
+  padding: 18px 22px 0;
+  border: 1px solid #448478;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at top left, #115448 0%, transparent 60%), #062e2b;
+  overflow-wrap: anywhere;
+  color: #fff8e5;
+}
+.rankMain {
+  display: grid;
+  grid-template-columns: 76px minmax(155px, auto) minmax(200px, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+.rankCrest {
+  width: 100%;
+  filter: drop-shadow(0 5px 9px #001c1d);
+}
+.dashboard .rankIdentity h2 {
+  font-size: clamp(1.42rem, 3vw, 2rem);
+  line-height: 1.1;
+  margin: 4px 0;
+}
+.rankIdentity strong,
+.rankLedger b {
+  color: #8ff7d7;
+  font-variant-numeric: tabular-nums;
+}
+.rankTrack > div:first-child,
+.rankLedger li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.rankTrack span,
+.rankPanel small {
+  color: #c6e2dc;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.rankBar {
+  background: #001f1f;
+  border: 1px solid #538d80;
+  height: 13px;
+  border-radius: 99px;
+  margin: 9px 0 6px;
+  overflow: hidden;
+}
+.rankBar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #21c7aa, #91ffda 60%, #ffdb68);
+  border-radius: inherit;
+}
+.dashboard .rankPanel a {
+  color: #ffdf75;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dashboard a.rankWear {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #cfb860;
+  border-radius: 99px;
+  text-decoration: none;
+  background: #082821;
+  font-weight: 700;
+}
+.dashboard a.rankWear:hover {
+  background: #ffdf75;
+  color: #112922;
+}
+.rankPanel details {
+  margin-top: 14px;
+  border-top: 1px solid #ffffff30;
+}
+.rankPanel summary {
+  padding: 13px 0;
+  cursor: pointer;
+  color: #ffdf75;
+  font-weight: 700;
+}
+.rankPanel :focus-visible,
+#rank-rewards:focus-visible {
+  outline: 3px solid #ffe383;
+  outline-offset: 3px;
+}
+#rank-rewards {
+  scroll-margin-top: 110px;
+}
+.rankPanel .rankPath {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.rankPath li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  background: #062523;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #42605b;
+}
+.rankPath .earned {
+  border-color: #45cba5;
+}
+.rankPath li[aria-current] {
+  border-color: #ffdc61;
+  background: #11483b;
+}
+.rankPath li[aria-current] small:first-child {
+  color: #ffe176;
+  font-weight: 800;
+}
+.rankDetails {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  padding-bottom: 16px;
+}
+.rankDetails h3 {
+  margin: 0 0 8px;
+}
+.rankDetails ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rankDetails li {
+  padding: 9px 0;
+  border-bottom: 1px solid #ffffff21;
+}
+.rankDetails li small {
+  display: block;
+  margin-top: 3px;
+}
+.rankDetails .rankLedger {
+  max-height: 18rem;
+  overflow: auto;
+  padding-right: 10px;
+}
+.rankLedger li span {
+  flex: 1 1 9rem;
+}
+@media (max-width: 980px) {
+  .rankMain {
+    grid-template-columns: 60px 1fr auto;
+    gap: 12px;
+  }
+  .rankTrack {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .rankPanel .rankPath {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .dashboard .rankPanel {
+    padding: 15px 15px 0;
+  }
+  .rankMain {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .rankWear {
+    grid-column: 1/-1;
+  }
+  .rankPanel .rankPath {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rankDetails {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rankBar i {
+    transition: width 0.42s ease;
+  }
+  .rankCrest {
+    animation: rankAppear 0.34s ease-out;
+  }
+  @keyframes rankAppear {
+    from {
+      transform: translateY(3px) scale(0.95);
+      opacity: 0.7;
+    }
+  }
+}
