@@ -46,12 +46,74 @@
     for(const type of ['GG_SCORE','gg:score'])try{window.parent?.postMessage?.({type,slug:GAME_SLUG,score},'*');}catch{}
     try{window.dispatchEvent(new CustomEvent('gg:score',{detail:{slug:GAME_SLUG,score}}));}catch{}
   }
-  function updateHud(){for(const [id,value] of Object.entries({score,best,combo,time:Math.max(0,timeLeft).toFixed(1),freeze:Math.max(0,freezeTimer).toFixed(1)+'s',fever:feverTimer>0?'ACTIVE':Math.round(clamp(feverMeter,0,1)*100)+'%',wave:'Wave '+wave,scene:scenes[sceneIndex].title}))$(id).textContent=String(value);$('btnPause').textContent=paused?'Resume':'Pause';reportScoreLive();}
-  function showPanel(title,text,button){$('panelTitle').textContent=title;$('panelText').textContent=text;$('btnStart').textContent=button;$('panel').hidden=false;$('roundSummary').textContent=running||gameOver?`${pops} pops · Wave ${wave} · Best ${best}`:'20 pops or 25 seconds bring the next wave.';}
+  // Round goals use the same pops and waves as scoring. They are local to
+  // this attempt and never award extra points, purchases or Passport credit.
+  let bestChain=0, selected=null, previousGoals=0;
+  function objective(){
+    if(pops<5)return [0,'Pop five safe bubbles',pops,5];
+    if(bestChain<4)return [1,'Chain four safe pops',combo,4];
+    if(pops<25)return [2,'Reach 25 safe pops',pops,25];
+    if(wave<3)return [3,'Reach Wave 3',wave,3];
+    const next=45+20*Math.floor((pops-25)/20);
+    return [4,'Reach '+next+' safe pops',pops-(next-20),20];
+  }
+  function showGoal(){
+    const [done,label,count,total]=objective();
+    if(done>previousGoals){
+      addFloatingText(width*.5,height*.35,done===4?'All goals cleared!':done+'/4 goals cleared','#ffe48a',19);
+    }
+    previousGoals=done;
+    const heading=done===4?'All 4 cleared':'Goal '+(done+1)+'/4';
+    const set=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value;};
+    set('goalNumber',heading);set('goalName',label);set('goalCount',count+'/'+total);
+    $('goalFill').style.width=(100*count/total)+'%';
+  }
+  function visible(b){return b.y>=0&&b.y<=height&&b.x>=0&&b.x<=width;}
+  function target(b){
+    selected=b;
+    const names={normal:'Blue',time:'Gold clock',bonus:'Bonus star',freeze:'Ice',bomb:'Bomb, costs 30 points'};
+    $('targetHint').textContent=b?names[b.type]+'. Enter to pop.':'Use an arrow or N to select a bubble.';
+  }
+  function choose(key){
+    const choices=bubbles.filter(visible);
+    if(!choices.length)return target(null);
+    if(key==='n')return target(choices[(choices.indexOf(selected)+1)%choices.length]);
+    const from=choices.includes(selected)?selected:null;
+    const [dx,dy]={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];
+    let nearest=from,distance=Infinity;
+    for(const b of choices){
+      const x=b.x-(from?.x??width/2),y=b.y-(from?.y??height/2);
+      if(from&&x*dx+y*dy<=0)continue;
+      const cost=Math.hypot(x,y)+(from?Math.abs(x*dy-y*dx):0);
+      if(cost<distance){nearest=b;distance=cost;}
+    }
+    target(nearest);
+  }
+  function keyboardPlay(e,key){
+    if(!running||paused||gameOver||e.target!==canvas)return false;
+    if(['arrowleft','arrowright','arrowup','arrowdown','n'].includes(key)){
+      choose(key);return true;
+    }
+    if(key!=='enter')return false;
+    // Require a deliberate selection, even when another bubble overlaps or
+    // the previous target drifted away. Never substitute a different bubble.
+    const i=bubbles.indexOf(selected);
+    if(i>=0&&visible(selected)){bubbles.splice(i,1);onPop(selected);updateHud();}
+    target(null);return true;
+  }
+  function drawTarget(){
+    if(!selected)return;
+    if(!bubbles.includes(selected)||!visible(selected)){target(null);return;}
+    ctx.save();ctx.beginPath();ctx.arc(selected.x,selected.y,selected.r+6,0,Math.PI*2);
+    ctx.strokeStyle='#081421';ctx.lineWidth=7;ctx.stroke();
+    ctx.strokeStyle='#fff179';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  }
+  function updateHud(){showGoal();for(const [id,value] of Object.entries({score,best,combo,time:Math.max(0,timeLeft).toFixed(1),freeze:Math.max(0,freezeTimer).toFixed(1)+'s',fever:feverTimer>0?'ACTIVE':Math.round(clamp(feverMeter,0,1)*100)+'%',wave:'Wave '+wave,scene:scenes[sceneIndex].title}))$(id).textContent=String(value);$('btnPause').textContent=paused?'Resume':'Pause';reportScoreLive();}
+  function showPanel(title,text,button){$('panelTitle').textContent=title;$('panelText').textContent=text;$('btnStart').textContent=button;$('panel').hidden=false;if(running||gameOver)$('btnStart').focus?.({preventScroll:true});$('roundSummary').textContent=running||gameOver?`${objective()[0]}/4 goals · Best chain ${bestChain} · Wave ${wave} · Best ${best}`:'20 pops or 25 seconds bring the next wave.';}
   function syncAudioSettings(){audio.configure(settings);$('btnMute').textContent=settings.muted?'Sound Off':'Sound On';$('btnMute').setAttribute('aria-pressed',String(settings.muted));for(const k of ['musicVolume','effectsVolume']){$(k).value=String(Math.round(settings[k]*100));$(k+'Value').textContent=$(k).value+'%';}$('musicTrack').textContent=window.BubbleMusic[sceneIndex]?.title||scenes[sceneIndex].title;}
   function setPaused(value,message='Take a breath. Your timer and bubbles are paused.'){
     if(!running||gameOver)return;paused=value;resetInput();accumulator=0;lastT=performance.now();
-    if(paused){audio.pause();showPanel('Paused',message,'Continue');}else{$('panel').hidden=true;audio.unlock();audio.playScene(sceneIndex+1);}updateHud();
+    if(paused){audio.pause();showPanel('Paused',message,'Continue');}else{$('panel').hidden=true;canvas.focus?.({preventScroll:true});audio.unlock();audio.playScene(sceneIndex+1);}updateHud();
   }
   function togglePause(){setPaused(!paused);}
   function rememberBest(){
@@ -61,14 +123,15 @@
     if(score>previous)safeWrite(BEST_KEY,String(score));
   }
   function startGame(){if(!ready)return;rememberBest();audio.pause();resetInput();
+    bestChain=previousGoals=0;target(null);
     running=true;paused=false;gameOver=false;score=0;combo=0;timeLeft=45;comboWindow=0;freezeTimer=0;feverMeter=0;feverTimer=0;
     pops=0;elapsed=0;wave=1;sceneIndex=0;previousScene=0;transition=1;toastTimer=0;spawnT=0;hudT=0;warningSecond=-1;
     bubbles=[];particles=[];floatingTexts=[];lastReportedScore=-1;lastReportAt=0;lastSubmittedScore=-1;accumulator=0;lastT=performance.now();
     $('panel').hidden=true;$('sceneToast').className='sceneToast';audio.selectScene(1);syncAudioSettings();audio.unlock();audio.playScene(1);audio.effect('start');
-    for(let i=0;i<8;i++)spawnBubble(true);updateHud();
+    for(let i=0;i<8;i++)spawnBubble(true);updateHud();canvas.focus?.({preventScroll:true});
   }
   function submitScore(){if(score===lastSubmittedScore)return;lastSubmittedScore=score;reportScoreLive(true);try{window.GG?.submitScore?.(score);}catch{}}
-  function endGame(){if(gameOver)return;gameOver=true;running=false;paused=false;resetInput();audio.pause();audio.effect('gameover');rememberBest();updateHud();showPanel('Round Over',`Time’s up!\nScore: ${score} · ${pops} pops\nKeep your next round going with gold time bubbles.`,'Play Again');submitScore();}
+  function endGame(){if(gameOver)return;gameOver=true;running=false;paused=false;resetInput();audio.pause();audio.effect('gameover');rememberBest();updateHud();showPanel('Round Over',`Time’s up!\nScore: ${score} · ${pops} pops\n${objective()[0]===4?"All four goals cleared! Try beating your best chain.":"Next try · "+objective()[1]}`,'Play Again');submitScore();}
   function advanceWave(){const next=pacing(pops,elapsed,width,height);if(next.wave===wave)return;wave=next.wave;previousScene=sceneIndex;sceneIndex=next.scene;transition=reducedMotion?1:0;toastTimer=2.2;$('sceneToast').textContent=`Wave ${wave} · ${scenes[sceneIndex].title}`;$('sceneToast').className='sceneToast visible';audio.selectScene(sceneIndex+1);syncAudioSettings();if(running&&!paused)audio.playScene(sceneIndex+1);audio.effect('scene');updateHud();}
   function bubbleColor(type){return {bomb:'#ff567d',time:'#ffdb6b',freeze:'#8ef6ff',bonus:'#f29bff',normal:'#69caff'}[type]||'#69caff';}
   function spawnBubble(seedStart=false){
@@ -88,7 +151,7 @@
   function triggerFever(){feverTimer=5.5;feverMeter=1;addFloatingText(width*.5,height*.28,'FEVER!','#ffd5ff',28);audio.effect('fever');}
   function onPop(b){
     if(b.type==='bomb'){combo=0;comboWindow=0;feverMeter=Math.max(0,feverMeter-.35);score=Math.max(0,score-30);addFloatingText(b.x,b.y,'−30','#ff7b93',20);popParticles(b.x,b.y,bubbleColor('bomb'),24,b.r);audio.effect('bomb');return;}
-    pops++;combo++; if (pops >= 5) globalThis.WgaPassport?.award("bubble-pop-arena"); comboWindow=1.2;feverMeter=clamp(feverMeter+.08,0,1);if(feverMeter>=1&&feverTimer<=0)triggerFever();
+    pops++;combo++;bestChain=Math.max(bestChain,combo); if (pops >= 5) globalThis.WgaPassport?.award("bubble-pop-arena"); comboWindow=1.2;feverMeter=clamp(feverMeter+.08,0,1);if(feverMeter>=1&&feverTimer<=0)triggerFever();
     let base=Math.round(10+b.r*.48);if(b.type==='time')base+=6;if(b.type==='freeze')base+=8;if(b.type==='bonus')base+=18;
     const gained=Math.round(base*multiplierForCombo(combo));score+=gained;popParticles(b.x,b.y,bubbleColor(b.type),b.type==='bonus'?22:14,b.r);addFloatingText(b.x,b.y,`+${gained}`,bubbleColor(b.type));
     if(b.type==='time'){timeLeft+=2.4;addFloatingText(b.x,b.y-22,'+2.4s','#ffe486');}
@@ -99,7 +162,7 @@
   }
   function tryPopSegment(a,b){if(!running||paused||gameOver)return false;const hits=[];for(const bubble of bubbles){if(bubble.y<0||bubble.y>height)continue;const d=distanceToSegment(bubble.x,bubble.y,a.x,a.y,b.x,b.y);if(d.distance<=bubble.r+4)hits.push({bubble,t:d.t,distance:d.distance});}if(Math.hypot(b.x-a.x,b.y-a.y)<.5){hits.sort((x,y)=>x.distance-y.distance);hits.splice(1);}else hits.sort((x,y)=>x.t-y.t);for(const hit of hits){const i=bubbles.indexOf(hit.bubble);if(i<0)continue;bubbles.splice(i,1);onPop(hit.bubble);}if(hits.length)updateHud();return hits.length>0;}
   function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*width/Math.max(1,r.width),y:(e.clientY-r.top)*height/Math.max(1,r.height)};}
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||pointerId!==null||!running||paused||gameOver)return;e.preventDefault();audio.unlock();audio.playScene(sceneIndex+1);pointerId=e.pointerId;pointerPoint=point(e);try{canvas.setPointerCapture(pointerId);}catch{}tryPopSegment(pointerPoint,pointerPoint);},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0||pointerId!==null||!running||paused||gameOver)return;e.preventDefault();audio.unlock();audio.playScene(sceneIndex+1);if(selected)target(null);pointerId=e.pointerId;pointerPoint=point(e);try{canvas.setPointerCapture(pointerId);}catch{}tryPopSegment(pointerPoint,pointerPoint);},{passive:false});
   canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointerId||!pointerPoint)return;e.preventDefault();const samples=e.getCoalescedEvents?.()||[];for(const sample of [...samples,e]){const next=point(sample);if(Math.hypot(next.x-pointerPoint.x,next.y-pointerPoint.y)>=.5){tryPopSegment(pointerPoint,next);pointerPoint=next;}}},{passive:false});
   canvas.addEventListener('pointerup',e=>{if(e.pointerId!==pointerId)return;if(pointerPoint){const next=point(e);if(Math.hypot(next.x-pointerPoint.x,next.y-pointerPoint.y)>=.5)tryPopSegment(pointerPoint,next);}resetInput();});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===pointerId)resetInput();});
@@ -109,7 +172,7 @@
   $('btnOverlay').addEventListener('click',()=>openOverlay());$('btnChat').addEventListener('click',()=>openOverlay(true));
   for(const k of ['musicVolume','effectsVolume'])$(k).addEventListener('input',()=>{settings[k]=clamp(Number($(k).value)/100,0,1);safeWrite(SETTINGS_KEY,JSON.stringify(settings));syncAudioSettings();if(running&&!paused)audio.playScene(sceneIndex+1);});
   $('btnMute').addEventListener('click',()=>{settings.muted=!settings.muted;safeWrite(SETTINGS_KEY,JSON.stringify(settings));syncAudioSettings();if(running&&!paused)audio.playScene(sceneIndex+1);});
-  window.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||['INPUT','BUTTON','TEXTAREA','SELECT'].includes(e.target?.tagName))return;const key=e.key.toLowerCase();if([' ','enter','p','escape'].includes(key)){e.preventDefault();if(!running&&key!=='p'&&key!=='escape')startGame();else if(running){if(key==='escape')setPaused(true);else togglePause();}}});
+  window.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||['INPUT','BUTTON','TEXTAREA','SELECT'].includes(e.target?.tagName))return;const key=e.key.toLowerCase();if(keyboardPlay(e,key)){e.preventDefault();return;}if([' ','enter','p','escape'].includes(key)){e.preventDefault();if(!running&&key!=='p'&&key!=='escape')startGame();else if(running){if(key==='escape')setPaused(true);else togglePause();}}});
   window.addEventListener('blur',()=>{resetInput();if(running)setPaused(true);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){resetInput();if(running)setPaused(true);audio.pause();}});
   window.addEventListener('pagehide',()=>{if(running)setPaused(true);audio.pause();resetInput();});
@@ -230,12 +293,12 @@
   }
 
 
-  function draw(){drawBackground();for(const b of bubbles)drawBubble(b);drawParticles();drawFloatingTexts();drawComboBanner();}
+  function draw(){drawBackground();for(const b of bubbles)drawBubble(b);drawTarget();drawParticles();drawFloatingTexts();drawComboBanner();}
   function loop(t){const dt=Math.max(0,Math.min(.1,(t-lastT)/1000));lastT=t;if(running&&!paused){accumulator+=dt;while(accumulator>=1/120){update(1/120);accumulator-=1/120;if(!running)break;}}else accumulator=0;draw();requestAnimationFrame(loop);}
   async function boot(){
     syncAudioSettings();resize();for(let i=0;i<12;i++)ambientBubbles.push({x:Math.random(),y:Math.random(),size:rnd(3,9),speed:rnd(6,14),phase:rnd(0,6.28)});
     try{window.GG?.init?.({title:'Bubble Pop Arena'});}catch{}
-    await loadAssets();ready=true;$('btnStart').disabled=false;showPanel('Bubble Pop Arena','Start with 45 seconds. Pop time bubbles to keep going, chain combos and chase your best across six beautiful arenas.','Play');updateHud();
+    await loadAssets();ready=true;$('btnStart').disabled=false;showPanel('Bubble Pop Arena','Pop five safe bubbles before time runs out. Chain four quick pops, reach 25 and make Wave 3 to clear all four goals. Gold clocks extend your 45 seconds.','Play');updateHud();
     window.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(canvas.parentElement);
     lastT=performance.now();requestAnimationFrame(loop);preloadScenes();

@@ -382,7 +382,7 @@
   const player = {
     x: 0, y: 0, w: 62, h: 82,
     vx: 0, vy: 0, speed: 235, jump: -540,
-    onGround: false, dir: 1, invuln: 0, anim: 0,
+    onGround: false, dir: 1, invuln: 0, anim: 0, running: false, landing: 0, castTime: 0,
     shootCooldown: 0, shield: 0, blasterTimer: 0
   };
 
@@ -634,6 +634,7 @@
 
     player.x = lv.start.x; player.y = lv.start.y;
     player.vx = 0; player.vy = 0; player.onGround = false; player.invuln = 0; player.dir = 1;
+    player.anim=player.landing=player.castTime=0;player.running=false;
     player.shootCooldown = 0; player.shield = 0; player.blasterTimer = 0;
     computeCamera();void loadBackground();
   }
@@ -731,6 +732,7 @@
     if (!state.started || state.paused || game.levelComplete || game.gameOver) return;
     if (player.shootCooldown > 0) return;
     const fast = player.blasterTimer > 0;
+    player.castTime = .145;
     player.shootCooldown = fast ? 0.15 : 0.34;
     game.projectiles.push({
       x: player.x + (player.dir > 0 ? player.w - 6 : -20),
@@ -1073,7 +1075,7 @@
       game.speechTimer -= dt;
       if (game.speechTimer <= 0) game.speechText = '';
     }
-    player.anim += dt * Math.abs(player.vx) * 0.04 + dt * 4;
+    player.castTime=Math.max(0,player.castTime-dt);
 
     const move = (keys['ArrowLeft'] || keys['KeyA'] ? -1 : 0) + (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0) + touchDir;
     const horizontalInput = clamp(move, -1, 1);
@@ -1081,7 +1083,13 @@
     if (horizontalInput === 0) player.vx = 0;
 
     updateMovingPlatforms(dt);
+    const wasGrounded=player.onGround, beforeX=player.x;
     applyPhysics(dt);
+    // Measure only the distance walked after platform transport and wall resolution.
+    const distance=Math.abs(player.x-beforeX);
+    player.running=player.onGround && distance>.001 && distance<=player.speed*dt+.01;
+    if(player.running)player.anim=(player.anim+distance/112)%1;
+    player.landing=!player.onGround ? 0 : !wasGrounded ? .16 : Math.max(0,player.landing-dt);
     collectThings();
     checkExitAutoComplete();
     updateEnemies(dt);
@@ -1150,9 +1158,12 @@
       const y = npc.y - 98 + hover;
       if (img && img.width) art.prop(ctx,img,x,y,64,98);
       if (Math.abs((player.x+player.w/2)-npc.x) < 130) {
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        // Keep the prompt above both heads as the Guardian runs past.
+        ctx.fillStyle = '#17223c';
+        roundRect(npc.x-cam-32,y-35,64,27,10);ctx.fill();
+        ctx.fillStyle = '#fff';
         ctx.font = '900 16px Inter, system-ui, sans-serif';
-        ctx.fillText('Action', npc.x-cam-24, npc.y-62 + hover);
+        ctx.fillText(game.missionAccepted?'Guide':'Talk',npc.x-cam-(game.missionAccepted?25:18),y-16);
       }
     }
 
@@ -1215,9 +1226,8 @@
       else { ctx.fillStyle = '#ff6c76'; ctx.fillRect(p.x-cam,p.y,p.w,p.h); }
     }
 
-    const heroClip=player.invuln>1.35?'hurt':!player.onGround?(player.vy<0?'rise':'fall'):player.shootCooldown>.18?'shoot':Math.abs(player.vx)>5?'run':'idle';
     const alpha=player.invuln>0&&Math.floor(simulationTime*12)%2===0?.4:1;
-    if(!art.draw(ctx,state.skin,heroClip,simulationTime,player.x-cam+player.w/2,player.y+player.h,96,player.dir,alpha))art.prop(ctx,heroFrameForState(),player.x-cam,player.y-14,player.w,player.h+14,player.dir);
+    if(!art.guardian(ctx,state.skin,player,simulationTime,player.x-cam+player.w/2,player.y+player.h,96,alpha))art.prop(ctx,heroFrameForState(),player.x-cam,player.y-14,player.w,player.h+14,player.dir);
 
     if (player.shield > 0) {
       ctx.save();

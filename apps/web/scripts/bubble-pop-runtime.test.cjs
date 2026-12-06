@@ -62,3 +62,31 @@ test('cover geometry fills portrait and landscape without stretching or uncovere
 
 // A tap must not hit a second, obscured bubble on pointerup.
 test('a tap pops the nearest overlapping target once while a deliberate swipe crosses all targets',async()=>{const r=await boot();r.probe.startGame();fill(r,[sample('bomb',124),sample('normal',100)]);r.tap(100,160);assert.equal(r.probe.state.pops,1);assert.equal(r.probe.bubbles.length,1);assert.equal(r.probe.bubbles[0].type,'bomb');assert.ok(r.probe.state.score>0);r.swipe(50,160,150,160);assert.equal(r.probe.bubbles.length,0);assert.equal(r.probe.state.combo,0);fill(r,[sample('normal',200)]);r.canvas.emit('pointerdown',{clientX:160,clientY:250,pointerId:6});for(let i=1;i<=240;i++)r.canvas.emit('pointermove',{clientX:160+i*.25,clientY:250,pointerId:6});r.canvas.emit('pointerup',{clientX:220,clientY:250,pointerId:6});assert.equal(r.probe.state.pops,2);});
+
+test('keyboard selects deliberately, cycles overlapping hazards and never pops a replacement',async()=>{
+ const r=await boot();r.probe.startGame();
+ const key=key=>r.win.emit('keydown',{key,target:r.canvas});
+ fill(r,[sample('normal'),sample('bomb'),sample('time',250)]);
+ key('n');key('Enter');assert.equal(r.probe.state.pops,1);
+ key('Enter');assert.equal(r.probe.bubbles.length,2);
+ key('n');assert.match(r.elements.get('targetHint').textContent,/Bomb/);
+ key('ArrowRight');key('Enter');assert.equal(r.probe.state.pops,2);
+ key('n');fill(r,[sample()]);key('Enter');assert.equal(r.probe.bubbles.length,1);
+ key('n');key(' ');key('Enter');assert.equal(r.probe.bubbles.length,1);
+});
+test('round goals remember an early chain, require safe pops, continue after four and reset on retry',async()=>{
+ const r=await boot();r.probe.startGame();
+ const pop=type=>{fill(r,[sample(type)]);r.tap(100,160)};
+ const label=id=>r.elements.get(id).textContent;
+ for(let i=0;i<4;i++)pop('normal');
+ pop('bomb');assert.equal(label('goalCount'),'4/5');
+ pop('normal');assert.equal(label('goalNumber'),'Goal 3/4');
+ for(let i=5;i<25;i++)pop('normal');
+ assert.equal(label('goalNumber'),'Goal 4/4');
+ for(let i=25;i<40;i++)pop('normal');
+ assert.equal(label('goalNumber'),'All 4 cleared');
+ assert.match(label('goalName'),/45/);
+ r.probe.endGame();assert.match(label('roundSummary'),/4.4 goals/);
+ r.probe.startGame();assert.equal(label('goalCount'),'0/5');
+ assert.equal(label('goalNumber'),'Goal 1/4');
+});
