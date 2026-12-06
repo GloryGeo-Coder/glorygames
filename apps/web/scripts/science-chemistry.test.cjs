@@ -11,11 +11,16 @@ test('save recovery retains equipment, predictions, stable answer order, trial h
 test('mission locks enforce a continuous path and malformed saves or blocked storage recover',()=>{const p=A.blank();for(let i=0;i<5;i++){assert.ok(A.unlocked(p,i));if(i<4)assert.equal(A.unlocked(p,i+1),false);p.completed[A.missions[i].id]=true;}delete p.completed.storeroom;assert.equal(A.unlocked(p,4),false);const q=A.sanitize({version:1,current:4,completed:{archive:true},checkpoints:{storeroom:null},samples:{storeroom:[-1,0,0,99]},settings:{music:99,effects:-1}});assert.equal(q.current,0);assert.equal(q.completed.archive,undefined);assert.deepEqual(q.samples.storeroom,[0]);assert.equal(q.settings.music,1);assert.equal(q.settings.effects,0);assert.deepEqual(A.load({getItem(){throw Error();}}),A.blank());assert.equal(A.save({setItem(){throw Error();}},p),false);});
 test('replaying retains permanent discoveries and cannot farm completion scores',()=>{const p=A.blank();p.completed.storeroom=true;p.discoveries.storeroom=[0,1,2];p.samples.storeroom=[0,1];const n=A.score(p);p.checkpoints.storeroom=A.checkpoint(A.missions[0]);assert.equal(A.score(p),n);assert.equal(n,610);assert.notEqual(A.SAVE_KEY,'wga_science_lab_dash_2_save');});
 test('all permitted equipment settings produce finite labelled diagrams and state particles conserve their count',()=>{for(const t of Object.values(A.tasks))for(const o of t.options){const s=V.visual(t,o.value,A.simulate(t,o.value));assert.match(s,/viewBox="0 0 600 280"/);assert.doesNotMatch(s,/NaN|Infinity|undefined/);if(t.type==='phase')assert.equal((s.match(/<circle/g)||[]).length,36);}});
-test('real character atlas has alpha, padding, all poses and hashes matching its build sources',()=>{const d=require(path.join(root,'chemistry-art-data')),png=require('./helpers/kasi-png.cjs'),im=png.rgba(path.join(root,d.src));assert.equal(im.w,d.width);assert.equal(im.h,d.height);assert.ok(fs.statSync(path.join(root,d.src)).size<1024*1024);const hashes=new Set();for(let n=0;n<24;n++){let visible=0;const tile=Buffer.alloc(160*192*4);for(let y=0;y<192;y++)for(let x=0;x<160;x++){const at=((Math.floor(n/4)*192+y)*im.w+n%4*160+x)*4,a=im.out[at+3];im.out.copy(tile,(y*160+x)*4,at,at+4);if(a>10)visible++;if(x===0||y===0||x===159||y===191)assert.equal(a,0);}assert.ok(visible>600);hashes.add(crypto.createHash('sha256').update(tile).digest('hex'));}assert.equal(hashes.size,24);for(const [key,file]of [['builder','tools/build-science-characters.cjs'],['hero','tools/science-character-source/hero.webp'],['support','tools/science-character-source/support.webp']])assert.equal(d.sourceHashes[key],crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,'../../..',file))).digest('hex'));});
+test('real character atlas has alpha, padding, all poses and hashes matching its build sources',()=>{const d=require(path.join(root,'chemistry-art-data')),png=require('./helpers/kasi-png.cjs'),im=png.rgba(path.join(root,d.src));assert.equal(im.w,d.width);assert.equal(im.h,d.height);assert.ok(fs.statSync(path.join(root,d.src)).size<1024*1024);const hashes=new Set();for(let n=0;n<24;n++){let visible=0;const tile=Buffer.alloc(160*192*4);for(let y=0;y<192;y++)for(let x=0;x<160;x++){const at=((Math.floor(n/4)*192+y)*im.w+n%4*160+x)*4,a=im.out[at+3];im.out.copy(tile,(y*160+x)*4,at,at+4);if(a>10)visible++;if(x===0||y===0||x===159||y===191)assert.equal(a,0);}assert.ok(visible>600);hashes.add(crypto.createHash('sha256').update(tile).digest('hex'));}assert.equal(hashes.size,24);for(const [key,file]of [['builder','tools/build-science-characters.cjs'],['hero','tools/science-character-source/hero.webp'],['support','tools/science-character-source/support.webp']]){
+  const bytes=fs.readFileSync(path.resolve(__dirname,'../../..',file));
+  // Git may check out the builder with CRLF on Windows. Always hash artwork as raw bytes.
+  const source=key==='builder'?bytes.toString('utf8').replace(/\r\n/g,'\n'):bytes;
+  assert.equal(d.sourceHashes[key],crypto.createHash('sha256').update(source).digest('hex'));
+}});
 test('character states choose correct source poses and reduced motion holds them stable',()=>{assert.notEqual(art.frame('hero','run',0).index,art.frame('hero','run',.12).index);assert.equal(art.frame('hero','rise',0).index,5);assert.equal(art.frame('hero','inspect',0).index,8);assert.equal(art.frame('hero','cheer',0).index,11);for(const kind of ['hero','mentor','helper','patrol'])assert.deepEqual(art.frame(kind,'idle',0,true),art.frame(kind,'idle',5,true));});
 test('thirty-five original music arrangements are distinct and audio absence or muting never prevents play',()=>{const notes=[],timers=new Set(),param={setValueAtTime(){},exponentialRampToValueAtTime(){}};class AC{constructor(){this.currentTime=0;this.destination={};}createGain(){return {gain:param,connect(){},disconnect(){}};}createOscillator(){return {frequency:{setValueAtTime:n=>notes.push(n)},connect(){},disconnect(){},start(){},stop(){}};}}const box={AudioContext:AC,setInterval:f=>{timers.add(f);return f;},clearInterval:f=>timers.delete(f)};vm.runInNewContext(fs.readFileSync(path.join(root,'chemistry-audio.js'),'utf8'),box);const a=new box.ScienceChemistryAudio({music:.3,effects:.5}),phrases=[];assert.ok(a.unlock());for(let i=0;i<35;i++){notes.length=0;a.play(i);for(let n=0;n<16;n++)a.tick();phrases.push(notes.join(','));a.stop();assert.equal(timers.size,0);}assert.equal(new Set(phrases).size,35);assert.equal(crypto.createHash('sha256').update(JSON.stringify(box.ScienceChemistryAudio.arrangements.slice(0,30))).digest('hex'),'8d6f23b132463762f563a3cb379e4d0cb0ba40f3517705cc87e1e0c9978c3d82');assert.equal(crypto.createHash('sha256').update(JSON.stringify(box.ScienceChemistryAudio.arrangements.slice(0,25))).digest('hex'),'3047579ebaeb17aa7a5d8f355586915c316e537436d633d56b7c254c50734311');assert.equal(crypto.createHash('sha256').update(JSON.stringify(box.ScienceChemistryAudio.arrangements.slice(0,20))).digest('hex'),'d7dd18b163b62e9002366b81a251638d824d6e56c595858de83e38d9bbba44d5');assert.equal(crypto.createHash('sha256').update(JSON.stringify(box.ScienceChemistryAudio.arrangements.slice(0,15))).digest('hex'),'6008e275824d6d70998d870d5ba8d98299d5fdf957dadb7907f6779dc36f6c93');assert.equal(crypto.createHash('sha256').update(JSON.stringify(box.ScienceChemistryAudio.arrangements.slice(0,10))).digest('hex'),'c6230dc2ae7120776fbb7293069943cb59413c229a87306b793de0cae21d5c88');const C=require(path.join(root,'chemistry-audio')),b=new C({music:0,effects:0});assert.doesNotThrow(()=>{b.unlock();b.play();b.effect('repair');b.stop();});});
 test('entry references resolve and the original game retains the shared integration',()=>{const manifest=JSON.parse(fs.readFileSync(path.join(root,'game.json'),'utf8'));assert.equal(manifest.features.adventureMissions,A.missions.length);assert.equal(manifest.features.investigations,A.missions.length*3);assert.equal(manifest.features.levels,A.missions.length+20);assert.deepEqual(manifest.features.grades,[4,5,6,7,8,9,10]);for(const m of A.missions)assert.ok(fs.existsSync(path.join(root,m.background?'assets/chemistry/'+m.background+'.webp':'assets/backgrounds/'+m.bg)),m.id);for(const entry of ['index.html','original-dash.html']){const s=fs.readFileSync(path.join(root,entry),'utf8');assert.match(s,/id="overlayPrimary"/);assert.match(s,/game-tab.mjs\?v=1/);for(const [,ref]of s.matchAll(/(?:src|href)="(\.\/[^"?#]+)"/g))assert.ok(fs.existsSync(path.join(root,ref)),ref);}const css=fs.readFileSync(path.join(root,'chemistry.css'),'utf8');assert.match(css,/100dvh/);assert.match(css,/safe-area-inset/);assert.doesNotMatch(fs.readFileSync(path.join(root,'index.html'),'utf8'),/maximum-scale|user-scalable=no|2\.0|demo|prototype/);});
-test('all twenty original lesson definitions, expanded question banks and mission tuning remain byte-equivalent',()=>{const source=fs.readFileSync(path.join(root,'game.js'),'utf8'),portion=source.slice(source.indexOf('  const LEVELS ='),source.indexOf('  const canvas ='));assert.equal(crypto.createHash('sha256').update(portion).digest('hex'),'26669cbc007aef88738ecd0f779b1ee5d28ec36f8c19c9787f71f22e95054364');});
+test('original lesson definitions, question banks and tuning match the repository bytes after LF normalisation',()=>{const source=fs.readFileSync(path.join(root,'game.js'),'utf8'),portion=source.slice(source.indexOf('  const LEVELS ='),source.indexOf('  const canvas =')).replace(/\r\n/g,'\n');assert.equal(crypto.createHash('sha256').update(portion).digest('hex'),'26669cbc007aef88738ecd0f779b1ee5d28ec36f8c19c9787f71f22e95054364');});
 test('evaporation can occur at room temperature and covers limit escape rather than eliminating vapour',()=>{assert.equal(A.simulate('evaporate','open').success,true);assert.match(A.simulate('evaporate','open').caption,/without boiling/);assert.match(A.simulate('evaporate','sealed').caption,/can evaporate under/);for(const v of ['open','sealed','dome'])assert.equal((V.visual(A.tasks.evaporate,v,A.simulate('evaporate',v)).match(/<circle/g)||[]).length,36);});
 
 test('Grade 4 content remains byte-equivalent as Grade 5 is appended',()=>{
@@ -266,4 +271,47 @@ test('Grade 9 completion enters Grade 10 with ninety notebook records, checkpoin
  const old=completeThrough(30),p=A.sanitize(JSON.parse(JSON.stringify(old)));assert.equal(A.resumeIndex(p),30);assert.equal(A.score(p),18000);assert.equal(Object.values(p.journal).flatMap(Object.values).length,90);for(const m of A.missions.slice(0,30)){assert.deepEqual(p.checkpoints[m.id],old.checkpoints[m.id]);assert.deepEqual(p.journal[m.id],old.journal[m.id]);}
  p.current=30;p.checkpoints['isotope-archive']=A.checkpoint(A.missions[30],{x:519,active:0,started:true,labs:[{value:'carbon14',trials:['nitrogen'],prediction:2,hints:2,reference:'Na',predOrder:[1,0,2],answerOrder:[2,1,0]}]});const q=A.sanitize(JSON.parse(JSON.stringify(p)));assert.deepEqual(q.checkpoints['isotope-archive'],p.checkpoints['isotope-archive']);assert.equal(A.ready(A.tasks.isotopeIdentity10,q.checkpoints['isotope-archive'].labs[0]),false);
  for(let i=30;i<35;i++){const a=completeThrough(i);assert.ok(A.unlocked(a,i));assert.equal(A.unlocked(a,i+1),false);}const done=completeThrough(35),score=A.score(done);assert.equal(Object.values(done.journal).flatMap(Object.values).length,105);assert.equal(score,21000);done.checkpoints['element-core-finale']=A.checkpoint(A.missions[34]);assert.equal(A.score(done),score);assert.equal(A.resumeIndex(done),34);
+});
+
+const field=require('../public/games/science-lab-dash/fieldwork');
+test('room milestones follow consecutive restored rooms across all seven grades, including older saves',()=>{
+  const p=A.blank();
+  for(let i=0;i<=35;i++){
+    const saved=A.sanitize(JSON.parse(JSON.stringify(p)));
+    for(let grade=4;grade<=10;grade++){
+      const r=field.progress(A,saved,grade);
+      assert.equal(r.total,i);
+      assert.equal(r.done,Math.min(5,Math.max(0,i-(grade-4)*5)));
+      assert.deepEqual(r.path.map(v=>v.available),r.path.map(v=>A.unlocked(saved,v.index)));
+    }
+    if(i<35)p.completed[A.missions[i].id]=true;
+  }
+  delete p.completed[A.missions[1].id];
+  assert.equal(field.progress(A,p,4).done,1);
+  assert.equal(field.progress(A,p,10).done,0);
+});
+test('field pins require a comparison and a correct explanation, never a correct guess',()=>{
+  assert.equal(field.activities.length,7);
+  assert.deepEqual([[2,1],[1,1],[1,2]].map(field.compare),[0,1,2]);
+  for(const a of field.activities){
+    assert.ok(a.choices[a.correct]&&a.steps.length===3&&a.extend);
+    const n={prediction:(field.compare(a.sample)+1)%3,values:a.sample,example:true,recorded:true,answer:a.correct};
+    assert.ok(field.clean(a,n).pin);
+    for(const bad of [{prediction:null},{values:[-1,2]},{values:[1.5,2]},{values:[a.max+1,1]},{recorded:false},{answer:(a.correct+1)%3}]){
+      assert.equal(field.clean(a,{...n,...bad}).pin,false);
+    }
+    assert.equal(field.clean(a,{...n,values:[null,null]}).example,false);
+  }
+});
+test('field drafts, sample labels and earned pins survive reload and repeats without changing story progress',()=>{
+  const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const a=field.activities[0],n={prediction:1,values:a.sample,example:true,recorded:true,answer:a.correct};
+  assert.ok(field.save(store,4,n));assert.ok(field.load(store,4).example);
+  assert.equal(field.load(store,5).pin,false);
+  field.save(store,4,{prediction:2,values:[0,null]});
+  assert.deepEqual(field.load(store,4).values,[0,null]);assert.ok(field.load(store,4).pin);
+  assert.equal(data.has(A.SAVE_KEY),false);
+  assert.equal(field.save(null,4,n),false);
+  assert.equal(field.load({getItem(){throw Error()}},4).pin,false);
+  assert.equal(field.load({getItem:()=>'{bad'},4).pin,false);
 });

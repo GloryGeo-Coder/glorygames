@@ -1432,12 +1432,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Inspect the shape scanner at the first investigation bench and test two different samples.",
       "tip": "Record a prediction first. Compare the two observations in the table, then choose the explanation your results support.",
-      "save": "Use Continue in My Arcade to return to your laboratory. An open bench keeps your selected sample and recorded trials. Restoring the first room unlocks The Cold-Room Trail."
+      "save": "Use Continue in My Arcade to return to your laboratory. An open bench keeps your selected sample and recorded trials. Restore the archive relay after three investigations to earn Observer, print your first certificate and unlock The Cold-Room Trail."
     },
     "category": "Educational",
     "summary": "Restore Nova Science Academy through 35 untimed adventure missions and 105 investigations covering selected Grades 4–10 chemistry topics, with animated characters, saved evidence and an element guide, plus the original 20-mission science dash.",
     "overview": [
-      "Science Lab Dash: The Element Core Mystery is a chemistry adventure through Nova Science Academy. Explore 35 story missions and complete 105 investigations across seven learning paths for Grades 4–10. Move between laboratory stations, make predictions, compare labelled settings and explain the evidence that restores each room. The adventure is untimed, with progressive hints and recoverable movement challenges.",
+      "Science Lab Dash: The Element Core Mystery is a chemistry adventure through Nova Science Academy. Explore 35 story missions and complete 105 investigations across seven learning paths for Grades 4–10. Move between laboratory stations, make predictions, compare labelled settings and explain the evidence that restores each room. Open My science pathway to revisit earned certificates or try a practical activity in any grade. Predict, compare two readings and explain the evidence for a field pin. You can use your own observations or labelled example data. The 35 room badges recognise virtual investigations. The seven optional field pins are separate from story progress.",
       "Animated scientists, helpers and patrol scanners bring the academy to life. Each adventure mission has its own original music arrangement, with sound effects, separate music and effects volumes, reduced decorative motion and optional fullscreen. The original 20-mission science dash remains available from the game menu, with lane switching, science questions, hazards, power-ups and boss encounters."
     ],
     "story": [

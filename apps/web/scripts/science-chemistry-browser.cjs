@@ -40,7 +40,31 @@ const layoutProfile=index=>({version:1,current:index,completed:Object.fromEntrie
    if((mi===1&&si===1)||(mi===6&&si===1)||(mi===8&&si===1)||(mi===9&&si===1)||(mi===11&&si===2)||(mi===12&&si===1)||(mi===13&&si===0)||(mi===14&&si===2)||(mi===15&&si===2)||(mi===16&&si===2)||(mi===17&&si===0)||(mi===19&&si===1)||(mi===20&&si===0)||(mi===21&&si===1)||(mi===22&&si===2)||(mi===23&&si===2)||(mi===24&&si===1)||(mi===25&&si===1)||(mi===26&&si===2)||(mi===27&&si===2)||(mi===28&&si===2)||(mi===29&&si===0)||(mi===29&&si===2)||(mi===30&&si===0)||(mi===31&&si===0)||(mi===32&&si===1)||(mi===33&&si===0)||(mi===34&&si===0)||(mi===34&&si===2)){await p.locator('#labVisual').scrollIntoViewIfNeeded();await shot(p,`investigation-${mi}-${si}`);}
    await p.locator('#applyBtn').tap();assert.match(await p.locator('#missionProgress').textContent(),new RegExp(`${si+1}/3 investigations`));
   }
-  await moveTo(p,'Restore the archive relay');await p.locator('#interactBtn').tap();assert.equal((await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),A.SAVE_KEY)).completed[A.missions[mi].id],true);if(mi===4)assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 5');if(mi===9){assert.equal(await p.locator('#storyTitle').textContent(),'Materials Maker');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 6');}if(mi===14){assert.equal(await p.locator('#storyTitle').textContent(),'Water Investigator');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 7');}if(mi===19){assert.equal(await p.locator('#storyTitle').textContent(),'Element Navigator');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 8');}if(mi===24){assert.equal(await p.locator('#storyTitle').textContent(),'Particle Pathfinder');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 9');}if(mi===29){assert.equal(await p.locator('#storyTitle').textContent(),'Reaction Guardian');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 10');}if(mi===34){assert.equal(await p.locator('#storyTitle').textContent(),'Element Core Investigator');assert.match(await p.locator('#storyText').textContent(),/mystery is resolved/);}console.log(`Grade ${A.missions[mi].grade} phone: mission ${mi+1}, all three investigations and restoration passed.`);await p.locator('#storyContinue').tap();if(mi<A.missions.length-1)await p.locator('#storyContinue').tap();
+  await moveTo(p,'Restore the archive relay');await p.locator('#interactBtn').tap();assert.equal((await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),A.SAVE_KEY)).completed[A.missions[mi].id],true);assert.equal(await p.locator('#roomReward').isVisible(),true);
+  if(mi===0){
+    await p.locator('#roomReward button').first().tap();
+    assert.match(await p.innerText('#scienceSheet'),/3 virtual investigations/);
+    await p.fill('#scienceName','River');
+    assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('River')),false);
+    const pdf=await p.pdf({format:'A4'});
+    assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1);
+    assert.ok(pdf.length>10000);
+    await p.keyboard.press('Escape');
+    assert.equal(await p.inputValue('#scienceName'),'');
+    await p.locator('#roomReward button').last().tap();
+    assert.equal(await p.locator('#badgeList button').count(),1);
+    await p.locator('#fieldLaunch').tap();
+    await p.locator('#predictions button').first().tap();
+    await p.locator('#useExample').tap();
+    await p.locator('#compareReadings').tap();
+    await p.locator('#claims button').first().tap();
+    assert.match(await p.innerText('#fieldFeedback'),/Try again/);
+    await p.locator('#claims button').nth(1).tap();
+    assert.match(await p.innerText('#fieldFeedback'),/Field pin earned/);
+    await p.locator('[data-close="fieldDialog"]').tap();
+    await p.locator('[data-close="sciencePath"]').tap();
+  }
+  if(mi===4)assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 5');if(mi===9){assert.equal(await p.locator('#storyTitle').textContent(),'Materials Maker');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 6');}if(mi===14){assert.equal(await p.locator('#storyTitle').textContent(),'Water Investigator');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 7');}if(mi===19){assert.equal(await p.locator('#storyTitle').textContent(),'Element Navigator');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 8');}if(mi===24){assert.equal(await p.locator('#storyTitle').textContent(),'Particle Pathfinder');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 9');}if(mi===29){assert.equal(await p.locator('#storyTitle').textContent(),'Reaction Guardian');assert.equal(await p.locator('#storyContinue').textContent(),'Begin Grade 10');}if(mi===34){assert.equal(await p.locator('#storyTitle').textContent(),'Element Core Investigator');assert.match(await p.locator('#storyText').textContent(),/mystery is resolved/);}console.log(`Grade ${A.missions[mi].grade} phone: mission ${mi+1}, all three investigations and restoration passed.`);await p.locator('#storyContinue').tap();if(mi<A.missions.length-1)await p.locator('#storyContinue').tap();
  }
  assert.equal(await p.locator('#missionList button:disabled').count(),0);await p.locator('[data-close="mapDialog"]').tap();await p.locator('#menuBtn').tap();await p.locator('#notebookBtn').tap();assert.equal(await p.locator('#notebookEntries details').count(),105);await p.locator('#notebookEntries details').first().locator('summary').tap();assert.match(await p.locator('#notebookEntries details').first().textContent(),/wood/);await shot(p,'field-notebook');await p.locator('[data-close="notebookDialog"]').tap();const before=await p.evaluate(()=>ScienceChemistry.score(scienceQA.profile));p.once('dialog',d=>d.accept());await p.locator('#retryBtn').tap();await p.locator('#storyContinue').tap();assert.equal(await p.evaluate(()=>ScienceChemistry.score(scienceQA.profile)),before);await p.locator('#menuBtn').tap();await p.locator('#notebookBtn').tap();assert.equal(await p.locator('#notebookEntries details').count(),105);assert.equal(await p.evaluate(()=>localStorage.getItem('wga_science_lab_dash_2_save')),legacy);assert.equal(await p.evaluate(()=>localStorage.getItem('wga_science_lab_dash_2_best')),'98765');await c.close();
  for(const completed of [5,10,15,20,25,30]){
