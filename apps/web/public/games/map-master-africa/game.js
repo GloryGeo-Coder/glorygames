@@ -152,7 +152,7 @@
    if(arrows[e.key]){e.preventDefault();const[x,y]=arrows[e.key];if(feature){const next=I.nextFeature(feature,x,y,view.mode);svg.querySelector('[data-feature="'+next+'"]').focus({preventScroll:true});}else if(junction){const i=F.nodes.findIndex(n=>n.id===junction),col=G.clamp(i%3+x,0,2),row=G.clamp(Math.floor(i/3)+y,0,2);svg.querySelector('[data-junction="'+F.nodes[row*3+col].id+'"]').focus({preventScroll:true});}else if(cell){const p=G.cell(cell),next=G.cellAt({x:G.clamp(p.x+x,0,4.9),y:G.clamp(p.y+y,0,4.9)});svg.querySelector('[data-cell="'+next+'"]').focus({preventScroll:true});}else view.pan(view.view.w*.08*x,view.view.h*.08*y);}
    else if(e.key==='+'||e.key==='='){e.preventDefault();view.zoom(1.4);}else if(e.key==='-'){e.preventDefault();view.zoom(1/1.4);}else if(e.key==='Home'){e.preventDefault();view.reset();}
   });
-  on(doc,'keydown',e=>{const panel=modal();if(e.key==='Escape'){e.preventDefault();if(panel==='learningReportPanel')openMenu();else if(panel==='keyPanel'||panel==='searchPanel')closeUtility(panel);else if(panel==='menu'&&engine.state.phase!=='home')resume();else if(!panel)openMenu();return;}
+  on(doc,'keydown',e=>{if($('geoBook')?.open)return;const panel=modal();if(e.key==='Escape'){e.preventDefault();if(panel==='learningReportPanel')openMenu();else if(panel==='keyPanel'||panel==='searchPanel')closeUtility(panel);else if(panel==='menu'&&engine.state.phase!=='home')resume();else if(!panel)openMenu();return;}
    if(e.key==='Tab'&&panel){const nodes=[...$(panel).querySelectorAll('button:not(:disabled),input,select,summary,[tabindex="0"]')].filter(n=>!n.closest('[hidden]')&&(n.tagName==='SUMMARY'||!n.closest('details:not([open])')));if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(doc.activeElement===first||!$(panel).contains(doc.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(doc.activeElement===last||!$(panel).contains(doc.activeElement))){e.preventDefault();first.focus();}}
   });
   on($('startBtn'),'click',resume);on($('beginBtn'),'click',()=>{if(engine.begin()){render();closePanels();svg.focus({preventScroll:true});}});
@@ -195,6 +195,7 @@
   on($('revisionFocusBtn'),'click',()=>startRevision('focus'));on($('revisionMixBtn'),'click',()=>startRevision('mixed'));on($('revisionResumeBtn'),'click',()=>startRevision('focus',true));on($('learningReportBtn'),'click',showReport);on($('closeReportBtn'),'click',()=>openMenu());on($('reportGradeSelect'),'change',renderReport);on($('printReportBtn'),'click',()=>{if(modal()==='learningReportPanel')try{win.print?.();}catch{announce('Use your browser menu to print this summary.');}});
   for(const grade of grades){const option=doc.createElement('option');option.value=String(grade);option.textContent='Grade '+grade;$('reportGradeSelect').appendChild(option);}
   populateSearch();
+  win.GeoPathway?.mount(storage,C.missions,engine);
   configureAudio();view.context('town');render();$('startBtn').disabled=false;$('exploreBtn').disabled=false;$('provinceExploreBtn').disabled=false;$('loadStatus').textContent=C.missions.length+' missions · Grades 4–10 · two free atlases';app.inert=true;
   if(win.location?.search&&new URLSearchParams(win.location.search).get('resume')==='1'){
    const target=engine.destination();
