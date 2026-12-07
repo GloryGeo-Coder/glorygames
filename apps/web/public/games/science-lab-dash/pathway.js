@@ -200,7 +200,7 @@ window.createSciencePath=function({A,profile,storage,open,launch}){
       el('p','Restored '+(i+1)+' of 5 rooms in this grade, completing '+(i+1)*3+' virtual investigations. Latest milestone · '+m.title+'.'),
       el('p','Skills in this room','issuer'),el('p',m.topic),
       el('p','Printed '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})),
-      el('p','Parent or teacher signature (optional)','signature'),
+      window.WgaFounder.element(),
       el('small','A record of game practice on this device. It does not certify physical lab work or a school qualification.'));
     open('scienceAward');
   }

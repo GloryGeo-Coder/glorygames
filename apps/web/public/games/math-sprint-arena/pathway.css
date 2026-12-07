@@ -50,7 +50,6 @@
   #pathOpen {padding:12px}
   .awardPaper {padding:20px}
 }
-.awardPaper .signature {margin:40px auto 12px;border-top:1px solid #365673;width:75%;padding-top:5px;font:12px system-ui}
 @page {margin:14mm;size:portrait}
 @media print {
   html:has(#awardDialog[open]),body:has(#awardDialog[open]) {display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;background:white!important;margin:0!important;padding:0!important}
@@ -58,7 +57,6 @@
   body:has(#awardDialog[open]) > #awardPrint {display:block!important;margin:0;padding:12mm 10mm;break-inside:avoid;color:black;background:white;font-size:14pt}
   #awardPrint .seal {filter:none}
   body:has(#awardDialog[open]) > #awardPrint {min-height:224mm;padding-top:17mm}
-  #awardPrint .signature {margin:15mm auto 5mm;font-size:10pt}
   #awardPrint svg {width:23mm}
   #awardPrint h2 {font-size:26pt}
   #awardPrint p {margin:4mm 0}

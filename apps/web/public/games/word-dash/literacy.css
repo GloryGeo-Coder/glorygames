@@ -32,7 +32,6 @@
 .litPaper{color:#191c38;background:white;text-align:center;padding:24px 12px;border:6px double #40417c;margin-top:14px;color-scheme:light}
 .litPaper strong{display:block;min-height:1.55em;max-width:430px;margin:auto;overflow-wrap:anywhere;font-size:1.4rem;border-bottom:1px solid}
 .litPaper h3{font-size:1.55rem;margin:14px 0}
-.litPaper .litSign{border-top:1px solid;display:inline-block;margin:18px 0 10px;padding:6px 12px}
 .litPaper small:last-child{display:block}
 #litPrint{display:none}
 @media(max-width:610px){
@@ -49,5 +48,4 @@
  #litAward[open]~#litPrint{display:block;padding:12mm 9mm;margin:11mm;break-inside:avoid;font:13pt/1.35 Georgia,serif}
  #litPrint h2{font:bold 26pt Georgia;margin:6mm 0}
  #litPrint h3{font:bold 19pt Georgia;margin:5mm 0}
- #litPrint .litSign{margin:9mm 0 4mm}
 }
