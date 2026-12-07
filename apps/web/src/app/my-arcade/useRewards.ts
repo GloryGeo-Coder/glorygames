@@ -35,6 +35,8 @@ const passport =
     completedCup(cup: Cup): boolean;
     rememberCup(cup: Cup): boolean;
     trophyShelf(day: number): Edition[];
+    originalRankEnd: number;
+    originalStamp(slug: string, day: number): boolean;
     streak(day: number, shelf: Edition[]): Streak;
   };
 export const stamps = passport.stamps;
@@ -167,6 +169,7 @@ function snapshot(day: number) {
     cup: { ...edition, done: [] as string[] },
     shelf: [] as Edition[],
     earned: [] as string[],
+    earlierXP: 0,
     recentStamp: "",
     streak: {
       start: edition.start,
@@ -191,11 +194,18 @@ function snapshot(day: number) {
     }
     const shelf = passport.trophyShelf(day);
     const earned = earnedStamps(day, true);
+    const cutoff = Math.min(day, passport.originalRankEnd);
+    const earlierXP: number = progression({
+      earned: earned.filter(slug => passport.originalStamp(slug, day)),
+      season: passport.championship(cutoff),
+      shelf: shelf.filter(cup => cup.start <= cutoff),
+    }, stamps).total;
     const streak = passport.streak(day, shelf);
     return {
       cup,
       shelf,
       earned,
+      earlierXP,
       recentStamp: earned.filter(slug => (passport.readStamp(slug) ?? 0) > 0)
         .sort((a,b) => (passport.readStamp(b) ?? 0) - (passport.readStamp(a) ?? 0))[0] || "",
       season: passport.championship(day),

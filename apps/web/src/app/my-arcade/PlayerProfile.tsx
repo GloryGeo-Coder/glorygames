@@ -242,7 +242,7 @@ export function PlayerProfile({
                 <div>
                   <strong>{c.style[0]}</strong>
                   <small>
-                    {c.unlocked ? "Unlocked" : "Locked · " + c.goal}
+                    {"retained" in c && c.retained ? "Kept from earlier ranks" : c.unlocked ? "Unlocked" : "Locked · " + c.goal}
                   </small>
                 </div>
               </div>

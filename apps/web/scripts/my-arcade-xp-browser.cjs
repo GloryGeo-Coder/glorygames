@@ -121,8 +121,9 @@ module.exports = async function checkRanks(browser, base, width, capture) {
     p = await ctx.newPage();
     await visit();
     await total(500);
-    assert.equal(await p.locator(".rankIdentity h2").innerText(), "Challenger");
-    assert.match(await p.locator(".rankTrack").innerText(), /1,000 XP to go/);
+    assert.equal(await p.locator(".rankIdentity h2").innerText(), "Explorer");
+    assert.match(await p.locator(".rankTrack").innerText(), /750 XP to go/);
+    assert.match(await p.locator(".rankPanel").innerText(), /Your XP carries over/);
     assert.deepEqual(
       await p.evaluate(
         (k) => [
@@ -150,6 +151,19 @@ module.exports = async function checkRanks(browser, base, width, capture) {
     await button("Wear Challenger title").waitFor();
     for (const name of ["Wear Polar Flare frame", "Wear Challenger title"])
       assert.equal(await button(name).getAttribute("aria-pressed"), "true");
+    // Replay after the transition. The latest stamp date changes, but the
+    // original frame and title should remain wearable on the same evidence.
+    await p.evaluate(({prefix, day}) => {
+      // Remove the deliberately future-dated fixture before moving the clock.
+      localStorage.removeItem(prefix + "stack-tower");
+      localStorage.testRankDay = String(day + 14);
+    }, {prefix, day});
+    await p.goto(base + "/games/word-dash/index.html");
+    await p.evaluate(() => window.WgaPassport.award("word-dash"));
+    await visit();
+    await total(500);
+    await hit(p.locator(".rankWear"));
+    assert.equal(await button("Wear Challenger title").getAttribute("aria-pressed"), "true");
     // Full historic Passport plus 21 genuine-format weekly trophy markers.
     // Move the test clock forward only in this browser context.
 
@@ -163,7 +177,15 @@ module.exports = async function checkRanks(browser, base, width, capture) {
       { prefix, day, slugs: passport.stamps.map((s) => s.slug) },
     );
     await visit();
-    await total(10100); // Includes the persisted Word Dash season goal.
+    await total(7250); // 3,700 Passport + 100 goal + two old and 19 revised Cups.
+    assert.equal(await p.locator(".rankIdentity h2").innerText(), "Champion");
+    await p.evaluate(({prefix, day}) => {
+      localStorage.testRankDay = String(day + 140 * 7);
+      for (let i = 21; i < 140; i++)
+        localStorage[prefix + "cup:" + (day + i * 7)] = "1";
+    }, {prefix, day});
+    await visit();
+    await total(25100);
     assert.equal(
       await p.locator(".rankIdentity h2").innerText(),
       "Arena Legend",
@@ -173,11 +195,11 @@ module.exports = async function checkRanks(browser, base, width, capture) {
       "100",
     );
     await p.reload();
-    await total(10100);
+    await total(25100);
     // The shared header can read legacy evidence without writing a stamp
     // when browsing a page that has no Passport or dashboard of its own.
     await p.goto(base + "/about", { waitUntil: "domcontentloaded" });
-    await p.locator(".wgaNavXp").filter({ hasText: "10,100 XP" }).waitFor();
+    await p.locator(".wgaNavXp").filter({ hasText: "25,100 XP" }).waitFor();
     await p.evaluate(prefix => {
       localStorage.clear();
       localStorage.gg_brick_blaster_campaign_v1 = JSON.stringify({ stars: [2] });
@@ -187,6 +209,20 @@ module.exports = async function checkRanks(browser, base, width, capture) {
     assert.equal(await p.evaluate(key => localStorage.getItem(key), prefix + "brick-blaster"), null);
     await hit(p.locator(".wgaNavXp"));
     await total(100);
+    // A fresh player after the transition earns the revised rank only.
+    await p.evaluate(({prefix, day}) => {
+      localStorage.clear();
+      // Use five games outside the opening round of season two.
+      localStorage.testRankDay = String(day + 28);
+      for (const slug of ["brick-blaster", "kasi-quest", "swipe-racer", "word-dash", "bubble-pop-arena"])
+        localStorage[prefix + slug] = String(day + 28);
+    }, {prefix, day});
+    await visit();
+    await total(500);
+    assert.equal(await p.locator(".rankIdentity h2").innerText(), "Explorer");
+    await hit(p.locator(".rankWear"));
+    assert.ok(await button("Wear Challenger title").isDisabled());
+    assert.ok(await button("Wear Polar Flare frame").isDisabled());
     console.log(
       "PASS earned ranks, replay, legacy credit, profile persistence and maximum",
       width,

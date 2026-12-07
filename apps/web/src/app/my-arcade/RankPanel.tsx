@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { gamePagePath } from "@/lib/gamePaths";
 import { stamps, type Rewards } from "./useRewards";
-import { learning, number, points, progression, ranks } from "./progression";
+import { learning, number, points, progression, ranks, rankStyles } from "./progression";
 
 function Crest({ tier }: { tier: number }) {
   return (
@@ -54,6 +54,12 @@ function Crest({ tier }: { tier: number }) {
 export function RankPanel({ state }: { state: Rewards }) {
   const xp = progression(state, stamps);
   const { current, next } = xp;
+  const styles = rankStyles(xp.total, state.earlierXP);
+  const rewardHint = !next
+    ? "Keep earning XP. Your Eternal Crown frame and Arena Legend title are ready."
+    : styles[xp.index + 1].retained
+      ? `Reach ${next.name} at ${number(next.minimum)} XP. You can already wear its original rewards.`
+      : `Unlock the ${next.style[0]} frame and ${next.name} title at ${number(next.minimum)} XP.`;
   const skills = stamps.filter((s) => learning.has(s.slug));
   return (
     <section
@@ -99,17 +105,7 @@ export function RankPanel({ state }: { state: Rewards }) {
           >
             <i style={{ width: 100 * xp.fraction + "%" }} />
           </div>
-          <small>
-            {next
-              ? "Unlock the " +
-                next.style[0] +
-                " frame and " +
-                next.name +
-                " title at " +
-                number(next.minimum) +
-                " XP."
-              : "Keep earning XP. Your Eternal Crown frame and Arena Legend title are ready."}
-          </small>
+          <small>{rewardHint}</small>
         </div>
         <a className="rankWear" href="#rank-rewards">
           Wear rewards →
@@ -120,6 +116,10 @@ export function RankPanel({ state }: { state: Rewards }) {
           Browser storage may be unavailable. Some earned progress may be
           missing here.
         </p>
+      )}
+      {styles.some(s => s.retained) && (
+        <p>Your XP carries over to the new ranks. You can still wear frames and
+          titles earned under the original targets through 13 December 2026 (UTC).</p>
       )}
       <details>
         <summary>Ranks and XP breakdown</summary>
@@ -135,7 +135,7 @@ export function RankPanel({ state }: { state: Rewards }) {
                   ? "Current"
                   : i < xp.index
                     ? "Unlocked"
-                    : "Locked"}
+                    : styles[i].retained ? "Rank ahead · rewards kept" : "Locked"}
               </small>
               <strong>{r.name}</strong>
               <span>{number(r.minimum)} XP</span>
@@ -153,7 +153,8 @@ export function RankPanel({ state }: { state: Rewards }) {
             </p>
             <p>
               Each championship goal adds {points.goal} XP once per game per
-              season. Each Weekly Cup win adds {points.cup} XP once per edition.
+              season. Each Weekly Cup from 14 December 2026 (UTC) adds {points.cup} XP
+              once per edition. Earlier Cups keep their 300 XP.
               The same play can qualify for several different awards.
             </p>
             <details>
@@ -195,8 +196,8 @@ export function RankPanel({ state }: { state: Rewards }) {
               </ul>
             ) : (
               <p>
-                Earn your first <a href="#passport">Passport stamp</a> to reach
-                Explorer.
+                Start with a <a href="#passport">Passport stamp</a>. Reach
+                Explorer at {number(ranks[1].minimum)} XP.
               </p>
             )}
           </div>

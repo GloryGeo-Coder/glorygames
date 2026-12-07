@@ -13,31 +13,31 @@ export const ranks: readonly Rank[] = [
   {
     id: "rank/explorer",
     name: "Explorer",
-    minimum: 100,
+    minimum: 250,
     style: ["Jade Compass", "Explorer", "#acffdd", "#00a57c", "leaves"],
   },
   {
     id: "rank/challenger",
     name: "Challenger",
-    minimum: 500,
+    minimum: 1250,
     style: ["Polar Flare", "Challenger", "#bafaff", "#3589ff", "rays"],
   },
   {
     id: "rank/champion",
     name: "Champion",
-    minimum: 1500,
+    minimum: 4000,
     style: ["Amethyst Crown", "Champion", "#f8caff", "#ac53ff", "crown"],
   },
   {
     id: "rank/master",
     name: "Arcade Master",
-    minimum: 5000,
+    minimum: 10000,
     style: ["Solar Crest", "Arcade Master", "#fff4a8", "#ff893b", "stars"],
   },
   {
     id: "rank/legend",
     name: "Arena Legend",
-    minimum: 10000,
+    minimum: 25000,
     style: ["Eternal Crown", "Arena Legend", "#fff7aa", "#00cbb5", "crown"],
   },
 ];
@@ -47,9 +47,12 @@ export const points = {
   stamp: 100,
   learning: 100,
   goal: 100,
-  cup: 300,
+  cup: 150,
   collection: 500,
 };
+// Keep the published value of every edition already open at rollout.
+const revisedCupStart = Date.UTC(2026, 11, 14) / 86400000;
+const originalMinimums = [0, 100, 500, 1500, 5000, 10000];
 export const learning = new Set([
   "math-sprint-arena",
   "science-lab-dash",
@@ -110,18 +113,21 @@ export function progression(state: Evidence, catalogue: Badge[]) {
   }
   for (const cup of state.shelf) {
     const date = new Date(cup.start * 86400000).toISOString().slice(0, 10);
-    add("cup/" + cup.start, cup.name + " · Week of " + date, points.cup);
+    add("cup/" + cup.start, cup.name + " · Week of " + date,
+      cup.start < revisedCupStart ? 300 : points.cup);
   }
   const entries = [...credits.values()];
   return { ...rankAt(entries.reduce((sum, c) => sum + c.value, 0)), entries };
 }
 
-export function rankStyles(total: number) {
-  return ranks.map((rank) => ({
+// Older cosmetics remain wearable. They never increase the competitive rank or XP.
+export function rankStyles(total: number, earlierXP = 0) {
+  return ranks.map((rank, i) => ({
     id: rank.id,
     style: rank.style,
     title: rank.name,
-    unlocked: total >= rank.minimum,
+    unlocked: total >= rank.minimum || Math.min(earlierXP, total) >= originalMinimums[i],
+    retained: total < rank.minimum && Math.min(earlierXP, total) >= originalMinimums[i],
     goal: number(rank.minimum) + " earned XP",
   }));
 }
