@@ -100,6 +100,7 @@ function resize(){
   canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
 }
 function setMode(value) {
+  const enteringTrack = mode !== 'count' && mode !== 'race';
   mode=value; drag=null;
   const driving=value==='race'||value==='count';
   $('.overlay').hidden=driving;$('.hud').hidden=!driving;$('.strip').hidden=!driving;$('.controls').hidden=!driving;
@@ -110,6 +111,7 @@ function setMode(value) {
   $('#restart').hidden=value!=='pause';
   $('#raceScore').hidden=value!=='result';
   $('#other').hidden=value!=='intro'&&value!=='result';
+  if (driving && enteringTrack) canvas.focus({preventScroll:true});
   $('.flash').textContent='';
 }
 function begin(){reset();setMode('count');updateHud();}
@@ -401,10 +403,14 @@ drivingButton('#right',()=>steer(1));
 drivingButton('#boost',boost);
 $('#other').onclick=()=>{showCourse(otherId());$('#btnStart').focus();};
 window.addEventListener('keydown',e=>{
-  if(mode==='race'&&['ArrowLeft','ArrowRight',' ','Escape','p'].includes(e.key)){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target?.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName))return;
+  if(e.key===' ' && e.target?.tagName==='BUTTON')return;
+  if((mode==='race'||mode==='count') && ['Escape','p','P'].includes(e.key)){
+    e.preventDefault();if(!e.repeat)pause();
+  }else if(mode==='race'&&['ArrowLeft','ArrowRight',' '].includes(e.key)){
     e.preventDefault();if(e.repeat)return;
-    if(e.key==='ArrowLeft')steer(-1);else if(e.key==='ArrowRight')steer(1);else if(e.key===' ')boost();else pause();
-  }else if(mode==='pause'&&e.key==='Escape'){setMode(race.count>0?'count':'race');updateHud();}
+    if(e.key==='ArrowLeft')steer(-1);else if(e.key==='ArrowRight')steer(1);else boost();
+  }else if(mode==='pause'&&e.key==='Escape'&&!e.repeat){setMode(race.count>0?'count':'race');updateHud();}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 let initialCourse='harbour';

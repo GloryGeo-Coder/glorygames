@@ -27,7 +27,7 @@
   </header>
 
   <main class="stage">
-    <canvas id="c" tabindex="-1" aria-label="Stack Tower game canvas"></canvas>
+    <canvas id="c" tabindex="-1" aria-label="Stack Tower. Space drops a floor. P pauses or resumes."></canvas>
 
     <div class="meters">
       <div class="contract" id="contractLabel" aria-live="polite">Contract: 0/3 perfect drops</div>
@@ -49,7 +49,7 @@
 
     <div class="panel" id="panel">
       <div class="panelInner">
-        <div class="panelTitle" id="panelTitle">Stack Tower</div>
+        <div class="panelTitle" id="panelTitle" role="heading" aria-level="1" tabindex="-1" aria-describedby="panelText">Stack Tower</div>
         <div class="panelText" id="panelText">
           Tap to drop each moving block. Match the gold markers for a perfect landing.
         </div>
@@ -102,7 +102,7 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./skyline-logic.js?v=2"></script>
   <script src="./challenges.js?v=2"></script>
-  <script src="./game.js?v=6&passport=2"></script>
+  <script src="./game.js?v=7&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { DAY_MS } from "@/lib/dailyFeaturedGame";
 import type { Preferences } from "./profile";
 import type { Badge } from "./badgeCard";
+import { progression } from "./progression";
 
 export type Edition = { start: number; name: string; games: Badge[] };
 export type Season = {
@@ -28,14 +29,39 @@ const passport =
     ): { day: number; now: Season; history: Season[] };
     prefix: string;
     stamps: Badge[];
-    readStamp(slug: string): number | null;
+    readStamp(slug: string, persist?: boolean): number | null;
     edition(day: number): Edition;
     weeklyCup(day: number): Cup;
+    completedCup(cup: Cup): boolean;
     rememberCup(cup: Cup): boolean;
     trophyShelf(day: number): Edition[];
     streak(day: number, shelf: Edition[]): Streak;
   };
 export const stamps = passport.stamps;
+
+function earnedStamps(day: number, persist: boolean) {
+  return stamps.filter(({ slug }) => {
+    const date = passport.readStamp(slug, persist);
+    return date !== null && Number.isSafeInteger(date) && date >= 0 && date <= day;
+  }).map(({ slug }) => slug);
+}
+
+// Browsing a guide should never migrate a save or write a trophy. Include a
+// completed current cup even before My Arcade has put it on the shelf.
+function readHeaderRank(day: number) {
+  try {
+    const shelf = passport.trophyShelf(day);
+    const cup = passport.weeklyCup(day);
+    if (passport.completedCup(cup) && !shelf.some(item => item.start === cup.start))
+      shelf.push(cup);
+    const { total, current, next, remaining } = progression({
+      earned: earnedStamps(day, false), shelf, season: passport.championship(day),
+    }, stamps);
+    return { total, current, next, remaining };
+  } catch {
+    return null;
+  }
+}
 const profileKey = passport.prefix + "profile";
 const avatarKey = passport.prefix + "avatar";
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
@@ -164,17 +190,7 @@ function snapshot(day: number) {
       saved = false;
     }
     const shelf = passport.trophyShelf(day);
-    const earned = stamps
-      .filter((s) => {
-        const date = passport.readStamp(s.slug);
-        return (
-          date !== null &&
-          Number.isSafeInteger(date) &&
-          date >= 0 &&
-          date <= day
-        );
-      })
-      .map((s) => s.slug);
+    const earned = earnedStamps(day, true);
     const streak = passport.streak(day, shelf);
     return {
       cup,
@@ -197,39 +213,48 @@ function snapshot(day: number) {
     return empty;
   }
 }
+function subscribe(refreshDay: (day: number) => void, onAvatarChange?: () => void) {
+  let timer: number;
+  function refresh() {
+    const day = Math.floor(Date.now() / DAY_MS);
+    refreshDay(day);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(
+      refresh,
+      Math.max(100, (day + 1) * DAY_MS - Date.now() + 50),
+    );
+  }
+  function storage(e: StorageEvent) {
+    if (!e.key || e.key.startsWith(passport.prefix) ||
+        /^(gg_brick_blaster_campaign_v1|wga_kasi_quest_v3_campaign|wga_skytemple_)/.test(e.key)) {
+      if (!e.key || e.key === avatarKey) onAvatarChange?.();
+      refresh();
+    }
+  }
+  refresh();
+  window.addEventListener("storage", storage);
+  window.addEventListener("wga:passport", refresh);
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("storage", storage);
+    window.removeEventListener("wga:passport", refresh);
+    window.removeEventListener("pageshow", refresh);
+    document.removeEventListener("visibilitychange", refresh);
+  };
+}
+
+export function useHeaderRank() {
+  const [rank, setRank] = useState<ReturnType<typeof readHeaderRank>>();
+  useEffect(() => subscribe(day => setRank(readHeaderRank(day))), []);
+  return rank;
+}
+
 export function useRewards() {
   const [state, setState] = useState<ReturnType<typeof snapshot>>();
   const [message, setMessage] = useState("");
-  useEffect(() => {
-    let timer: number;
-    function refresh() {
-      const day = Math.floor(Date.now() / DAY_MS);
-      setState(snapshot(day));
-      window.clearTimeout(timer);
-      timer = window.setTimeout(
-        refresh,
-        Math.max(100, (day + 1) * DAY_MS - Date.now() + 50),
-      );
-    }
-    function storage(e: StorageEvent) {
-      if (!e.key || e.key.startsWith(passport.prefix)) {
-        if (!e.key || e.key === avatarKey) setMessage("");
-        refresh();
-      }
-    }
-    refresh();
-    window.addEventListener("storage", storage);
-    window.addEventListener("wga:passport", refresh);
-    window.addEventListener("pageshow", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("storage", storage);
-      window.removeEventListener("wga:passport", refresh);
-      window.removeEventListener("pageshow", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, []);
+  useEffect(() => subscribe(day => setState(snapshot(day)), () => setMessage("")), []);
   function choose(id: string) {
     const day = Math.floor(Date.now() / DAY_MS);
     const item = snapshot(day).items.find((a) => a.id === id);

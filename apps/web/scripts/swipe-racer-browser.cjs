@@ -93,7 +93,22 @@ async function setup(b, phone) {
           if ((await state()).courseId !== id) await tap('other');
           await p.evaluate(() => draw());
           await tap('btnStart');
+          if (!phone) {
+            await p.keyboard.press('Escape');
+            assert.equal((await state()).mode, 'pause', 'pause during countdown');
+            await p.keyboard.press('Enter');
+            assert.equal((await state()).mode, 'count');
+          }
           await drive(1);
+          if (!phone) {
+            assert.equal(await p.evaluate(() => document.activeElement.tagName), 'CANVAS');
+            await p.keyboard.press('Tab');
+            assert.equal(await p.evaluate(() => document.activeElement.id), 'pause');
+            await p.keyboard.press('Space');
+            assert.equal((await state()).mode, 'pause', 'Space activates the focused button');
+            await p.keyboard.press('Escape');
+            assert.equal((await state()).mode, 'race');
+          }
           await boost();
           if (id === 'frostline') await steer(-1, true);
           await drive(82);

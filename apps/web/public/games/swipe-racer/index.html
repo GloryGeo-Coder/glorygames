@@ -11,7 +11,7 @@
 </head>
 <body>
 <main aria-label="Swipe Racer">
-<canvas aria-label="Race course. Use left and right to change lanes and Space to boost."></canvas>
+<canvas tabindex="-1" aria-label="Race course. Use left and right to change lanes, Space to boost and Escape to pause."></canvas>
 <div class="hud" hidden><div class="metric"><span>Race position</span><strong id="position"></strong></div><div class="metric"><span id="sector"></span><strong id="clock"></strong></div><button id="pause" aria-label="Pause race">Ⅱ</button></div>
 <div class="telemetry" hidden><b id="speed"></b><span id="sectorClock"></span></div><div id="splitNotice" role="status" hidden></div>
 <div class="strip" hidden><i></i></div><div class="flash" role="status"></div>
@@ -24,7 +24,7 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./timing.js?v=1"></script>
 <script src="./scenery.js?v=1"></script>
-<script src="./game.js?v=5&passport=2&resume=1"></script>
+<script src="./game.js?v=6&passport=2&resume=1"></script>
 <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

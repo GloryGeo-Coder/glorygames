@@ -39,6 +39,15 @@ module.exports = async function checkRanks(browser, base, width, capture) {
       if (await decline.isVisible()) await hit(decline);
     };
     const total = async (n) => {
+      const label = n.toLocaleString("en-US") + " XP";
+      const badge = p.locator(".wgaNavXp");
+      await badge.filter({ hasText: label }).waitFor();
+      assert.equal((await badge.innerText()).trim(), label);
+      assert.equal(await badge.getAttribute("href"), "/my-arcade#rank");
+      assert.ok(await badge.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth && box.height >= 44;
+      }));
       await p
         .locator(".rankIdentity strong")
         .filter({ hasText: n.toLocaleString("en-US") + " XP earned" })
@@ -49,6 +58,13 @@ module.exports = async function checkRanks(browser, base, width, capture) {
       );
     };
     await visit();
+    await total(0);
+    await p.goto(base + "/my-arcade#library");
+    await p.locator('a[aria-current="page"][href="#library"]').waitFor({state:"attached"});
+    const badge = p.locator(".wgaNavXp");
+    if (phone) await hit(badge);
+    else await badge.press("Enter");
+    await p.waitForFunction(() => location.hash === "#rank" && document.activeElement.id === "rank");
     await total(0);
     const game = await ctx.newPage();
     await game.goto(base + "/games/word-dash/index.html", {
@@ -158,6 +174,19 @@ module.exports = async function checkRanks(browser, base, width, capture) {
     );
     await p.reload();
     await total(10100);
+    // The shared header can read legacy evidence without writing a stamp
+    // when browsing a page that has no Passport or dashboard of its own.
+    await p.goto(base + "/about", { waitUntil: "domcontentloaded" });
+    await p.locator(".wgaNavXp").filter({ hasText: "10,100 XP" }).waitFor();
+    await p.evaluate(prefix => {
+      localStorage.clear();
+      localStorage.gg_brick_blaster_campaign_v1 = JSON.stringify({ stars: [2] });
+      window.dispatchEvent(new Event("wga:passport"));
+    }, prefix);
+    await p.locator(".wgaNavXp").filter({ hasText: "100 XP" }).waitFor();
+    assert.equal(await p.evaluate(key => localStorage.getItem(key), prefix + "brick-blaster"), null);
+    await hit(p.locator(".wgaNavXp"));
+    await total(100);
     console.log(
       "PASS earned ranks, replay, legacy credit, profile persistence and maximum",
       width,

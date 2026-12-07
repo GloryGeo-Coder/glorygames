@@ -367,8 +367,11 @@
     if (panelTitle) panelTitle.textContent = title;
     if (panelText) panelText.textContent = text;
     if (panel) panel.style.display = 'flex';
+    if (state.paused) btnStart.focus?.();
+    if (state.gameOver) panelTitle.focus?.({preventScroll:true});
   }
   function hidePanel() {
+    btnPause.textContent = 'Pause';
     if (panel) panel.style.display = 'none';
     canvas.focus?.({preventScroll: true});
   }
@@ -416,19 +419,23 @@
     startMusic();
   }
 
-  function togglePause() {
-    if (!state.running || state.gameOver) return;
-    state.paused = !state.paused;
+  function setPaused(value) {
+    if (!state.running || state.gameOver || state.paused === value) return;
+    state.paused = value;
+    updateHUD();
     if (state.paused) {
       stopMusic();
       setup.hidden=true;
-      showPanel('Paused', 'Choose Resume or Pause to continue.');
+      btnPause.textContent = 'Resume';
+      showPanel('Paused', 'Your tower is waiting. Choose Resume or press P to continue.');
     } else {
       hidePanel();
       last=performance.now();
       startMusic();
     }
   }
+
+  function togglePause() { setPaused(!state.paused); }
 
   function endGame(reason, won = false) {
     if (state.gameOver) return;
@@ -623,7 +630,7 @@
     ensureAudio();
     if (!state.running && !state.gameOver) { startGame(); return; }
     if (state.gameOver) { resetGame(); startGame(); return; }
-    if (state.paused) { state.paused = false; hidePanel(); last=performance.now(); startMusic(); return; }
+    if (state.paused) { setPaused(false); return; }
     dropBlock();
   }
   canvas.addEventListener('pointerdown', e=>{if(e.button===0&&e.isPrimary!==false)handleDropInteraction(e);}, { passive: false });
@@ -635,6 +642,7 @@
       handleDropInteraction(e);
     }
     if (e.key.toLowerCase() === 'p') togglePause();
+    if (e.key === 'Escape') setPaused(true);
     if (e.key.toLowerCase() === 'r') { resetGame(); startGame(); }
   });
 
@@ -642,7 +650,7 @@
     ensureAudio();
     if (state.gameOver) resetGame();
     if (!state.running) startGame();
-    else if (state.paused) { state.paused = false; hidePanel(); last=performance.now(); startMusic(); }
+    else if (state.paused) setPaused(false);
     else startGame();
   };
   btnOverlay.onclick = () => {
@@ -663,8 +671,7 @@
     const data = ev.data || {};
     const type = data.type || data.event;
     if (type === 'GG_PAUSE') {
-      state.paused = !!(data.payload?.paused ?? data.paused);
-      if (state.paused) stopMusic(); else if (state.running) startMusic();
+      setPaused(!!(data.payload?.paused ?? data.paused));
     }
     if (type === 'GG_MUTE') {
       muted = !!(data.payload?.muted ?? data.muted);
@@ -674,7 +681,7 @@
     }
     if (type === 'GG_RESTART') { resetGame(); startGame(); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { state.paused = true; stopMusic(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 
   let last = performance.now();
   function loop(now) {

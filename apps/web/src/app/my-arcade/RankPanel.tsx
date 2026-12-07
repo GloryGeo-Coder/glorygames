@@ -57,6 +57,7 @@ export function RankPanel({ state }: { state: Rewards }) {
   const skills = stamps.filter((s) => learning.has(s.slug));
   return (
     <section
+      id="rank"
       className="rankPanel"
       aria-label="Player progression"
       style={

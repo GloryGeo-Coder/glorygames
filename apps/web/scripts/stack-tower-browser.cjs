@@ -22,6 +22,29 @@ for(let attempt=0;attempt<2;attempt++){
 assert.deepEqual(await snapshot(),before);
 await p.reload();
 assert.match(await p.locator('#chainLabel').textContent(),/Best 21/);
+// Simulate a hidden tab in headless Chromium. Never resume on a visibility event.
+const visibility = hidden => p.evaluate(hidden => {
+  Object.defineProperty(document, 'hidden', {configurable:true, value:hidden});
+  document.dispatchEvent(new Event('visibilitychange'));
+}, hidden);
+await visibility(true);
+await visibility(false);
+assert.equal(await p.locator('#btnStart').textContent(), 'Start');
+await p.locator('#btnStart').tap();
+await visibility(true);
+await visibility(false);
+assert.ok(await p.locator('#panel').isVisible(), 'returning players need a visible Resume action');
+assert.equal(await p.locator('#btnStart').textContent(), 'Resume');
+assert.equal(await p.evaluate(()=>document.activeElement.id), 'btnStart');
+await p.keyboard.press('Enter');
+assert.equal(await p.evaluate(()=>document.activeElement.id), 'c');
+await p.keyboard.press('Escape');
+await visibility(true);
+await visibility(false);
+assert.equal(await p.evaluate(()=>stackQA.state.paused), true);
+await p.locator('#btnStart').tap();
+assert.equal(await p.evaluate(()=>stackQA.state.paused), false);
+await p.reload();
 assert.equal(await p.locator('#medals .earned').count(),4);
 assert.ok(Number(await p.evaluate(()=>localStorage.getItem('wga_stack_tower_best_v2')))>=21);await p.reload();assert.ok(Number(await p.locator('#best').textContent())>=21);
 // Rotate a genuinely active, narrow tower, not only the idle start screen.
