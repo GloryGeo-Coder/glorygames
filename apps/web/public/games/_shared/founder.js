@@ -2,7 +2,7 @@
 // standalone printable awards and both downloadable championship canvases.
 (function(root){
   'use strict';
-  const caption='Glory Mulopo CEO/Founder WebGameArena';
+  const caption='CEO/Founder WebGameArena';
   const ink=[
     // Glory
     'M58 36 C87 3 56 4 25 34 C-5 63 7 84 39 61 C52 52 63 39 65 35 C57 51 39 99 17 94 C-3 88 44 60 86 48',
