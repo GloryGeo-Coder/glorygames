@@ -4,6 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101122"><title>Word Dash: Letter Salvage</title>
   <link rel="stylesheet" href="./styles.css?v=3"><link rel="stylesheet" href="/games/_shared/game-tab.css?v=1">
+  <link rel="stylesheet" href="./literacy.css?v=1">
 </head>
 <body>
 <main class="cockpit">
@@ -15,7 +16,7 @@
     <div id="barrier" aria-hidden="true"></div>
     <div id="panel" class="overlay">
       <div class="sheet"><span class="kicker" id="eyebrow">WORD DASH</span><h1 id="title">Letter<br><em>Salvage</em></h1><p id="brief"></p>
-      <div class="commands"><button id="btnStart" class="launch" disabled>Loading flight...</button><button id="info" disabled>How to play</button></div>
+      <div class="commands"><button id="btnStart" class="launch" disabled>Loading flight...</button><button id="info" disabled>How to play</button><button hidden id="literacyOpen">My literacy pathway</button></div>
       <small id="record"></small></div>
     </div>
   </section>
@@ -24,8 +25,21 @@
     <div id="keys" aria-label="On-screen keyboard"></div>
   </section>
 </main>
+<dialog id="literacy" aria-label="My literacy pathway">
+  <div class="litBar"><strong>Word Dash</strong><button id="litExit">Back to flight</button></div>
+  <div id="litPage"></div>
+  <p id="litSave" role="status"></p>
+</dialog>
+<dialog id="litAward" aria-label="Literacy certificate">
+  <button id="litBack">Back to pathway</button>
+  <p><label>Optional nickname <input maxlength="32" id="litName" autocomplete="off" spellcheck="false"></label></p>
+  <p>Leave blank to write by hand. The game clears the name when you close this preview. Printed copies keep it.</p>
+  <button class="litGo" id="litPrintBtn">Print or save PDF</button>
+  <article class="litPaper" id="litPaper"></article>
+</dialog>
+<article class="litPaper" id="litPrint" aria-hidden="true"></article>
 <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./vocabulary.js"></script><script src="./flight-art.js?v=3"></script><script src="/games/_shared/checkpoint-guard.js"></script>
-  <script src="./game.js?v=6&passport=2&resume=1"></script><script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
+  <script src="./literacy.js?v=1"></script><script src="./game.js?v=7&passport=2&resume=1"></script><script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body></html>
