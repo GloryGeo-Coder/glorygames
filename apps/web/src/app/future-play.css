@@ -29,8 +29,17 @@ body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50r
 .wgaDisplayName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 @media (min-width:1131px) and (max-width:1350px) {
   .wgaHeader .wgaHeaderInner { gap: 8px; }
-  .wgaDesktopNav a { padding-inline: 7px; white-space: nowrap; }
+  .wgaHeader .wgaDesktopNav a { padding-inline: 7px; white-space: nowrap; }
   .wgaDesktopActions .wgaUserPill { max-width: 86px; }
+}
+/* Leave room for an earned total and wider system fonts at the desktop breakpoint. */
+@media (min-width:1131px) and (max-width:1250px) {
+  .wgaHeader .wgaDesktopNav { gap: 1px; }
+  .wgaHeader .wgaDesktopNav a { padding-inline: 5px; }
+  .wgaHeader .arenaMark { width: 40px; }
+  .wgaHeader .wgaNavXp { padding-inline: 8px; }
+  .wgaHeader .wgaNavXp svg { display: none; }
+  .wgaHeader .wgaDesktopActions > * { padding-inline: 9px; white-space: nowrap; }
 }
 @media (max-width:1130px) {
   .wgaNavXp { margin-left: auto; }
@@ -43,7 +52,10 @@ body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50r
   .wgaBrandText strong { font-size: 16px; }
   .wgaNavXp { padding-inline: 8px; font-size: 13px; gap: 4px; }
 }
-@media (max-width:365px) { .wgaNavXp svg { display: none; } }
+@media (max-width:365px) {
+  .wgaNavXp svg { display: none; }
+  .wgaHeader .wgaBrandText strong { font-size: 15px; }
+}
 .wgaDesktopNav a { color: #edf6e9; }
 .wgaDesktopNav a.active, .wgaMobileNav [aria-current="page"] {
   color: #ffe79a; background: #464526; box-shadow: inset 0 0 0 1px #d4ba62;
