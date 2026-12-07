@@ -152,6 +152,7 @@
     $('keys').append(group);
   }
   window.addEventListener('keydown',e=>{
+    if($('literacy')?.open)return;
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.repeat)return;
     if(e.key==='Escape'){if(mode==='play')pause();else if(mode==='paused')play(false);return;}
     if(mode!=='play')return;
@@ -173,6 +174,7 @@
     art.draw(mode==='paused'?0:dt,flight?.sector??0,mode==='intro'||mode==='help',targets);
     requestAnimationFrame(frame);
   }
+  if(!roomPlay)window.WordLiteracy?.mount(words);
   intro();
   for (const id of ['btnStart', 'info', 'sound']) $(id).disabled = false;
   status('Ready for launch.');

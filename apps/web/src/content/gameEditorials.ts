@@ -1923,11 +1923,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "opening": {
       "objective": "Launch Letter Salvage and clear six targets in the opening sector, including its beacon word.",
       "tip": "Type or tap the first letter to lock onto a word comet, then finish its letters in order before it reaches your shield.",
-      "save": "Continue flight restores your sector, salvaged target count, score and shield. Incoming targets are dealt afresh, so an unfinished spelling starts over."
+      "save": "Continue flight restores your sector, salvaged target count, score and shield. Incoming targets are dealt afresh, so an unfinished spelling starts over. Reopen My literacy pathway in Word Dash to resume a lesson or reprint a certificate on this browser."
     },
     "category": "Word & Trivia",
     "summary": "Shoot loose letters and spell drifting word comets to power four orbital beacons. Each correct key fires a bolt. Salvage checkpoints let you return to the same sector.",
     "overview": [
+      "For untimed practice, choose My literacy pathway before launching or pause a flight to find it. Pick the word that fits the sentence, then spell it from memory using the letter tiles or a keyboard. Each correct answer saves. Five words earn a sector badge and printable certificate. Collect all four badges for the Word Navigator certificate. Open your word collection to practise again or try a writing prompt with a family member or teacher.",
       "Your salvage ship guards a dashed shield line. Small amber targets carry one letter; larger comets carry words. Pick the target nearest the line or commit to a longer word for more points."
     ],
     "story": [
