@@ -1,3 +1,4 @@
+import founder from "../../../public/games/_shared/founder.js";
 import { palettes } from "@/lib/leagues.mjs";
 type Pen = CanvasRenderingContext2D;
 type Colour = keyof typeof palettes;
@@ -161,10 +162,11 @@ export function certificate(a: Award) {
     29,
     "#ffda79",
   );
-  text(a.team, 565, 102, "#fff9da", "Georgia");
-  text(a.points + " league points", 638, 44, "#ffda79");
-  text(a.record, 695, 32, "#fff7dd", "Arial", 400);
-  text("Season closed " + a.date + " UTC", 764, 24, "#b3d6d1", "Arial", 400);
+  text(a.team, 523, 78, "#fff9da", "Georgia");
+  text(a.points + " league points", 579, 38, "#ffda79");
+  text(a.record, 625, 29, "#fff7dd", "Arial", 400);
+  text("Season closed " + a.date + " UTC", 665, 23, "#b3d6d1", "Arial", 400);
+  founder.draw(c, 600, 751);
   text("Friendly league    /    webgamearena.com", 812, 22, "#7ceccb");
   return canvas.toDataURL("image/png");
 }

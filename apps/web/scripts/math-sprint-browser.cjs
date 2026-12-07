@@ -48,6 +48,8 @@ await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.
   assert.match(await page.locator('#summaryResult').textContent(),/4 independent · 1 with support/);assert.match(await page.innerText('#pathReward'),/Trail Starter/);
   await tap('#pathReward button');
   assert.match(await page.innerText('#awardSheet'),/5 activities/);
+  assert.equal(await page.locator('#awardSheet .wgaFounder').innerText(),'Glory Mulopo CEO/Founder WebGameArena');
+  assert.equal(await page.locator('#awardSheet .wgaFounder svg path').count(),2);
   await page.fill('#awardName','River');
   assert.equal(await page.innerText('.recipient'),'River');
   assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('River')),false);

@@ -154,7 +154,7 @@
       el('p','Completed '+stage.end+' of 20 missions ('+stage.end*5+' activities) through '+stage.last+'.'),
       el('p','Skills in this milestone','issuer'),el('p',stage.skills.join(' · ')),
       el('p','Printed '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})),
-      el('p','Parent or teacher signature (optional)','signature'),
+      window.WgaFounder.element(),
       el('small','A record of game practice on this device. Hints and retries are allowed. This is not a school qualification.'));
     updateName();paper.showModal();paper.scrollTop=0;
   }

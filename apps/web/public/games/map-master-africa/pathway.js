@@ -181,7 +181,8 @@
   function certificate(id){
    const a=earned().find(x=>x.id===id&&!x.locked);if(!a)return;
    clear();
-   paper.innerHTML='<small>WEBGAMEARENA &nbsp; / &nbsp; MAP MASTER AFRICA</small><h2>Certificate of exploration</h2><div>'+a.icons.map(r=>seal(r)).join('')+'</div><p>Presented to</p><strong id="geoRecipient"></strong><h3>'+a.title+'</h3><p>'+a.detail+'.</p><p class="geoSign">Family or teacher signature</p><small>Game achievement recorded on this browser · Printed '+new Date().toLocaleDateString('en-ZA',{year:'numeric',month:'long',day:'numeric'})+'</small>';
+   paper.innerHTML='<small>WEBGAMEARENA &nbsp; / &nbsp; MAP MASTER AFRICA</small><h2>Certificate of exploration</h2><div>'+a.icons.map(r=>seal(r)).join('')+'</div><p>Presented to</p><strong id="geoRecipient"></strong><h3>'+a.title+'</h3><p>'+a.detail+'.</p><small>Game achievement recorded on this browser · Printed '+new Date().toLocaleDateString('en-ZA',{year:'numeric',month:'long',day:'numeric'})+'</small>';
+   paper.lastElementChild.before(root.WgaFounder.element());
    award.showModal();award.scrollTop=0;
   }
   $('geoName').oninput=()=>$('geoRecipient').textContent=$('geoName').value;

@@ -1,3 +1,4 @@
+import founder from "../../../public/games/_shared/founder.js";
 import { useEffect, useState } from "react";
 import { certificate, type Award } from "./art";
 export function Certificate({ award: a }: { award: Award }) {
@@ -57,7 +58,7 @@ export function Certificate({ award: a }: { award: Award }) {
   return (
     <section className="leagueAward">
       <h3>{a.team} · Championship certificate</h3>
-      {image && <img width={1200} height={900} src={image} alt={caption} />}
+      {image && <img width={1200} height={900} src={image} alt={caption + " " + founder.caption} />}
       <small>
         Share only with people you choose. The certificate shows the team,
         league and result. Invite codes stay private.

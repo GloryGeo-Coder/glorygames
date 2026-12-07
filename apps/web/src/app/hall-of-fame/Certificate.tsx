@@ -1,3 +1,4 @@
+import founder from "../../../public/games/_shared/founder.js";
 import { useEffect, useRef, useState } from "react";
 import { games } from "@/lib/rooms.mjs";
 import { day, result, medals, type Win } from "./awards";
@@ -22,7 +23,7 @@ async function make(w: Win, svg: SVGElement) {
     "data:image/svg+xml;charset=UTF-8," +
     encodeURIComponent(new XMLSerializer().serializeToString(svg));
   await art.decode();
-  g.drawImage(art, 546, 139, 348, 319);
+  g.drawImage(art, 570, 129, 300, 275);
   function line(
     t: string,
     y: number,
@@ -41,8 +42,8 @@ async function make(w: Win, svg: SVGElement) {
     26,
     "#7aeace",
   );
-  line("Knockout Champion", 520, 77, "#ffdc79", "Georgia");
-  line(w.alias, 622, 71);
+  line("Knockout Champion", 468, 69, "#ffdc79", "Georgia");
+  line(w.alias, 551, 68);
   line(
     medals[w.game][0] +
       "   ·   " +
@@ -50,10 +51,11 @@ async function make(w: Win, svg: SVGElement) {
       "   ·   " +
       w.size +
       " players",
-    701,
+    614,
     37,
   );
-  line(result(w) + "   /   " + day(w.won) + " UTC", 768, 31, "#a8e9da");
+  line(result(w) + "   /   " + day(w.won) + " UTC", 666, 29, "#a8e9da");
+  founder.draw(g, 720, 778);
   line(
     "Friendly tournament    •    " +
       w.id.slice(0, 12).toUpperCase() +
@@ -121,7 +123,8 @@ export default function Certificate({ win: w }: { win: Win }) {
               ", " +
               result(w) +
               ", " +
-              day(w.won)
+              day(w.won) +
+              ". " + founder.caption
             }
           />
           <p>

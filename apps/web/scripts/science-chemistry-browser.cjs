@@ -44,6 +44,8 @@ const layoutProfile=index=>({version:1,current:index,completed:Object.fromEntrie
   if(mi===0){
     await p.locator('#roomReward button').first().tap();
     assert.match(await p.innerText('#scienceSheet'),/3 virtual investigations/);
+    assert.equal(await p.locator('#scienceSheet .wgaFounder').innerText(),'Glory Mulopo CEO/Founder WebGameArena');
+    assert.equal(await p.locator('#scienceSheet .wgaFounder svg path').count(),2);
     await p.fill('#scienceName','River');
     assert.equal(await p.evaluate(()=>JSON.stringify(localStorage).includes('River')),false);
     const pdf=await p.pdf({format:'A4'});

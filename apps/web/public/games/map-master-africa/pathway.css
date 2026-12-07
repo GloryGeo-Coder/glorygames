@@ -40,7 +40,6 @@
 #geoName{max-width:100%;min-height:44px;font-size:1rem}
 .geoPaper{text-align:center;padding:28px 16px;border:6px double #196353;margin-top:14px;background:white;color:#143e41}
 .geoPaper strong{display:block;min-height:1.6em;font-size:1.4rem;overflow-wrap:anywhere;max-width:420px;border-bottom:1px solid;margin:auto}
-.geoPaper .geoSign{display:inline-block;border-top:1px solid;padding:6px 18px 0}
 .geoPaper small:last-child{display:block}
 #geoPrint{display:none}
 @media(max-width:610px){
@@ -58,6 +57,5 @@
  #geoPrint strong{line-height:1.2}
  #geoPrint h2{font:bold 26pt Georgia;margin:6mm 0}
  #geoPrint h3{font:bold 19pt Georgia;margin:5mm 0}
- #geoPrint .geoSign{margin:9mm 0 4mm}
  #geoPrint .geoSeal{width:14mm;height:14mm}
 }

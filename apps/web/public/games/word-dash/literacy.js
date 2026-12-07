@@ -213,8 +213,9 @@
     function certificate(id){
       const a=awards(log).find(item=>item.id===id);if(!a)return;
       clearName();
-      paper.innerHTML='<small>WEBGAMEARENA &nbsp; / &nbsp; WORD DASH</small><h2>Certificate of literacy practice</h2><div>'+a.icons.map(t=>seal(t)).join('')+'</div><p>Presented to</p><strong dir="auto"></strong><h3>'+a.title+'</h3><p>'+a.detail+'</p><div class="litSign">Family or teacher signature</div><small>Game achievement · '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})+'</small>';
-      award.showModal();award.scrollTop=0;
+      paper.innerHTML='<small>WEBGAMEARENA &nbsp; / &nbsp; WORD DASH</small><h2>Certificate of literacy practice</h2><div>'+a.icons.map(t=>seal(t)).join('')+'</div><p>Presented to</p><strong dir="auto"></strong><h3>'+a.title+'</h3><p>'+a.detail+'</p><small>Game achievement · '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'})+'</small>';
+      paper.lastElementChild.before(root.WgaFounder.element());
+   award.showModal();award.scrollTop=0;
     }
     $('litName').oninput=()=>{paper.querySelector('strong').textContent=$('litName').value;};
     $('litPrintBtn').onclick=()=>root.print();
