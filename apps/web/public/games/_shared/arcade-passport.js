@@ -55,6 +55,15 @@
   // Monday 30 November 2026 in UTC days. Keep published editions stable
   // so a saved Monday always identifies the same three games on the shelf.
   const firstMonday = 20787;
+  // Replays replace the latest stamp date. Preserve evidence for cosmetics
+  // earned through the end of the current Cup (13 December 2026 UTC).
+  const originalRankEnd = Date.UTC(2026, 11, 13) / 86400000;
+  const priorStamp = prefix + "original-rank:";
+  function originalStamp(slug, day) {
+    const latest = readStamp(slug, false);
+    return latest !== null && latest <= day &&
+      (latest <= originalRankEnd || localStorage.getItem(priorStamp + slug) === "1");
+  }
   const editions = [
     ["Signal Sprint", "cyber-shield-academy", "word-dash", "swipe-racer"],
     ["Sky Builders", "physics-force-lab", "stack-tower", "sky-temple-3d-rise-of-the-relic-master"],
@@ -248,6 +257,9 @@
       } catch {
         /* A full store must not block the original Passport. */
       }
+      if (day > originalRankEnd && previous !== null && previous <= originalRankEnd) {
+        try { localStorage.setItem(priorStamp + slug, "1"); } catch { /* Keep play available. */ }
+      }
       localStorage.setItem(prefix + slug, String(day));
       seen.set(slug, day);
       try {
@@ -338,6 +350,8 @@
     completedCup,
     rememberCup,
     trophyShelf,
+    originalRankEnd,
+    originalStamp,
     streak,
     championship,
   };

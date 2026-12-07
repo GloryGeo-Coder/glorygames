@@ -24,7 +24,7 @@ const state = (
   shelf: [],
 });
 test("six exact thresholds, including both sides, final overflow and wearable rewards", () => {
-  const thresholds = [0, 100, 500, 1500, 5000, 10000];
+  const thresholds = [0, 250, 1250, 4000, 10000, 25000];
   assert.deepEqual(
     ranks.map((r) => r.minimum),
     thresholds,
@@ -55,7 +55,22 @@ test("six exact thresholds, including both sides, final overflow and wearable re
     }
   }
   assert.equal(rankAt(25000).next, null);
-  assert.equal(rankAt(25000).total, 25000);
+  assert.equal(rankAt(30000).total, 30000);
+  assert.equal(rankAt(10000).current.name, "Arcade Master");
+  assert.equal(rankAt(10000).remaining, 15000);
+});
+test("old cosmetics stay wearable without promoting players or granting extra XP", () => {
+  assert.equal(rankStyles(500, 500)[2].retained, true);
+  assert.equal(rankStyles(500, 499)[2].unlocked, false);
+  assert.equal(rankStyles(500, 999999)[5].unlocked, false);
+  assert.equal(rankAt(500).current.name, "Explorer");
+});
+test("the published Cup value follows its opening Monday across replays", () => {
+  const s = state();
+  const old = {start: 20794, name: "Old", games: stamps.slice(0, 3)};
+  const next = {...old, start: 20801, name: "New"};
+  s.shelf = [old, next, next];
+  assert.deepEqual(progression(s, stamps).entries.map(c => c.value), [300, 150]);
 });
 test("existing stamps count once, learning bonuses have distinct identities, unrelated input earns nothing", () => {
   for (const slug of learning) assert.ok(stamps.some((s) => s.slug === slug));
@@ -86,11 +101,11 @@ test("pace examples and collection bonus remain stable as the catalogue grows", 
   const casual = all.filter((k) => !learning.has(k));
   assert.equal(
     progression(state(casual.slice(0, 1)), stamps).current.name,
-    "Explorer",
+    "Rookie",
   );
   assert.equal(
     progression(state(casual.slice(0, 5)), stamps).current.name,
-    "Challenger",
+    "Explorer",
   );
   assert.equal(progression(state([...learning]), stamps).total, 1600);
   const s = state(all);

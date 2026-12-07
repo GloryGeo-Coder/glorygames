@@ -101,7 +101,7 @@ test("an unlocked stage uses its entrance, a broken neighbour does not hide it",
 
 function guest(count:number, best:number):Rewards {
   const games=stamps.slice(0,3);
-  return { ...rewardsFor(count,best,0,null), profile:null, saved:true, season:{day:20787,now:{start:20787,number:1,name:"Solar Circuit",rounds:[],done:[]},history:[]},
+  return { ...rewardsFor(count,best,0,null), earlierXP:0, profile:null, saved:true, season:{day:20787,now:{start:20787,number:1,name:"Solar Circuit",rounds:[],done:[]},history:[]},
     cup:{start:20787,name:"Signal Sprint",games,done:[]},shelf:[],
     earned:stamps.slice(0,count).map(s=>s.slug),
     streak:{start:20787,current:0,best,counted:false,recent:[]} };

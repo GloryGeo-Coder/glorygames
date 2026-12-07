@@ -91,7 +91,7 @@ export function profileFor(
     ...prizes(state.season.now),
     ...state.season.history.flatMap(prizes).filter((t) => t.unlocked),
   ];
-  const choices = [...regular, ...rankStyles(progression(state, stamps).total), ...seasonal];
+  const choices = [...regular, ...rankStyles(progression(state, stamps).total, state.earlierXP), ...seasonal];
   const owned = (id?: string) =>
     choices.find((c) => c.id === id && c.unlocked) ?? choices[0];
   const options: Pin[] = [
