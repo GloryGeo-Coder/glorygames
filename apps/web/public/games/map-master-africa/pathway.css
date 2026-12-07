@@ -1,0 +1,63 @@
+#geoOpen{margin-top:10px;width:100%;text-align:left;background:#143e41;color:white;border:2px solid #dbb766}
+#geoCount{display:inline-block;color:#ffe39f;font-size:.88em;margin-left:6px}
+#geoBook,#geoAward{color:var(--ink);background:var(--paper);width:min(820px,97vw);max-width:98vw;max-height:96dvh;border:none;border-radius:19px;padding:0 18px 18px;overscroll-behavior:contain;line-height:1.45}
+#geoBook::backdrop,#geoAward::backdrop{background:#07282dd9}
+#geoBook header,.geoGrade{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+#geoBook header{position:sticky;top:0;background:var(--paper);z-index:1}
+#geoBook h2,#geoAward h2{font-size:clamp(1.24rem,3vw,1.8rem);line-height:1.18;margin:10px 0;letter-spacing:normal}
+#geoBook h3,#geoAward h3{font-size:1.15rem;margin:9px 0 2px}
+#geoBook p,#geoAward p{margin:7px 0 12px}
+#geoBook button,#geoAward button{min-height:44px;white-space:normal;height:auto}
+.geoHero,.geoFinish{border-radius:16px;padding:20px;margin:6px 0 12px;background:linear-gradient(120deg,#123d44,#17604e);color:white}
+#geoBook :is(.geoHero,.geoFinish) :is(h2,h3,p,small){color:inherit}
+.geoHero small,.geoFinish small{letter-spacing:.15em;font-weight:bold}
+.geoHero progress{display:block;width:100%;height:16px;accent-color:#edbf58;margin:4px 0}
+.geoGrid,.geoWork{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.geoGrid section,.geoGrade{padding:14px;background:#fff;border:1px solid #cbd8d2;border-radius:14px}
+.geoGrade{margin:6px 0}
+.geoSeal{width:55px;height:55px;vertical-align:middle}
+.geoGrid .geoSeal{float:right}
+.geoFinish .geoSeal{display:block;margin-bottom:12px}
+.geoGrid button,.geoFinish button{margin:3px 0}
+.geoStep{margin-left:10px;font-weight:800;display:inline-block}
+.geoLegend{display:flex;gap:8px;align-items:center}
+.geoLocator{width:55px;height:55px;flex:none}
+.geoLegend,#geoSave{font-size:.88rem}
+.geoMap{width:100%;display:block;max-height:330px;border-radius:14px;background:#9bdbea;margin-top:5px}
+.geoMap path{fill:#eee9d8;stroke:#667d75;stroke-width:.07}
+.geoMap [data-place]{cursor:pointer}
+.geoMap path[data-place]{fill:#f7c960;stroke:#504b33;stroke-width:.11}
+.geoMap path.geoRight{fill:#65ce88}
+.geoMap .geoLeader{stroke:#113b40;stroke-width:.19}
+.geoMap .geoEq{stroke:#252347;stroke-width:.17;stroke-dasharray:.6 .35;pointer-events:none}
+.geoChoices{display:grid;gap:6px}
+.geoChoices button{text-align:left;padding:10px;display:flex;align-items:center;gap:9px;line-height:1.25}
+.geoChoices b{background:#113b40;color:white;min-width:25px;text-align:center;border-radius:30px;line-height:25px}
+.geoChoices .geoRight:disabled{background:#c3efcb;opacity:1;color:#103d2a}
+#geoFeedback:not(:empty){padding:12px;margin:9px 0;background:#fff1c3;border-radius:10px}
+#geoBook summary{min-height:44px;padding:10px 0;cursor:pointer}
+#geoAward{padding-top:18px}
+#geoName{max-width:100%;min-height:44px;font-size:1rem}
+.geoPaper{text-align:center;padding:28px 16px;border:6px double #196353;margin-top:14px;background:white;color:#143e41}
+.geoPaper strong{display:block;min-height:1.6em;font-size:1.4rem;overflow-wrap:anywhere;max-width:420px;border-bottom:1px solid;margin:auto}
+.geoPaper .geoSign{display:inline-block;border-top:1px solid;padding:6px 18px 0}
+.geoPaper small:last-child{display:block}
+#geoPrint{display:none}
+@media(max-width:610px){
+ #geoBook,#geoAward{padding-inline:11px}
+ .geoGrid,.geoWork{grid-template-columns:1fr;gap:6px}
+ .geoMap{max-height:195px}
+ .geoStep{font-size:.8rem;margin-left:4px}
+ #geoBook header{font-size:.86rem}
+ .geoGrid .geoSeal{width:42px;height:42px}
+}
+@media print{
+ html:has(#geoAward[open]),body:has(#geoAward[open]){background:white;height:auto;min-height:0;overflow:visible;display:block;margin:0;padding:0}
+ body:has(#geoAward[open])>:not(#geoPrint),#geoAward::backdrop,#geoBook::backdrop{display:none!important}
+ #geoAward[open]~#geoPrint{display:block;padding:12mm 9mm;margin:11mm;break-inside:avoid;font:13pt/1.35 Georgia,serif}
+ #geoPrint strong{line-height:1.2}
+ #geoPrint h2{font:bold 26pt Georgia;margin:6mm 0}
+ #geoPrint h3{font:bold 19pt Georgia;margin:5mm 0}
+ #geoPrint .geoSign{margin:9mm 0 4mm}
+ #geoPrint .geoSeal{width:14mm;height:14mm}
+}
