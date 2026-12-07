@@ -41,12 +41,12 @@
     }
     return false;
   }
-  function readStamp(slug) {
+  function readStamp(slug, persist = true) {
     const value = localStorage.getItem(prefix + slug);
     if (value !== null && /^\d+$/.test(value)) return Number(value);
     if (!hasEarlierMilestone(slug)) return null;
     // An existing game save proves a lifetime stamp, but gives no reliable completion day.
-    localStorage.setItem(prefix + slug, "0");
+    if (persist) localStorage.setItem(prefix + slug, "0");
     return 0;
   }
   // Match the public catalogue's UTC rotation. A repeat on a later day
@@ -80,8 +80,11 @@
     }).map(s => s.slug);
     return { ...cup, done };
   }
+  function completedCup(cup) {
+    return cup.start >= firstMonday && cup.done.length === cup.games.length;
+  }
   function rememberCup(cup) {
-    if (cup.start < firstMonday || cup.done.length !== cup.games.length) return false;
+    if (!completedCup(cup)) return false;
     const key = cupPrefix + cup.start;
     if (localStorage.getItem(key) === "1") return false;
     localStorage.setItem(key, "1");
@@ -332,6 +335,7 @@
     award,
     edition,
     weeklyCup,
+    completedCup,
     rememberCup,
     trophyShelf,
     streak,

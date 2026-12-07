@@ -33,7 +33,7 @@ const tabs = [
   ],
 ];
 const groups = {
-  arcade: ["arcade", "statistics"],
+  arcade: ["arcade", "rank", "statistics"],
   library: ["library", "saves", "recent", "picks", "favourites"],
   compete: [
     "compete",

@@ -5,6 +5,8 @@ import { PUBLIC_SIGNUP_ENABLED } from "@/lib/launchPolicy";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCurrentUser } from "@/lib/useCurrentUser";
+import { useHeaderRank } from "@/app/my-arcade/useRewards";
+import { number } from "@/app/my-arcade/progression";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -19,6 +21,11 @@ const navLinks = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const { user, loading } = useCurrentUser();
+  const rank = useHeaderRank();
+  const xp = rank ? number(rank.total) : "—";
+  const rankHint = rank
+    ? rank.current.name + (rank.next ? " · " + number(rank.remaining) + " XP to " + rank.next.name : " · Highest rank")
+    : rank === null ? "Device progress unavailable" : "Loading device progress";
 
   const menuButton = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -112,7 +119,7 @@ export default function SiteHeader() {
   const authControls = user ? (
     <>
       <span className="wgaUserPill" title={user.email}>
-        👤 {user.displayName}
+        <span className="wgaDisplayName">👤 {user.displayName}</span>
       </span>
 
       <button type="button" className="wgaLogoutButton" onClick={signOut} disabled={signingOut}>
@@ -171,6 +178,16 @@ export default function SiteHeader() {
           ))}
         </nav>
 
+        <a className="wgaNavXp" href="/my-arcade#rank"
+          title={rankHint}
+          aria-label={(rank ? xp + " XP earned. " : "") + rankHint + ". View My Arcade rank on this device"}
+          onClick={() => setMenuOpen(false)}>
+          <svg viewBox="0 0 24 26" aria-hidden="true" width="20" height="22">
+            <path d="M12 1 22 5 21 17 12 25 3 17 2 5Z" fill="#134e42" stroke="currentColor" strokeWidth="1.6"/>
+            <path d="m12 5 2 4.5 5 .5-3.7 3.4 1 5-4.3-2.6-4.3 2.6 1-5L5 10l5-.5Z" fill="currentColor"/>
+          </svg>
+          <span>{xp} XP</span>
+        </a>
         <div className="wgaDesktopActions">{authControls}</div>
 
         <button
