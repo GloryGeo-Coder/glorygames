@@ -262,9 +262,9 @@ export function createScene(canvas) {
   skyLight.texture.vScale = 1.82;
   skyLight.texture.vOffset = -0.89;
   scene.fogMode = B.Scene.FOGMODE_LINEAR;
-  scene.fogStart = 18;
-  scene.fogEnd = 84;
-  scene.fogColor = new B.Color3(1, 0.8, 0.8);
+  scene.fogStart = 15;
+  scene.fogEnd = 95;
+  scene.fogColor = new B.Color3(0.96, 0.73, 0.76);
   const cam = new B.FreeCamera("track", new V(0, 3, -10), scene);
   cam.minZ = 0.1;
   cam.maxZ = 160;
@@ -386,7 +386,9 @@ export function createScene(canvas) {
     lamps.push(a);
     Q(a, ink, 0, -0.17, 0, 0.34, 0.38, 0.29);
     D(a, i % 2 ? pink : gold, 0, -0.21, -0.16, 0.24, 0.24, 0.04);
+
     D(a, cream, 0, -0.21, -0.19, 0.13, 0.13, 0.02);
+    s.glow(a, i % 2 ? 0xff5387 : 0xffbb42, 0, -0.21, -0.21, 0.78, 0.78);
   }
   for (let x of [26, 37.8]) {
     Q(set, ink, x, 1, 3.62, 1.17, 2, 0.75);
@@ -527,7 +529,7 @@ export function createScene(canvas) {
     if (cx === null || Math.abs(goal - cx) > 8) cx = goal;
     cx += (goal - cx) * (1 - Math.exp(-dt * 8));
     cy += (look - cy) * (1 - Math.exp(-dt * 7));
-    let width = arena ? 15.6 : Math.max(9.8, (7.45 * w) / h),
+    let width = arena ? 15.6 : Math.max(9.8, (7.12 * w) / h),
       distance = 11.7;
     cam.fovMode = B.Camera.FOVMODE_HORIZONTAL_FIXED;
     cam.fov = 2 * Math.atan(width / (2 * distance));

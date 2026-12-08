@@ -45,6 +45,29 @@ export function street(s) {
   }
   tower(far, 5, 1.25, 31, 8.6, false);
   tower(far, 10.4, 1.25, 32, 8.3, true);
+  // Layered hillside roofs and tree crowns at different depths.
+  for (let i = 0; i < 540; i++) {
+    const x = -48 + ((i * 17.31) % 137),
+      z = 43 + (i % 13) * 1.3,
+      y =
+        1.6 +
+        0.31 * (z - 43) +
+        1.14 * Math.sin(x * 0.16) +
+        0.51 * Math.sin(i * 3.71);
+    G(far, [0x465836, 0x748644, 0x435748][i % 3], x, y, z, 1.48, 1.25, 1.3);
+    Q(far, paint[i % 6], x + 0.69, y - 0.49, z - 0.56, 1.06, 0.69, 0.91);
+    Q(
+      far,
+      0x554659,
+      x + 0.69,
+      y - 0.103,
+      z - 0.56,
+      1.21,
+      0.1,
+      1.04,
+      0.1 * Math.sin(i),
+    );
+  }
   flush();
   function house(x, z, i) {
     let h = 1.98 + R() * 1.32,
@@ -133,68 +156,80 @@ export function street(s) {
     house(i * 5.85 - 18, 15 + R() * 2, i);
     if (i % 4 === 3) flush();
   }
+
+  const bark = new BABYLON.StandardMaterial("Jacaranda bark", set.getScene());
+  bark.diffuseTexture = new BABYLON.Texture("bark.webp", set.getScene());
+  bark.specularColor = BABYLON.Color3.Black();
+  bark.diffuseColor = new BABYLON.Color3(0.77, 0.67, 0.68);
+  function limb(parent, points, radii) {
+    const V = BABYLON.Vector3;
+    const branch = BABYLON.MeshBuilder.CreateTube(
+      "Tapered bough",
+      {
+        path: points.map((p) => V.FromArray(p)),
+        radiusFunction: (i) => radii[i],
+        tessellation: 12,
+        cap: BABYLON.Mesh.CAP_ALL,
+      },
+      set.getScene(),
+    );
+    branch.parent = parent;
+    branch.material = bark;
+    branch.isPickable = false;
+  }
   function tree(x, z, h, i) {
     let o = J(set, x, 0, z);
 
     s.shadow(o, 0, 0, 0, 1.9, 0.98);
+
     for (let k of [-1, 1])
-      s.piece(
-        "taper",
+      limb(
         o,
-        0x623129,
-        k * 0.185,
-        0.27,
-        0,
-        0.31,
-        0.93,
-        0.34,
-        k * 0.48,
+        [
+          [k * 0.68, -0.08, 0.12],
+          [k * 0.31, 0.05, 0.07],
+          [0, 0.46, 0],
+        ],
+        [0.051, 0.159, 0.22],
       );
     const crown = J(o, 0, h * 0.45, 0);
-    s.piece(
-      "taper",
+    limb(
       o,
-      0x67382d,
-      -0.11,
-      h * 0.23,
-      0,
-      0.56,
-      h * 0.49,
-      0.51,
-      -0.075,
+      [
+        [0, 0, 0],
+        [-0.083, 0.39, 0],
+        [-0.175, h * 0.21, 0.06],
+        [-0.03, h * 0.39, 0],
+        [0, h * 0.46, 0],
+      ],
+      [0.43, 0.301, 0.218, 0.198, 0.162],
     );
-    for (let j = 0; j < 8; j++)
-      T(
-        o,
-        j % 2 ? 0x442634 : 0x875039,
-        -0.12 + 0.16 * Math.cos(j),
-        h * 0.226,
-        0.17 * Math.sin(j),
-        0.084,
-        h * 0.44,
-        0.08,
-        -0.075,
-      );
     for (let k of [-1, 1]) {
-      T(crown, 0x563032, k * 0.64, 0.58, 0, 0.264, 2.25, 0.254, -k * 0.79);
+      limb(
+        crown,
+        [
+          [0, -0.22, 0],
+          [k * 0.21, 0.28, 0],
+          [k * 0.72, 0.77, 0.07],
+          [k * 1.19, 1.09, 0],
+          [k * 1.86, 1.39, 0],
+        ],
+        [0.184, 0.168, 0.134, 0.091, 0.036],
+      );
       for (let j = 0; j < 4; j++) {
         const x = k * (0.43 + j * 0.57),
           y = h * 0.33 + 0.22 * Math.sin(j * 2 + i),
           z = R() - 0.5;
 
-        const dx = x - k * 0.75,
-          dy = y - 0.73;
-        s.piece(
-          "taper",
+        limb(
           crown,
-          0x624035,
-          k * 0.75 + dx * 0.5,
-          0.73 + dy * 0.5,
-          z * 0.5,
-          0.16,
-          Math.hypot(dx, dy) + 0.18,
-          0.16,
-          -Math.atan2(dx, dy),
+          [
+            [k * 0.7, 0.76, 0.07],
+            [x * 0.66, 0.98, z * 0.3],
+            [x - 0.18 * k, y - 0.42, z * 0.81],
+            [x, y + 0.16, z],
+          ],
+          [0.099, 0.081, 0.046, 0.018],
         );
         for (let n = 0; n < 6; n++)
           G(
@@ -258,6 +293,15 @@ export function street(s) {
               R() * pi,
             );
       }
+    }
+
+    // Keep bark continuous on each moving crown without a draw per twig.
+    for (const part of [o, crown]) {
+      const meshes = part.getChildMeshes(true, (m) => m.material === bark);
+      for (const mesh of meshes) mesh.parent = null;
+      const merged = BABYLON.Mesh.MergeMeshes(meshes, true, true);
+      merged.parent = part;
+      merged.isPickable = false;
     }
     motions.push((t) => (crown.rotation.z = 0.023 * Math.sin(t * 1.12 + i)));
   }
@@ -327,6 +371,22 @@ export function street(s) {
         (pool.rotation.y = 0.19 * Math.sin(x) + 0.025 * Math.sin(t * 0.8 + x)),
     );
   }
+
+  // Small stones break up the bare earth without obscuring the stage.
+  for (let i = 0; i < 520; i++) {
+    const x = next() * 48 - 5,
+      z = 1.68 + next() * 3.28;
+    G(
+      set,
+      [0x976945, 0xba815b, 0xf9c982][i % 3],
+      x,
+      0.004,
+      z,
+      0.016 + 0.091 * next(),
+      0.009,
+      0.034,
+    );
+  }
   const taxi = J(set, 0, 0, 7.3);
   Q(taxi, cream, 0, 1, 0, 4.45, 1.54, 1.65);
   Q(taxi, ink, 0, 1.83, 0, 4.22, 0.06, 1.54);
@@ -338,6 +398,14 @@ export function street(s) {
     D(taxi, ink, k * 1.43, 0.38, -0.75, 0.76, 0.76, 0.23);
     D(taxi, 0xcacbd2, k * 1.43, 0.38, -0.88, 0.39, 0.39, 0.035);
     Q(taxi, gold, k * 2.22, 0.65, -0.61, 0.1, 0.16, 0.27);
+  }
+
+  s.shadow(taxi, 0, 0.026, 0, 4.2, 1.78);
+  for (let j = 0; j < 5; j++) {
+    const x = j * 0.86 - 1.72;
+    Q(taxi, 0x486384, x - 0.17, 1.36, -0.865, 0.067, 0.58, 0.009, -0.38);
+    Q(taxi, 0x567490, x - 0.098, 1.36, -0.866, 0.019, 0.58, 0.01, -0.38);
+    Q(taxi, 0x68565d, x + 0.23, 0.982, -0.85, 0.14, 0.026, 0.019);
   }
   let passenger = person(set, 0, 0, 6.2, 4);
   motions.push((t) => {
@@ -352,6 +420,9 @@ export function street(s) {
     let x = i < 9 ? i * 2.75 - 1 : 25 + (i - 9) * 1.45,
       z = 3.8 + R() * 0.77,
       p = person(set, x, 0, z, i);
+    const stature = 0.88 + 0.14 * Math.sin(i * 2.77);
+    p.root.scaling.setAll(stature);
+    p.root.rotation.y = 0.32 * Math.cos(i * 2.47);
     s.shadow(p.root, 0, 0.01, 0, 1.1, 0.49);
     let offset = R() * 7;
     motions.push((t, g) => {
@@ -368,6 +439,35 @@ export function street(s) {
   }
 
   for (let x of [0.5, 7, 27.3]) s.shadow(set, x, 0.006, 2.31, 2.51, 1.5);
+
+  // Food stall parasol with scalloped alternating cloth panels.
+  const parasol = J(set, 7.13, 2.92, 3.18);
+  T(set, 0x59403a, 7.13, 1.49, 3.18, 0.055, 2.98, 0.055);
+  for (let j = 0; j < 12; j++) {
+    const a = (j * pi) / 6,
+      c = [gold, cream, 0xd34551, 0x149692][j % 4];
+    const wedge = BABYLON.MeshBuilder.CreateCylinder(
+      "Market parasol",
+      {
+        diameterTop: 0.06,
+        diameterBottom: 3.47,
+        height: 0.58,
+        arc: 1 / 12,
+        tessellation: 6,
+      },
+      set.getScene(),
+    );
+    wedge.parent = parasol;
+    wedge.rotation.y = a;
+    wedge.material = new BABYLON.StandardMaterial("Canvas", set.getScene());
+    wedge.material.backFaceCulling = false;
+    wedge.material.diffuseColor = BABYLON.Color3.FromInts(
+      c >> 16,
+      (c >> 8) & 255,
+      c & 255,
+    );
+  }
+  motions.push((t) => (parasol.rotation.z = 0.016 * Math.sin(t * 1.9)));
   const vendor = person(set, 7, 0, 2.48, 5),
     lebo = person(set, 0.5, 0, 2.4, 1, "lebo");
 
@@ -469,6 +569,9 @@ export function street(s) {
 
   for (let j = 0; j < 17; j++)
     s.panel(set, "wood.webp", -5 + j * 3, 0, 0, 3, 3.2, pi / 2);
+
+  for (let i = 0; i < 17; i++)
+    s.panel(set, "fascia.webp", -5 + i * 3, -0.77, -1.619, 3, 1.11);
   for (let i = 0; i < 85; i++) {
     let x = -6 + i * 0.6;
     Q(set, i % 3 ? 0xd49355 : 0xe5a764, x, -0.085, 0, 0.592, 0.16, 3.21);
@@ -479,42 +582,56 @@ export function street(s) {
       Q(set, 0x814d33, x, -0.75, -1.685, 0.14, 1.32, 0.093);
       D(set, cream, x, -0.32, -1.74, 0.052, 0.052, 0.023);
     }
-    Q(set, trim[(i + 2) % 4], x, -0.98, -1.621, 0.52, 0.52, 0.036, pi / 4);
-    Q(set, ink, x, -0.98, -1.645, 0.35, 0.35, 0.021, pi / 4);
-    Q(set, trim[i % 4], x, -0.53, -1.615, 0.41, 0.41, 0.03, pi / 4);
-    Q(set, ink, x, -0.53, -1.64, 0.2, 0.2, 0.025, pi / 4);
   }
-
-  for (let j = 0; j < 30; j++) {
-    let x = j * 1.75 - 6,
-      y = -1.19 + 0.19 * Math.sin(j * 1.6);
-    s.panel(
+  // Layer different sizes of border planting around the raised stage.
+  // Leave clear sightlines to the runner, sound pads and touch prompts.
+  for (let j = 0; j < 36; j++) {
+    const x = j * 1.46 - 6,
+      y = -1.1 + 0.16 * Math.sin(j * 1.6),
+      size = 1.65 + 0.48 * Math.cos(j * 2.1);
+    const bed = s.panel(
       set,
-      "flowers.webp",
+      "garden.webp",
       x,
       y,
-      -2.47,
-      1.85,
-      1.23,
+      -2.36,
+      size,
+      size * 0.5,
       0.08,
-      0.2 * Math.sin(j),
+      0.09 * Math.sin(j),
     );
-    if (j % 2) s.panel(set, "flowers.webp", x, 0.12, 4.38, 1.34, 0.81, 0, 0.15);
-  }
-  for (let i = 0; i < 160; i++) {
-    let x = R() * 52 - 7;
-    G(
+    if (j % 2) bed.scaling.x = -1;
+    if (j % 3 === 1)
+      s.panel(
+        set,
+        "flowers.webp",
+        x - 0.37,
+        y - 0.09,
+        -2.52,
+        1.25,
+        0.78,
+        0.08,
+        -0.13,
+      );
+
+    const sizeBack = 1.61 + 0.49 * Math.cos(j * 1.9);
+    const plants = s.panel(
       set,
-      [0x1c6951, 0x85b53c, 0x365038][i % 3],
+      "garden.webp",
       x,
-      -1.02,
-      -2.1,
-      0.55,
-      0.42 + R() * 0.8,
-      0.42,
-      R() - 0.5,
+      sizeBack * 0.21,
+      4.36,
+      sizeBack,
+      sizeBack * 0.48,
+      0,
+      0.055 * Math.cos(j),
     );
-    if (i % 2) G(set, trim[i % 4], x, -0.76, -2.22, 0.17, 0.19, 0.18);
+    if (j % 3) plants.scaling.x = -1;
+    motions.push(
+      (t) =>
+        (plants.rotation.z =
+          0.055 * Math.cos(j) + 0.018 * Math.sin(t * 1.9 + j)),
+    );
   }
   for (let i = 0; i < 23; i++) {
     let x = i * 2.5 - 7;
@@ -534,6 +651,23 @@ export function street(s) {
       );
       G(set, trim[j % 4], u, 0.52 + R() * 0.21, 4.46, 0.12, 0.12, 0.13);
     }
+  }
+
+  for (let j = 0; j < 28; j++) {
+    const x = -12 + j * 2.33;
+
+    const size = 2.72 + 0.62 * Math.sin(j * 2.8);
+    s.panel(
+      set,
+      "garden.webp",
+      x,
+      size * 0.18,
+      11.16,
+      size,
+      size * 0.43,
+      0,
+      0.074 * Math.sin(j),
+    );
   }
   for (let i = 0; i < 12; i++) {
     let x = i * 5.85 - 12;

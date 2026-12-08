@@ -57,6 +57,39 @@ module.exports = async function run(b, mode, shots) {
           return observe();
         }, n),
       shot = async (n) => {
+        // Capture only after the model and its surface maps are available.
+        await p.waitForFunction(
+          () =>
+            BABYLON.Engine.LastCreatedScene.textures.every((t) => t.isReady()),
+          null,
+          { polling: 100, timeout: 60000 },
+        );
+        const rig = await p.evaluate(() => {
+          const scene = BABYLON.Engine.LastCreatedScene;
+          const root = scene.getTransformNodeByName("Signal runner");
+          return {
+            shell: !!scene.getMeshByName("Striped helmet and cheek guards"),
+            pack: !!scene.getTransformNodeByName("Cassette pack"),
+            visor: !!scene.getMeshByName("Signal visor"),
+            finite:
+              !!root &&
+              root
+                .getDescendants()
+                .every((n) => n.getWorldMatrix().m.every(Number.isFinite)),
+            surfaces: new Set(
+              scene.textures
+                .map((t) => t.url)
+                .filter((url) => url?.endsWith(".webp")),
+            ).size,
+          };
+        });
+        assert.deepEqual(rig, {
+          shell: true,
+          pack: true,
+          visor: true,
+          finite: true,
+          surfaces: 8,
+        });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
           quality: 90,
@@ -80,7 +113,7 @@ module.exports = async function run(b, mode, shots) {
       await p.goto(base);
       await p.waitForFunction(() => typeof observe === "function", null, {
         polling: 50,
-        timeout: 20000,
+        timeout: 60000,
       });
       await p.waitForTimeout(350);
       console.log("open", await p.locator("#primary").innerText());

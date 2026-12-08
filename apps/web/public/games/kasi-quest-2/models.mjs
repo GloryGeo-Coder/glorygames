@@ -1,3 +1,4 @@
+import { runner } from "./runner.mjs";
 // Batch rigid pieces by joint. A moving limb costs one mesh regardless of its trim.
 const B = globalThis.BABYLON,
   V = B.Vector3,
@@ -86,7 +87,7 @@ export function studio(scene) {
       const m = new B.StandardMaterial(file, scene);
       m.diffuseTexture = new B.Texture(file, scene);
       m.specularColor = B.Color3.Black();
-      if (file === "flowers.webp") {
+      if (file === "flowers.webp" || file === "garden.webp") {
         m.diffuseTexture.hasAlpha = true;
         m.useAlphaFromDiffuseTexture = true;
         m.opacityTexture = m.diffuseTexture;
@@ -295,226 +296,7 @@ export function studio(scene) {
     return p;
   }
   function hero() {
-    const root = joint(null);
-    root.enameled = true;
-    const body = joint(root, 0, 0.73),
-      head = joint(body, 0, 0.64),
-      legs = [],
-      arms = [],
-      vio = 0x7537d3,
-      bright = 0xab66ff;
-    ball(body, ink, 0, 0.02, 0, 0.55, 0.63, 0.45);
-    ball(body, vio, 0, 0.14, 0, 0.61, 0.39, 0.49);
-    box(body, ink, 0, -0.12, 0, 0.53, 0.11, 0.47);
-    box(body, gold, 0, -0.11, -0.242, 0.17, 0.08, 0.035);
-    round(body, 0x9c4a1a, -0.32, 0.09, 0, 0.24, 0.48, 0.44);
-    round(body, gold, -0.345, 0.12, 0, 0.23, 0.42, 0.47);
-    box(body, ink, -0.36, 0.12, -0.242, 0.18, 0.21, 0.035);
-    for (let i of [-1, 1])
-      disc(body, cream, -0.36 + i * 0.045, 0.12, -0.266, 0.06, 0.06, 0.01);
-    box(body, 0x241640, 0.1, 0.12, -0.222, 0.28, 0.14, 0.045);
-    box(body, cyan, 0.105, 0.125, -0.25, 0.14, 0.06, 0.018);
-    ball(head, 0x351169, 0, 0, 0, 1.03, 0.86, 0.93);
-    ball(head, vio, 0, 0.06, 0, 1.04, 0.84, 0.95);
-    ball(head, bright, -0.09, 0.29, -0.13, 0.81, 0.37, 0.64);
-    ball(head, 0xbab4d9, 0.19, 0.13, -0.16, 0.86, 0.49, 0.71, -0.09);
-    ball(head, 0x100d32, 0.22, 0.045, -0.18, 0.88, 0.48, 0.74, -0.09);
-    ball(head, 0x009edd, 0.26, 0.04, -0.225, 0.79, 0.185, 0.69, -0.09);
-    ball(head, 0x65ffff, 0.265, 0.065, -0.24, 0.78, 0.092, 0.68, -0.09);
-    ball(head, 0xf4ffff, 0.36, 0.075, -0.49, 0.24, 0.038, 0.055, -0.09);
-    ball(head, 0xd7bcff, 0.03, 0.368, -0.31, 0.31, 0.047, 0.085, -0.16);
-    ball(head, 0xe9dfff, -0.13, 0.32, -0.335, 0.084, 0.043, 0.047);
-    box(head, cyan, 0.32, -0.241, -0.39, 0.105, 0.027, 0.024, -0.12);
-    ball(head, 0x522096, 0.115, -0.205, -0.08, 0.72, 0.26, 0.74);
-
-    // Lacquered racing shell, inset glass and a luminous visor strip.
-    round(head, 0x231443, 0.275, 0.044, -0.394, 0.655, 0.22, 0.275, -0.095);
-    round(head, 0x016897, 0.284, 0.052, -0.527, 0.61, 0.11, 0.048, -0.095);
-    round(head, cyan, 0.289, 0.06, -0.551, 0.58, 0.054, 0.019, -0.095);
-    round(head, 0xf3ffff, 0.34, 0.066, -0.563, 0.4, 0.022, 0.01, -0.095);
-    glow(head, 0x13cfff, 0.33, 0.06, -0.58, 0.99, 0.34);
-    for (let j = 0; j < 3; j++)
-      round(
-        head,
-        ink,
-        0.12 + j * 0.052,
-        -0.22,
-        -0.406,
-        0.022,
-        0.059,
-        0.034,
-        -0.38,
-      );
-    for (let side of [-1, 1]) {
-      round(
-        head,
-        0xc491ff,
-        -0.405,
-        0.16,
-        side * 0.435,
-        0.47,
-        0.126,
-        0.11,
-        -0.43,
-      );
-      round(
-        head,
-        0x63319e,
-        -0.405,
-        0.125,
-        side * 0.456,
-        0.44,
-        0.091,
-        0.095,
-        -0.43,
-      );
-      disc(head, 0xe3c3ff, -0.28, 0.015, side * 0.565, 0.196, 0.196, 0.021);
-      disc(head, 0x563683, -0.28, 0.015, side * 0.58, 0.15, 0.15, 0.016);
-      for (let j = 0; j < 6; j++)
-        disc(
-          head,
-          cream,
-          -0.28 + 0.14 * Math.cos((j * pi) / 3),
-          0.015 + 0.14 * Math.sin((j * pi) / 3),
-          side * 0.54,
-          0.022,
-          0.022,
-          0.018,
-        );
-      round(body, ink, -0.377, 0.13, side * 0.246, 0.18, 0.21, 0.026);
-      for (let j = 0; j < 2; j++)
-        disc(
-          body,
-          gold,
-          -0.415 + j * 0.077,
-          0.125,
-          side * 0.267,
-          0.054,
-          0.054,
-          0.021,
-        );
-
-      piece(
-        "cone",
-        head,
-        vio,
-        -0.39,
-        0.17,
-        side * 0.37,
-        0.29,
-        0.53,
-        0.24,
-        0.85,
-      );
-      disc(head, ink, -0.28, 0.015, side * 0.435, 0.4, 0.4, 0.13);
-      disc(head, bright, -0.28, 0.015, side * 0.51, 0.32, 0.32, 0.045);
-      disc(head, 0x482192, -0.28, 0.015, side * 0.54, 0.23, 0.23, 0.04);
-      let leg = joint(body, 0, -0.17, side * 0.14),
-        shin = joint(leg, 0, -0.24),
-        arm = joint(body, 0, 0.2, side * 0.305),
-        elbow = joint(arm, 0, -0.23);
-      let boot = joint(shin, 0, -0.202);
-      legs.push([leg, shin, boot]);
-      arms.push([arm, elbow]);
-      ball(leg, ink, 0, -0.12, 0, 0.24, 0.38, 0.23);
-      ball(shin, 0x4f1994, 0, -0.12, 0, 0.3, 0.36, 0.28);
-      ball(shin, bright, 0.075, 0, 0, 0.24, 0.23, 0.28);
-
-      round(boot, ink, 0.05, -0.068, 0, 0.44, 0.107, 0.31);
-      round(boot, vio, 0.055, -0.01, 0, 0.42, 0.14, 0.306);
-      round(boot, 0xc490ff, 0.13, 0.04, 0, 0.19, 0.038, 0.265);
-      round(boot, cyan, 0.09, -0.059, side * 0.156, 0.15, 0.021, 0.016);
-      for (let j = 0; j < 5; j++)
-        box(boot, 0x361452, -0.104 + j * 0.076, -0.126, 0, 0.052, 0.017, 0.259);
-      disc(shin, ink, 0, 0, side * 0.133, 0.14, 0.14, 0.035);
-      disc(shin, gold, 0, 0, side * 0.154, 0.072, 0.072, 0.015);
-      tube(shin, 0xb98afa, 0, -0.11, 0, 0.292, 0.033, 0.287);
-      for (let j = 0; j < 3; j++)
-        round(
-          elbow,
-          0x54327c,
-          -0.055 + j * 0.06,
-          -0.268,
-          side * 0.089,
-          0.053,
-          0.111,
-          0.051,
-        );
-      ball(elbow, ink, 0.1, -0.232, 0, 0.096, 0.123, 0.17);
-      ball(arm, ink, 0, -0.125, 0, 0.2, 0.35, 0.2);
-      ball(arm, bright, 0, 0, 0, 0.29, 0.27, 0.26);
-      ball(arm, vio, 0, -0.043, side * 0.043, 0.32, 0.21, 0.24);
-      box(arm, cyan, 0, -0.04, side * 0.168, 0.1, 0.025, 0.015);
-      ball(elbow, vio, 0, -0.11, 0, 0.245, 0.31, 0.24);
-      tube(elbow, cyan, 0, -0.165, 0, 0.24, 0.045, 0.24);
-      ball(elbow, ink, 0, -0.255, 0, 0.23, 0.22, 0.21);
-    }
-
-    let last = 0,
-      phase = 0,
-      pace = 0,
-      flight = 0,
-      land = 0,
-      grounded = true;
-    return {
-      root,
-      animate(g, t) {
-        const dt = Math.min(0.1, Math.max(0, t - last)),
-          ease = 1 - Math.exp(-dt * 16),
-          speed = Math.min(1, Math.abs(g.vx) / 5);
-        last = t;
-        phase += dt * (6 + 9 * speed);
-        pace += (speed - pace) * ease;
-        flight += ((g.on ? 0 : 1) - flight) * ease;
-        if (!grounded && g.on) land = 1;
-        grounded = g.on;
-        land *= Math.exp(-dt * 10);
-        const stride = Math.sin(phase),
-          rise = Math.tanh(g.vy * 0.23),
-          breath = Math.sin(t * 3.3);
-        root.position.set(g.x, g.y, 0);
-        root.rotation.y += ((g.face === 1 ? 0 : 2.42) - root.rotation.y) * ease;
-        body.position.y =
-          0.731 + 0.009 * breath + 0.095 * pace * stride ** 2 - 0.108 * land;
-        body.rotation.z =
-          -0.19 * pace -
-          0.19 * land +
-          0.07 * flight * rise +
-          (g.stun > t ? 0.32 : 0);
-        body.rotation.y = 0.14 * stride * pace;
-        head.rotation.y = -body.rotation.y * 0.8 + 0.044 * Math.sin(t * 2);
-        head.rotation.z =
-          0.025 * breath + 0.11 * pace + 0.16 * flight * rise + 0.14 * land;
-        for (let i = 0; i < 2; i++) {
-          const k = i ? 1 : -1,
-            [l, f, b] = legs[i],
-            [a, e] = arms[i],
-            s = k * stride,
-            lift = Math.max(0, -k * Math.cos(phase)),
-            mix = (u, v) => u + (v - u) * flight;
-          l.rotation.z = mix(
-            0.14 + pace * (0.3 + 0.98 * s) + 0.59 * land,
-            0.29 + k * (1.05 + 0.14 * rise),
-          );
-          f.rotation.z = mix(
-            -0.27 - pace * (0.14 + 1.08 * lift) - 1.04 * land,
-            (i ? -0.58 : -0.46) - 0.26 * rise,
-          );
-          b.rotation.z =
-            -(l.rotation.z + f.rotation.z) * (0.91 - 0.66 * flight) +
-            pace * (0.19 * s - 0.44 * lift);
-          a.rotation.z = mix(
-            -0.28 - 0.98 * s * pace + 0.05 * breath,
-            -0.14 - k * 1.41 - 0.16 * rise,
-          );
-          a.rotation.x = -k * (0.06 + flight * 0.39);
-          e.rotation.z = mix(
-            0.48 + 0.67 * pace + 0.2 * s * pace,
-            0.65 + 0.28 * k,
-          );
-        }
-      },
-    };
+    return runner(scene, { joint, round, ball, tube, disc, box, glow });
   }
   function person(parent, x, y, z, i, role = "") {
     let root = joint(parent, x, y, z),
@@ -523,7 +305,7 @@ export function studio(scene) {
       skin = [0x814428, 0x522e22, 0x9f5934, 0x663422][i % 4],
       shirt =
         role === "lebo"
-          ? gold
+          ? 0xf27820
           : [0x1cb6a3, 0xed4364, gold, 0x8753e5, 0x38ace5, cream][i % 6],
       arms = [],
       legs = [];
@@ -571,8 +353,8 @@ export function studio(scene) {
     ball(head, 0x211525, 0, 0.205, 0.025, 0.57, 0.37, 0.52);
     for (let k of [-1, 1]) {
       ball(head, skin, k * 0.249, 0, 0, 0.115, 0.15, 0.12);
-      ball(eyes, cream, k * 0.101, 0, -0.222, 0.082, 0.067, 0.035);
-      ball(eyes, ink, k * 0.101, 0, -0.243, 0.04, 0.049, 0.024);
+      ball(eyes, cream, k * 0.101, 0, -0.222, 0.102, 0.081, 0.041);
+      ball(eyes, ink, k * 0.101, 0, -0.243, 0.058, 0.066, 0.024);
       box(head, ink, k * 0.105, 0.097, -0.221, 0.09, 0.018, 0.025, k * 0.12);
       let a = joint(body, k * 0.27, 0.4, 0),
         leg = joint(body, k * 0.13, -0.06, 0);
@@ -621,8 +403,62 @@ export function studio(scene) {
       }
     }
     if (role === "lebo") {
-      ball(head, ink, 0, 0.42, 0.09, 0.48, 0.46, 0.44);
-      box(head, gold, 0, 0.326, 0, 0.55, 0.045, 0.1);
+      for (let j = 0; j < 17; j++) {
+        const a = (j * pi) / 16;
+        ball(
+          head,
+          gold,
+          0.303 * Math.cos(a),
+          0.377 * Math.sin(a),
+          0,
+          0.065,
+          0.088,
+          0.078,
+        );
+      }
+      for (let k of [-1, 1]) {
+        for (let j = 0; j < 4; j++) {
+          const braid = joint(
+            head,
+            k * (0.19 + j * 0.028),
+            0.18,
+            0.027 + j * 0.044,
+          );
+          braid.rotation.z = k * (0.13 + j * 0.043);
+          for (let n = 0; n < 11; n++)
+            ball(
+              braid,
+              n === 8 ? gold : n % 2 ? 0x331d33 : 0x1c1429,
+              0.012 * Math.sin(n * 3),
+              -n * 0.071,
+              0,
+              0.084,
+              0.122,
+              0.091,
+            );
+        }
+        round(
+          body,
+          0x32223b,
+          k * 0.17,
+          0.19,
+          -0.186,
+          0.044,
+          0.425,
+          0.035,
+          k * 0.13,
+        );
+        round(
+          arms[k === 1 ? 1 : 0],
+          cream,
+          0,
+          -0.113,
+          -0.092,
+          0.043,
+          0.224,
+          0.012,
+        );
+      }
     } else if (i % 3 === 0) {
       ball(head, shirt, 0, 0.24, 0, 0.62, 0.29, 0.57);
       box(head, shirt, 0, 0.18, -0.24, 0.53, 0.045, 0.39);
@@ -644,7 +480,26 @@ export function studio(scene) {
       box(body, 0xff7824, 0, 0.19, -0.18, 0.08, 0.52, 0.018);
     } else if (i % 2) box(body, cream, 0, 0.04, -0.17, 0.36, 0.034, 0.018);
     ball(head, skin, 0, -0.042, -0.244, 0.09, 0.086, 0.09);
-    ball(head, cream, 0, -0.125, -0.216, 0.117, 0.04, 0.018);
+
+    ball(head, 0x411726, 0, -0.124, -0.228, 0.135, 0.052, 0.024);
+    ball(head, cream, 0, -0.121, -0.241, 0.101, 0.019, 0.012);
+    for (let k of [-1, 1]) {
+      ball(head, skin, k * 0.081, -0.083, -0.211, 0.122, 0.087, 0.055);
+      if (i % 3 === 2)
+        ball(head, 0x29182b, k * 0.213, 0.25, 0.067, 0.246, 0.222, 0.22);
+      if (i % 3 === 0)
+        round(body, shirt, k * 0.129, 0.187, -0.166, 0.123, 0.48, 0.056);
+      round(
+        knees[k === 1 ? 1 : 0],
+        shirt,
+        0,
+        -0.36,
+        -0.21,
+        0.141,
+        0.029,
+        0.031,
+      );
+    }
     let last = null;
     return {
       root,
