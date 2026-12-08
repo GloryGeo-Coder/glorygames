@@ -25,29 +25,26 @@ export function street(s) {
     A(far, 0x916fa4, i * 7 - 65, -1, 57 + R() * 7, 24, 10 + R() * 12, 17);
   for (let i = 0; i < 430; i++) {
     let x = R() * 143 - 50,
-      y = R() * 5,
+      y = R() * 6.1,
       z = 37 + y * 2 + R() * 3;
     Q(far, paint[i % 6], x, y, z, 2, 1.2, 1.3);
+
+    Q(far, 0x413759, x - 0.45, y, z - 0.66, 0.32, 0.36, 0.03);
+    Q(far, cream, x + 0.36, y - 0.14, z - 0.66, 0.22, 0.65, 0.03);
+    G(
+      far,
+      i % 2 ? 0x476442 : 0x596b37,
+      x + 0.88,
+      y - 0.32,
+      z - 0.8,
+      1.35,
+      1.47,
+      1.12,
+    );
     Q(far, ink, x, y + 0.63, z, 2.13, 0.16, 1.4);
   }
   tower(far, 5, 1.25, 31, 8.6, false);
   tower(far, 10.4, 1.25, 32, 8.3, true);
-  for (let i = 0; i < 14; i++) {
-    let cloud = J(far, R() * 130 - 48, 9 + R() * 9, 38 + R() * 12);
-    for (let j = 0; j < 9; j++)
-      A(
-        cloud,
-        j < 3 ? 0xffdaaf : 0xfff5d9,
-        R() * 11,
-        R() * 2,
-        0,
-        3 + R() * 5,
-        1 + R() * 4,
-        3,
-      );
-    let x = cloud.position.x;
-    motions.push((t) => (cloud.position.x = x + 2.5 * Math.sin(t * 0.06 + i)));
-  }
   flush();
   function house(x, z, i) {
     let h = 1.98 + R() * 1.32,
@@ -63,20 +60,51 @@ export function street(s) {
       Q(o, 0x25656b, 0, 2.14, -1.97, 2.2, 0.15, 1.09, 0, -0.14);
       for (let k of [-1, 1]) Q(o, 0x673f39, k, 1, -2.4, 0.075, 2.1, 0.075);
     }
-    for (let j = 0; j < 95; j++)
-      Q(
-        o,
-        j % 2 ? 0xb85e3c : 0xe89358,
-        Math.floor(R() * 12) * 0.4 - 2.2,
-        0.4 + Math.floor(R() * (h - 0.55) * 6) * 0.16,
-        -1.506,
-        0.36,
-        0.12,
-        0.016,
-      );
+
+    o.rotation.y = 0.19 * Math.sin(i * 2);
+    o.scaling.y = 0.88 + 0.14 * Math.sin(i * 1.71);
+    if (i % 4 !== 0) s.panel(o, "brick.webp", 0, h * 0.5, -1.507, 5, h);
+    for (let j = 0; j < 4; j++)
+      Q(o, 0x126171, 0, 0.27 + j * 0.45, -1.688, 0.72, 0.34, 0.016);
+    for (let k of [-1, 1]) {
+      for (let j = 0; j < 6; j++)
+        Q(
+          o,
+          0xb09784,
+          k * 1.6 - 0.46 + j * 0.184,
+          1.61,
+          -1.65,
+          0.018,
+          1,
+          0.025,
+        );
+      for (let j = 0; j < 18; j++)
+        Q(
+          o,
+          i % 2 ? 0x9d7974 : 0xac4932,
+          k * 1.34,
+          h + 0.518,
+          -1.76 + j * 0.2,
+          2.95,
+          0.035,
+          0.047,
+          -k * 0.31,
+        );
+      Q(o, 0x643434, k * 1.6, 1.01, -1.602, 1.37, 0.086, 0.14);
+    }
     for (let k of [-1, 1]) {
       Q(o, 0x6c3542, k * 1.34, h + 0.38, 0, 2.95, 0.18, 3.62, -k * 0.31);
-      Q(o, 0xe96539, k * 1.34, h + 0.48, 0, 2.95, 0.065, 3.65, -k * 0.31);
+      Q(
+        o,
+        i % 2 ? 0x8d8291 : 0xe96539,
+        k * 1.34,
+        h + 0.48,
+        0,
+        2.95,
+        0.065,
+        3.65,
+        -k * 0.31,
+      );
       Q(o, cream, k * 1.34, h + 0.4, -1.84, 2.97, 0.09, 0.06, -k * 0.31);
       for (let j = 0; j < 10; j++)
         Q(
@@ -107,50 +135,135 @@ export function street(s) {
   }
   function tree(x, z, h, i) {
     let o = J(set, x, 0, z);
-    T(o, 0x593142, 0, h * 0.28, 0, 0.45, h * 0.56, 0.45);
-    const crown = J(o, 0, h * 0.57, 0);
+
+    s.shadow(o, 0, 0, 0, 1.9, 0.98);
     for (let k of [-1, 1])
-      Q(crown, 0x603045, k * 0.68, 0.06, 0, 0.24, 2.6, 0.26, -k * 0.65);
-    for (let j = 0; j < 68; j++) {
-      let a = R() * 6.28,
-        r = R() * 2.55,
-        y = h * 0.26 + 0.7 - r * 0.32 + R() * 1.22;
-      let c = (
-        i % 3
-          ? [0x713d9a, 0xb060de, 0xe18aff, 0x8840b2]
-          : [0x52843f, 0x83bc37, 0xc9df43, 0x236449]
-      )[j % 4];
-      G(
-        crown,
-        c,
-        Math.cos(a) * r,
-        y - 1,
-        Math.sin(a) * r * 0.64,
-        0.76 + R() * 0.8,
-        0.72 + R() * 0.66,
-        1,
+      s.piece(
+        "taper",
+        o,
+        0x623129,
+        k * 0.185,
+        0.27,
+        0,
+        0.31,
+        0.93,
+        0.34,
+        k * 0.48,
       );
-      for (let l = 0; l < 14; l++) {
-        let leaf = (
-          i % 3
-            ? [0xb153bd, 0xf389fe, 0x8634a9, 0xe5a1ff]
-            : [0x60a92e, 0xbed444, 0x35733c, 0xa0d64e]
-        )[l % 4];
-        G(
+    const crown = J(o, 0, h * 0.45, 0);
+    s.piece(
+      "taper",
+      o,
+      0x67382d,
+      -0.11,
+      h * 0.23,
+      0,
+      0.56,
+      h * 0.49,
+      0.51,
+      -0.075,
+    );
+    for (let j = 0; j < 8; j++)
+      T(
+        o,
+        j % 2 ? 0x442634 : 0x875039,
+        -0.12 + 0.16 * Math.cos(j),
+        h * 0.226,
+        0.17 * Math.sin(j),
+        0.084,
+        h * 0.44,
+        0.08,
+        -0.075,
+      );
+    for (let k of [-1, 1]) {
+      T(crown, 0x563032, k * 0.64, 0.58, 0, 0.264, 2.25, 0.254, -k * 0.79);
+      for (let j = 0; j < 4; j++) {
+        const x = k * (0.43 + j * 0.57),
+          y = h * 0.33 + 0.22 * Math.sin(j * 2 + i),
+          z = R() - 0.5;
+
+        const dx = x - k * 0.75,
+          dy = y - 0.73;
+        s.piece(
+          "taper",
           crown,
-          leaf,
-          Math.cos(a) * (r + 0.35) + R() * 0.86 - 0.42,
-          y - 1.63 + R() * 1.04,
-          Math.sin(a) * r * 0.64 - 0.53,
-          0.22,
-          0.125,
-          0.13,
-          R() * pi,
+          0x624035,
+          k * 0.75 + dx * 0.5,
+          0.73 + dy * 0.5,
+          z * 0.5,
+          0.16,
+          Math.hypot(dx, dy) + 0.18,
+          0.16,
+          -Math.atan2(dx, dy),
         );
+        for (let n = 0; n < 6; n++)
+          G(
+            crown,
+            0x402838,
+            x + R() * 0.71 - 0.35,
+            y - 0.08 + R() * 0.39,
+            z - 0.12,
+            0.22,
+            0.38,
+            0.24,
+          );
+
+        for (let n = 0; n < 7; n++)
+          G(
+            crown,
+            i % 3 ? 0x642983 : 0x417335,
+            x + R() - 0.5,
+            y + R() * 0.71,
+            z + R() - 0.5,
+            1.24,
+            0.86,
+            1.06,
+          );
+        if (i % 3) {
+          s.panel(
+            crown,
+            "flowers.webp",
+            x,
+            y + 0.24,
+            z - 0.82,
+            3.45,
+            2.3,
+            0,
+            k * (0.22 - j * 0.16),
+            k * 0.22,
+          );
+          s.panel(
+            crown,
+            "flowers.webp",
+            x + 0.28,
+            y - 0.03,
+            z - 0.94,
+            2.05,
+            1.37,
+            0.18,
+            -k * 0.42,
+            -k * 0.29,
+          );
+        } else
+          for (let n = 0; n < 62; n++)
+            G(
+              crown,
+              [0x548537, 0xbeca38, 0x86a934][n % 3],
+              x + R() * 1.86 - 0.93,
+              y + R() * 1.11 - 0.24,
+              z - 0.81,
+              0.32,
+              0.13,
+              0.15,
+              R() * pi,
+            );
       }
     }
     motions.push((t) => (crown.rotation.z = 0.023 * Math.sin(t * 1.12 + i)));
   }
+
+  tree(-5.8, 2.8, 5.7, 1);
+  tree(23.55, 3.7, 6.3, 2);
   [-7, -3, 13, 21, 25, 41, 49].forEach((x, i) =>
     tree(x, 10.4, 6.6 + (i % 3), i),
   );
@@ -173,6 +286,47 @@ export function street(s) {
   Q(set, 0x554555, 19, -0.05, 8, 90, 0.1, 5);
   for (let i = 0; i < 23; i++)
     Q(set, cream, i * 3 - 12, 0.01, 8, 1, 0.02, 0.09);
+
+  // Scattered late-afternoon shade beneath the trees, including on phones
+  // where the moving shadow map is disabled.
+  const B = globalThis.BABYLON,
+    scene = set.getScene(),
+    leafShade = new B.DynamicTexture("filtered sunlight", 512, scene, true),
+    ctx = leafShade.getContext();
+  let rng = 731;
+  const next = () => (rng = Math.imul(rng, 16807) >>> 0) / 4294967296;
+  for (let i = 0; i < 430; i++) {
+    let u = next(),
+      x = 256 + Math.cos(i * 2.4) * u * 204,
+      y = 256 + Math.sin(i * 2.4) * u * 193,
+      r = 9 + next() * 45;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, "rgba(48,17,63,.21)");
+    grad.addColorStop(1, "rgba(48,17,63,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  leafShade.update();
+  leafShade.hasAlpha = true;
+  const shade = new B.StandardMaterial("canopy shade", scene);
+  shade.disableLighting = true;
+  shade.emissiveTexture = shade.opacityTexture = leafShade;
+  shade.disableDepthWrite = true;
+  shade.alpha = 0.58;
+  for (let x of [-4, 4, 11, 19, 26, 35, 41]) {
+    const pool = B.MeshBuilder.CreateGround(
+      "leaf shadows",
+      { width: 10, height: 12 },
+      scene,
+    );
+    pool.position.set(x, 0.004, 3.9);
+    pool.material = shade;
+    pool.isPickable = false;
+    motions.push(
+      (t) =>
+        (pool.rotation.y = 0.19 * Math.sin(x) + 0.025 * Math.sin(t * 0.8 + x)),
+    );
+  }
   const taxi = J(set, 0, 0, 7.3);
   Q(taxi, cream, 0, 1, 0, 4.45, 1.54, 1.65);
   Q(taxi, ink, 0, 1.83, 0, 4.22, 0.06, 1.54);
@@ -198,7 +352,7 @@ export function street(s) {
     let x = i < 9 ? i * 2.75 - 1 : 25 + (i - 9) * 1.45,
       z = 3.8 + R() * 0.77,
       p = person(set, x, 0, z, i);
-    s.shadow(set, x, 0.01, z, 1.1, 0.49);
+    s.shadow(p.root, 0, 0.01, 0, 1.1, 0.49);
     let offset = R() * 7;
     motions.push((t, g) => {
       let near = Math.abs(g.x - x) < 2.3,
@@ -212,10 +366,52 @@ export function street(s) {
       );
     });
   }
+
+  for (let x of [0.5, 7, 27.3]) s.shadow(set, x, 0.006, 2.31, 2.51, 1.5);
   const vendor = person(set, 7, 0, 2.48, 5),
     lebo = person(set, 0.5, 0, 2.4, 1, "lebo");
+
+  // Suspended tungsten festoons and the DJ canopy frame the street.
+  for (let x of [0.5, 27.3]) {
+    for (let k of [-1, 1]) {
+      T(set, 0x58324a, x + k * 1.77, 1.71, 3.19, 0.07, 3.42, 0.07);
+      Q(set, 0x903596, x + k * 0.93, 3.53, 3.18, 2.05, 0.102, 2.07, -k * 0.18);
+    }
+
+    for (let j = 0; j < 23; j++) {
+      let u = (j - 11) / 11;
+      Q(
+        set,
+        j % 2 ? 0xaa3584 : 0x762678,
+        x + u * 1.88,
+        3.424 - 0.182 * Math.abs(u),
+        2.148,
+        0.176,
+        0.156,
+        0.06,
+      );
+    }
+    for (let j = 0; j < 15; j++) {
+      let u = (j - 7) / 7,
+        y = 3.01 + 0.31 * u * u,
+        xx = x + u * 1.76;
+      Q(set, ink, xx, y, 2.13, 0.27, 0.018, 0.019, u * 0.34);
+      if (j % 2 === 0) {
+        A(set, cream, xx, y - 0.073, 2.13, 0.083, 0.112, 0.087);
+        s.glow(set, 0xffab37, xx, y - 0.08, 2.064, 0.44, 0.44);
+      }
+    }
+  }
   Q(set, 0x492231, 0.5, 0.48, 1.83, 2, 0.94, 0.7);
   mural(set, 0.5, 0.5, 1.47, 1.94, 0.82);
+
+  for (let k of [-1, 1]) {
+    T(set, ink, 0.5 + k * 0.59, 0.99, 1.92, 0.51, 0.044, 0.51);
+    T(set, gold, 0.5 + k * 0.59, 1.02, 1.92, 0.13, 0.014, 0.13);
+    Q(set, 0xa49ab0, 0.5 + k * 0.97, 0.48, 1.449, 0.061, 0.96, 0.045);
+    for (let j of [0.08, 0.86])
+      D(set, cream, 0.5 + k * 0.97, j, 1.417, 0.032, 0.032, 0.024);
+  }
   for (let i = 0; i < 12; i++)
     Q(set, trim[i % 4], -0.35 + i * 0.15, 0.98, 1.68, 0.09, 0.055, 0.14);
   for (let i = 0; i < 9; i++)
@@ -270,12 +466,40 @@ export function street(s) {
   }
   // Layered timber stage, painted fascia, foreground vegetation.
   Q(set, 0x633f3f, 19, -0.84, 0, 51, 1.6, 3.2);
+
+  for (let j = 0; j < 17; j++)
+    s.panel(set, "wood.webp", -5 + j * 3, 0, 0, 3, 3.2, pi / 2);
   for (let i = 0; i < 85; i++) {
     let x = -6 + i * 0.6;
     Q(set, i % 3 ? 0xd49355 : 0xe5a764, x, -0.085, 0, 0.592, 0.16, 3.21);
     Q(set, i % 4 ? gold : cream, x, -0.15, -1.63, 0.595, 0.12, 0.05);
+
+    D(set, 0x624047, x - 0.22, -0.142, -1.665, 0.045, 0.045, 0.017);
+    if (i % 4 === 0) {
+      Q(set, 0x814d33, x, -0.75, -1.685, 0.14, 1.32, 0.093);
+      D(set, cream, x, -0.32, -1.74, 0.052, 0.052, 0.023);
+    }
+    Q(set, trim[(i + 2) % 4], x, -0.98, -1.621, 0.52, 0.52, 0.036, pi / 4);
+    Q(set, ink, x, -0.98, -1.645, 0.35, 0.35, 0.021, pi / 4);
     Q(set, trim[i % 4], x, -0.53, -1.615, 0.41, 0.41, 0.03, pi / 4);
     Q(set, ink, x, -0.53, -1.64, 0.2, 0.2, 0.025, pi / 4);
+  }
+
+  for (let j = 0; j < 30; j++) {
+    let x = j * 1.75 - 6,
+      y = -1.19 + 0.19 * Math.sin(j * 1.6);
+    s.panel(
+      set,
+      "flowers.webp",
+      x,
+      y,
+      -2.47,
+      1.85,
+      1.23,
+      0.08,
+      0.2 * Math.sin(j),
+    );
+    if (j % 2) s.panel(set, "flowers.webp", x, 0.12, 4.38, 1.34, 0.81, 0, 0.15);
   }
   for (let i = 0; i < 160; i++) {
     let x = R() * 52 - 7;
@@ -346,19 +570,6 @@ export function street(s) {
       );
     }
   }
-  for (let j = 0; j < 750; j++) {
-    let x = R() * 49 - 5;
-    Q(
-      set,
-      j % 2 ? 0x995335 : 0xffca7f,
-      x,
-      0.0002,
-      R() * 3 - 1.5,
-      0.012,
-      0.001,
-      0.05 + R() * 0.43,
-    );
-  }
   for (let j = 0; j < 600; j++) {
     let x = R() * 49 - 5;
     G(
@@ -374,7 +585,7 @@ export function street(s) {
     );
   }
   for (let x of [0, 7, 15, 21, 28, 36, 40])
-    A(set, 0x875233, x, 0.006, 2.08, 2.7, 0.024, 0.9);
+    s.shadow(set, x, 0.006, 2.08, 2.7, 0.9);
   const petals = [];
   for (let j = 0; j < 62; j++) {
     let o = J(set);

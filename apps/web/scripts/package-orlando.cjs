@@ -11,16 +11,25 @@ const asset = (name, mime) =>
   fs.readFileSync(path.join(dir, name)).toString("base64");
 if (!process.argv[2])
   throw Error("Supply an output HTML path outside the public game folder.");
-const game = esbuild
+// Embed each material once, including foliage reused on many branches.
+const textures = new Map();
+const bundle = esbuild
   .buildSync({
     entryPoints: [path.join(dir, "main.mjs")],
     bundle: true,
     format: "iife",
     write: false,
   })
-  .outputFiles[0].text.replaceAll("mural.webp", () =>
-    asset("mural.webp", "image/webp"),
-  );
+  .outputFiles[0].text.replace(/"([\w-]+\.webp)"/g, (_, name) => {
+    if (!textures.has(name)) textures.set(name, asset(name, "image/webp"));
+    return "orlandoArt[" + JSON.stringify(name) + "]";
+  });
+const game =
+  "(()=>{const orlandoArt=" +
+  JSON.stringify(Object.fromEntries(textures)) +
+  ";" +
+  bundle +
+  "})();";
 const engine = read("../space-dodger/vendor/babylon-9.31.0.js");
 const license = read("../space-dodger/vendor/BABYLON-LICENSE.md");
 const html = read("index.html")
