@@ -24,6 +24,7 @@ import { stamps } from "../useRewards";
 const book = require("../../../../public/games/_shared/arcade-passport.js");
 type Values = Record<string, string>;
 const title = (id: string) =>
+  id === "kasi-quest-2" ? "Kasi Quest 2" :
   id === "passport"
     ? "Arcade Passport & rewards"
     : stamps.find((s) => s.slug === id)?.game || id;

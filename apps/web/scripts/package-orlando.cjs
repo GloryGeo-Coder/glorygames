@@ -1,0 +1,55 @@
+// Offline review copy. Keep file saves separate from the hosted site's storage.
+const fs = require("node:fs");
+const path = require("node:path");
+const esbuild = require("esbuild");
+const dir = path.resolve(__dirname, "../public/games/kasi-quest-2");
+const read = (name) => fs.readFileSync(path.join(dir, name), "utf8");
+const asset = (name, mime) =>
+  "data:" +
+  mime +
+  ";base64," +
+  fs.readFileSync(path.join(dir, name)).toString("base64");
+if (!process.argv[2])
+  throw Error("Supply an output HTML path outside the public game folder.");
+const game = esbuild
+  .buildSync({
+    entryPoints: [path.join(dir, "main.mjs")],
+    bundle: true,
+    format: "iife",
+    write: false,
+  })
+  .outputFiles[0].text.replaceAll("mural.webp", () =>
+    asset("mural.webp", "image/webp"),
+  );
+const engine = read("../space-dodger/vendor/babylon-9.31.0.js");
+const license = read("../space-dodger/vendor/BABYLON-LICENSE.md");
+const html = read("index.html")
+  .replace(
+    '<link rel="stylesheet" href="style.css">',
+    () =>
+      "<style>" +
+      read("style.css").replaceAll("cover.webp", () =>
+        asset("cover.webp", "image/webp"),
+      ) +
+      "</style>",
+  )
+  .replace("orlando.mp3", () => asset("orlando.mp3", "audio/mpeg"))
+  .replace(
+    /<script src=[\s\S]*?<\/script>\s*<script type="module" src="main.mjs"><\/script>/,
+    () =>
+      "<script>" +
+      engine.replace(/<\/script/gi, "<\\/script") +
+      "\n</script><script>" +
+      game +
+      "\n</script>",
+  )
+  .replace(
+    "</body>",
+    () =>
+      '<template id="babylon-license">' +
+      license.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
+      "</template></body>",
+  );
+if (/<script src=|<link rel="stylesheet"|src="orlando.mp3"/.test(html))
+  throw Error("Review packaging after markup changes.");
+fs.writeFileSync(process.argv[2], html);

@@ -3,12 +3,14 @@ import chapters from "./academyChapters.json" with {type:"json"};
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
 import brick from "../../public/games/brick-blaster/brick-campaign.js";
 import kasi from "../../public/games/kasi-quest/campaign-progress.js";
+import { key as orlandoKey, valid as validOrlando } from "../../public/games/kasi-quest-2/progress.mjs";
 import { CAMPAIGN_WORLD_PATHS, CAMPAIGN_WORLD_TITLES, resumableWorld } from "../../public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/campaign-save.mjs";
 
 const sky = "sky-temple-3d-rise-of-the-relic-master";
 const kasiPrefix = "wga_kasi_quest_v3_";
 
 export function isResumeKey(key) {
+  if (key === orlandoKey) return true;
   return Object.values(academy.keys).includes(key) || key === neon.key || key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
     ["campaign", "campaign_run", "stars"].some(suffix => key === kasiPrefix + suffix);
 }
@@ -19,6 +21,13 @@ function read(storage, key) {
 
 export function readResumeCards(storage) {
   const cards = [];
+  const east = read(storage, orlandoKey);
+  if (validOrlando(east)) cards.push({
+    slug: "kasi-quest-2", game: "Kasi Quest 2", title: "Orlando East · Warm-Up Returns",
+    detail: east.round === 3 ? "Level cleared · Revisit the courtyard" : east.arena ?
+      `Bass Bouncer · ${east.round} of 3 channels restored` : `Rehearsal · ${east.pads} of 3 sound checks`,
+    href: "/games/kasi-quest-2/index.html?resume=1"
+  });
   const progress = brick.readProgress(read(storage, brick.SAVE_KEY));
   const mission = progress.unlocked - 1;
   if (mission > 0 && !progress.stars[mission]) {

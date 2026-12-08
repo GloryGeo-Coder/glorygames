@@ -1,0 +1,217 @@
+const assert = require("node:assert/strict"),
+  fs = require("fs"),
+  path = require("path");
+module.exports = async function run(b, mode, shots) {
+  const mobile = mode !== "desktop",
+    portrait = mode === "portrait",
+    width = portrait ? 390 : mobile ? 844 : 1200,
+    height = portrait ? 844 : mobile ? 390 : 675,
+    base = "http://127.0.0.1:4671/games/kasi-quest-2/index.html",
+    dir = path.resolve(__dirname, "../public/games/kasi-quest-2");
+
+  let ctx = await b.newContext({
+      viewport: { width, height },
+      isMobile: mobile,
+      hasTouch: mobile,
+      deviceScaleFactor: 1,
+    }),
+    errors = [],
+    p,
+    cdp,
+    held = {},
+    serial = 0;
+  try {
+    await ctx.addInitScript(() => {
+      let queue = [],
+        t = 0;
+      window.requestAnimationFrame = (f) => queue.push(f);
+      window.advance = (n) => {
+        while (n--) {
+          t += 80;
+          let batch = queue;
+          queue = [];
+          for (let f of batch) f(t);
+        }
+      };
+    });
+    await ctx.route("**/*", async (r) => {
+      let u = new URL(r.request().url());
+      if (u.hostname !== "127.0.0.1" || !u.pathname.startsWith("/games/"))
+        return r.abort();
+      let f = path.join(dir, "..", u.pathname.slice(7));
+      if (f.endsWith("main.mjs"))
+        return r.fulfill({
+          contentType: "text/javascript",
+          body:
+            fs.readFileSync(f, "utf8") +
+            "\nwindow.observe=()=>({x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+        });
+      return r.fulfill({
+        path: f,
+        contentType: f.endsWith(".mjs") ? "text/javascript" : undefined,
+      });
+    });
+    const snap = async (n = 1) =>
+        p.evaluate((n) => {
+          advance(n);
+          return observe();
+        }, n),
+      shot = async (n) => {
+        await p.screenshot({
+          path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
+          quality: 90,
+          timeout: 120000,
+        });
+      };
+    async function click(sel) {
+      const loc = p.locator(sel),
+        r = await loc.boundingBox();
+      assert(r && r.width && r.height, sel);
+      let x = r.x + r.width / 2,
+        y = r.y + r.height / 2;
+      if (mobile) await p.touchscreen.tap(x, y);
+      else await p.mouse.click(x, y);
+    }
+    async function open() {
+      if (p) await p.close();
+      p = await ctx.newPage();
+      cdp = await ctx.newCDPSession(p);
+      p.on("pageerror", (e) => errors.push(e.message));
+      await p.goto(base);
+      await p.waitForFunction(() => typeof observe === "function", null, {
+        polling: 50,
+        timeout: 20000,
+      });
+      await p.waitForTimeout(350);
+      console.log("open", await p.locator("#primary").innerText());
+      await click("#primary");
+      await snap(3);
+    }
+    const key = {
+      left: "ArrowLeft",
+      right: "ArrowRight",
+      jump: "Space",
+      use: "e",
+    };
+    async function press(k, on) {
+      if (!mobile) return on ? p.keyboard.down(key[k]) : p.keyboard.up(key[k]);
+      let released = held[k];
+      if (on) {
+        let r = await p.locator("[data-key=" + k + "]").boundingBox();
+        assert(r, k);
+        held[k] = { id: ++serial, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      } else delete held[k];
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: on ? "touchStart" : "touchEnd",
+        touchPoints: on
+          ? Object.values(held)
+          : Object.keys(held).length
+            ? [released]
+            : [],
+      });
+    }
+    async function tap(k) {
+      await press(k, true);
+      await press(k, false);
+      return snap();
+    }
+    async function until(pred, n = 110) {
+      let s = await snap();
+      while (!pred(s) && n-- > 0) s = await snap();
+      assert(pred(s), JSON.stringify(s));
+      return s;
+    }
+    async function go(x) {
+      let s = await snap(),
+        sg = Math.sign(x - s.x);
+      if (Math.abs(x - s.x) < 0.34) return;
+      let k = sg > 0 ? "right" : "left";
+      await press(k, true);
+      await until((v) => sg * (v.x - x) > -0.42, 40);
+      await press(k, false);
+      return snap(2);
+    }
+    async function leap(x) {
+      await until((v) => v.on);
+      await press("right", true);
+      await snap();
+      await tap("jump");
+      await until((v) => v.x >= x - 0.42, 20);
+      await press("right", false);
+      await until((v) => v.on, 20);
+    }
+    await open();
+    await shot("arrival");
+    await tap("use");
+    assert((await snap()).p.met);
+    await go(4);
+    assert.equal((await snap()).p.pads, 1);
+    await go(7);
+    await tap("use");
+    await tap("jump");
+    await until((v) => v.p.poster);
+    await until((v) => v.on);
+    await go(9.2);
+    await leap(12);
+    assert.equal((await snap()).p.pads, 2);
+    console.log("PASS talk, first two checks, awning and poster");
+    await open();
+    assert.equal((await snap()).p.pads, 2);
+    await go(15.65);
+    await tap("use");
+    await until((v) => v.lift > 1.55 && v.on);
+    await leap(20);
+    assert.equal((await snap()).p.pads, 3);
+    await go(24);
+    await tap("use");
+    await snap(6);
+    await shot("boss");
+    console.log("PASS reopen, lift and stage", await snap());
+    await until((v) => v.mode === "retry", 180);
+    await click("#primary");
+    assert.equal((await snap()).hp, 3);
+    console.log("PASS loss and retry");
+    for (let i = 0; i < 3; i++) {
+      let target = [29, 31.3, 33.6][i];
+      await go(target);
+      for (let j = 0; j < (i === 2 ? 2 : 1); j++) {
+        await until((v) => v.wave !== null && v.wave - v.x < 2.55);
+        await tap("jump");
+        if (i === 1) {
+          await snap(3);
+          await shot("action");
+        }
+        await until((v) => v.on);
+      }
+      await until((v) => v.p.round === i + 1);
+      console.log("PASS channel", i + 1);
+      if (i === 0) {
+        await open();
+        assert.equal((await snap()).p.round, 1);
+      }
+    }
+    await shot("win");
+    assert.equal((await snap()).mode, "win");
+    await open();
+    let s = await snap(5);
+    assert.equal(s.p.round, 3);
+    assert(s.p.poster);
+    assert(s.audio && s.time > 0);
+    await go(39);
+    await tap("use");
+    assert.match(await p.locator("#speech").innerText(), /development/);
+    await shot("workshop");
+    await go(24);
+    await tap("use");
+    assert.equal((await snap()).p.round, 3);
+    await open();
+    assert.equal((await snap()).p.round, 3);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS victory, audio, workshop, replay preserves win and reopening",
+      mode,
+    );
+  } finally {
+    await ctx.close();
+  }
+};
