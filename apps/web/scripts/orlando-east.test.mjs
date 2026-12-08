@@ -131,3 +131,116 @@ test("a missed clean crossing can be earned on return", () => {
   g.update(1 / 120, 0);
   assert(load(s).p.clean);
 });
+
+import { Crossing, startDash } from "../public/games/kasi-quest-2/crossing.mjs";
+import { freshWest } from "../public/games/kasi-quest-2/progress.mjs";
+const cleared = () => ({ ...active(), round: 3 });
+const rail = () => ({
+  ...cleared(),
+  west: { bits: 3, stage: 1, poster: false, area: "west" },
+});
+test("legacy winners enter the workshop without losing their original progress", () => {
+  assert.throws(() => new Crossing(active(), () => {}));
+  const p = cleared(),
+    events = [],
+    g = new Level(p, (x) => events.push(x));
+  assert(valid(p));
+  g.x = 39;
+  g.use();
+  assert.deepEqual(events, ["workshop"]);
+  const w = new Crossing(p, () => {});
+  assert.deepEqual(p.west, freshWest());
+  assert(!w.canDash);
+  assert(!valid({ ...active(), west: freshWest() }));
+  for (const bad of [
+    { bits: 4 },
+    { bits: 1, stage: 1 },
+    { stage: 5 },
+    { area: "west" },
+    { poster: true },
+    { area: "other" },
+    { extra: 1 },
+  ])
+    assert(!valid({ ...p, west: { ...freshWest(), ...bad } }));
+});
+test("stale East and workshop saves preserve the advanced West checkpoint", () => {
+  const s = store(),
+    p = rail();
+  p.west.stage = 3;
+  p.west.poster = true;
+  assert(save(s, p));
+  assert(save(s, cleared()));
+  assert(save(s, { ...cleared(), west: freshWest() }));
+  assert.deepEqual(load(s).p, p);
+});
+test("transfer a saved brake, resume facing left, show Continue and undo", async () => {
+  const a = store(),
+    b = store(),
+    p = rail();
+  p.west.stage = 2;
+  p.west.poster = true;
+  save(a, p);
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  const g = new Crossing(load(b).p, () => {});
+  assert.equal(g.face, -1);
+  assert.equal(g.x, 29.5);
+  const card = readResumeCards(b)[0];
+  assert.match(card.detail, /1 of 2 brakes/);
+  assert.match(card.title, /Missing Downbeat/);
+  undo(b);
+  assert.equal(readResumeCards(b).length, 0);
+});
+test("Air Dash requires an unlock and a jump, spends once and recharges on landing", () => {
+  const events = [],
+    g = new Crossing(cleared(), (x) => events.push(x));
+  g.on = false;
+  startDash(g);
+  assert(!g.spent);
+  g.w.bits = 3;
+  g.on = true;
+  startDash(g);
+  assert(!g.spent);
+  g.buffer = 0.14;
+  for (let i = 0; i < 25; i++) g.update(1 / 120, 0);
+  startDash(g);
+  startDash(g);
+  assert(g.spent);
+  assert.equal(events.filter((x) => x === "dash").length, 1);
+  for (let i = 0; i < 150; i++) g.update(1 / 120, 0);
+  assert(g.on && !g.spent);
+  assert(new Level(g.p, () => {}).canDash);
+});
+test("brakes require directional mid-dash crossings and assist extends both windows", () => {
+  for (const stage of [1, 2]) {
+    const p = rail();
+    p.west.stage = stage;
+    const g = new Crossing(p, () => {}),
+      dir = stage === 1 ? 1 : -1;
+    g.x = g.target;
+    g.use();
+    assert.equal(g.w.stage, stage);
+    const original = g.period;
+    g.assist = true;
+    assert(g.period > original);
+    g.on = false;
+    g.y = 1;
+    g.x = 25 - dir * 0.01;
+    g.vx = dir * 5;
+    g.update(1 / 120, dir);
+    assert.equal(g.hp, 2);
+    g.on = false;
+    g.y = 1;
+    g.x = 25 - dir * 0.01;
+    g.face = dir;
+    startDash(g);
+    g.update(1 / 120, dir);
+    assert(g.passed);
+    g.on = true;
+    g.x = g.target;
+    g.y = 0;
+    g.use();
+    assert.equal(g.w.stage, stage + 1);
+  }
+});

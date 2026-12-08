@@ -359,3 +359,43 @@ input[type="checkbox"] {
     gap: 4px;
   }
 }
+
+#controls #dash {
+  background: #7744ca;
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  border: 2px solid #b6ffff;
+}
+#controls #dash.used {
+  background: #372a50;
+  color: #c8bed9;
+  border-color: #827b90;
+}
+@media (min-width: 901px) and (pointer: fine) {
+  #controls #dash {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  #controls > div {
+    gap: 3px;
+  }
+  #controls button {
+    min-width: 43px;
+    padding: 4px;
+  }
+  #controls #use {
+    max-width: 78px;
+    font-size: 12px;
+  }
+  #controls #dash {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  #speech {
+    bottom: 17%;
+    max-width: 58%;
+  }
+}

@@ -1,6 +1,6 @@
-# Kasi Quest 2 · Orlando East 1.1
+# Kasi Quest 2 · Orlando 1.1 and 1.2
 
-This is a single-level review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
+This is a two-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
 
 ## Play
 
@@ -8,7 +8,15 @@ Talk to Lebo. Follow three gold pads. At the fruit stall, raise the awning and j
 
 Use A/D or left/right, Space or up, E to interact and Escape to pause. On touch, hold a direction and tap jump with another finger. Landscape gives more room. Pause offers slower waves, reduced scenery motion and separate music and effect levels.
 
-After the win, walk right to the workshop, play notes on the pads or return left for the poster and a rematch. The next chapter is unavailable. Story completion, the poster and the clean crossing are local stars. There is no purchase, leaderboard submission or platform XP award in this preview.
+After the win, walk right to the workshop, play notes on the pads or return left for the poster and a rematch. Story completion, the poster and the clean crossing are local stars. There is no purchase, leaderboard submission or platform XP award in this preview.
+
+## The Missing Downbeat
+
+Enter the workshop after clearing Bass Bouncer. Fit both switches. Jump and press X, tap Dash or jump again to dash once before landing. Dash left from the workbench for the optional poster. Cross the gap to the right to reach the West stage.
+
+Watch Rail Rumbler's arrows. Dash through the centre while the bridge is open and use the right brake. Reverse for the left brake. Pause offers longer openings. The restored trolley becomes a lift. Ride it up and jump right to open a permanent return route to Lebo. These festival sets are fictional.
+
+The optional west field extends existing victorious 1.1 saves. It retains switches, the balcony poster, crossing, each brake, the shortcut and the last visited area. Reloading resets temporary motion and hearts. The level uses Across the Courtyard at 111 BPM with a restored bass accent. Plan original House-inspired tracks alongside amapiano in later missions.
 
 ## Runtime
 
@@ -20,6 +28,6 @@ The versioned guest slot is shared with My Arcade and the encrypted transfer val
 
 From apps/web run `node --test scripts/orlando-east.test.mjs scripts/guest-transfer.test.mjs`. Use `node scripts/package-orlando.cjs PATH-TO-OUTPUT.html` to make a single offline file with the engine licence. The packager needs esbuild from the existing development install.
 
-The CommonJS export in `scripts/orlando-east-browser.cjs` takes a Playwright Chromium browser, one of desktop/mobile/portrait and a screenshot directory. Use a WebGL-capable browser. It serves local assets through route interception, advances animation frames deterministically and observes level state without injecting progress. Input uses keyboard or Chromium touch events. This does not measure real device performance.
+The CommonJS export in `scripts/orlando-east-browser.cjs` takes a Playwright Chromium browser, one of desktop/mobile/portrait and a screenshot directory. Use a WebGL-capable browser. It serves local assets through route interception, advances animation frames deterministically and observes level state without injecting progress. Input uses keyboard or Chromium touch events. Set ORLANDO_SAMPLE_DRAW=1 on slow software renderers to draw every eighteenth frame plus each screenshot while retaining all simulation steps. The default draws every frame. Neither mode measures physical phone performance.
 
-Before public release, inspect physical phone controls, heat, memory, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Retain the next-level boundary until the first level is accepted.
+Before public release, inspect physical phone controls, heat, memory, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.2 before starting 1.3.

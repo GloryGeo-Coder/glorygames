@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("crossing.mp3", () => asset("crossing.mp3", "audio/mpeg"))
   .replace("orlando.mp3", () => asset("orlando.mp3", "audio/mpeg"))
   .replace(
     /<script src=[\s\S]*?<\/script>\s*<script type="module" src="main.mjs"><\/script>/,
@@ -59,6 +60,10 @@ const html = read("index.html")
       license.replaceAll("&", "&amp;").replaceAll("<", "&lt;") +
       "</template></body>",
   );
-if (/<script src=|<link rel="stylesheet"|src="orlando.mp3"/.test(html))
+if (
+  /<script src=|<link rel="stylesheet"|src="(?:orlando|crossing).mp3"/.test(
+    html,
+  )
+)
   throw Error("Review packaging after markup changes.");
 fs.writeFileSync(process.argv[2], html);

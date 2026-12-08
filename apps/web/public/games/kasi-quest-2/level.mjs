@@ -19,6 +19,9 @@ export class Level {
     this.liftClock = 0;
     this.spawn();
   }
+  get canDash() {
+    return this.won && this.p.west?.bits === 3;
+  }
   get won() {
     return this.p.round === 3 && !this.replay;
   }
@@ -56,6 +59,8 @@ export class Level {
     this.on = true;
     this.coyote = 0.1;
     this.hp = 3;
+    this.dashing = 0;
+    this.spent = false;
     this.stun = 0;
     this.failed = false;
     this.resetWave();
@@ -70,6 +75,7 @@ export class Level {
   context() {
     const near = (x) => Math.abs(this.x - x) < 1.65;
     if (this.fight) return "";
+    if (near(0.5) && this.p.west?.stage === 4) return "West shortcut";
     if (near(0.5)) return this.p.met ? "Ask Lebo" : "Talk to Lebo";
     if (near(7)) return this.p.shade ? "Ask vendor" : "Raise awning";
     if (near(15.65) && !this.liftOn) return "Start lift";
@@ -151,8 +157,11 @@ export class Level {
         );
         break;
       case "Workshop":
-        this.say("Workshop access earned. Level 1.2 is still in development.");
-        break;
+        this.emit("workshop");
+        return;
+      case "West shortcut":
+        this.emit("shortcut");
+        return;
       case "Play a note":
         this.emit("note");
         this.say("Bass Bouncer   /   Your turn! Play along on the stage pads.");
@@ -164,6 +173,8 @@ export class Level {
   }
   objective() {
     const p = this.p;
+    if (this.won && this.p.west?.stage === 4)
+      return "West shortcut at Lebo · Workshop on the right";
     if (this.won) return "Recorder earned · Workshop →   /   ← Replay at flag";
     if (this.fight)
       return this.ready
@@ -208,8 +219,14 @@ export class Level {
       this.x <= 17.04
     )
       this.y = this.lift;
-    if (dir) this.face = dir;
+    if (dir && !this.dashing) this.face = dir;
     this.vx += clamp(dir * 5.45 - this.vx, -42 * dt, 42 * dt);
+    if (this.dashing > 0) {
+      this.vx = this.dashDir * 17;
+      this.vy = 22 * dt;
+      this.dashing = Math.max(0, this.dashing - dt);
+      this.coyote = 0;
+    } else this.vx = clamp(this.vx, -5.45, 5.45);
     this.x = clamp(
       this.x + this.vx * dt,
       this.fight ? 26.7 : -2.5,
@@ -232,6 +249,8 @@ export class Level {
       if (this.x >= l - 0.19 && this.x <= r + 0.19 && prev >= h - 0.04)
         floor = Math.max(floor, h);
     if (this.y <= floor && this.vy <= 0) {
+      this.spent = false;
+      this.dashing = 0;
       this.y = floor;
       this.on = true;
       if (this.vy < -3) this.emit("land");

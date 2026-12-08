@@ -246,8 +246,8 @@ function bouncer(s) {
     beacon.setEnabled(!g.won);
   };
 }
-export function createScene(canvas) {
-  const engine = new B.Engine(canvas, true, {
+export function createScene(canvas,existing) {
+  const engine = existing??new B.Engine(canvas, true, {
       preserveDrawingBuffer: true,
       stencil: false,
       adaptToDeviceRatio: false,

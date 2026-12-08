@@ -9,12 +9,47 @@ export const fresh = () => ({
   poster: false,
   clean: true,
 });
+
+export const freshWest = () => ({
+  bits: 0,
+  stage: 0,
+  poster: false,
+  area: "shop",
+});
+export function validWest(w) {
+  return (
+    !!w &&
+    Object.keys(w).length === 4 &&
+    Number.isInteger(w.bits) &&
+    w.bits >= 0 &&
+    w.bits <= 3 &&
+    Number.isInteger(w.stage) &&
+    w.stage >= 0 &&
+    w.stage <= 4 &&
+    typeof w.poster === "boolean" &&
+    ["east", "shop", "west"].includes(w.area) &&
+    (!(w.stage || w.poster) || w.bits === 3) &&
+    (w.area !== "west" || w.stage >= 1)
+  );
+}
+export function westDetail(w) {
+  if (w.stage === 4)
+    return w.poster
+      ? "Shortcut open · Balcony poster collected"
+      : "Shortcut open · Find the East balcony poster";
+  if (w.stage === 3) return "Rail Rumbler restored · Ride the lift";
+  if (w.stage) return "Rail Rumbler · " + (w.stage - 1) + " of 2 brakes";
+  return w.bits === 3
+    ? "Air Dash earned · Cross to West"
+    : "Workshop · " + Number(!!w.bits) + " of 2 switches";
+}
 export function valid(p) {
   return (
     !!p &&
     typeof p === "object" &&
     !Array.isArray(p) &&
-    Object.keys(p).length === 8 &&
+    Object.keys(p).length === (Object.hasOwn(p, "west") ? 9 : 8) &&
+    (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     p.v === 1 &&
     ["met", "arena", "shade", "poster", "clean"].every(
       (k) => typeof p[k] === "boolean",
@@ -56,6 +91,19 @@ export function save(store, p) {
       prev.pads === 3
         ? prev.clean || (prev.round === 3 && p.round === 3 && p.clean)
         : prev.clean && p.clean;
+
+    if (prev.west) {
+      const a = prev.west,
+        b = p.west;
+      merged.west = b
+        ? {
+            bits: a.bits | b.bits,
+            stage: Math.max(a.stage, b.stage),
+            poster: a.poster || b.poster,
+            area: a.stage > b.stage ? a.area : b.area,
+          }
+        : a;
+    }
     store.setItem(key, JSON.stringify(merged));
     return true;
   } catch {

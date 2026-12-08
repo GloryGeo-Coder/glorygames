@@ -1,8 +1,9 @@
-import { load, save } from "./progress.mjs";
+import { Crossing, startDash } from "./crossing.mjs";
+import { westScene } from "./west-scene.mjs";
+import { load, save, freshWest, westDetail } from "./progress.mjs";
 import { Level } from "./level.mjs";
 import { createScene } from "./scene.mjs";
 const $ = (id) => document.getElementById(id),
-  song = $("song"),
   overlay = $("overlay"),
   keys = new Set(),
   pointers = new Map();
@@ -10,8 +11,46 @@ let store;
 try {
   store = localStorage;
 } catch {}
-const initial = load(store),
-  g = new Level(initial.p, event);
+
+const initial = load(store);
+let g =
+  initial.p.west && initial.p.west.area !== "east"
+    ? new Crossing(initial.p, event)
+    : new Level(initial.p, event);
+if (g.p.west?.area === "east") g.x = 0.5;
+let song = $(g.west ? "crossingSong" : "song");
+function travel(area) {
+  if (g.p.round !== 3) return;
+  const p = g.p,
+    assist = g.assist;
+  p.west ??= freshWest();
+  p.west.area = area;
+  song.pause();
+  release();
+  const engine = view.engine;
+  view.scene.dispose();
+  g = area === "east" ? new Level(p, event) : new Crossing(p, event);
+  if (area === "east") g.x = 0.5;
+  g.assist = assist;
+  lastBeat = -1;
+  acc = 0;
+  song = $(g.west ? "crossingSong" : "song");
+  view = (g.west ? westScene : createScene)($("view"), engine);
+  view.render(g, 1, $("reduce").checked);
+  bank();
+  panel("play");
+  g.say(
+    area === "east"
+      ? "Lebo   /   Welcome back!"
+      : area === "west"
+        ? "Orlando West   /   Festival stage"
+        : g.canDash
+          ? "Workshop   /   Air Dash ready"
+          : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
+    2.8,
+  );
+}
+
 let screen = "loading",
   view,
   ctx,
@@ -66,6 +105,24 @@ function bank() {
 }
 function event(kind) {
   switch (kind) {
+    case "east":
+      travel("east");
+      break;
+    case "workshop":
+      travel("shop");
+      break;
+    case "shortcut":
+      travel("west");
+      break;
+    case "downbeat":
+      [147, 220, 294, 440].forEach((f, i) =>
+        tone(f, 0.4, "sine", f, 0.15, (i * 30) / 111),
+      );
+      break;
+    case "dash":
+      tone(240, 0.19, "triangle", 1160, 0.16);
+      tone(490, 0.26, "sine", 125, 0.11, 0.03);
+      break;
     case "save":
       bank();
       break;
@@ -121,7 +178,7 @@ function panel(which) {
   }
   song.pause();
   if (which !== "win") ctx?.suspend().catch(() => {});
-  const config = {
+  let config = {
     intro: [
       "Orlando East",
       "Meet Lebo, wake three sound pads and face Bass Bouncer. Move with ◀ ▶ or A / D. Jump with ↑ or Space. Use the turquoise button or E to interact.",
@@ -143,10 +200,42 @@ function panel(which) {
     ],
     win: [
       "Orlando is back on air!",
-      "Lebo hands you the recorder. The workshop is unlocked for the next chapter. Level 1.2 is still in development. Visit the courtyard, play the stage pads or return to the flag for an encore.",
+      "Lebo hands you the recorder. Enter the workshop for Level 1.2, or explore the courtyard and return to the flag for an encore.",
       "Explore courtyard",
     ],
   }[which];
+
+  if (g.west)
+    config = {
+      intro: [
+        "The Missing Downbeat",
+        "The West stage has lost its downbeat. Power Air Dash in the workshop and stop Rail Rumbler. Jump with Space or ↑, dash with X or Dash, and use E or the turquoise prompt.",
+        "Continue 1.2",
+      ],
+      pause: [
+        "The Missing Downbeat",
+        "Jump, then tap Dash, press X or jump again in midair. Aim with left or right. Land to recharge. Cross the centre on the turquoise arrows and use E or the brake prompt at the far pad. Switches, crossings and brakes save automatically.",
+        "Resume",
+      ],
+      retry: [
+        "Back on track",
+        "Your switches and locked brakes are safe. Jump from the edge, wait a moment and Dash across. Turn on longer bridge windows below for extra time.",
+        "Retry checkpoint",
+      ],
+      win: [
+        "East and West connected!",
+        "Rail Rumbler is now a lift. The shortcut runs both ways between Lebo and the West stage. " +
+          (g.w.poster
+            ? "You collected the balcony poster and keep Air Dash."
+            : "Keep Air Dash and revisit the high East balcony for the poster."),
+        "Explore West",
+      ],
+    }[which];
+  $("travel").hidden = !(
+    p.round === 3 &&
+    (which === "intro" || which === "pause" || which === "win")
+  );
+  $("travel").textContent = g.west ? "Visit Lebo" : "Enter 1.2 workshop";
   $("title").textContent = config[0];
   $("description").textContent = config[1];
   $("primary").textContent = config[2];
@@ -157,6 +246,12 @@ function panel(which) {
         (1 + Number(p.poster) + Number(p.clean)) +
         " OF 3 STARS"
       : "KASI QUEST 2   /   SIGNAL RUN   /   1.1";
+
+  if (g.west)
+    $("eyebrow").textContent =
+      which === "win"
+        ? "LEVEL 1.2 CLEARED"
+        : "KASI QUEST 2   /   SIGNAL RUN   /   1.2";
   $("options").hidden = which === "intro" || which === "win";
   $("secondary").hidden = !warning;
   $("secondary").textContent = "Retry save";
@@ -180,14 +275,25 @@ function panel(which) {
             ? "Bass Bouncer · " + p.round + " of 3 channels restored"
             : "Sound checks · " + p.pads + " of 3"
         : "Guest progress stays in this browser.");
+
+  if (g.west && which === "intro" && g.w.stage >= 3)
+    $("description").textContent = g.won
+      ? "East and West are connected. Ride Rail Rumbler or revisit the workshop balcony."
+      : "Both brakes are locked. Ride Rail Rumbler up and jump right to open the shortcut.";
+  if (!warning && g.west) $("notice").textContent = westDetail(g.w);
+  if (!warning && !g.west && p.round === 3 && which === "intro")
+    $("notice").textContent =
+      "Level 1.1 complete · The Missing Downbeat is unlocked";
   $("primary").focus({ preventScroll: true });
 }
+$("travel").onclick = () => travel(g.west ? "east" : "shop");
 $("primary").onclick = () => {
   let old = screen;
   if (old === "retry") g.spawn();
   panel("play");
   if (old === "win") {
-    g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
+    if (!g.west)
+      g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
       tone(f, 0.6, "sine", f, 0.18, i * 0.16),
     );
@@ -216,6 +322,16 @@ $("mute").onclick = () => {
 };
 function press(k) {
   if (screen !== "play") return;
+
+  if (
+    k === "dash" ||
+    (k === "jump" && g.canDash && !g.on && !g.spent && g.coyote <= 0)
+  ) {
+    const dir = Number(held("right")) - Number(held("left"));
+    if (dir && !g.dashing) g.face = dir;
+    startDash(g);
+    return;
+  }
   if (k === "jump") g.buffer = 0.14;
   if (k === "use") g.use();
 }
@@ -227,6 +343,9 @@ const bindings = {
   Space: "jump",
   ArrowUp: "jump",
   KeyW: "jump",
+  KeyX: "dash",
+  ShiftLeft: "dash",
+  ShiftRight: "dash",
   KeyE: "use",
   Enter: "use",
 };
@@ -288,15 +407,44 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
-  label("place", g.fight ? "BASS BOUNCER" : "ORLANDO EAST");
+  label(
+    "place",
+    g.west
+      ? g.fight
+        ? "RAIL RUMBLER"
+        : g.w.area === "shop"
+          ? "EAST WORKSHOP"
+          : "ORLANDO WEST"
+      : g.fight
+        ? "BASS BOUNCER"
+        : "ORLANDO EAST",
+  );
+  $("dash").hidden = !g.canDash;
+  $("dash").classList.toggle("used", !!g.spent);
+  label("dash", g.spent ? "Spent" : "Dash");
+  label(
+    "keys",
+    g.canDash
+      ? "A D   Move   ·   Space   Jump   ·   X   Dash   ·   E   Use   ·   Esc   Pause"
+      : "A D   Move   ·   Space   Jump   ·   E   Interact   ·   Esc   Pause",
+  );
+
   label("hearts", "♥".repeat(g.hp) + "♡".repeat(3 - g.hp));
   label(
     "count",
-    g.fight
-      ? g.round + "/3 tuned"
-      : g.won
-        ? "Workshop earned"
-        : g.p.pads + "/3 checks",
+    g.west
+      ? g.w.area === "shop"
+        ? g.canDash
+          ? "Air Dash"
+          : Number(!!g.w.bits) + "/2 switches"
+        : g.w.stage >= 3
+          ? "Lift ready"
+          : g.w.stage - 1 + "/2 brakes"
+      : g.fight
+        ? g.round + "/3 tuned"
+        : g.won
+          ? "Workshop earned"
+          : g.p.pads + "/3 checks",
   );
   label("cue", g.objective());
   label("speech", g.t < g.until ? g.msg : "");
@@ -316,10 +464,17 @@ function frame(ms) {
       g.update(1 / 120, dir);
       acc -= 1 / 120;
     }
-    let beat = Math.floor((song.currentTime * 108) / 30);
+    let beat = Math.floor((song.currentTime * (g.west ? 111 : 108)) / 30);
     if (beat !== lastBeat) {
       lastBeat = beat;
-      if (g.fight && beat % 2 === 0)
+      if (
+        g.west &&
+        g.w.stage >= 3 &&
+        beat % 8 === 0 &&
+        Number($("music").value) > 0
+      ) {
+        tone(146, 0.32, "sine", 48, (0.25 * Number($("music").value)) / 100);
+      } else if (g.fight && beat % 2 === 0)
         tone(beat % 8 ? 92 : 138, 0.2, "sine", 46, 0.18);
       else if (g.won && beat % 4 === 0)
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
@@ -330,7 +485,7 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 try {
-  view = createScene($("view"));
+  view = (g.west ? westScene : createScene)($("view"));
   view.render(g, 1, true);
   panel("intro");
   requestAnimationFrame(frame);

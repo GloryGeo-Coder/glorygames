@@ -44,7 +44,10 @@ module.exports = async function run(b, mode, shots) {
           contentType: "text/javascript",
           body:
             fs.readFileSync(f, "utf8") +
-            "\nwindow.observe=()=>({x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            (process.env.ORLANDO_SAMPLE_DRAW === "1"
+              ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
+              : "") +
+            "\nwindow.observe=()=>({west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -66,6 +69,9 @@ module.exports = async function run(b, mode, shots) {
         );
         const rig = await p.evaluate(() => {
           const scene = BABYLON.Engine.LastCreatedScene;
+          window.captureFrame = true;
+          scene.render();
+          window.captureFrame = false;
           const root = scene.getTransformNodeByName("Signal runner");
           return {
             shell: !!scene.getMeshByName("Striped helmet and cheek guards"),
@@ -124,6 +130,7 @@ module.exports = async function run(b, mode, shots) {
       left: "ArrowLeft",
       right: "ArrowRight",
       jump: "Space",
+      dash: "x",
       use: "e",
     };
     async function press(k, on) {
@@ -230,20 +237,127 @@ module.exports = async function run(b, mode, shots) {
     assert.equal(s.p.round, 3);
     assert(s.p.poster);
     assert(s.audio && s.time > 0);
-    await go(39);
-    await tap("use");
-    assert.match(await p.locator("#speech").innerText(), /development/);
-    await shot("workshop");
+    // Starting an encore must not relock the workshop.
     await go(24);
     await tap("use");
     assert.equal((await snap()).p.round, 3);
     await open();
     assert.equal((await snap()).p.round, 3);
-    assert.deepEqual(errors, []);
-    console.log(
-      "PASS victory, audio, workshop, replay preserves win and reopening",
-      mode,
+    await go(39);
+    await tap("use");
+
+    assert((await snap()).west);
+    await shot("workshop");
+    assert(
+      await p.evaluate(
+        () =>
+          document.querySelector("#song").paused &&
+          !document.querySelector("#crossingSong").paused,
+      ),
     );
+    await go(3);
+    await tap("use");
+    assert.equal((await snap()).p.west.bits, 1);
+    await open();
+    assert.equal((await snap()).p.west.bits, 1);
+    await go(4.6);
+    await leap(7);
+    await tap("use");
+    assert.equal((await snap()).p.west.bits, 3);
+    console.log("PASS workshop switches and reopen");
+    async function dash(k, coast = false) {
+      await press(k, true);
+      await tap("jump");
+      await snap(3);
+      await tap("dash");
+      assert((await snap()).spent, "dash did not fire");
+      if (coast) await press(k, false);
+      const v = await until((v) => v.on || v.mode === "retry", 25);
+      if (!coast) await press(k, false);
+      return v;
+    }
+    await go(7.4);
+    await dash("left", true);
+    await go(1);
+    await tap("use");
+    assert((await snap()).p.west.poster, "balcony poster");
+    await open();
+    assert((await snap()).p.west.poster);
+    // Miss the crossing deliberately and exhaust the hearts.
+    for (let i = 0; i < 3; i++) {
+      await go(10.4);
+      await press("right", true);
+      await until((v) => v.hp === 2 - i, 28);
+      await press("right", false);
+    }
+    assert.equal((await snap()).mode, "retry");
+    await click("#primary");
+    await go(10.42);
+    await shot("crossing");
+    await dash("right");
+    assert.equal((await snap()).p.west.stage, 1);
+    console.log("PASS poster, falls, retry and West crossing");
+    await open();
+    assert.equal((await snap()).p.west.stage, 1);
+    await shot("rail");
+    await go(21.5);
+    await until((v) => v.phase > 0.67 && v.phase < 0.72);
+    await press("right", true);
+    await tap("jump");
+    await snap(3);
+    await tap("dash");
+    await until((v) => v.hp === 2, 12);
+    await press("right", false);
+    assert.equal((await snap()).hp, 2, "closed crossing must reject dash");
+    for (let i = 0; i < 2; i++) {
+      await go(i ? 28.5 : 21.5);
+      await until((v) => v.phase < 0.09);
+      const k = i ? "left" : "right";
+      await press(k, true);
+      await tap("jump");
+      await snap(3);
+      await tap("dash");
+      await snap();
+      if (!i) await shot("air-dash");
+      await until((v) => v.on, 24);
+      await press(k, false);
+      assert((await snap()).passed, "centre did not register");
+      await go(i ? 20.5 : 29.5);
+      await tap("use");
+      assert.equal((await snap()).p.west.stage, i + 2);
+      await open();
+      assert.equal((await snap()).p.west.stage, i + 2);
+      console.log("PASS brake and reopen", i + 1);
+    }
+    await go(21.65);
+    await tap("use");
+    await go(26.4);
+    await until((v) => v.on && v.y > 2.6);
+    await shot("lift");
+    await leap(29.55);
+    await go(30.7);
+    await tap("use");
+    assert.equal((await snap()).mode, "win");
+    await shot("west-win");
+    await open();
+    assert.equal((await snap()).p.west.stage, 4);
+    await go(20.5);
+    await tap("use");
+    assert.equal((await snap()).west, false);
+    await open();
+    assert.equal((await snap()).action, "West shortcut");
+    await tap("use");
+    assert.equal((await snap()).west, true);
+    assert.equal((await snap()).p.west.stage, 4);
+    await open();
+    assert((await snap()).p.west.poster);
+    await tap("jump");
+    await snap(2);
+    await tap("jump");
+    assert((await snap()).spent, "second jump also activates Air Dash");
+    console.log("PASS lift, rooftop, two-way shortcut and final reopen", mode);
+    assert.deepEqual(errors, []);
+    console.log("PASS both Orlando missions", mode);
   } finally {
     await ctx.close();
   }

@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Kasi Quest 2 · Orlando East | WebGameArena</title><link rel="stylesheet" href="style.css"></head>
 <body><main id="game" aria-label="Kasi Quest 2, Signal Run">
-<canvas id="view" aria-label="Orlando East. Move along the stage, jump onto sound pads and talk to neighbours." tabindex="0"></canvas>
+<canvas id="view" aria-label="Orlando East and West. Move with arrows, jump with Space, interact with E and use X for Air Dash once unlocked." tabindex="0"></canvas>
 <div id="hud" hidden><header><div class="plate"><b id="place">ORLANDO EAST</b><div><span id="hearts">♥♥♥</span> <span id="count"></span></div></div><div class="tools"><button id="mute" aria-label="Mute audio">♫</button><button id="pause" aria-label="Pause and controls">Ⅱ</button></div></header>
 <div id="cue" role="status"></div><div id="speech"></div><div id="saved" role="status"></div>
-<div id="controls"><div><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button></div><div><button data-key="use" id="use">Talk</button><button data-key="jump" aria-label="Jump">↑</button></div></div>
+<div id="controls"><div><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button></div><div><button data-key="use" id="use">Talk</button><button data-key="dash" id="dash" hidden>Dash</button><button data-key="jump" aria-label="Jump">↑</button></div></div>
 <div id="keys">A D &nbsp; Move &nbsp; · &nbsp; Space &nbsp; Jump &nbsp; · &nbsp; E &nbsp; Interact &nbsp; · &nbsp; Esc &nbsp; Pause</div></div>
 <div id="overlay"><section role="dialog" aria-modal="true" aria-labelledby="title"><small id="eyebrow">SIGNAL RUN &nbsp; / &nbsp; 1.1</small><h1 id="title">Orlando East</h1><p id="description">Loading the courtyard…</p><div id="options" hidden>
-<label><input id="assist" type="checkbox"> Slower waves and longer warnings</label>
+<label><input id="assist" type="checkbox"> Slower waves and longer bridge windows</label>
 <label><input id="reduce" type="checkbox"> Reduce background motion</label>
 <label>Music <input type="range" id="music" min="0" max="100" value="58"></label><label>Effects <input type="range" id="effects" min="0" max="100" value="70"></label></div>
-<p id="notice"></p><div class="actions"><button id="primary" hidden>Play</button><button id="secondary" hidden>Settings</button><button id="full" hidden>Full screen</button></div></section></div>
-<audio id="song" src="orlando.mp3" preload="auto" loop></audio></main>
+<p id="notice"></p><div class="actions"><button id="primary" hidden>Play</button><button id="travel" hidden>Workshop</button><button id="secondary" hidden>Settings</button><button id="full" hidden>Full screen</button></div></section></div>
+<audio id="crossingSong" src="crossing.mp3" preload="none" loop></audio><audio id="song" src="orlando.mp3" preload="auto" loop></audio></main>
 <script src="../space-dodger/vendor/babylon-9.31.0.js"></script><script type="module" src="main.mjs"></script></body></html>
