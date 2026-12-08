@@ -1,3 +1,4 @@
+import { publicLabel } from "@/lib/communityHttp";
 import { selectRelated } from "@/lib/relatedGames";
 // apps/web/src/lib/gamesDb.ts
 
@@ -70,7 +71,7 @@ function normalizeLeaderboardRows(rows: any[]): DbLeaderboardEntry[] {
   return rows.map((row: any, index: number) => ({
     rank: index + 1,
     userId: row.userId ? String(row.userId) : "",
-    displayName: String(row.displayName || row.playerName || "Player"),
+    displayName: publicLabel(row.displayName || row.playerName || "Player"),
     score: Number(row.score || 0),
     gameSlug: String(row.gameSlug),
     gameTitle: String(row.gameTitle),

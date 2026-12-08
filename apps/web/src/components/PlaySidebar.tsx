@@ -52,8 +52,11 @@ export default function PlaySidebar({
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [chatInput, setChatInput] = useState("");
+  const [sending, setSending] = useState(false);
   const [chatWarning, setChatWarning] = useState<string | null>(null);
   const [reportedMessages, setReportedMessages] = useState<Record<string, boolean>>({});
+  const [chatHidden, hideChat] = useState(false);
+  const [receipts, setReceipts] = useState<Record<string, "sending" | "received" | "failed" | "limited" | "local">>({});
   const [guestName, setGuestName] = useState("Guest Player");
 
   const effectivePlayerName =
@@ -158,33 +161,23 @@ export default function PlaySidebar({
     return false;
   }
 
-  async function reportMessage(message: ChatMessage, index: number) {
-    const key = getMessageKey(message, index);
-
-    setReportedMessages((current) => ({
-      ...current,
-      [key]: true,
-    }));
-
-    if (!message.id || message.id.startsWith("local-")) {
-      return;
-    }
-
+  async function reportMessage(key: string, id?: string) {
+    setReportedMessages(current => ({...current,[key]:true}));
+    const update = (state: typeof receipts[string]) => setReceipts(current => ({...current,[key]:state}));
+    if (!id || id.startsWith("local-")) { update("local"); return; }
+    update("sending");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
     try {
-      await fetch("/api/chat/report", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        cache: "no-store",
-        body: JSON.stringify({
-          messageId: message.id,
-        }),
+      const response = await fetch("/api/chat/report", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        credentials:"include",cache:"no-store",signal:controller.signal,
+        body:JSON.stringify({messageId:id}),
       });
-    } catch {
-      // Keep the message hidden locally even if the report request fails.
-    }
+      if (response.status===429) update("limited");
+      else update(response.ok && (await response.json()).ok===true ? "received" : "failed");
+    } catch { update("failed"); }
+    finally { window.clearTimeout(timeout); }
   }
 
   async function handleSendChat() {
@@ -193,7 +186,7 @@ export default function PlaySidebar({
     setChatWarning(null);
 
     if (!text) return;
-    if (!onSendChat) return;
+    if (!onSendChat || sending) return;
 
     if (isUnsafeChatText(text)) {
       setChatWarning(
@@ -202,8 +195,15 @@ export default function PlaySidebar({
       return;
     }
 
-    await onSendChat(text, effectivePlayerName);
-    setChatInput("");
+    setSending(true);
+    try {
+      await onSendChat(text, effectivePlayerName);
+      setChatInput("");
+    } catch {
+      setChatWarning("Delivery unconfirmed. Check chat before retrying. Leave out links and contact details.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -300,6 +300,19 @@ export default function PlaySidebar({
           </span>
         </div>
 
+        <div className="chatSafety">
+          <button type="button" className="safetyButton" aria-expanded={!chatHidden} onClick={()=>hideChat(!chatHidden)}>{chatHidden?"Show chat":"Hide chat"}</button>{" "}
+          <a href="/report">Get safety help</a>
+          {!chatHidden && <div>Public chat. Use a nickname. Keep contact details and invite codes private.</div>}
+          <div role="status" aria-live="polite">
+            {Object.entries(receipts).map(([id,state],i)=><div key={id}>
+              Report {i+1} · {state==="sending"?"Hidden here. Sending report…":state==="received"?"Report received. Hidden here.":state==="local"?"Hidden here only. No public message reference is available.":state==="limited"?"Hidden here. Too many requests. Wait before retrying.":"Hidden here. Delivery unconfirmed. Try again or get safety help."}
+              {(state==="limited"||state==="failed")&&<button type="button" className="safetyButton" onClick={()=>reportMessage(id,id)}>Retry report {i+1}</button>}
+              {/^[a-zA-Z0-9_-]{1,128}$/.test(id)&&!id.startsWith("local-")&&<a href={"/report#chat/"+id}>Follow up on report {i+1}</a>}
+            </div>)}
+          </div>
+        </div>
+        {!chatHidden && <>
         <div className="ggChatBody sidebarChatBody">
           {messages.filter((m, i) => !reportedMessages[getMessageKey(m, i)])
             .length === 0 ? (
@@ -313,15 +326,8 @@ export default function PlaySidebar({
                   <span className="ggChatText">{m.text}</span>
                   <button
                     type="button"
-                    className="mutedTiny"
-                    onClick={() => reportMessage(m, i)}
-                    style={{
-                      marginLeft: 8,
-                      border: 0,
-                      background: "transparent",
-                      color: "rgba(255,255,255,.55)",
-                      cursor: "pointer",
-                    }}
+                    className="safetyButton"
+                    onClick={() => reportMessage(getMessageKey(m, i), m.id)}
                     title="Hide and report this message"
                   >
                     Report
@@ -332,7 +338,7 @@ export default function PlaySidebar({
         </div>
 
         {chatWarning ? (
-          <div
+          <div role="alert"
             className="mutedTiny"
             style={{
               color: "rgba(255,180,120,.95)",
@@ -346,6 +352,9 @@ export default function PlaySidebar({
         <div className="ggChatInputRow">
           <input
             className="ggChatInput"
+            aria-label="Public chat message"
+            maxLength={180}
+            disabled={sending}
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             placeholder={`Message as ${effectivePlayerName}…`}
@@ -354,10 +363,11 @@ export default function PlaySidebar({
             }}
           />
 
-          <button className="ggBtn" onClick={handleSendChat}>
+          <button className="ggBtn" disabled={sending} onClick={handleSendChat}>
             Send
           </button>
         </div>
+        </>}
       </div> : <section className="sidebarChat" aria-label="Chat status"><h3>Chat is paused</h3><p>Enjoy the games while we improve community safety.</p></section>}
     </aside>
   );

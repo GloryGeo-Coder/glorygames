@@ -32,14 +32,31 @@ export async function communityBody(request: Request): Promise<Record<string, un
   return parsed as Record<string, unknown>;
 }
 
+// Check the original input before punctuation removal or nickname truncation.
+// Normalise full-width digits and invisible separators for the safety check.
+function containsContact(value: string) {
+  const check=value.normalize("NFKC").replace(/\p{Cf}/gu,"");
+  return /(?:\p{Nd}[\s().+_/-]*){7,}|@|https?\s*:|www\s*\.|\b(?:discord\.gg|t\.me|wa\.me)\b|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|co\.za|io|gg|xyz|app|me|link|info)\b/iu.test(check);
+}
+// Signed-in chat and historic rankings can use a stored display name instead
+// of the submitted nickname. Mask contact details on the way out as well.
+export function publicMessage(value: string) {
+  return containsContact(value) ? "[Hidden because this may include contact details]" : value;
+}
+
+export function publicLabel(value: unknown) {
+  return typeof value === "string" && value.trim() && !containsContact(value) ? value : "Guest Player";
+}
+
 export function communityName(value: unknown) {
+  if (typeof value==="string" && containsContact(value)) return "Guest Player";
   const name = typeof value === "string" ? value.replace(/[^\w\s.-]/g, "").replace(/\s+/g, " ").trim().slice(0, 40) : "";
   return name && !/\d{7,}/.test(name) ? name : "Guest Player";
 }
 
 export function communityText(value: unknown) {
   const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
-  if (!text || text.length > 180 || /https?:|www\.|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){7,}|(.)\1{8,}|<\/?[a-z]/i.test(text)
+  if (!text || text.length > 180 || containsContact(text) || /https?:|www\.|\b[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\s().-]*){7,}|(.)\1{8,}|<\/?[a-z]/i.test(text)
     || /\b(?:fuck|shit|cunt|porn|nudes?|sexchat)\b/i.test(text)) {
     throw new CommunityInputError(400, "Message blocked. Keep chat respectful and free of links or personal details.");
   }
