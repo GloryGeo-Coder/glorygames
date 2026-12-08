@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { hasTransfer } from "@/lib/transferState.mjs";
 import { DAY_MS } from "@/lib/dailyFeaturedGame";
 import type { Preferences } from "./profile";
 import type { Badge } from "./badgeCard";
@@ -188,12 +189,12 @@ function snapshot(day: number) {
     const cup = passport.weeklyCup(day);
     let saved = true;
     try {
-      passport.rememberCup(cup);
+      if (!hasTransfer(localStorage)) passport.rememberCup(cup);
     } catch {
       saved = false;
     }
     const shelf = passport.trophyShelf(day);
-    const earned = earnedStamps(day, true);
+    const earned = earnedStamps(day, !hasTransfer(localStorage));
     const cutoff = Math.min(day, passport.originalRankEnd);
     const earlierXP: number = progression({
       earned: earned.filter(slug => passport.originalStamp(slug, day)),

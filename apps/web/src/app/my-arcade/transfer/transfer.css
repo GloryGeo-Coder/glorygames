@@ -1,0 +1,157 @@
+.transfer {
+  width: min(720px, 92%);
+  margin: 26px auto 64px;
+  color: #f5fffa;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.transfer header {
+  margin: 22px 0;
+  padding: clamp(20px, 5vw, 40px);
+  background:
+    linear-gradient(115deg, #063b34 28%, #075647ca),
+    url("/future-play/arena-world.webp") center/cover;
+  border-radius: 24px;
+  border: 1px solid #438873;
+}
+.transfer small,
+.transfer a,
+.transfer b,
+.transfer output {
+  color: #ffdf75;
+}
+.transfer small {
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+.transfer h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  margin: 10px 0;
+}
+.transfer h2 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+.transfer p {
+  color: #ceebe2;
+  margin: 8px 0 16px;
+}
+.transfer section,
+.transfer form,
+.transfer aside {
+  background: #062d29;
+  border: 1px solid #397766;
+  border-radius: 19px;
+  padding: clamp(16px, 4vw, 28px);
+  margin: 16px 0;
+}
+.transfer aside {
+  background: #061f1e;
+  font-size: 0.93rem;
+}
+.transfer .modes,
+.transfer .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+.transfer button,
+.transfer .gold,
+.transfer summary {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 46px;
+  padding: 10px 17px;
+  border-radius: 14px;
+  border: 1px solid #579887;
+  background: #103f37;
+  color: #fff;
+  text-align: center;
+}
+.transfer .modes button {
+  flex: 1 1 125px;
+}
+.transfer button[aria-pressed="true"] {
+  background: #136954;
+  border-color: #90fbd2;
+  box-shadow: inset 0 -3px #90fbd2;
+}
+.transfer .gold {
+  background: #ffda62;
+  color: #192b1f;
+  border-color: #ffe999;
+  text-decoration: none;
+}
+.transfer button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.transfer :focus-visible {
+  outline: 3px solid #ffdc73;
+  outline-offset: 4px;
+}
+.transfer .choice,
+.transfer .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 15px 0;
+  border-top: 1px solid #35645a;
+}
+.transfer .choice:has(:checked) {
+  background: #0b473d;
+}
+.transfer input[type="checkbox"] {
+  accent-color: #ffdf75;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 2px 3px;
+}
+.transfer .choice span span,
+.transfer b {
+  display: block;
+  font-size: 0.94rem;
+}
+.transfer .choice span span {
+  color: #d0ebe1;
+}
+.transfer form input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 6px 0 20px;
+  background: #031d1c;
+  border: 1px solid #67aa99;
+  color: white;
+  border-radius: 10px;
+  font-size: 16px;
+  padding: 12px;
+}
+.transfer output {
+  display: block;
+  background: #031d1c;
+  padding: 16px;
+  font: bold 1.3rem/1.6 monospace;
+  user-select: all;
+}
+.transfer [role="status"]:not(:empty),
+.transfer .review {
+  background: #041f1d;
+  border-radius: 14px;
+  padding: 15px;
+  scroll-margin-top: 110px;
+}
+.transfer li {
+  margin-bottom: 12px;
+}
+.transfer aside p:last-child {
+  margin-bottom: 0;
+}

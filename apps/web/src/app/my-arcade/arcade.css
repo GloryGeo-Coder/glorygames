@@ -1,3 +1,4 @@
+.myArcade .maTransferLink { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1px solid #58ad99; border-radius:24px; color:#ffdf75; background:#073b33; font-weight:700; }
 .myArcade { width:min(1152px,92%); margin:22px auto 48px; color:#fff9e9; }
 .myArcade .maHero { border-radius:24px; padding:clamp(24px,4vw,54px); overflow:hidden; border:1px solid #508f7e;
  background:linear-gradient(90deg,#042925 4%,#03342fee 33%,#003e3510 72%),url('/future-play/arena-world.webp') center right/cover no-repeat; }
