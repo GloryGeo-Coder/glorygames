@@ -76,8 +76,8 @@ export function studio(scene) {
   }
   shapes.shell = shell;
   const round = (...args) => piece("shell", ...args);
-  const finish = mat.clone("enamel");
-  finish.diffuseTexture = null;
+  const finish = new B.StandardMaterial("enamel", scene);
+  finish.diffuseColor = mat.diffuseColor.clone();
   finish.specularPower = 40;
   finish.specularColor = new B.Color3(0.78, 0.68, 0.86);
   const surfaces = new Map();
