@@ -174,8 +174,11 @@ export default function MyArcade({
         <div>
           <div className="maKicker">On this device</div>
           <h1>My Arcade</h1>
-          <a className="maTransferLink" href="/my-arcade/transfer">{unfinished ? "Finish or undo your progress transfer" : "⇄ Transfer progress"}</a>
-          {unfinished && <p role="status">Resolve the transfer before playing to protect your saves.</p>}
+          {unfinished && (
+            <p role="status">
+              <a className="maTransferLink" href="/my-arcade/transfer">Finish or undo your progress transfer</a> before playing.
+            </p>
+          )}
         </div>
         <Identity state={state} />
       </header>
@@ -238,6 +241,9 @@ export default function MyArcade({
               </div>
             </div>
           </section>
+          {!unfinished && (
+            <a className="maTransferLink" href="/my-arcade/transfer">⇄ Transfer progress</a>
+          )}
           <RankPanel state={state} />
           <Statistics
             earned={earned}
