@@ -3034,7 +3034,15 @@ button, input{ font:inherit; }
 .arcadeHeart.compact { position:absolute; z-index:5; top:7px; right:7px; width:44px; padding:0; background:#04231fee; box-shadow:0 2px 9px #0005; }
 .arcadeHeart[aria-pressed=true], .arcadeHeart:hover { border-color:#ffdc72; color:#ffdc72; }
 .arcadeHeart:focus-visible, .myArcade :focus-visible { outline:3px solid #ffdc72; outline-offset:2px; }
-.arcadeWarning { position:fixed; z-index:10000; bottom:12px; left:5%; right:5%; margin:auto; max-width:440px; background:#fff4c7; color:#222; padding:14px; border-radius:12px; }
+.arcadeWarning { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:auto; background:#fff4c7; color:#222; padding:10px 16px; }
+.arcadeWarning button,.sidebarChat .safetyButton { min-height:44px; padding:7px 12px; border:1px solid currentColor; color:inherit; background:transparent; border-radius:12px; cursor:pointer; }
+.sidebarChat .safetyButton { color:#ffdf75; margin:4px; touch-action:manipulation; }
+.sidebarChat .chatSafety { padding:0 12px 8px; }
+.sidebarChat .chatSafety [role=status] > div { padding:8px; margin-top:6px; border-left:3px solid #ffdf75; background:#063b34; color:#fff; }
+.sidebarChat .chatSafety [role=status] a { display:flex; }
+.sidebarChat .chatSafety { flex:none; max-height:14rem; overflow:auto; overflow-wrap:anywhere; font-size:.9rem; line-height:1.5; }
+.sidebarChat .chatSafety a,.boardSafety { color:#ffdf75; text-decoration:underline; display:inline-flex; align-items:center; min-height:44px; }
+.sidebarChat .safetyButton:focus-visible,.boardSafety:focus-visible,.arcadeWarning button:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
 .wgaHeader .wgaMobileNav { max-height:calc(100dvh - 78px); overflow:auto; }
 .ggStageTopBar:has(.arcadeHeart) { flex-wrap:wrap; }
 .arcadeTile .popularFeaturedBadge { top:auto; bottom:10px; }

@@ -26,6 +26,7 @@ const footerGroups = [
       { label: "Game updates", href: "/game-updates" },
       { label: "Parents & Safety", href: "/parents-safety" },
       { label: "Help & Contact", href: "/contact" },
+      { label: "Report a concern", href: "/report" },
       { label: "Word & Trivia", href: "/games?category=word-trivia" },
     ],
   },

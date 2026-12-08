@@ -1,4 +1,4 @@
-import { communityWrite } from "@/lib/communityHttp";
+import { communityWrite, publicLabel } from "@/lib/communityHttp";
 import { PUBLIC_SCORE_SUBMISSIONS_ENABLED } from "@/lib/launchPolicy";
 // apps/web/src/app/api/daily-challenge/route.ts
 
@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
     `;
 
     const rows = scoreRows.map((row: any) => ({
-      name: String(row.name || "Player"),
+      name: publicLabel(row.name || "Player"),
       score: Number(row.score || 0),
     }));
 
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
 
       if (myRows[0]) {
         me = {
-          name: String(myRows[0].name || user.displayName || "Player"),
+          name: publicLabel(myRows[0].name || user.displayName || "Player"),
           score: Number(myRows[0].score || 0),
         };
       }
@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
 
       if (myRows[0]) {
         me = {
-          name: String(myRows[0].name || requestedPlayerName),
+          name: publicLabel(myRows[0].name || requestedPlayerName),
           score: Number(myRows[0].score || 0),
         };
       }

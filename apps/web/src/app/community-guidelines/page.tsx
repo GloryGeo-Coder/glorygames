@@ -29,7 +29,7 @@ export default function CommunityGuidelinesPage() {
       eyebrow="Community Guidelines"
       title="Play fair. Be respectful. Keep WebGameArena fun."
       description="These guidelines explain the behaviour expected from players when using WebGameArena, including chat, leaderboards, display names, game submissions and future community features."
-      updated="15 June 2026"
+      updated="8 December 2026"
       sections={[
         {
           title: "1. Respect other players",
@@ -60,10 +60,12 @@ export default function CommunityGuidelinesPage() {
           ],
         },
         {
-          title: "4. Reporting chat messages",
+          title: "4. Reporting chat and Community concerns",
+          links: [{href:"/report",label:"Report a concern",detail:"Get help with chat, Community comments, clubs or another safety issue."}],
           body: [
             "Players should use the report option when a chat message breaks these rules.",
-            "Reported messages may be hidden from the player’s view immediately and may be reviewed later.",
+            "Report hides the message here. Check the result. If the site cannot confirm delivery, try again or use the support link. A received report is not confirmation that a person has reviewed it.",
+            "Use Report post or Report comment on Community to prepare an email. Review it and send it yourself. Leave out private names, invite codes, contact details and sensitive images.",
             "Reports should be used honestly and not to target players unfairly.",
             "For serious or repeated problems, contact support@webgamearena.com with the game name, approximate time and details of the issue.",
           ],

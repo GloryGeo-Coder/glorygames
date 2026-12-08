@@ -44,8 +44,9 @@ export function GuestArcade({ children }: { children: ReactNode }) {
       document.removeEventListener("auxclick", launch, true);
     };
   }, []);
-  return <Guest.Provider value={{ library, ready, change, warning }}>{children}
+  return <Guest.Provider value={{ library, ready, change, warning }}>
     {warning && <div className="arcadeWarning" role="status">{warning} <button onClick={() => setWarning("")}>Dismiss</button></div>}
+    {children}
   </Guest.Provider>;
 }
 

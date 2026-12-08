@@ -158,6 +158,7 @@ async function run(width,height) {
   });
   browser=await chromium.launch({...(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true}),args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
   for (const width of [1440,390,320]) await require("./guest-transfer-browser.cjs")(browser,base,width);
+  for (const width of [320,1440]) await require("./family-safety-browser.cjs")(browser,base,width);
   await require("./my-arcade-dashboard.cjs")(browser,base);
   await require("./my-arcade-checkpoints.cjs")(browser,base);
   await require("./my-arcade-learning.cjs")(browser,base);

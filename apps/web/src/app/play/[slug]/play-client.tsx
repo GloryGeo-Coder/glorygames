@@ -178,15 +178,6 @@ export default function PlayClient({ slug, title }: Props) {
 
     const name = sanitizeGuestName(playerName || effectivePlayerName);
 
-    const optimisticMessage: ChatMessage = {
-      id: `local-${Date.now()}`,
-      user: name,
-      text: cleanText,
-      ts: Date.now(),
-    };
-
-    setMessages((previous) => mergeMessages(previous, [optimisticMessage]));
-
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -210,21 +201,14 @@ export default function PlayClient({ slug, title }: Props) {
 
       const saved = normalizeMessages({ messages: [data?.message] });
 
-      if (saved.length) {
-        setMessages((previous) => {
-          const withoutLocal = previous.filter(
-            (message) => message.id !== optimisticMessage.id
-          );
-
-          return mergeMessages(withoutLocal, saved);
-        });
-      }
+      if (!saved.length) throw new Error("Message unconfirmed");
+      setMessages(previous => mergeMessages(previous, saved));
 
       setChatStatus("connected");
       loadChat();
-    } catch (error) {
-      console.warn("[PlayClient] chat send failed", error);
+    } catch {
       setChatStatus("error");
+      throw new Error("Message unconfirmed");
     }
   }
 

@@ -44,3 +44,13 @@ test('database details are redacted while rate errors remain actionable',async()
  assert.equal(failure.status,503);assert.ok(!(await failure.text()).includes('PRIVATE'));
  const rate=api.communityError(new Error('community_rate_limited'));assert.equal(rate.status,429);
 });
+test('public labels and messages catch contact details before trimming or display',()=>{
+ for(const value of ['mail@example.org','０１２ ３４５ ６７８９','555\u200b1234567','example.com','discord.gg/example','123_456_7890']){
+  assert.equal(api.communityName(value),'Guest Player');
+  assert.equal(api.publicLabel(value),'Guest Player');
+  assert.match(api.publicMessage(value),/^\[Hidden/);
+  assert.throws(()=>api.communityText(value));
+ }
+ assert.equal(api.publicLabel('Étoile 42'),'Étoile 42');
+ assert.equal(api.communityText('Great round! 3/5'),'Great round! 3/5');
+});

@@ -48,6 +48,8 @@ const assert = require("node:assert/strict"),
       const c = (await run(i, "Join", { code: invite, agree: true })).club;
       assert.equal(c.invite, null);
     }
+    await run(3, "Rotate", {}, 403);
+    await run(3, "Remove", { seat: a.members[0].id }, 403);
     await run(5, "Create", { ...create, first: "Neon" });
     await run(1, "Badge", { badge: { ...badge, icon: "Wing" } }, 409);
     const code = (await run(1, "Offer")).club.duel;
@@ -89,10 +91,16 @@ const assert = require("node:assert/strict"),
       seat: x.members.find((m) => m.alias.endsWith(" 2")).id,
     });
     assert.equal((await run(2)).club.captain, true);
+    const beforeRemoval = (await run(2)).club.invite;
     await run(2, "Remove", {
       seat: x.members.find((m) => m.alias.endsWith(" 3")).id,
     });
     assert.equal((await run(3)).club, null);
+    await clock(Date.UTC(2026, 11, 8));
+    assert.equal((await run(3)).club, null);
+    assert.notEqual((await run(2)).club.invite, beforeRemoval);
+    await run(3, "Join", { code: beforeRemoval, agree:true }, 409);
+    await run(3, "Score", { score: 999, slug:"word-dash" }, 409);
     assert.equal((await run(2)).club.history[0].winners.length, 1);
     const code2 = (await run(5, "Offer")).club.duel;
     await run(2, "Accept", { code: code2, agree: true });

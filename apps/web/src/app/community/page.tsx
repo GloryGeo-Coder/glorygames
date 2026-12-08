@@ -1,3 +1,4 @@
+import { publicMessage } from "@/lib/communityHttp";
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { getNeonSql } from "@/lib/neon";
@@ -44,7 +45,7 @@ export default async function Community({searchParams}:{searchParams:Promise<Par
       <Link className="pill" href="/game-saves">Game Saves &amp; Resume</Link>
       <Link className="pill" href="/game-updates">Game Updates</Link>
     </nav>
-    <Link href="/community-guidelines">Community guidelines</Link>{" · "}<Link href="/contact">Report a concern</Link>
+    <Link href="/community-guidelines">Community guidelines</Link>{" · "}<Link href="/report">Report a concern</Link>
     {q.notice && notices[q.notice] && <p role="status">{notices[q.notice]}</p>}
     {!available && <p role="status">Community posts and reactions are temporarily unavailable.</p>}
     {available && editor && <section className="heroCard"><h2>Publish a post</h2>
@@ -62,9 +63,9 @@ export default async function Community({searchParams}:{searchParams:Promise<Par
       return <article className="heroCard" key={p.id} id={"p-"+p.id}><time dateTime={new Date(p.published).toISOString()}>{new Date(p.published).toLocaleDateString("en-ZA",{timeZone:"Africa/Johannesburg",dateStyle:"long"})}</time>
         <h2>{p.title}</h2><p className="boardBody">{p.body}</p><p>{p.likes} {Number(p.likes)===1?"like":"likes"}</p>
         {user && <form action={communityAction}><Fields action={p.liked?"unlike":"like"} id={p.id} post={p.id} page={page}/><button aria-pressed={p.liked}>{p.liked?"Unlike":"Like"}</button></form>}
-        {q.post!==p.id ? <Link href={url+"#p-"+p.id}>View discussion</Link> : <>
+        <a className="boardSafety" href={`/report#post/${p.id}/${page}/1`}>Report post</a>{" · "}{q.post!==p.id ? <Link href={url+"#p-"+p.id}>View discussion</Link> : <>
           <h3>Comments</h3>{!comments.length && <p>No published comments on this page.</p>}
-          {comments.slice(0,20).map(c=><div key={c.id}><p>{c.body}</p>{editor && <form action={communityAction}><Fields action="remove" id={c.id} post={p.id} page={page}/><button>Remove comment</button></form>}</div>)}
+          {comments.slice(0,20).map(c=><div key={c.id} id={"c-"+c.id}><p>{editor ? c.body : publicMessage(c.body)}</p><a className="boardSafety" href={`/report#comment/${p.id}/${page}/${replies}/${c.id}`}>Report comment</a>{editor && <form action={communityAction}><Fields action="remove" id={c.id} post={p.id} page={page}/><button>Remove comment</button></form>}</div>)}
           {replies>1 && <Link href={url+"&replies="+(replies-1)+"#p-"+p.id}>Newer comments </Link>}
           {comments.length>20 && <Link href={url+"&replies="+(replies+1)+"#p-"+p.id}>Older comments</Link>}
           {user ? <form action={communityAction}><Fields action="comment" id={crypto.randomUUID()} post={p.id} page={page}/>
