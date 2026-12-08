@@ -32,6 +32,8 @@ on:
       - 'apps/web/src/app/globals.css'
       - 'apps/web/scripts/loading-keyboard-browser.cjs'
       - 'apps/web/scripts/my-arcade*'
+      - 'apps/web/scripts/guest-transfer*'
+      - 'apps/web/src/lib/*ransfer*.mjs'
       - 'apps/web/scripts/game-content.test.tsx'
       - 'apps/web/src/lib/gameTabScores.ts'
       - 'apps/web/scripts/game-tab*'
@@ -70,6 +72,8 @@ on:
       - 'apps/web/src/app/globals.css'
       - 'apps/web/scripts/loading-keyboard-browser.cjs'
       - 'apps/web/scripts/my-arcade*'
+      - 'apps/web/scripts/guest-transfer*'
+      - 'apps/web/src/lib/*ransfer*.mjs'
       - 'apps/web/scripts/game-content.test.tsx'
       - 'apps/web/src/lib/gameTabScores.ts'
       - 'apps/web/scripts/game-tab*'
@@ -120,7 +124,7 @@ jobs:
         working-directory: apps/web
       - run: node scripts/room-league-restart.cjs
         working-directory: apps/web
-      - run: node --test scripts/my-arcade-hub.test.mjs scripts/my-arcade-statistics.test.mjs scripts/continue-checkpoints.test.cjs scripts/my-arcade-learning.test.mjs scripts/my-arcade-fieldwork.test.mjs scripts/my-arcade-workshop.test.mjs scripts/my-arcade-flight.test.mjs
+      - run: node --test scripts/guest-transfer.test.mjs scripts/my-arcade-hub.test.mjs scripts/my-arcade-statistics.test.mjs scripts/continue-checkpoints.test.cjs scripts/my-arcade-learning.test.mjs scripts/my-arcade-fieldwork.test.mjs scripts/my-arcade-workshop.test.mjs scripts/my-arcade-flight.test.mjs
         working-directory: apps/web
       - run: node scripts/room-clubs.cjs
         working-directory: apps/web

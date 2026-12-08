@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { hasTransfer } from "@/lib/transferState.mjs";
 import { useEffect, useState } from "react";
 import { Favourite, useArcade } from "@/components/GuestArcade";
 import { GameThumb } from "@/components/GameThumb";
@@ -110,6 +111,19 @@ export default function MyArcade({
     { favourites, recent, remember } = library;
   const cards = useResumeCards(),
     { state, choose, message, saveProfile } = useRewards();
+  const [unfinished, setUnfinished] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      try { setUnfinished(hasTransfer(localStorage)); } catch { /* Storage is unavailable. */ }
+    };
+    check();
+    window.addEventListener("storage", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      window.removeEventListener("storage", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, []);
   const section = useDestination(ready && !!state);
   if (!ready || !state)
     return (
@@ -160,6 +174,11 @@ export default function MyArcade({
         <div>
           <div className="maKicker">On this device</div>
           <h1>My Arcade</h1>
+          {unfinished && (
+            <p role="status">
+              <a className="maTransferLink" href="/my-arcade/transfer">Finish or undo your progress transfer</a> before playing.
+            </p>
+          )}
         </div>
         <Identity state={state} />
       </header>
@@ -222,6 +241,9 @@ export default function MyArcade({
               </div>
             </div>
           </section>
+          {!unfinished && (
+            <a className="maTransferLink" href="/my-arcade/transfer">⇄ Transfer progress</a>
+          )}
           <RankPanel state={state} />
           <Statistics
             earned={earned}
@@ -526,7 +548,7 @@ export default function MyArcade({
       </div>
       <aside>
         Anyone using this browser profile can see this arcade, even after
-        sign-out. Progress stays on this device. Clearing site data can erase
+        sign-out. You can <a href="/my-arcade/transfer">copy progress to another device</a>. Clearing site data can erase
         progress. <Link href="/cookies">Storage details</Link>
       </aside>
     </div>

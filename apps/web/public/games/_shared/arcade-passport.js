@@ -28,25 +28,25 @@
     {"slug": "word-dash", "game": "Word Dash", "name": "Signal Scribe", "icon": "🔤", "goal": "Spell a word comet from start to finish. Single letters do not count."},
   ];
   const prefix = "wga_arcade_passport_v1:";
-  function saved(key) {
-    try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+  function saved(key, store) {
+    try { return JSON.parse(store.getItem(key)); } catch { return null; }
   }
-  function hasEarlierMilestone(slug) {
-    if (slug === "brick-blaster") return saved("gg_brick_blaster_campaign_v1")?.stars?.[0] > 0;
-    if (slug === "kasi-quest") return saved("wga_kasi_quest_v3_campaign")?.unlocked >= 2;
+  function hasEarlierMilestone(slug, store) {
+    if (slug === "brick-blaster") return saved("gg_brick_blaster_campaign_v1", store)?.stars?.[0] > 0;
+    if (slug === "kasi-quest") return saved("wga_kasi_quest_v3_campaign", store)?.unlocked >= 2;
     if (slug === "sky-temple-3d-rise-of-the-relic-master") {
-      const garden = saved("wga_skytemple_progress_v1:garden");
-      return localStorage.getItem("wga_skytemple_skygarden_complete") === "1" ||
+      const garden = saved("wga_skytemple_progress_v1:garden", store);
+      return store.getItem("wga_skytemple_skygarden_complete") === "1" ||
         (garden?.world === "garden" && Array.isArray(garden.relicIds) && garden.relicIds.includes("relic-dawn"));
     }
     return false;
   }
-  function readStamp(slug, persist = true) {
-    const value = localStorage.getItem(prefix + slug);
+  function readStamp(slug, persist = true, store = localStorage) {
+    const value = store.getItem(prefix + slug);
     if (value !== null && /^\d+$/.test(value)) return Number(value);
-    if (!hasEarlierMilestone(slug)) return null;
+    if (!hasEarlierMilestone(slug, store)) return null;
     // An existing game save proves a lifetime stamp, but gives no reliable completion day.
-    if (persist) localStorage.setItem(prefix + slug, "0");
+    if (persist) store.setItem(prefix + slug, "0");
     return 0;
   }
   // Match the public catalogue's UTC rotation. A repeat on a later day
@@ -81,10 +81,10 @@
     const [name, ...slugs] = editions[((week % editions.length) + editions.length) % editions.length];
     return { start, name, games: slugs.map(slug => stamps.find(s => s.slug === slug)) };
   }
-  function weeklyCup(day) {
+  function weeklyCup(day, store = localStorage) {
     const cup = edition(day);
     const done = cup.games.filter(({ slug }) => {
-      const value = localStorage.getItem(prefix + slug);
+      const value = store.getItem(prefix + slug);
       return value !== null && /^\d+$/.test(value) && Number(value) >= cup.start && Number(value) <= day;
     }).map(s => s.slug);
     return { ...cup, done };
@@ -99,15 +99,15 @@
     localStorage.setItem(key, "1");
     return true;
   }
-  function trophyShelf(day) {
+  function trophyShelf(day, store = localStorage) {
     const latest = edition(day).start;
     const won = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
+    for (let i = 0; i < store.length; i++) {
+      const key = store.key(i);
       if (!key?.startsWith(cupPrefix)) continue;
       const start = Number(key.slice(cupPrefix.length));
       if (Number.isSafeInteger(start) && start >= firstMonday && start <= latest &&
-          (start - firstMonday) % 7 === 0 && key === cupPrefix + start && localStorage.getItem(key) === "1") {
+          (start - firstMonday) % 7 === 0 && key === cupPrefix + start && store.getItem(key) === "1") {
         won.push(edition(start));
       }
     }
@@ -199,7 +199,7 @@
     localStorage.setItem(key, String(day));
     return true;
   }
-  function championship(day, read = true) {
+  function championship(day, read = true, store = read ? localStorage : null) {
     const now = seasonPlan(Math.max(day, firstMonday));
     const plans = new Map([[now.start, now]]);
     function credit(slug, raw, key) {
@@ -221,13 +221,13 @@
     if (read) {
       // Count valid dated Passport evidence from before the season update.
       for (const s of stamps)
-        credit(s.slug, localStorage.getItem(prefix + s.slug));
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+        credit(s.slug, store.getItem(prefix + s.slug));
+      for (let i = 0; i < store.length; i++) {
+        const key = store.key(i);
         if (key?.startsWith(seasonPrefix))
           credit(
             key.slice(key.lastIndexOf(":") + 1),
-            localStorage.getItem(key),
+            store.getItem(key),
             key,
           );
       }
@@ -341,6 +341,7 @@
   }
   globalThis.window?.addEventListener?.("storage", () => seen.clear());
   const api = {
+    firstMonday, seasonPlan, qualifies,
     stamps,
     prefix,
     readStamp,
