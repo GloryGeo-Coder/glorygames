@@ -433,7 +433,11 @@ export function runner(
         -0.18 * pace -
         0.19 * land +
         0.075 * flight * rise +
-        (g.stun > t ? 0.29 : 0);
+        (g.alley
+          ? (g.wall ? 0.27 : 0) + (g.kick || 0) * 1.25
+          : g.stun > t
+            ? 0.29
+            : 0);
       body.rotation.y = 0.18 * stride * pace;
       head.rotation.y =
         -body.rotation.y * 0.8 + 0.058 * Math.sin(t * 2) + (g.fight ? 0.09 : 0);
@@ -493,6 +497,13 @@ export function runner(
           0.33 + 0.83 * pace + 0.23 * k * stride * pace,
           0.67 + 0.21 * k,
         );
+        if (g.alley && (g.wall || g.kick > 0)) {
+          const push = Math.min(1, g.kick / 0.26);
+          l.rotation.z = i ? 1.18 - 0.82 * push : 0.29;
+          f.rotation.z = i ? -1.49 + 1.22 * push : -0.78;
+          a.rotation.z = i ? 0.39 : 1.27;
+          e.rotation.z = 0.41 + 0.32 * push;
+        }
         if (g.pulseAge > 0) {
           const push = Math.sin((Math.PI * g.pulseAge) / 0.34);
           a.rotation.z += (1.45 - a.rotation.z) * push;

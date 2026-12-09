@@ -990,3 +990,127 @@ test("losing the final heart and retrying preserves the first balcony reply", ()
   assert.equal(g.hp, 3);
   assert(!g.timed);
 });
+
+import { Alley, validAlley } from "../public/games/kasi-quest-2/alley.mjs";
+function duet() {
+  const p = pass(),
+    g = new Alex(p, () => {});
+  Object.assign(g.a, { answered: 3, heard: 7, bots: 7, round: 2, live: true });
+  return p;
+}
+test("Up the Alley requires a duet and rejects unearned echoes, ribbons and invalid note masks", () => {
+  const p = pass();
+  new Alex(p, () => {});
+  assert.throws(() => new Alley(p, () => {}));
+  const g = new Alley(duet(), () => {});
+  assert(valid(g.p));
+  for (const patch of [
+    { round: 1 },
+    { shortcut: true },
+    { notes: 32768 },
+    { vents: 4 },
+    { extra: 1 },
+  ])
+    assert(!validAlley({ ...g.a, ...patch }));
+  g.p.alex.live = false;
+  assert(!valid(g.p));
+});
+test("a plain double jump cannot skip Wall Kick and a fall resets the climb", () => {
+  const g = new Alley(duet(), () => {});
+  g.x = 7.7;
+  g.jump();
+  for (let i = 0; i < 68; i++) g.update(1 / 120, 1);
+  assert(g.wall);
+  g.jump();
+  assert(g.kicked && g.vx < 0);
+  g.y = -3;
+  g.update(0.01, 0);
+  assert(!g.kicked);
+  assert.equal(g.hp, 2);
+});
+test("closed walls and the wrong pad reject Release. Retry preserves the first tab", () => {
+  const g = new Alley(duet(), () => {});
+  g.a.vents = 3;
+  g.spawn();
+  g.floor = g.platforms.length - 3;
+  g.use();
+  assert.equal(g.a.round, 0);
+  g.clock = 3;
+  g.floor++;
+  g.use();
+  assert.equal(g.a.round, 0);
+  g.floor--;
+  g.use();
+  assert.equal(g.a.round, 1);
+  for (let i = 0; i < 3; i++) {
+    g.safe = 0;
+    g.clock = 1.2;
+    g.x = 99;
+    g.y = 2;
+    g.update(0.01, 0);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.hp, 3);
+  assert.equal(g.a.round, 1);
+});
+test("an older tab and replay preserve the ribbon, notes and win", () => {
+  const p = duet(),
+    old = structuredClone(p),
+    a = store(),
+    g = new Alley(p, () => {});
+  Object.assign(g.a, { vents: 3, round: 3, shortcut: true, notes: 32767 });
+  assert(save(a, p));
+  assert(save(a, old));
+  const restored = load(a).p;
+  assert.deepEqual(restored.alex.alley, { ...g.a, active: false });
+  const replay = new Alley(restored, () => {}, true);
+  assert(!replay.won);
+  assert(save(a, restored));
+  assert(load(a).p.alex.alley.round === 3);
+});
+test("encrypted guest transfer restores the 2.2 Continue Playing card and undo", async () => {
+  const p = duet(),
+    a = store(),
+    b = store(),
+    g = new Alley(p, () => {});
+  Object.assign(g.a, { vents: 3, round: 2, notes: 7 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  const c = readResumeCards(b)[0];
+  assert.match(c.title, /Up the Alley/);
+  assert.match(c.detail, /roof hatch/);
+  undo(b);
+  assert(!load(b).exists);
+});
+
+test("Dash spends one charge in the air, and each moving wall kicks back towards centre", () => {
+  const g = new Alley(duet(), () => {});
+  g.jump();
+  g.update(0.05, 1);
+  g.dash();
+  g.update(0.05, 1);
+  assert(g.spent && g.vx > 10);
+  for (const side of [-1, 1]) {
+    g.a.vents = 3;
+    g.spawn();
+    g.y = 2;
+    g.x = 107 + side * 9.7;
+    g.on = false;
+    g.jump();
+    assert(g.vx * side < 0 && g.vy > 10);
+  }
+});
+test("only a completed climb offers the saved stair shortcut on replay", () => {
+  const p = duet(),
+    g = new Alley(p, () => {});
+  assert.notEqual(g.context(), "Stairs");
+  Object.assign(g.a, { vents: 3, round: 3 });
+  const replay = new Alley(p, () => {}, true);
+  assert.equal(replay.context(), "Stairs");
+  replay.use();
+  assert(replay.fight);
+  assert.equal(p.alex.alley.round, 3);
+});

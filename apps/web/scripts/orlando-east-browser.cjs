@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,alex:g.alex?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,alex:g.alex&&!g.alley?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -233,7 +233,7 @@ module.exports = async function run(b, mode, shots) {
       }
       assert(!(await snap()).run);
     }
-    if (process.env.ALEX_ONLY === "1") {
+    if (process.env.ALEX_ONLY === "1" || process.env.ALLEY_ONLY) {
       const seed = {
         v: 1,
         met: true,
@@ -257,6 +257,99 @@ module.exports = async function run(b, mode, shots) {
           active: true,
         },
       };
+
+      if (process.env.ALLEY_ONLY) {
+        seed.roof.active = false;
+        seed.alex = {
+          active: true,
+          answered: 3,
+          heard: 7,
+          bots: 7,
+          notes: 0,
+          round: 2,
+          live: true,
+        };
+        await ctx.addInitScript((seed) => {
+          const k = "wga.kasi2.orlando-east.v1";
+          if (!localStorage.getItem(k))
+            localStorage.setItem(k, JSON.stringify(seed));
+        }, seed);
+        await open();
+        await click("#pause");
+        await click("#alley");
+        await snap(3);
+        await shot("alley-start");
+        const grounded = () => until((v) => v.on, 35);
+        for (let i = 0; i < 3; i++) {
+          const x = i * 32;
+          await go(x + 7.65);
+          await press("right", true);
+          await tap("jump");
+          await snap(4);
+          assert((await snap()).alley.wall);
+          await tap("jump");
+          await snap(5);
+          await tap("jump");
+          await until((v) => v.x >= x + 9.4, 20);
+          await press("right", false);
+          await grounded();
+          assert((await snap()).y >= 5);
+          await go(x + 11.65);
+          await leap(x + 16.5);
+          await shot("alley-roof-" + i);
+          await go(x + 18.5);
+          await leap(x + 23.5);
+          if (i === 2) {
+            assert((await snap()).alley.over);
+            await tap("use");
+            await snap(12);
+          }
+          await go(x + 26);
+          await grounded();
+          await snap(2);
+          await go(x + 29);
+          await grounded();
+          await tap("use");
+          assert.equal((await snap()).p.alex.alley.vents, i + 1);
+          await open();
+          assert.equal((await snap()).p.alex.alley.vents, i + 1);
+        }
+        assert((await snap()).p.alex.alley.shortcut);
+        assert.equal((await snap()).p.alex.alley.notes, 32767);
+        for (let k = 0; k < 3; k++) {
+          if (k < 2) await until((v) => v.alley.open);
+          let x = [102, 112, 107][k];
+          await go(x);
+          await tap("jump");
+          await snap(4);
+          await tap("jump");
+          await grounded();
+          await until((v) => v.alley.open);
+          await shot("alley-echo-" + k);
+          await tap("use");
+          assert.equal((await snap()).p.alex.alley.round, k + 1);
+          if (k < 2) await open();
+        }
+        assert.equal((await snap()).mode, "win");
+        assert((await snap()).p.alex.alley.star);
+        await shot("alley-win");
+        await click("#again");
+        await snap(2);
+        assert(!(await snap()).alley.won);
+        await tap("use");
+        assert((await snap()).x > 96);
+        await open();
+        assert((await snap()).alley.won);
+        await click("#pause");
+        await click("#alley");
+        assert(!(await snap()).alley);
+        await click("#pause");
+        await click("#alley");
+        assert((await snap()).alley.won);
+        assert.deepEqual(errors, []);
+        console.log("PASS alley", mode);
+        return;
+      }
       await ctx.addInitScript((seed) => {
         const k = "wga.kasi2.orlando-east.v1";
         if (!localStorage.getItem(k))

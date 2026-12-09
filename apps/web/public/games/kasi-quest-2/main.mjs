@@ -1,3 +1,4 @@
+import { Alley, alleyDetail } from "./alley.mjs";
 import { Alex, alexDetail } from "./alex.mjs";
 import { alexScene } from "./alex-scene.mjs";
 import { StreetRun, areas, unlocked, routes, total, bits } from "./streets.mjs";
@@ -27,6 +28,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.alley) return $("alleySong");
   if (g.alex) return $("alexSong");
   if (g.run)
     return $(
@@ -56,7 +58,9 @@ function renderer(g) {
         : createScene;
 }
 let g = initial.p.alex?.active
-  ? new Alex(initial.p, event)
+  ? initial.p.alex.alley?.active
+    ? new Alley(initial.p, event)
+    : new Alex(initial.p, event)
   : initial.p.runs?.active >= 0
     ? new StreetRun(initial.p, event, initial.p.runs.active)
     : !initial.exists
@@ -587,7 +591,7 @@ function panel(which) {
       which === "win"
         ? [
             "Alex answers Orlando!",
-            "You opened Zee’s balcony and silenced Shutter Snap. The horn duet is yours to replay. Up the Alley is the next mission in development.",
+            "You opened Zee’s balcony and silenced Shutter Snap. The horn duet is yours to replay. Choose Up the Alley to learn Wall Kick.",
             "Visit Zee",
           ]
         : which === "retry"
@@ -778,14 +782,60 @@ function panel(which) {
       alexDetail(g.a) +
         (g.replay ? " · Practice. Only new notes carry over." : "");
   }
+
+  $("alley").hidden = !g.alex || !p.alex.live || which === "retry";
+  $("alley").textContent = g.alley ? "Back to Zee · 2.1" : "Up the Alley · 2.2";
+  $("again").textContent = g.alley ? "Replay 2.2" : "Replay 2.1";
+  if (g.alley) {
+    $("eyebrow").textContent = "ALEXANDRA   /   2.2   /   UP THE ALLEY";
+    $("title").textContent =
+      which === "retry"
+        ? "Back to the checkpoint"
+        : g.won
+          ? "The band is back on air!"
+          : g.fight
+            ? "The Bellows"
+            : "Up the Alley";
+    $("description").textContent = g.won
+      ? "Zee opened the roof hatch. Wall Kick and the stair shortcut are yours. Replay to collect 15 notes or take the stairs straight to The Bellows."
+      : g.fight
+        ? "Stay in the centre as the walls close. When they open, jump onto the lit side pad and press Release or E. Free both tabs, then double jump to the centre hatch. Each tab saves."
+        : "The Bellows is drowning out Zee’s band. Hold right against a striped wall. Jump, tap Jump again to kick away, then steer right and jump once more. Dash with X or Dash. Follow the roofs or cross below and use Pulse near a fan. Open each brass vent with E or Vent to save.";
+    $("notice").textContent =
+      warning ||
+      alleyDetail(g.a) +
+        (!g.won
+          ? " · ★ Finish in four kicks or fewer · " +
+            g.a.kicks +
+            (g.a.kicks === 5 ? "+" : "") +
+            " used"
+          : "") +
+        (g.replay
+          ? " · Replay restarts on reopening. Collectibles carry over."
+          : "");
+    $("primary").textContent =
+      which === "retry"
+        ? "Retry"
+        : g.won
+          ? "Jam with the band"
+          : which === "pause"
+            ? "Resume"
+            : "Play 2.2";
+  }
   $("primary").focus({ preventScroll: true });
 }
+$("alley").onclick = () => {
+  if (g.alex && g.p.alex.live)
+    swap(g.alley ? new Alex(g.p, event) : new Alley(g.p, event));
+};
 $("alex").onclick = () => {
   if (g.alex) return travel("roof", true);
-  if (g.p.roof?.live) swap(new Alex(g.p, event));
+  if (g.p.roof?.live)
+    swap(g.p.alex.alley?.active ? new Alley(g.p, event) : new Alex(g.p, event));
 };
 $("again").onclick = () => {
-  if (g.alex && g.won) swap(new Alex(g.p, event, true));
+  if (g.alex && g.won)
+    swap(g.alley ? new Alley(g.p, event, true) : new Alex(g.p, event, true));
 };
 $("listen").onclick = () => {
   if (g.alex && screen === "play") {
@@ -857,6 +907,7 @@ $("mute").onclick = () => {
 function press(k) {
   if (screen !== "play") return;
 
+  if (g.alley && k === "dash") return g.dash();
   if (
     k === "dash" ||
     (k === "jump" && g.canDash && !g.on && !g.spent && g.coyote <= 0)
@@ -866,6 +917,7 @@ function press(k) {
     startDash(g);
     return;
   }
+  if (g.alley && k === "listen") return;
   if (g.alex && k === "listen") return g.replayCall();
   if ((g.run || g.alex) && k === "jump") return g.jump();
   if ((g.run || g.alex) && k === "dash") return;
@@ -945,6 +997,42 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
+  if (g.alley) {
+    $("listen").hidden = true;
+    $("dash").hidden = false;
+    label("dash", g.spent ? "Spent" : "Dash");
+    $("dash").classList.toggle("used", g.spent);
+    $("hud").classList.remove("street");
+    label(
+      "place",
+      g.won ? "BAND LIVE" : g.fight ? "THE BELLOWS" : "ALEXANDRA · 2.2",
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      bits(g.a.notes) +
+        "/15 ♪ · " +
+        (g.a.vents === 3
+          ? g.won
+            ? "Roof open"
+            : g.a.round + "/3 locks"
+          : g.a.vents + "/3 vents"),
+    );
+    label("cue", g.objective());
+    label("speech", "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Run · Space   Jump / Wall Kick · X   Dash · E   Action",
+    );
+    label("use", g.context());
+    $("use").classList.toggle(
+      "unavailable",
+      g.context() === "Wait" || (g.context() === "Pulse" && !!g.cool),
+    );
+    return;
+  }
   $("listen").hidden = !g.alex || !(g.timed || g.a.heard & (1 << g.a.answered));
   if (g.alex) {
     $("hud").classList.remove("street");
@@ -1110,7 +1198,9 @@ function frame(ms) {
     let beat = Math.floor(
       (song.currentTime *
         (g.alex
-          ? 109
+          ? g.alley
+            ? 112
+            : 109
           : g.run
             ? [108, 111, 120, 111, 114][g.i]
             : g.roof
@@ -1126,6 +1216,10 @@ function frame(ms) {
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
+      if (g.alley && g.won && beat % 2 === 1) {
+        const f = [174.61, 220, 261.63, 196][Math.floor(beat / 2) % 4];
+        tone(f, 0.19, "triangle", f, (0.095 * Number($("music").value)) / 100);
+      }
       if (g.alex && g.a.answered && beat % 8 === 6) {
         const f = g.fight ? 87.31 : 130.81;
         tone(f, 0.34, "sine", f / 2, (0.14 * Number($("music").value)) / 100);
