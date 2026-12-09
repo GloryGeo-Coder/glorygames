@@ -1522,3 +1522,131 @@ test("Echo Fan restores drum, keys and brass in sequence and loops on the beat",
     assert.deepEqual(bandNotes(r, 3), bandNotes(r, 19));
   }
 });
+
+import { Kickoff, validKick } from "../public/games/kasi-quest-2/kickoff.mjs";
+function pitchPass() {
+  const p = liftPass(),
+    v = new Voices(p, () => {});
+  Object.assign(v.a, { masts: 3, round: 3, live: true });
+  return p;
+}
+test("Mamelodi unlocks from the broadcast and rejects fabricated flag sequences or simultaneous chapters", () => {
+  assert.throws(() => new Kickoff(liftPass(), () => {}));
+  const p = pitchPass();
+  assert(valid(p));
+  const g = new Kickoff(p, () => {});
+  assert(valid(p));
+  assert.throws(() => new Kickoff(p, () => {}, true));
+  for (const patch of [
+    { order: "BG" },
+    { order: "GB", round: 1 },
+    { desk: true },
+    { star: true },
+    { notes: 32768 },
+    { active: 1 },
+    { extra: true },
+  ])
+    assert(!validKick({ ...g.a, ...patch }));
+  p.alex.active = true;
+  assert(!valid(p));
+  p.alex.active = false;
+  p.alex.voices.live = false;
+  assert(!valid(p));
+});
+test("The pink flag requires a wall kick. Holding right through the kick still lands on the stand", () => {
+  const g = new Kickoff(pitchPass(), () => {});
+  g.a.order = "GB";
+  g.place();
+  g.x = 80;
+  g.y = 4.8;
+  g.use();
+  assert.equal(g.stage, 2);
+  g.x = 84.65;
+  g.y = 0;
+  g.jump();
+  for (let n = 0; n < 25; n++) g.update(1 / 120, 1);
+  g.jump();
+  for (let n = 0; n < 170; n++) g.update(1 / 120, 1);
+  assert(g.near);
+  g.use();
+  assert(g.fight);
+});
+test("Hawk requires a decoy, a dodge and a turn. A missed dive damages once, retry retains flags", () => {
+  const g = new Kickoff(pitchPass(), () => {});
+  g.a.order = "GBP";
+  g.spawn();
+  g.x = 94;
+  g.phase = "turn";
+  g.mark = 94;
+  g.use();
+  assert.equal(g.a.round, 0);
+  g.mark = 106;
+  g.phase = "lock";
+  g.use();
+  assert.equal(g.a.round, 0);
+  g.x = 106;
+  g.phase = "dive";
+  g.timer = 0.23;
+  for (let n = 0; n < 30; n++) g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert(g.a.miss);
+  g.damage(true);
+  g.damage(true);
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.hp, 3);
+  assert(g.fight);
+});
+test("Both turns and desk award a clean sheet. Replay carries collectibles without replacing the finish", () => {
+  const p = pitchPass(),
+    g = new Kickoff(p, () => {});
+  g.a.order = "GBP";
+  g.spawn();
+  for (let i = 0; i < 2; i++) {
+    g.phase = "turn";
+    g.x = g.target;
+    g.mark = 200 - g.x;
+    g.use();
+    assert.equal(g.a.round, i + 1);
+  }
+  g.x = 115;
+  g.use();
+  assert(g.won && g.a.star && valid(p));
+  const h = new Kickoff(p, () => {}, true);
+  h.x = 3;
+  h.update(1 / 120, 0);
+  assert.equal(p.mamelodi.notes, 1);
+  assert(!h.won && p.mamelodi.desk && p.mamelodi.star);
+});
+test("Stale tabs preserve the deepest stand checkpoint, notes and clean-sheet eligibility", () => {
+  const p = pitchPass(),
+    g = new Kickoff(p, () => {}),
+    s = store();
+  g.a.order = "G";
+  g.a.notes = 1;
+  assert(save(s, p));
+  const stale = load(s).p;
+  Object.assign(g.a, { order: "GBP", round: 1, notes: 5, miss: true });
+  assert(save(s, p));
+  stale.mamelodi.notes = 3;
+  assert(save(s, stale));
+  const a = load(s).p.mamelodi;
+  assert(a.order === "GBP" && a.round === 1 && a.notes === 7 && a.miss);
+});
+test("Before Kickoff encrypted transfer, Continue Playing and undo preserve the lighting desk checkpoint", async () => {
+  const p = pitchPass(),
+    g = new Kickoff(p, () => {}),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { order: "GBP", round: 2, notes: 32767 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Kickoff(load(b).p, () => {});
+  assert(!h.fight && !h.won && h.x === 109);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Before Kickoff/);
+  assert.match(card.detail, /Light the stand.*Gold halo/);
+  undo(b);
+  assert(!load(b).exists);
+});

@@ -1,3 +1,5 @@
+import { Kickoff, kickoffDetail } from "./kickoff.mjs";
+import { kickoffScene } from "./kickoff-scene.mjs";
 import { phrases, bandNotes, Voices, voicesDetail } from "./voices.mjs";
 import { Quiet, quietDetail } from "./quiet.mjs";
 import { Paint, paintDetail } from "./paint.mjs";
@@ -31,6 +33,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.kickoff) return $("kickoffSong");
   if (g.voices) return $("voicesSong");
   if (g.quiet) return $("quietSong");
   if (g.paint) return $("paintSong");
@@ -52,6 +55,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.kickoff) return kickoffScene;
   if (g.alex) return alexScene;
   if (g.run) return streetScene;
   if (g.roof) return roofScene;
@@ -63,30 +67,33 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
-let g = initial.p.alex?.active
-  ? initial.p.alex.voices?.active
-    ? new Voices(initial.p, event)
-    : initial.p.alex.quiet?.active
-      ? new Quiet(initial.p, event)
-      : initial.p.alex.paint?.active
-        ? new Paint(initial.p, event)
-        : initial.p.alex.alley?.active
-          ? new Alley(initial.p, event)
-          : new Alex(initial.p, event)
-  : initial.p.runs?.active >= 0
-    ? new StreetRun(initial.p, event, initial.p.runs.active)
-    : !initial.exists
-      ? new StreetRun(initial.p, event, 0)
-      : initial.p.roof?.active
-        ? new Broadcast(initial.p, event)
-        : initial.p.market?.active
-          ? new Market(initial.p, event)
-          : initial.p.encore?.active
-            ? new Encore(initial.p, event)
-            : initial.p.west && initial.p.west.area !== "east"
-              ? new Crossing(initial.p, event)
-              : new Level(initial.p, event);
+let g = initial.p.mamelodi?.active
+  ? new Kickoff(initial.p, event)
+  : initial.p.alex?.active
+    ? initial.p.alex.voices?.active
+      ? new Voices(initial.p, event)
+      : initial.p.alex.quiet?.active
+        ? new Quiet(initial.p, event)
+        : initial.p.alex.paint?.active
+          ? new Paint(initial.p, event)
+          : initial.p.alex.alley?.active
+            ? new Alley(initial.p, event)
+            : new Alex(initial.p, event)
+    : initial.p.runs?.active >= 0
+      ? new StreetRun(initial.p, event, initial.p.runs.active)
+      : !initial.exists
+        ? new StreetRun(initial.p, event, 0)
+        : initial.p.roof?.active
+          ? new Broadcast(initial.p, event)
+          : initial.p.market?.active
+            ? new Market(initial.p, event)
+            : initial.p.encore?.active
+              ? new Encore(initial.p, event)
+              : initial.p.west && initial.p.west.area !== "east"
+                ? new Crossing(initial.p, event)
+                : new Level(initial.p, event);
 if (
+  !g.kickoff &&
   !g.alex &&
   !g.run &&
   !g.roof &&
@@ -208,9 +215,20 @@ function sound() {
   if (screen === "play" && !muted) {
     if (!ctx && window.AudioContext) ctx = new AudioContext();
     ctx?.resume().catch(() => {});
-    song
-      .play()
-      .catch(() => g.say("Music unavailable. Tap the music control to retry."));
+    const requested = song,
+      player = g;
+    requested.play().catch((error) => {
+      // A pause or chapter change cancels a pending play request normally.
+      if (
+        error?.name === "AbortError" ||
+        requested !== song ||
+        player !== g ||
+        screen !== "play" ||
+        muted
+      )
+        return;
+      player.say("Music unavailable. Tap the music control to retry.");
+    });
   } else {
     song.pause();
     ctx?.suspend().catch(() => {});
@@ -423,6 +441,69 @@ function panel(which) {
   }
   song.pause();
   if (which !== "win") ctx?.suspend().catch(() => {});
+
+  $("kickoff").hidden =
+    which === "retry" || !(g.kickoff || (g.voices && p.alex.voices.live));
+  $("kickoff").textContent = g.kickoff
+    ? "Return to Alexandra · 2.5"
+    : "Travel to Mamelodi · 3.1";
+  if (g.kickoff) {
+    for (const id of [
+      "voices",
+      "quiet",
+      "paint",
+      "paintHint",
+      "alley",
+      "alex",
+      "roof",
+      "hint",
+      "market",
+      "encore",
+      "travel",
+      "leaveRun",
+      "streets",
+    ])
+      $(id).hidden = true;
+    $("options").hidden = which === "intro" || which === "win";
+    $("secondary").hidden = !warning;
+    $("secondary").textContent = "Retry save";
+    $("full").hidden = !document.fullscreenEnabled || which === "win";
+    $("full").textContent = document.fullscreenElement
+      ? "Exit full screen"
+      : "Full screen";
+    $("eyebrow").textContent = "MAMELODI   /   3.1   /   OPEN STAND";
+    $("title").textContent = g.won
+      ? "The stand lights up!"
+      : g.fight
+        ? "Pennant Hawk"
+        : "Before Kickoff";
+    $("description").textContent = g.won
+      ? "Gold sun, blue wave, pink star. Palesa has the flag order for the lighting desk. Replay without taking a hit for the Clean Sheet star, or find all 15 notes for the gold halo."
+      : g.fight
+        ? "Draw the striped shadow away from the marked flag. When it locks, run back and raise the flag while the Hawk turns. Gold first, then blue. Each flag saves."
+        : g.a.round === 2
+          ? "Meet Palesa at the lighting desk on the right. Press Light to start the friendly."
+          : "Palesa needs three flags up before the neighbourhood friendly. Jump the football, ride the rolling stand and kick off the striped wall. Move with ◀ ▶ or A/D. Jump twice with ↑ or Space, dash with X and raise flags with E or the action button. Each flag saves.";
+    $("notice").textContent =
+      warning ||
+      kickoffDetail(g.a) +
+        (g.replay
+          ? " · Reopening returns to the completed match. Collectibles carry over."
+          : "");
+    $("again").hidden = !g.won;
+    $("again").textContent = "Replay 3.1";
+    $("primary").hidden = false;
+    $("primary").textContent =
+      which === "retry"
+        ? "Retry checkpoint"
+        : g.won
+          ? "Join the crowd"
+          : which === "pause"
+            ? "Resume"
+            : "Play 3.1";
+    $("primary").focus({ preventScroll: true });
+    return;
+  }
   let config = {
     intro: [
       "Orlando East",
@@ -931,7 +1012,7 @@ function panel(which) {
         ? "Echo Fan"
         : "Two Voices";
     $("description").textContent = g.won
-      ? "“The mixer copied the loudest voice,” says Zee. “Now we can hear everyone.” Your Duet badge marks the route to Mamelodi for the next chapter. Replay without falling or losing a call for the star."
+      ? "“The mixer copied the loudest voice,” says Zee. “Now we can hear everyone.” Your Duet badge marks the route to Mamelodi for Before Kickoff. Replay without falling or losing a call for the star."
       : g.fight
         ? "Call from the gold mic. Jump through the ring and Reply at the blue mic before the echo fades. Watch the wind arrows. The second call reverses direction and the last ring needs two jumps. Each reply saves and brings back drums, keys, then brass."
         : g.a.round === 3
@@ -987,6 +1068,12 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("kickoff").onclick = () => {
+  if (g.kickoff) {
+    g.p.mamelodi.active = false;
+    swap(new Voices(g.p, event));
+  } else if (g.voices && g.p.alex.voices.live) swap(new Kickoff(g.p, event));
+};
 $("voices").onclick = () => {
   if (g.alex && g.p.alex.quiet?.solo)
     swap(g.voices ? new Quiet(g.p, event) : new Voices(g.p, event));
@@ -1025,6 +1112,7 @@ $("alex").onclick = () => {
     );
 };
 $("again").onclick = () => {
+  if (g.kickoff && g.won) return swap(new Kickoff(g.p, event, true));
   if (g.alex && g.won)
     swap(
       g.voices
@@ -1077,7 +1165,7 @@ $("primary").onclick = () => {
   if (old === "retry") g.spawn();
   if (g.voices && g.won) event("duet");
   panel("play");
-  if (old === "win" && !g.encore && !g.alex) {
+  if (old === "win" && !g.kickoff && !g.encore && !g.alex) {
     if (!g.roof && !g.market && !g.west)
       g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
@@ -1107,6 +1195,10 @@ $("mute").onclick = () => {
   sound();
 };
 function press(k) {
+  if (g.kickoff) {
+    if (screen === "play" && ["jump", "dash", "use"].includes(k)) g[k]();
+    return;
+  }
   if (screen !== "play") return;
 
   if ((g.voices || g.alley || g.paint || g.quiet) && k === "dash")
@@ -1200,6 +1292,39 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
+  if (g.kickoff) {
+    $("listen").hidden = true;
+    $("dash").hidden = false;
+    label("dash", g.spent ? "Spent" : "Dash");
+    $("dash").classList.toggle("used", g.spent);
+    $("hud").classList.remove("street");
+    label("place", g.fight ? "PENNANT HAWK" : "MAMELODI · 3.1");
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      bits(g.a.notes) +
+        "/15 ♫ · " +
+        (g.stage < 3
+          ? g.stage + "/3 flags"
+          : g.won
+            ? "Stand Leader"
+            : g.a.round + "/2 dives"),
+    );
+    label("cue", g.objective());
+    label("speech", g.t < g.until ? g.msg : "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Run · Space   Jump / Wall kick · X   Dash · E   Raise / Light",
+    );
+    label("use", g.context());
+    $("use").classList.toggle(
+      "unavailable",
+      !["Raise", "Light", "Cheer"].includes(g.context()),
+    );
+    return;
+  }
   if (g.voices || g.alley || g.paint || g.quiet) {
     $("listen").hidden = true;
     $("dash").hidden = false;
@@ -1438,28 +1563,38 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.alex
-          ? g.voices
-            ? 120
-            : g.quiet
-              ? 115
-              : g.alley || g.paint
-                ? 112
-                : 109
-          : g.run
-            ? [108, 111, 120, 111, 114][g.i]
-            : g.roof
-              ? 114
-              : g.market
-                ? 111
-                : g.encore
-                  ? 120
-                  : g.west
-                    ? 111
-                    : 108)) /
+        (g.kickoff
+          ? 116
+          : g.alex
+            ? g.voices
+              ? 120
+              : g.quiet
+                ? 115
+                : g.alley || g.paint
+                  ? 112
+                  : 109
+            : g.run
+              ? [108, 111, 120, 111, 114][g.i]
+              : g.roof
+                ? 114
+                : g.market
+                  ? 111
+                  : g.encore
+                    ? 120
+                    : g.west
+                      ? 111
+                      : 108)) /
         30,
     );
     if (beat !== lastBeat) {
+      if (
+        g.kickoff &&
+        !muted &&
+        [0, 3, 6].slice(0, g.stage).includes(beat % 8)
+      ) {
+        const f = [293.66, 369.99, 440][[0, 3, 6].indexOf(beat % 8)];
+        tone(f, 0.24, "triangle", f, (0.07 * Number($("music").value)) / 100);
+      }
       if (g.voices && !muted)
         for (const [f, d, type, end, vol] of bandNotes(g.a.round, beat))
           tone(f, d, type, end, (vol * Number($("music").value)) / 100);

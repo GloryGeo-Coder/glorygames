@@ -1,3 +1,4 @@
+import { validKick, mergeKick } from "./kickoff.mjs";
 import { validAlex, mergeAlex } from "./alex.mjs";
 import { validRuns, mergeRuns } from "./streets.mjs";
 export const key = "wga.kasi2.orlando-east.v1";
@@ -128,6 +129,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "mamelodi")) +
         Number(Object.hasOwn(p, "alex")) +
         Number(Object.hasOwn(p, "runs")) +
         Number(Object.hasOwn(p, "west")) +
@@ -146,6 +148,17 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p, "mamelodi") ||
+      (p.alex?.voices?.live &&
+        validKick(p.mamelodi) &&
+        (!p.mamelodi.active ||
+          !(
+            p.alex.active ||
+            p.roof?.active ||
+            p.market?.active ||
+            p.encore?.active ||
+            p.runs?.active >= 0
+          )))) &&
     (!Object.hasOwn(p, "alex") ||
       (p.roof?.live &&
         validAlex(p.alex) &&
@@ -258,6 +271,8 @@ export function save(store, p) {
     }
     if (prev.runs || p.runs) merged.runs = mergeRuns(prev.runs, p.runs);
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
+    if (prev.mamelodi || p.mamelodi)
+      merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
     if (!valid(merged)) return false;
     store.setItem(key, JSON.stringify(merged));
     return true;

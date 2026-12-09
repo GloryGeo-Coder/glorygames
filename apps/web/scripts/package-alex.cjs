@@ -8,20 +8,23 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const voices = process.argv.includes("--voices");
+const kickoff = process.argv.includes("--kickoff");
+const voices = kickoff || process.argv.includes("--voices");
 const quiet = voices || process.argv.includes("--quiet");
 const paint = quiet || process.argv.includes("--paint");
 const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = voices
-    ? "practice.kasi2.voices.25.v1"
-    : quiet
-      ? "practice.kasi2.quiet.24.v1"
-      : paint
-        ? "practice.kasi2.paint.23.v1"
-        : alley
-          ? "practice.kasi2.alley.22.v1"
-          : "practice.kasi2.alex.21.v1";
+  practice = kickoff
+    ? "practice.kasi2.kickoff.31.v1"
+    : voices
+      ? "practice.kasi2.voices.25.v1"
+      : quiet
+        ? "practice.kasi2.quiet.24.v1"
+        : paint
+          ? "practice.kasi2.paint.23.v1"
+          : alley
+            ? "practice.kasi2.alley.22.v1"
+            : "practice.kasi2.alex.21.v1";
 const seed = {
   v: 1,
   met: true,
@@ -126,28 +129,44 @@ if (voices) {
     star: false,
   };
 }
+if (kickoff) {
+  seed.alex.active = false;
+  Object.assign(seed.alex.voices, { masts: 3, round: 3, live: true });
+  seed.mamelodi = {
+    active: true,
+    order: "",
+    round: 0,
+    notes: 0,
+    miss: false,
+    desk: false,
+    star: false,
+  };
+}
+const town = kickoff ? "Mamelodi" : "Alexandra";
 assert.equal(src.split(key).length, 2);
 const html = src
   .replaceAll(key, practice)
-  .replace("<title>", "<title>Alexandra practice · ")
+  .replace("<title>", "<title>" + town + " practice · ")
   .replace(
     "<body>",
     () =>
-      `<body><script>try{const k=${JSON.stringify(practice)};if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(${JSON.stringify(seed)}))}catch{}</script><small style="position:fixed;bottom:0;left:4px;z-index:4;pointer-events:none;font-size:9px">Alexandra practice · Separate save</small>`,
+      `<body><script>try{const k=${JSON.stringify(practice)};if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(${JSON.stringify(seed)}))}catch{}</script><small style="position:fixed;bottom:0;left:4px;z-index:4;pointer-events:none;font-size:9px">${town} practice · Separate save</small>`,
   );
 assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    voices
-      ? "Kasi-Quest-2-Voices-Practice.html"
-      : quiet
-        ? "Kasi-Quest-2-Quiet-Practice.html"
-        : paint
-          ? "Kasi-Quest-2-Paint-Practice.html"
-          : alley
-            ? "Kasi-Quest-2-Alley-Practice.html"
-            : "Kasi-Quest-2-Alexandra-Practice.html",
+    kickoff
+      ? "Kasi-Quest-2-Kickoff-Practice.html"
+      : voices
+        ? "Kasi-Quest-2-Voices-Practice.html"
+        : quiet
+          ? "Kasi-Quest-2-Quiet-Practice.html"
+          : paint
+            ? "Kasi-Quest-2-Paint-Practice.html"
+            : alley
+              ? "Kasi-Quest-2-Alley-Practice.html"
+              : "Kasi-Quest-2-Alexandra-Practice.html",
   ),
   html,
 );
