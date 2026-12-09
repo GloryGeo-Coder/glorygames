@@ -169,7 +169,7 @@ export function alexScene(canvas, existing, run) {
         0,
         -0.34,
       );
-    sign(o, name, 0, h - 0.02, -2.06, 3.26, 0.65);
+    if (name) sign(o, name, 0, h - 0.02, -2.06, 3.26, 0.65);
     for (let n = 0; n < 4; n++)
       P(o, "garden.webp", n * 1.52 - 2.22, 0.22, -2.16, 1.98, 1.2);
   }
@@ -416,7 +416,7 @@ export function alexScene(canvas, existing, run) {
   neighbour(zee, 0, 1.71, 0, 0, true);
   sign(zee, "ZEE", 0, 4.33, 0, 1.44, 0.48);
   neighbour(zee, 1.65, 1.71, 0.24, 3);
-  house(base + 19, 4.4, teal, "REHEARSAL");
+  house(base + 19, 4.4, teal, "");
   Q(zee, teal, 0.63, 4.99, 0, 4.59, 0.16, 1.4);
   for (let n = 0; n < 11; n++) bulb(zee, gold, n * 0.41 - 1.42, 4.78, -0.55);
   for (let d of [-1, 1])
