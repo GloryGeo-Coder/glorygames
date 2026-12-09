@@ -306,7 +306,7 @@ module.exports = async function run(b, mode, shots) {
           await go(x + 7);
           await up();
           await go(x + 8);
-          await leap(x + 12);
+          await leap(x + 12);if(i===0)await shot("paint-scaffold");
           await leap(x + 16.35);
           await tap("use");
           await go(x + 21.65);

@@ -126,10 +126,32 @@ export function alexScene(canvas, existing, run) {
     });
   }
   const tree = jacarandas(s, root, ticks);
-  for (const x of [-3, 15, 33, 58, 80, 95, 120]) tree(x, 3.8, 6.3, 1);
+  // Keep the neighbourhood on solid terraces even when the camera drops into a gap.
+ // All scenery stays behind the playable lane. The lower street is recessed so
+ // the gaps between playable platforms are still easy to see.
+ for(let x=-12;x<=140;x+=8){
+ const bank=group(x,-3.35,7);
+ Q(bank,0x493144,0,-18,0,8,36,8);
+ P(bank,"brick.webp",0,-2.25,-4.015,8,4.5);
+ Q(bank,0x683d35,0,-.08,-4.03,8,.16,.17);
+ for(let k=-3;k<=3;k+=2)P(bank,"garden.webp",k,.18,-4.13,2.16,1.27);
+ }
+ for (const x of [-3, 15, 33, 58, 80, 95, 120]){
+ tree(x,3.8,6.3,1);
+ const bed=group(x,0,4.18);
+ Q(bed,0x634032,0,-1.8,0,3.3,3.62,1.86);
+ P(bed,"brick.webp",0,-1.76,-.942,3.3,3.53);
+ for(let k of [-.82,.82])P(bed,"garden.webp",k,.08,-1,1.87,1.36);
+ }
   function house(x, h, c, name) {
     const o = group(x, -0.25, 6.7);
-    Q(o, c, 0, h / 2, 0, 5.85, h, 3);
+    // Footing intersects the hill, with a shaded doorstep and planted retaining wall.
+ Q(o,0x764438,0,-1.72,0,6.24,3.46,5.78);
+ P(o,"brick.webp",0,-1.68,-2.902,6.24,3.38);
+ Q(o,0xb07850,0,-.08,-2.88,6.29,.19,.2);
+ Q(o,0x442938,0,.015,-1.62,5.88,.028,.27);
+ for(let j=-2;j<=2;j++)P(o,"garden.webp",j*1.24,-.18,-3.01,1.48,1.09);
+ Q(o, c, 0, h / 2, 0, 5.85, h, 3);
     P(o, "brick.webp", 0, h / 2, -1.51, 5.82, h);
     for (const side of [-1, 1]) {
       Q(o, blue, side * 2.71, h / 2, -1.56, 0.42, h, 0.14);
@@ -378,7 +400,7 @@ export function alexScene(canvas, existing, run) {
     const o = group((l + r) / 2, y),
       w = r - l,
       road = !type && y === 0;
-    Q(o, ink, 0, road ? -2 : -0.22, 0, w, road ? 4 : 0.44, 2.2);
+    Q(o, ink, 0, road ? -18 : -0.22, 0, w, road ? 36 : 0.44, 2.2);
     for (let a = 0, N = Math.ceil(w / 3.8); a < N; a++) {
       let v = w / N,
         x = (a + 0.5) * v - w / 2;
