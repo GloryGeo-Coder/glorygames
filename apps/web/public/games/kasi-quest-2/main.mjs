@@ -1,3 +1,4 @@
+import { Quiet, quietDetail } from "./quiet.mjs";
 import { Paint, paintDetail } from "./paint.mjs";
 import { Alley, alleyDetail } from "./alley.mjs";
 import { Alex, alexDetail } from "./alex.mjs";
@@ -29,6 +30,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.quiet) return $("quietSong");
   if (g.paint) return $("paintSong");
   if (g.alley) return $("alleySong");
   if (g.alex) return $("alexSong");
@@ -60,11 +62,13 @@ function renderer(g) {
         : createScene;
 }
 let g = initial.p.alex?.active
-  ? initial.p.alex.paint?.active
-    ? new Paint(initial.p, event)
-    : initial.p.alex.alley?.active
-      ? new Alley(initial.p, event)
-      : new Alex(initial.p, event)
+  ? initial.p.alex.quiet?.active
+    ? new Quiet(initial.p, event)
+    : initial.p.alex.paint?.active
+      ? new Paint(initial.p, event)
+      : initial.p.alex.alley?.active
+        ? new Alley(initial.p, event)
+        : new Alex(initial.p, event)
   : initial.p.runs?.active >= 0
     ? new StreetRun(initial.p, event, initial.p.runs.active)
     : !initial.exists
@@ -225,6 +229,25 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "solo0":
+      horn(0);
+      horn(1, 0.32);
+      break;
+    case "solo1":
+      for (const f of [261, 329, 392]) tone(f, 0.84, "triangle", f, 0.28);
+      break;
+    case "solo2":
+      for (const delay of [0, 0.32, 0.49])
+        tone(165, 0.34, "sine", 75, 0.09, delay);
+      break;
+    case "bell":
+      tone(880, 0.81, "sine", 880, 0.19);
+      tone(1318, 0.62, "sine", 1318, 0.08);
+      break;
+    case "bark":
+      for (const delay of [0, 0.15])
+        tone(185, 0.16, "triangle", 74, 0.22, delay);
+      break;
     case "horn":
       g.pattern.forEach((k, n) => horn(k, n * 0.66));
       break;
@@ -787,7 +810,8 @@ function panel(which) {
         (g.replay ? " · Practice. Only new notes carry over." : "");
   }
 
-  $("alley").hidden = !g.alex || g.paint || !p.alex.live || which === "retry";
+  $("alley").hidden =
+    !g.alex || g.quiet || g.paint || !p.alex.live || which === "retry";
   $("alley").textContent = g.alley ? "Back to Zee · 2.1" : "Up the Alley · 2.2";
   $("again").textContent = g.alley ? "Replay 2.2" : "Replay 2.1";
   if (g.alley) {
@@ -826,7 +850,8 @@ function panel(which) {
             ? "Resume"
             : "Play 2.2";
   }
-  $("paint").hidden = !g.alex || p.alex.alley?.round !== 3 || which === "retry";
+  $("paint").hidden =
+    !g.alex || g.quiet || p.alex.alley?.round !== 3 || which === "retry";
   $("paint").textContent = g.paint
     ? "Back to Up the Alley · 2.2"
     : "Paint the Phrase · 2.3";
@@ -840,7 +865,7 @@ function panel(which) {
         ? "Stencil Spinner"
         : "Paint the Phrase";
     $("description").textContent = g.won
-      ? "The painters stitched a mural patch for you. Jam with the crew or replay for the mural reader star and all 15 notes."
+      ? "The painters stitched a mural patch for you. Choose The Quiet Balcony to meet the musicians, or replay for the star."
       : g.a.locked === 3
         ? "The mural is complete. Run right through the arch to earn your patch."
         : g.fight
@@ -864,8 +889,48 @@ function panel(which) {
             ? "Resume"
             : "Play 2.3";
   }
+  $("quiet").hidden = !g.alex || !p.alex.paint?.patch || which === "retry";
+  $("quiet").textContent = g.quiet
+    ? "Back to Paint the Phrase · 2.3"
+    : "The Quiet Balcony · 2.4";
+  if (g.quiet) {
+    $("eyebrow").textContent = "ALEXANDRA   /   2.4   /   SOFTEST NOTE";
+    $("title").textContent = g.won
+      ? "Zee saved the solo!"
+      : g.fight
+        ? "Hush Hound"
+        : "The Quiet Balcony";
+    $("description").textContent = g.won
+      ? "Hush Hound is resting by Zee. The lift is open. Replay to pick the softest solo on your first try or collect every note."
+      : g.a.round === 2
+        ? "Walk right into the backstage lift and press Lift or E to save the solo."
+        : g.fight
+          ? "Ring the bell to draw the pup away. Run along the woven mats, jump over the striped metal and press Solo or E at the opposite microphone before time runs out. Dashing makes noise. The second crossing reverses direction."
+          : g.a.heard === 3
+            ? "Compare the bars above each musician. Stand on the gold pad below the softest one and press Pick or E. A correct first choice earns a star when you finish."
+            : "Jump twice to reach each balcony. Press Ask or E as the shutters open. Watch the bars above the musician. Fewer bars mean softer music. Each reply saves. Choose Next to move on.";
+    $("notice").textContent =
+      warning ||
+      quietDetail(g.a) +
+        (g.replay
+          ? " · Replay restarts on reopening. Rewards carry over."
+          : "");
+    $("again").textContent = "Replay 2.4";
+    $("primary").textContent =
+      which === "retry"
+        ? "Retry"
+        : g.won
+          ? "Jam with the band"
+          : which === "pause"
+            ? "Resume"
+            : "Play 2.4";
+  }
   $("primary").focus({ preventScroll: true });
 }
+$("quiet").onclick = () => {
+  if (g.alex && g.p.alex.paint?.patch)
+    swap(g.quiet ? new Paint(g.p, event) : new Quiet(g.p, event));
+};
 $("paint").onclick = () => {
   if (g.alex && g.p.alex.alley?.round === 3)
     swap(g.paint ? new Alley(g.p, event) : new Paint(g.p, event));
@@ -884,21 +949,25 @@ $("alex").onclick = () => {
   if (g.alex) return travel("roof", true);
   if (g.p.roof?.live)
     swap(
-      g.p.alex.paint?.active
-        ? new Paint(g.p, event)
-        : g.p.alex.alley?.active
-          ? new Alley(g.p, event)
-          : new Alex(g.p, event),
+      g.p.alex.quiet?.active
+        ? new Quiet(g.p, event)
+        : g.p.alex.paint?.active
+          ? new Paint(g.p, event)
+          : g.p.alex.alley?.active
+            ? new Alley(g.p, event)
+            : new Alex(g.p, event),
     );
 };
 $("again").onclick = () => {
   if (g.alex && g.won)
     swap(
-      g.paint
-        ? new Paint(g.p, event, true)
-        : g.alley
-          ? new Alley(g.p, event, true)
-          : new Alex(g.p, event, true),
+      g.quiet
+        ? new Quiet(g.p, event, true)
+        : g.paint
+          ? new Paint(g.p, event, true)
+          : g.alley
+            ? new Alley(g.p, event, true)
+            : new Alex(g.p, event, true),
     );
 };
 $("listen").onclick = () => {
@@ -971,7 +1040,7 @@ $("mute").onclick = () => {
 function press(k) {
   if (screen !== "play") return;
 
-  if ((g.alley || g.paint) && k === "dash") return g.dash();
+  if ((g.alley || g.paint || g.quiet) && k === "dash") return g.dash();
   if (
     k === "dash" ||
     (k === "jump" && g.canDash && !g.on && !g.spent && g.coyote <= 0)
@@ -981,7 +1050,7 @@ function press(k) {
     startDash(g);
     return;
   }
-  if ((g.alley || g.paint) && k === "listen") return;
+  if ((g.alley || g.paint || g.quiet) && k === "listen") return;
   if (g.alex && k === "listen") return g.replayCall();
   if ((g.run || g.alex) && k === "jump") return g.jump();
   if ((g.run || g.alex) && k === "dash") return;
@@ -1061,7 +1130,7 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
-  if (g.alley || g.paint) {
+  if (g.alley || g.paint || g.quiet) {
     $("listen").hidden = true;
     $("dash").hidden = false;
     label("dash", g.spent ? "Spent" : "Dash");
@@ -1069,34 +1138,44 @@ function ui() {
     $("hud").classList.remove("street");
     label(
       "place",
-      g.paint
+      g.quiet
         ? g.won
-          ? "MURAL CREW"
+          ? "SOLO SAVED"
           : g.fight
-            ? "STENCIL SPINNER"
-            : "ALEXANDRA · 2.3"
-        : g.won
-          ? "BAND LIVE"
-          : g.fight
-            ? "THE BELLOWS"
-            : "ALEXANDRA · 2.2",
+            ? "HUSH HOUND"
+            : "ALEXANDRA · 2.4"
+        : g.paint
+          ? g.won
+            ? "MURAL CREW"
+            : g.fight
+              ? "STENCIL SPINNER"
+              : "ALEXANDRA · 2.3"
+          : g.won
+            ? "BAND LIVE"
+            : g.fight
+              ? "THE BELLOWS"
+              : "ALEXANDRA · 2.2",
     );
     label("hearts", "♥".repeat(g.hp));
     label(
       "count",
       bits(g.a.notes) +
         "/15 ♪ · " +
-        (g.paint
-          ? g.a.tins < 3
-            ? g.a.tins + "/3 tins"
-            : g.a.raised < 3
-              ? g.a.raised + "/3 panels"
-              : g.a.locked + "/3 locks"
-          : g.a.vents === 3
-            ? g.won
-              ? "Roof open"
-              : g.a.round + "/3 locks"
-            : g.a.vents + "/3 vents"),
+        (g.quiet
+          ? g.a.selected
+            ? g.a.round + "/2 solos"
+            : g.a.heard + "/3 calls"
+          : g.paint
+            ? g.a.tins < 3
+              ? g.a.tins + "/3 tins"
+              : g.a.raised < 3
+                ? g.a.raised + "/3 panels"
+                : g.a.locked + "/3 locks"
+            : g.a.vents === 3
+              ? g.won
+                ? "Roof open"
+                : g.a.round + "/3 locks"
+              : g.a.vents + "/3 vents"),
     );
     label("cue", g.objective());
     label("speech", "");
@@ -1104,7 +1183,9 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label(
       "keys",
-      "A D   Run · Space   Jump / Wall Kick · X   Dash · E   Action",
+      g.quiet
+        ? "A D   Run · Space   Jump · X   Dash · E   Action"
+        : "A D   Run · Space   Jump / Wall Kick · X   Dash · E   Action",
     );
     label("use", g.context());
     $("use").classList.toggle(
@@ -1278,9 +1359,11 @@ function frame(ms) {
     let beat = Math.floor(
       (song.currentTime *
         (g.alex
-          ? g.alley || g.paint
-            ? 112
-            : 109
+          ? g.quiet
+            ? 115
+            : g.alley || g.paint
+              ? 112
+              : 109
           : g.run
             ? [108, 111, 120, 111, 114][g.i]
             : g.roof

@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("quiet.mp3", () => asset("quiet.mp3", "audio/mpeg"))
   .replace("paint.mp3", () => asset("paint.mp3", "audio/mpeg"))
   .replace("alley.mp3", () => asset("alley.mp3", "audio/mpeg"))
   .replace("alex.mp3", () => asset("alex.mp3", "audio/mpeg"))
@@ -67,7 +68,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="(?:paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="(?:quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )

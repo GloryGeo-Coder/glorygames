@@ -1236,3 +1236,160 @@ test("Encrypted transfer reopens the correct Stencil Spinner checkpoint and Cont
   undo(b);
   assert(!load(b).exists);
 });
+
+import { Quiet, validQuiet } from "../public/games/kasi-quest-2/quiet.mjs";
+function yardPass() {
+  const p = roofHatch(),
+    g = new Paint(p, () => {});
+  Object.assign(g.a, { tins: 3, raised: 3, locked: 3, patch: true });
+  return p;
+}
+test("The Quiet Balcony requires the mural patch, rejects skipped rounds and keeps earlier saves valid", () => {
+  assert.throws(() => new Quiet(roofHatch(), () => {}));
+  const p = yardPass();
+  assert(valid(p));
+  const g = new Quiet(p, () => {});
+  assert(valid(p));
+  assert.throws(() => new Quiet(p, () => {}, true));
+  for (const patch of [
+    { selected: true },
+    { miss: true },
+    { round: 1 },
+    { heard: 4 },
+    { star: true },
+    { solo: true },
+    { notes: 32768 },
+    { extra: 0 },
+  ])
+    assert(!validQuiet({ ...g.a, ...patch }));
+  p.alex.paint.active = true;
+  assert(!valid(p));
+  new Paint(p, () => {});
+  assert(valid(p) && !g.a.active);
+});
+test("Shutters require a grounded call and give a visible clue even without audio", () => {
+  const calls = [],
+    g = new Quiet(yardPass(), (k) => calls.push(k));
+  g.x = 24;
+  g.y = 1.5;
+  g.clock = 3;
+  g.use();
+  assert.equal(g.a.heard, 0);
+  g.clock = 1;
+  g.on = false;
+  g.use();
+  assert.equal(g.a.heard, 0);
+  g.on = true;
+  g.use();
+  assert.equal(g.a.heard, 1);
+  assert.match(g.objective(), /2 of 3 bars/);
+  assert(calls.includes("solo0"));
+  g.use();
+  assert.equal(g.street, 1);
+});
+test("Wrong solo survives reopening, allows completion and leaves a first-choice star for replay", () => {
+  const p = yardPass(),
+    g = new Quiet(p, () => {});
+  g.a.heard = 3;
+  g.spawn();
+  g.use();
+  assert(g.a.miss && !g.fight);
+  const a = store();
+  assert(save(a, p));
+  const h = new Quiet(load(a).p, () => {});
+  h.x = 106;
+  h.use();
+  assert(h.fight && h.a.miss);
+  h.a.round = 2;
+  h.x = 115;
+  h.use();
+  assert(h.won && !h.a.star);
+  const r = new Quiet(h.p, () => {}, true);
+  assert(!r.a.miss);
+  Object.assign(r.a, { heard: 3, selected: true, round: 2 });
+  r.spawn();
+  r.x = 115;
+  r.use();
+  assert(h.a.star);
+});
+test("The microphone requires a live lure. Dashes, metal and elapsed time break it", () => {
+  const g = new Quiet(yardPass(), () => {});
+  Object.assign(g.a, { heard: 3, selected: true });
+  g.spawn();
+  g.x = 106;
+  g.use();
+  assert.equal(g.a.round, 0);
+  g.x = 94;
+  g.use();
+  g.dash();
+  assert(g.alert && !g.lure);
+  g.spawn();
+  g.use();
+  g.x = 100;
+  g.on = false;
+  g.update(1 / 120, 0);
+  assert(g.alert && !g.lure);
+  g.spawn();
+  g.use();
+  for (let n = 0; n < 850; n++) g.update(1 / 120, 0);
+  assert(!g.lure);
+  g.assist = true;
+  g.use();
+  for (let n = 0; n < 850; n++) g.update(1 / 120, 0);
+  assert(g.lure > 0);
+});
+test("A held direction cannot carry Lebo off the bell after a catch, and retry preserves round two", () => {
+  const g = new Quiet(yardPass(), () => {});
+  Object.assign(g.a, { heard: 3, selected: true, round: 1 });
+  g.spawn();
+  g.damage();
+  for (let n = 0; n < 120; n++) g.update(1 / 120, -1);
+  assert.equal(g.x, 106);
+  g.update(1 / 120, 0);
+  g.update(0.04, -1);
+  assert(g.x < 106);
+  while (g.hp) g.damage(true);
+  assert(g.failed);
+  g.spawn();
+  assert(!g.failed && g.bell === 106 && g.a.round === 1);
+});
+test("A stale save cannot undo solo progress or lose newly collected notes", () => {
+  const p = yardPass(),
+    g = new Quiet(p, () => {}),
+    a = store();
+  Object.assign(g.a, {
+    heard: 3,
+    selected: true,
+    round: 1,
+    miss: true,
+    notes: 1,
+  });
+  assert(save(a, p));
+  Object.assign(g.a, {
+    heard: 1,
+    selected: false,
+    round: 0,
+    miss: false,
+    notes: 2,
+  });
+  assert(save(a, p));
+  const q = load(a).p.alex.quiet;
+  assert(q.miss && q.round === 1 && q.notes === 3);
+});
+test("Encrypted guest transfer restores the reverse crossing and Continue card, with undo", async () => {
+  const p = yardPass(),
+    g = new Quiet(p, () => {}),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { heard: 3, selected: true, round: 1, notes: 31 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Quiet(load(b).p, () => {});
+  assert(h.fight && h.x === 106 && !h.lure);
+  const c = readResumeCards(b)[0];
+  assert.match(c.title, /The Quiet Balcony/);
+  assert.match(c.detail, /Hush Hound 1\/2/);
+  undo(b);
+  assert(!load(b).exists);
+});

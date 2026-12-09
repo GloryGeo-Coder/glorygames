@@ -1,3 +1,5 @@
+import { quietSet } from "./quiet-scene.mjs";
+import { quietNotes } from "./quiet.mjs";
 import { paintSet } from "./paint-scene.mjs";
 import { paintNotes } from "./paint.mjs";
 import { alleySet } from "./alley-scene.mjs";
@@ -127,31 +129,46 @@ export function alexScene(canvas, existing, run) {
   }
   const tree = jacarandas(s, root, ticks);
   // Keep the neighbourhood on solid terraces even when the camera drops into a gap.
- // All scenery stays behind the playable lane. The lower street is recessed so
- // the gaps between playable platforms are still easy to see.
- for(let x=-12;x<=140;x+=8){
- const bank=group(x,-3.35,7);
- Q(bank,0x493144,0,-18,0,8,36,8);
- P(bank,"brick.webp",0,-2.25,-4.015,8,4.5);
- Q(bank,0x683d35,0,-.08,-4.03,8,.16,.17);
- for(let k=-3;k<=3;k+=2)P(bank,"garden.webp",k,.18,-4.13,2.16,1.27);
- }
- for (const x of [-3, 15, 33, 58, 80, 95, 120]){
- tree(x,3.8,6.3,1);
- const bed=group(x,0,4.18);
- Q(bed,0x634032,0,-1.8,0,3.3,3.62,1.86);
- P(bed,"brick.webp",0,-1.76,-.942,3.3,3.53);
- for(let k of [-.82,.82])P(bed,"garden.webp",k,.08,-1,1.87,1.36);
- }
+  // All scenery stays behind the playable lane. The lower street is recessed so
+  // the gaps between playable platforms are still easy to see.
+  for (let x = -12; x <= 140; x += 8) {
+    const bank = group(x, -3.35, 7);
+    Q(bank, 0x493144, 0, -18, 0, 8, 36, 8);
+    P(bank, "brick.webp", 0, -2.25, -4.015, 8, 4.5);
+    Q(bank, 0x683d35, 0, -0.08, -4.03, 8, 0.16, 0.17);
+    for (let k = -3; k <= 3; k += 2)
+      P(bank, "garden.webp", k, 0.18, -4.13, 2.16, 1.27);
+  }
+  for (const x of [-3, 15, 33, 58, 80, 95, 120]) {
+    tree(x, 3.8, 6.3, 1);
+    const bed = group(x, 0, 4.18);
+    Q(bed, 0x634032, 0, -1.8, 0, 3.3, 3.62, 1.86);
+    P(bed, "brick.webp", 0, -1.76, -0.942, 3.3, 3.53);
+    for (let k of [-0.82, 0.82]) P(bed, "garden.webp", k, 0.08, -1, 1.87, 1.36);
+  }
   function house(x, h, c, name) {
     const o = group(x, -0.25, 6.7);
     // Footing intersects the hill, with a shaded doorstep and planted retaining wall.
- Q(o,0x764438,0,-1.72,0,6.24,3.46,5.78);
- P(o,"brick.webp",0,-1.68,-2.902,6.24,3.38);
- Q(o,0xb07850,0,-.08,-2.88,6.29,.19,.2);
- Q(o,0x442938,0,.015,-1.62,5.88,.028,.27);
- for(let j=-2;j<=2;j++)P(o,"garden.webp",j*1.24,-.18,-3.01,1.48,1.09);
- Q(o, c, 0, h / 2, 0, 5.85, h, 3);
+    Q(o, 0x764438, 0, -1.72, 0, 6.24, 3.46, 5.78);
+    P(o, "brick.webp", 0, -1.68, -2.902, 6.24, 3.38);
+    for (const side of [-1, 1])
+      P(
+        o,
+        "brick.webp",
+        side * 3.125,
+        -1.71,
+        0,
+        5.78,
+        3.4,
+        0,
+        0,
+        (-side * pi) / 2,
+      );
+    Q(o, 0xb07850, 0, -0.08, -2.88, 6.29, 0.19, 0.2);
+    Q(o, 0x442938, 0, 0.015, -1.62, 5.88, 0.028, 0.27);
+    for (let j = -2; j <= 2; j++)
+      P(o, "garden.webp", j * 1.24, -0.18, -3.01, 1.48, 1.09);
+    Q(o, c, 0, h / 2, 0, 5.85, h, 3);
     P(o, "brick.webp", 0, h / 2, -1.51, 5.82, h);
     for (const side of [-1, 1]) {
       Q(o, blue, side * 2.71, h / 2, -1.56, 0.42, h, 0.14);
@@ -199,8 +216,9 @@ export function alexScene(canvas, existing, run) {
     for (let n = 0; n < 4; n++)
       P(o, "garden.webp", n * 1.52 - 2.22, 0.22, -2.16, 1.98, 1.2);
   }
-  if (run.paint || run.alley)
-    (run.paint ? paintSet : alleySet)({
+  if (run.quiet || run.paint || run.alley)
+    (run.quiet ? quietSet : run.paint ? paintSet : alleySet)({
+      horn,
       s,
       root,
       group,
@@ -421,7 +439,14 @@ export function alexScene(canvas, existing, run) {
         o.position.set((a.l + a.r) / 2, a.y, 0);
       });
   });
-  (run.paint ? paintNotes : run.alley ? coins : notes).forEach(([x, y], n) => {
+  (run.quiet
+    ? quietNotes
+    : run.paint
+      ? paintNotes
+      : run.alley
+        ? coins
+        : notes
+  ).forEach(([x, y], n) => {
     const o = group(x, y, -0.35);
     D(o, brass, 0, 0, 0, 0.58, 0.58, 0.15);
     ring(o, gold, 0.3, 0.065);
@@ -436,7 +461,7 @@ export function alexScene(canvas, existing, run) {
     });
   });
   let snapTick = () => {};
-  if (!run.alley && !run.paint) {
+  if (!run.quiet && !run.alley && !run.paint) {
     const boss = group(base + 10, 5.36, 1),
       arms = [];
     R(boss, ink, 0, 0, 0, 2.55, 1.57, 1.1);
@@ -516,26 +541,41 @@ export function alexScene(canvas, existing, run) {
       engine.setSize(Math.round(w * d), Math.round(h * d));
       const t = reduced ? 0 : g.clock,
         ratio = w / h,
+        court = g.quiet && g.street === 3 && g.a.round < 2,
         plaza = g.paint && g.a.tins === 3 && g.x < 109,
         width = Math.max(
-          plaza ? 17 : g.alley && g.a.vents === 3 ? 16 : 10,
-          ratio * (g.paint ? 13 : g.alley ? 10.6 : g.fight ? 9.15 : 7.8),
+          court ? 18 : plaza ? 17 : g.alley && g.a.vents === 3 ? 16 : 10,
+          ratio *
+            (g.quiet
+              ? 13
+              : g.paint
+                ? 13
+                : g.alley
+                  ? 10.6
+                  : g.fight
+                    ? 9.15
+                    : 7.8),
         ),
         ease = dt >= 0.9 ? 1 : 1 - Math.exp(-dt * 10);
       cx +=
-        ((plaza
-          ? 100 + (g.x - 100) * 0.33
-          : g.alley && g.a.vents === 3
-            ? 107 + (g.x - 107) * 0.39
-            : g.x + 1.56 * g.face) -
+        ((court
+          ? 100 + (g.x - 100) * 0.14
+          : plaza
+            ? 100 + (g.x - 100) * 0.33
+            : g.alley && g.a.vents === 3
+              ? 107 + (g.x - 107) * 0.39
+              : g.x + 1.56 * g.face) -
           cx) *
         ease;
       cy +=
-        (plaza
-          ? 3.6 - cy
-          : (g.alley || g.paint ? 3.2 : g.fight ? 2.97 : 1.72) +
-            Math.max(0, g.y - 1) * (g.alley || g.paint ? 0.73 : 0.49) -
-            cy) * ease;
+        (court
+          ? 3.65 - cy
+          : plaza
+            ? 3.6 - cy
+            : (g.quiet || g.alley || g.paint ? 3.2 : g.fight ? 2.97 : 1.72) +
+              Math.max(0, g.y - 1) *
+                (g.quiet || g.alley || g.paint ? 0.73 : 0.49) -
+              cy) * ease;
       cam.position.set(cx, cy + 2.1, -12);
       cam.setTarget(new B.Vector3(cx, cy, 0));
       cam.fov = 2 * Math.atan(width / 24);

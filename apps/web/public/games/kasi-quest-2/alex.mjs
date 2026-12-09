@@ -1,3 +1,4 @@
+import { validQuiet, mergeQuiet } from "./quiet.mjs";
 import { validPaint, mergePaint } from "./paint.mjs";
 import { validAlley, mergeAlley } from "./alley.mjs";
 import { bits, total } from "./streets.mjs";
@@ -24,7 +25,12 @@ export function validAlex(a) {
     Object.keys(a).length !==
       7 +
         Number(Object.hasOwn(a, "alley")) +
+        Number(Object.hasOwn(a, "quiet")) +
         Number(Object.hasOwn(a, "paint")) ||
+    (Object.hasOwn(a, "quiet") &&
+      (!a.paint?.patch ||
+        !validQuiet(a.quiet) ||
+        (a.quiet.active && (a.paint.active || a.alley?.active)))) ||
     (Object.hasOwn(a, "paint") &&
       (a.alley?.round !== 3 ||
         !validPaint(a.paint) ||
@@ -52,6 +58,7 @@ export function validAlex(a) {
 export function mergeAlex(a, b) {
   if (!a || !b) return b ?? { ...a, active: false };
   return {
+    ...(a.quiet || b.quiet ? { quiet: mergeQuiet(a.quiet, b.quiet) } : {}),
     ...(a.paint || b.paint ? { paint: mergePaint(a.paint, b.paint) } : {}),
     ...(a.alley || b.alley ? { alley: mergeAlley(a.alley, b.alley) } : {}),
     active: b.active,
@@ -100,6 +107,7 @@ export class Alex {
     this.replay = replay;
     p.alex ??= freshAlex();
     p.alex.active = true;
+    if (p.alex.quiet) p.alex.quiet.active = false;
     if (p.alex.paint) p.alex.paint.active = false;
     if (p.alex.alley) p.alex.alley.active = false;
     p.roof.active = p.market.active = p.encore.active = false;

@@ -81,6 +81,7 @@ export class Paint {
     p.alex.active = true;
     p.alex.alley.active = false;
     p.roof.active = p.market.active = p.encore.active = false;
+    if (p.alex.quiet) p.alex.quiet.active = false;
     p.alex.paint ??= freshPaint();
     p.alex.paint.active = true;
     this.a = replay

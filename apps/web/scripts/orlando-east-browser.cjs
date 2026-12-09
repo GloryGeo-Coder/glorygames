@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,alex:g.alex&&!g.alley&&!g.paint?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,alex:g.alex&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -236,7 +236,8 @@ module.exports = async function run(b, mode, shots) {
     if (
       process.env.ALEX_ONLY === "1" ||
       process.env.ALLEY_ONLY ||
-      process.env.PAINT_ONLY
+      process.env.PAINT_ONLY ||
+      process.env.QUIET_ONLY
     ) {
       const seed = {
         v: 1,
@@ -262,6 +263,127 @@ module.exports = async function run(b, mode, shots) {
         },
       };
 
+      if (process.env.QUIET_ONLY) {
+        seed.roof.active = false;
+        seed.alex = {
+          active: true,
+          answered: 3,
+          heard: 7,
+          bots: 7,
+          notes: 0,
+          round: 2,
+          live: true,
+          alley: {
+            active: false,
+            vents: 3,
+            round: 3,
+            notes: 0,
+            kicks: 3,
+            shortcut: false,
+            star: true,
+          },
+          paint: {
+            active: true,
+            tins: 3,
+            raised: 3,
+            locked: 3,
+            notes: 0,
+            hinted: false,
+            patch: true,
+            star: true,
+          },
+        };
+        await ctx.addInitScript((seed) => {
+          const k = "wga.kasi2.orlando-east.v1";
+          if (!localStorage.getItem(k))
+            localStorage.setItem(k, JSON.stringify(seed));
+        }, seed);
+        await open();
+        await click("#pause");
+        await click("#quiet");
+        await snap(3);
+        await shot("quiet-start");
+        const land = () => until((v) => v.on, 45);
+        async function up(twice = false) {
+          await tap("jump");
+          if (twice) {
+            await snap(4);
+            await tap("jump");
+          }
+          await land();
+        }
+        for (let i = 0; i < 3; i++) {
+          const x = i * 30;
+          await go(x + 7);
+          await up();
+          await go(x + 8);
+          await leap(x + 12);
+          await leap(x + 17);
+          await go(x + 24);
+          await up(i > 0);
+          await until((v) => v.action === "Wait");
+          await tap("use");
+          assert.equal((await snap()).p.alex.quiet.heard, i);
+          await until((v) => v.action === "Ask");
+          await tap("use");
+          await snap(5);
+          await shot("quiet-band-" + i);
+          assert.equal((await snap()).p.alex.quiet.heard, i + 1);
+          if (i === 1) await tap("use");
+          await open();
+          assert.equal((await snap()).quiet.street, i + 1);
+        }
+        assert.equal((await snap()).p.alex.quiet.notes, 32767);
+        await shot("quiet-choice");
+        await go(106);
+        await tap("use");
+        await open();
+        assert((await snap()).p.alex.quiet.selected);
+        // A noisy attempt must break the lure. Recover without resetting the saved solo choice.
+        await tap("use");
+        await go(99.64);
+        assert((await snap()).quiet.alert);
+        const caught = await until((v) => v.hp === 2);
+        assert.equal(caught.x, 94);
+        assert.equal(caught.action, "Ring");
+        for (let i = 0; i < 2; i++) {
+          const dir = i ? "left" : "right";
+          await tap("use");
+          const armed = await snap();
+          assert(armed.quiet.lure > 0, JSON.stringify(armed));
+          await go(i ? 102.35 : 98.45);
+          await press(dir, true);
+          await tap("jump");
+          await snap(3);
+          await shot("quiet-chase-" + i);
+          await tap("jump");
+          await until((v) => (i ? v.x < 94.38 : v.x > 105.62), 35);
+          await press(dir, false);
+          await land();
+          await tap("use");
+          assert.equal((await snap()).p.alex.quiet.round, i + 1);
+          await open();
+          assert.equal((await snap()).p.alex.quiet.round, i + 1);
+        }
+        await go(115);
+        await shot("quiet-lift");
+        await tap("use");
+        assert((await snap()).p.alex.quiet.star);
+        await shot("quiet-win");
+        await click("#again");
+        assert(!(await snap()).quiet.won);
+        await open();
+        assert((await snap()).quiet.won);
+        await click("#pause");
+        await click("#quiet");
+        assert((await snap()).paint.won);
+        await click("#pause");
+        await click("#quiet");
+        assert((await snap()).quiet.won);
+        assert.deepEqual(errors, []);
+        console.log("PASS quiet", mode);
+        return;
+      }
       if (process.env.PAINT_ONLY) {
         seed.roof.active = false;
         seed.alex = {
@@ -306,7 +428,8 @@ module.exports = async function run(b, mode, shots) {
           await go(x + 7);
           await up();
           await go(x + 8);
-          await leap(x + 12);if(i===0)await shot("paint-scaffold");
+          await leap(x + 12);
+          if (i === 0) await shot("paint-scaffold");
           await leap(x + 16.35);
           await tap("use");
           await go(x + 21.65);
