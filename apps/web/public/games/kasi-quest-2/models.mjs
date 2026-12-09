@@ -540,7 +540,7 @@ export function studio(scene) {
         );
         for (let j = 0; j < 2; j++) {
           const k = j ? 1 : -1,
-            point = mode === "point" && j === 1;
+            point = (mode === "point" && j === 1) || (mode === "pointLeft" && j === 0);
           let bend = dance
             ? 0.21 + 0.72 * dip
             : walk

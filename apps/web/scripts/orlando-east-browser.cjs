@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({sweeping:g.sweeping,clear:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -180,6 +180,134 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    async function broadcast() {
+      await click("#pause");
+      await click("#roof");
+      assert((await snap()).p.roof.active);
+      await p.waitForFunction(
+        () =>
+          !document.querySelector("#roofSong").paused &&
+          document.querySelector("#roofSong").currentTime > 0 &&
+          document.querySelector("#marketSong").paused,
+        null,
+        { polling: 100 },
+      );
+      await click("#mute");
+      assert(await p.locator("#roofSong").evaluate((a) => a.paused));
+      await click("#mute");
+      await shot("aerial");
+      await tap("use");
+      await open();
+      assert.equal((await snap()).p.roof.left, 1);
+      await go(-4.6);
+      await tap("use");
+      await tap("use");
+      await go(4.6);
+      await tap("use");
+      await tap("use");
+      await go(0);
+      await snap(7);
+      await shot("linked");
+      await tap("use");
+      assert((await snap()).p.roof.star);
+      await open();
+      assert((await snap()).p.roof.linked);
+      console.log(
+        "PASS market travel, audio, partial aerial resume, beam link and star",
+      );
+      await go(0);
+      await until((v) => v.mode === "retry", 350);
+      await click("#primary");
+      assert.equal((await snap()).hp, 3);
+      console.log("PASS three missed sweeps and retry");
+      for (let i = 0; i < 3; i++) {
+        await go(i === 1 ? 4.6 : -4.6);
+        await until((v) => v.sweeping, 110);
+        if (!i) {
+          await snap(6);
+          await shot("storm");
+        }
+        await until((v) => v.clear, 50);
+        await go(i === 1 ? -4.6 : 4.6);
+        for (let j = 0; j <= i; j++) {
+          assert.match((await snap()).action, /Tune/);
+          await tap("use");
+          if (i === 1 && j === 0) {
+            await open();
+            assert.equal((await snap()).p.roof.tuned, 2);
+            await until((v) => v.clear, 110);
+            await go(-4.6);
+          }
+        }
+        await open();
+        assert.equal((await snap()).p.roof.tuned, [1, 3, 6][i]);
+        console.log("PASS restored tuning round", i + 1);
+      }
+      await go(0);
+      await tap("use");
+      assert.equal((await snap()).mode, "win");
+      await shot("broadcast-win");
+      await open();
+      assert((await snap()).p.roof.live);
+      await shot("on-air");
+      await go(-4.6);
+      await tap("use");
+      assert.equal((await snap()).action, "Leave studio");
+      await go(0);
+      assert.equal((await snap()).action, "Play bass");
+      await tap("use");
+      assert.equal((await snap()).action, "Stop bass");
+      await go(4.6);
+      assert.equal((await snap()).action, "Play keys");
+      await tap("use");
+      assert.equal((await snap()).action, "Stop keys");
+      await go(-4.6);
+      await tap("use");
+      await go(4.6);
+      await tap("use");
+      await click("#pause");
+      await click("#hint");
+      assert.match((await snap()).objective, /Turn 3 more/);
+      await open();
+      assert((await snap()).p.roof.live);
+      await click("#pause");
+      await click("#travel");
+      assert((await snap()).market);
+      await open();
+      assert((await snap()).p.market.active);
+      await click("#pause");
+      await click("#roof");
+      assert((await snap()).p.roof.live);
+      assert.deepEqual(errors, []);
+      console.log(
+        "PASS broadcast, studio, replay, hint, victory retained and return",
+        mode,
+      );
+    }
+    if (process.env.ORLANDO_ROOF_ONLY === "1") {
+      const legacy = {
+        v: 1,
+        met: true,
+        pads: 3,
+        arena: true,
+        round: 3,
+        shade: false,
+        poster: false,
+        clean: true,
+        west: { bits: 3, stage: 4, poster: false, area: "west" },
+        encore: { keys: 3, pin: true, active: false },
+        market: { parked: 3, locks: 3, clean: false, active: true },
+      };
+      await ctx.addInitScript((p) => {
+        const k = "wga.kasi2.orlando-east.v1";
+        if (!localStorage.getItem(k))
+          localStorage.setItem(k, JSON.stringify(p));
+      }, legacy);
+      await open();
+      await broadcast();
+      return;
+    }
+
     await open();
     await shot("arrival");
     await tap("use");
@@ -549,7 +677,8 @@ module.exports = async function run(b, mode, shots) {
     assert((await snap()).p.market.clean);
     console.log("PASS shortcut, trim, clean replay and return", mode);
     assert.deepEqual(errors, []);
-    console.log("PASS four Orlando missions", mode);
+    await broadcast();
+    console.log("PASS five Orlando missions", mode);
   } finally {
     await ctx.close();
   }

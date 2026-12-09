@@ -1,3 +1,6 @@
+import { Broadcast } from "./broadcast.mjs";
+import { roofScene } from "./roof-scene.mjs";
+import { roofDetail } from "./progress.mjs";
 import { Market } from "./market.mjs";
 import { marketScene } from "./market-scene.mjs";
 import { marketDetail } from "./progress.mjs";
@@ -20,6 +23,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.roof) return $("roofSong");
   return $(
     g.market
       ? "marketSong"
@@ -31,6 +35,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.roof) return roofScene;
   return g.market
     ? marketScene
     : g.encore
@@ -39,17 +44,20 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
-let g = initial.p.market?.active
-  ? new Market(initial.p, event)
-  : initial.p.encore?.active
-    ? new Encore(initial.p, event)
-    : initial.p.west && initial.p.west.area !== "east"
-      ? new Crossing(initial.p, event)
-      : new Level(initial.p, event);
-if (!g.market && !g.encore && g.p.west?.area === "east") g.x = 0.5;
+let g = initial.p.roof?.active
+  ? new Broadcast(initial.p, event)
+  : initial.p.market?.active
+    ? new Market(initial.p, event)
+    : initial.p.encore?.active
+      ? new Encore(initial.p, event)
+      : initial.p.west && initial.p.west.area !== "east"
+        ? new Crossing(initial.p, event)
+        : new Level(initial.p, event);
+if (!g.roof && !g.market && !g.encore && g.p.west?.area === "east") g.x = 0.5;
 let song = soundtrack(g);
 function travel(area) {
   if (
+    (area === "roof" && g.p.market?.locks !== 3) ||
     (area === "market" && !g.p.encore?.pin) ||
     g.p.round !== 3 ||
     (area === "encore" && g.p.west?.stage !== 4)
@@ -59,20 +67,24 @@ function travel(area) {
     assist = g.assist;
   p.west ??= freshWest();
   if (p.encore) p.encore.active = area === "encore";
+  if (p.roof) p.roof.active = area === "roof";
   if (p.market) p.market.active = area === "market";
-  if (area !== "encore" && area !== "market") p.west.area = area;
+  if (area !== "encore" && area !== "market" && area !== "roof")
+    p.west.area = area;
   song.pause();
   release();
   const engine = view.engine;
   view.scene.dispose();
   g =
-    area === "market"
-      ? new Market(p, event)
-      : area === "encore"
-        ? new Encore(p, event)
-        : area === "east"
-          ? new Level(p, event)
-          : new Crossing(p, event);
+    area === "roof"
+      ? new Broadcast(p, event)
+      : area === "market"
+        ? new Market(p, event)
+        : area === "encore"
+          ? new Encore(p, event)
+          : area === "east"
+            ? new Level(p, event)
+            : new Crossing(p, event);
   if (area === "east") g.x = 0.5;
   g.assist = assist;
   lastBeat = -1;
@@ -83,23 +95,25 @@ function travel(area) {
   bank();
   panel("play");
   g.say(
-    area === "market"
-      ? g.won
-        ? "Fruit seller   /   The market shortcut is open!"
-        : g.m.parked === 3
-          ? "Fruit seller   /   Watch the claw. Release all three catches."
-          : "Fruit seller   /   Help me roll the three carts into shade!"
-      : area === "encore"
+    area === "roof"
+      ? "Radio host   /   Let’s get Orlando on air!"
+      : area === "market"
         ? g.won
-          ? "Lebo   /   Ready for another set?"
-          : "Lebo   /   The bass is drowning out the keys. Follow the Guard!"
-        : area === "east"
-          ? "Lebo   /   Welcome back!"
-          : area === "west"
-            ? "Orlando West   /   Festival stage"
-            : g.canDash
-              ? "Workshop   /   Air Dash ready"
-              : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
+          ? "Fruit seller   /   The market shortcut is open!"
+          : g.m.parked === 3
+            ? "Fruit seller   /   Watch the claw. Release all three catches."
+            : "Fruit seller   /   Help me roll the three carts into shade!"
+        : area === "encore"
+          ? g.won
+            ? "Lebo   /   Ready for another set?"
+            : "Lebo   /   The bass is drowning out the keys. Follow the Guard!"
+          : area === "east"
+            ? "Lebo   /   Welcome back!"
+            : area === "west"
+              ? "Orlando West   /   Festival stage"
+              : g.canDash
+                ? "Workshop   /   Air Dash ready"
+                : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
     2.8,
   );
 }
@@ -151,6 +165,7 @@ function sound() {
   $("mute").setAttribute("aria-label", muted ? "Enable audio" : "Mute audio");
 }
 function bank() {
+  if (g.roof && g.replay) return;
   warning = save(store, g.p)
     ? ""
     : "Could not save. Allow browser storage and retry before leaving.";
@@ -158,6 +173,14 @@ function bank() {
 }
 function event(kind) {
   switch (kind) {
+    case "rehearse":
+      for (const [i, f] of [146.83, 220, 349.23, 440, 523.25].entries())
+        tone(f, 0.7, "sine", f, 0.19, i * 0.13);
+      break;
+    case "static":
+      tone(145, 0.68, "triangle", 780, 0.08);
+      tone(235, 0.82, "sine", 68, 0.13);
+      break;
     case "stage":
       // A held run button must not carry the player into the first ripple.
       release();
@@ -372,10 +395,44 @@ function panel(which) {
         "Explore market",
       ],
     }[which];
-  $("market").hidden = g.market || !p.encore?.pin || which === "retry";
+  if (g.roof)
+    config = {
+      intro: [
+        "The Rooftop Broadcast",
+        g.won
+          ? "Orlando is live. Rehearse on the left or replay on the right."
+          : "Aim both aerials at the gold diamond. Use E or tap Turn at each dish. Link them at the centre mic, then shelter from Dial Storm. Pause for a hint.",
+        "Continue 1.5",
+      ],
+      pause: [
+        "Orlando Radio",
+        "Use E or tap the action. Turn each aerial until both beams meet. Link at centre. Stand on the striped panel until the static passes, then tune the opposite radio. Repeat three times and go live at centre. Each turn saves. Replay runs are temporary.",
+        "Resume",
+      ],
+      retry: [
+        "Back to the airwaves",
+        "Your tuning is safe. Stand still on the marked panel until the sweep passes. Select more time below for a slower storm.",
+        "Retry sweep",
+      ],
+      win: [
+        "Orlando is on air!",
+        "All five Orlando missions complete. The rehearsal studio is open on the left. You earned the Alexandra travel pass. Its first mission is still in development.",
+        "Explore the roof",
+      ],
+    }[which];
+  $("hint").hidden = !(
+    g.roof &&
+    !g.r.linked &&
+    !g.r.hinted &&
+    which === "pause"
+  );
+  $("roof").hidden = g.roof || p.market?.locks !== 3 || which === "retry";
+  $("roof").textContent = p.roof ? "Return to 1.5" : "Enter 1.5 · Broadcast";
+  $("market").hidden =
+    g.roof || g.market || !p.encore?.pin || which === "retry";
   $("market").textContent = p.market ? "Return to 1.4" : "Enter 1.4 · Market";
   $("encore").hidden =
-    g.market || g.encore || p.west?.stage !== 4 || which === "retry";
+    g.roof || g.market || g.encore || p.west?.stage !== 4 || which === "retry";
   $("encore").textContent = p.encore
     ? "Return to 1.3"
     : "Enter 1.3 · Spaza Guard";
@@ -383,13 +440,15 @@ function panel(which) {
     p.round === 3 &&
     (which === "intro" || which === "pause" || which === "win")
   );
-  $("travel").textContent = g.market
-    ? "Return to 1.3"
-    : g.encore
-      ? "Return to West"
-      : g.west
-        ? "Visit Lebo"
-        : "Enter 1.2 workshop";
+  $("travel").textContent = g.roof
+    ? "Return to market"
+    : g.market
+      ? "Return to 1.3"
+      : g.encore
+        ? "Return to West"
+        : g.west
+          ? "Visit Lebo"
+          : "Enter 1.2 workshop";
   $("title").textContent = config[0];
   $("description").textContent = config[1];
   $("primary").textContent = config[2];
@@ -463,18 +522,46 @@ function panel(which) {
         : "ORLANDO   /   1.4   /   ORANGE AWNING";
     if (!warning) $("notice").textContent = marketDetail(g.m);
   }
+  if (g.roof) {
+    $("eyebrow").textContent = g.won
+      ? "ORLANDO COMPLETE · 5 / 5"
+      : "ORLANDO · 1.5 · AERIAL SWING";
+    if (!warning)
+      $("notice").textContent =
+        (g.replay ? "Practice · Original victory safe" : roofDetail(g.r)) +
+        (g.r.star && !g.won ? " · Aerial star" : "");
+  }
+  if (g.market && p.market.locks === 3 && !warning)
+    $("notice").textContent = "The Rooftop Broadcast is unlocked";
   $("primary").focus({ preventScroll: true });
 }
+$("roof").onclick = () => travel("roof");
+$("hint").onclick = () => {
+  if (g.roof) {
+    g.hint();
+    panel("play");
+  }
+};
 $("market").onclick = () => travel("market");
 $("encore").onclick = () => travel("encore");
 $("travel").onclick = () =>
-  travel(g.market ? "encore" : g.encore ? "west" : g.west ? "east" : "shop");
+  travel(
+    g.roof
+      ? "market"
+      : g.market
+        ? "encore"
+        : g.encore
+          ? "west"
+          : g.west
+            ? "east"
+            : "shop",
+  );
 $("primary").onclick = () => {
   let old = screen;
   if (old === "retry") g.spawn();
   panel("play");
   if (old === "win" && !g.encore) {
-    if (!g.market && !g.west)
+    if (!g.roof && !g.market && !g.west)
       g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
       tone(f, 0.6, "sine", f, 0.18, i * 0.16),
@@ -591,21 +678,29 @@ function label(id, value) {
 function ui() {
   label(
     "place",
-    g.market
+    g.roof
       ? g.fight
-        ? "CANOPY CRAB"
-        : "ORLANDO MARKET"
-      : g.encore
-        ? "SPAZA GUARD"
-        : g.west
-          ? g.fight
-            ? "RAIL RUMBLER"
-            : g.w.area === "shop"
-              ? "EAST WORKSHOP"
-              : "ORLANDO WEST"
-          : g.fight
-            ? "BASS BOUNCER"
-            : "ORLANDO EAST",
+        ? "DIAL STORM"
+        : g.jam
+          ? "REHEARSAL"
+          : g.won
+            ? "ON AIR"
+            : "ORLANDO FM"
+      : g.market
+        ? g.fight
+          ? "CANOPY CRAB"
+          : "ORLANDO MARKET"
+        : g.encore
+          ? "SPAZA GUARD"
+          : g.west
+            ? g.fight
+              ? "RAIL RUMBLER"
+              : g.w.area === "shop"
+                ? "EAST WORKSHOP"
+                : "ORLANDO WEST"
+            : g.fight
+              ? "BASS BOUNCER"
+              : "ORLANDO EAST",
   );
   $("dash").hidden = !g.canDash;
   $("dash").classList.toggle("used", !!g.spent);
@@ -620,29 +715,35 @@ function ui() {
   label("hearts", "♥".repeat(g.hp) + "♡".repeat(3 - g.hp));
   label(
     "count",
-    g.market
+    g.roof
       ? g.won
-        ? "Citrus trim"
-        : g.climbing
-          ? g.round + "/3 catches"
-          : g.m.parked + "/3 stalls"
-      : g.encore
+        ? "5/5 levels"
+        : g.r.linked
+          ? g.r.tuned + "/6 tuned"
+          : Number(g.aligned(0)) + Number(g.aligned(1)) + "/2 aerials"
+      : g.market
         ? g.won
-          ? "Relay pin"
-          : g.round + "/3 keys"
-        : g.west
-          ? g.w.area === "shop"
-            ? g.canDash
-              ? "Air Dash"
-              : Number(!!g.w.bits) + "/2 switches"
-            : g.w.stage >= 3
-              ? "Lift ready"
-              : g.w.stage - 1 + "/2 brakes"
-          : g.fight
-            ? g.round + "/3 tuned"
-            : g.won
-              ? "Workshop earned"
-              : g.p.pads + "/3 checks",
+          ? "Citrus trim"
+          : g.climbing
+            ? g.round + "/3 catches"
+            : g.m.parked + "/3 stalls"
+        : g.encore
+          ? g.won
+            ? "Relay pin"
+            : g.round + "/3 keys"
+          : g.west
+            ? g.w.area === "shop"
+              ? g.canDash
+                ? "Air Dash"
+                : Number(!!g.w.bits) + "/2 switches"
+              : g.w.stage >= 3
+                ? "Lift ready"
+                : g.w.stage - 1 + "/2 brakes"
+            : g.fight
+              ? g.round + "/3 tuned"
+              : g.won
+                ? "Workshop earned"
+                : g.p.pads + "/3 checks",
   );
   const speech = g.t < g.until ? g.msg : "";
   // The market camera shows the overhead rail, placing the street runner
@@ -650,7 +751,7 @@ function ui() {
   const marketMessage =
     g.market && g.rolling < 0 && (!g.fight || (!g.open && g.on)) && speech;
   label("cue", marketMessage || g.objective());
-  label("speech", g.market ? "" : speech);
+  label("speech", g.roof || g.market ? "" : speech);
   label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
   $("saved").classList.toggle("bad", !!warning);
   let action = g.context();
@@ -669,12 +770,25 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.market ? 111 : g.encore ? 120 : g.west ? 111 : 108)) /
+        (g.roof ? 114 : g.market ? 111 : g.encore ? 120 : g.west ? 111 : 108)) /
         30,
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
       const answer = [0, 3, 6].indexOf(beat % 16);
+      // Match the C Dorian loop. Entering the studio hands both parts to the player.
+      if (g.roof && g.won) {
+        const gain = Number($("music").value) / 100;
+        if (g.jam && g.bass && beat % 2 === 0) {
+          const f = [65.41, 98, 77.78, 87.31][Math.floor(beat / 2) % 4];
+          tone(f, 0.31, "triangle", f, 0.16 * gain);
+        }
+        if ((!g.jam || g.keys) && answer >= 0) {
+          const f = [261.63, 311.13, 392][answer];
+          tone(f, 0.38, "sine", f, 0.1 * gain);
+          tone(2 * f, 0.18, "sine", 2 * f, 0.035 * gain);
+        }
+      }
       if (g.market && answer >= 0 && answer < g.m.parked) {
         const f = [293.66, 349.23, 440][answer];
         tone(f, 0.32, "sine", f, (0.085 * Number($("music").value)) / 100);
@@ -691,9 +805,9 @@ function frame(ms) {
         Number($("music").value) > 0
       ) {
         tone(146, 0.32, "sine", 48, (0.25 * Number($("music").value)) / 100);
-      } else if (!g.market && !g.encore && g.fight && beat % 2 === 0)
+      } else if (!g.roof && !g.market && !g.encore && g.fight && beat % 2 === 0)
         tone(beat % 8 ? 92 : 138, 0.2, "sine", 46, 0.18);
-      else if (!g.market && !g.encore && g.won && beat % 4 === 0)
+      else if (!g.roof && !g.market && !g.encore && g.won && beat % 4 === 0)
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
     }
     ui();

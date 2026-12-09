@@ -81,6 +81,44 @@ function validMarket(m) {
     (!m.clean || m.locks === 3)
   );
 }
+export const freshRoof = () => ({
+  left: 0,
+  right: 0,
+  linked: false,
+  hinted: false,
+  star: false,
+  tuned: 0,
+  live: false,
+  active: true,
+});
+export function roofDetail(r) {
+  if (r.live)
+    return (
+      "Orlando on air · Alexandra pass earned" +
+      (r.star ? " · Aerial star" : "")
+    );
+  if (!r.linked) return "Aim the two rooftop aerials";
+  return r.tuned === 6
+    ? "Go live at the centre mic"
+    : "Dial Storm · " + r.tuned + " of 6 tuning steps";
+}
+function validRoof(r) {
+  return (
+    !!r &&
+    Object.keys(r).length === 8 &&
+    ["left", "right", "tuned"].every(
+      (k) => Number.isSafeInteger(r[k]) && r[k] >= 0,
+    ) &&
+    ["linked", "hinted", "star", "live", "active"].every(
+      (k) => typeof r[k] === "boolean",
+    ) &&
+    r.tuned <= 6 &&
+    (!r.linked || (r.left % 4 === 3 && r.right % 4 === 2)) &&
+    (!r.tuned || r.linked) &&
+    (!r.star || r.linked) &&
+    (!r.live || r.tuned === 6)
+  );
+}
 export function valid(p) {
   return (
     !!p &&
@@ -90,7 +128,12 @@ export function valid(p) {
       8 +
         Number(Object.hasOwn(p, "west")) +
         Number(Object.hasOwn(p, "encore")) +
-        Number(Object.hasOwn(p, "market")) &&
+        Number(Object.hasOwn(p, "market")) +
+        Number(Object.hasOwn(p, "roof")) &&
+    (!Object.hasOwn(p, "roof") ||
+      (p.market?.locks === 3 &&
+        validRoof(p.roof) &&
+        !(p.roof.active && (p.market.active || p.encore?.active)))) &&
     (!Object.hasOwn(p, "market") ||
       (p.encore?.pin &&
         validMarket(p.market) &&
@@ -175,6 +218,28 @@ export function save(store, p) {
           }
         : a;
       if (merged.market.active) merged.encore.active = false;
+    }
+    if (prev.roof) {
+      const a = prev.roof,
+        b = p.roof;
+      if (!b) merged.roof = a;
+      else {
+        const locked = a.linked ? a : b.linked ? b : null;
+        merged.roof = {
+          left: locked?.left ?? Math.max(a.left, b.left),
+          right: locked?.right ?? Math.max(a.right, b.right),
+          linked: !!locked,
+          hinted: a.hinted || b.hinted,
+          star: a.star || b.star,
+          tuned: Math.max(a.tuned, b.tuned),
+          live: a.live || b.live,
+          active: b.active,
+        };
+      }
+      if (merged.roof.active) {
+        merged.market.active = false;
+        merged.encore.active = false;
+      }
     }
     if (!valid(merged)) return false;
     store.setItem(key, JSON.stringify(merged));

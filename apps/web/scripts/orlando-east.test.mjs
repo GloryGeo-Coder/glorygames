@@ -1,6 +1,7 @@
 import test from "node:test";
 import { Encore } from "../public/games/kasi-quest-2/encore.mjs";
 import { Market } from "../public/games/kasi-quest-2/market.mjs";
+import { Broadcast } from "../public/games/kasi-quest-2/broadcast.mjs";
 import assert from "node:assert/strict";
 import {
   fresh,
@@ -111,14 +112,19 @@ test("stage entry needs all checks and cannot skip a round by camping", () => {
 });
 test("running through the flag saves stage entry once, only after three checks", () => {
   for (let pads = 0; pads <= 3; pads++) {
-    const s = store(), p = { ...fresh(), met: true, pads }, events = [];
+    const s = store(),
+      p = { ...fresh(), met: true, pads },
+      events = [];
     const g = new Level(p, (k) => {
       events.push(k);
       if (k === "save") save(s, p);
     });
     g.x = 23;
     for (let i = 0; i < 90; i++) g.update(1 / 120, 1);
-    assert.equal(events.filter(k => k === "stage").length, Number(pads === 3));
+    assert.equal(
+      events.filter((k) => k === "stage").length,
+      Number(pads === 3),
+    );
     assert.equal(new Level(load(s).p, () => {}).fight, pads === 3);
   }
 });
@@ -184,6 +190,128 @@ test("only a saved West shortcut unlocks Encore, even without posters", () => {
 const pinSave = () => ({
   ...unlocked(),
   encore: { keys: 3, pin: true, active: true },
+});
+const roofSave = () => ({
+  ...pinSave(),
+  market: { parked: 3, locks: 3, clean: false, active: true },
+  encore: { keys: 3, pin: true, active: false },
+});
+function aim(g) {
+  for (const [x, count] of [
+    [-4.6, 3],
+    [4.6, 2],
+    [0, 1],
+  ]) {
+    g.x = x;
+    for (let i = 0; i < count; i++) g.use();
+  }
+}
+function tick(g, seconds) {
+  for (let i = 0; i < Math.ceil(seconds * 120); i++) g.update(1 / 120, 0);
+}
+test("only a complete market unlocks the roof, and invalid pass or checkpoint data is rejected", () => {
+  assert.throws(() => new Broadcast(pinSave(), () => {}));
+  const p = roofSave();
+  assert(valid(p));
+  new Broadcast(p, () => {});
+  assert(valid(p));
+  for (const bad of [
+    { left: -1 },
+    { right: 1.5 },
+    { tuned: 1 },
+    { live: true },
+    { star: true },
+    { linked: true },
+    { extra: 0 },
+    { tuned: 7 },
+  ]) {
+    assert(!valid({ ...p, roof: { ...p.roof, ...bad } }));
+  }
+  assert(!valid({ ...p, market: { ...p.market, active: true } }));
+  assert(!valid({ ...p, market: { ...p.market, locks: 2 } }));
+});
+test("wrong angles cannot link, the hint survives reopening and only costs the optional star", () => {
+  const p = roofSave(),
+    g = new Broadcast(p, () => {});
+  g.x = 0;
+  g.use();
+  assert(!g.fight);
+  g.hint();
+  const h = new Broadcast(p, () => {});
+  assert.match(h.objective(), /Turn 3 more/);
+  aim(h);
+  assert(h.fight);
+  assert(!h.r.star);
+  assert(valid(p));
+});
+test("only grounded cover protects the runner, assist extends time and late tuning closes", () => {
+  const g = new Broadcast(roofSave(), () => {});
+  aim(g);
+  g.assist = true;
+  g.x = g.shield;
+  tick(g, g.wait + 0.1);
+  assert(!g.sweeping);
+  g.assist = false;
+  g.clock = g.wait + g.duration * 0.78;
+  g.y = 1;
+  g.on = false;
+  tick(g, 0.06);
+  assert.equal(g.hp, 2);
+  g.spawn();
+  tick(g, g.end + 0.1);
+  assert(g.clear);
+  g.x = g.target;
+  tick(g, g.limit - g.clock + 0.05);
+  g.use();
+  assert.equal(g.r.tuned, 0);
+});
+test("all six tunes and the centre mic are required. A clean replay can earn a missed star", () => {
+  const p = roofSave(),
+    g = new Broadcast(p, () => {});
+  for (const first of [true, false]) {
+    if (first) g.hint();
+    else {
+      g.x = 4.6;
+      g.use();
+      assert(g.replay);
+    }
+    aim(g);
+    for (let i = 1; i <= 3; i++) {
+      g.x = g.target;
+      g.use();
+      assert.equal(g.round, i - 1);
+      g.x = g.shield;
+      tick(g, g.end + 0.05);
+      assert(g.clear);
+      g.x = g.target;
+      for (let j = 0; j < i; j++) g.use();
+      assert.equal(g.round, i);
+    }
+    assert(!g.won);
+    g.x = 0;
+    g.use();
+    assert(g.won && p.roof.live);
+    assert.equal(p.roof.star, !first);
+    assert(valid(p));
+  }
+});
+test("encrypted transfer, My Arcade, undo and older tabs retain rooftop tuning", async () => {
+  const p = roofSave(),
+    a = store(),
+    b = store(),
+    g = new Broadcast(p, () => {});
+  aim(g);
+  p.roof.tuned = 2;
+  assert(save(a, p));
+  assert(save(a, roofSave()));
+  assert.deepEqual(load(a).p, p);
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  assert.match(readResumeCards(b)[0].detail, /2 of 6/);
+  assert.match(readResumeCards(b)[0].title, /Rooftop Broadcast/);
+  undo(b);
+  assert.equal(readResumeCards(b).length, 0);
 });
 test("only a relay pin unlocks the market and malformed shortcuts are rejected", () => {
   assert.throws(() => new Market(unlocked(), () => {}));

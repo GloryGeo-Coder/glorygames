@@ -1,6 +1,6 @@
-# Kasi Quest 2 · Orlando 1.1–1.4
+# Kasi Quest 2 · Orlando 1.1–1.5
 
-This is a four-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
+This is a five-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
 
 ## Play
 
@@ -36,6 +36,16 @@ The optional market save extends a completed Encore slot. It records committed c
 
 Orange Awning is the original synthesized 111 BPM market theme from the campaign score. Cart motion, claw warnings, keyboard responses and catch chimes add gameplay cues. The shrinking landing surface and visible cloth share one simulation. The shared festival scene setup supplies the original lighting, street animation and runner.
 
+## The Rooftop Broadcast
+
+Secure all three market catches. Select Enter 1.5 on the victory, start or pause screen. Older market saves work directly. Follow the radio host and turn each aerial with E or the turquoise action until both beams meet the gold diamond. Link them at the centre mic. Pause offers an optional turn count. Using it costs the Aerial star for this attempt only.
+
+Stand on the striped cover panel with both feet down as Dial Storm scans across you. When Tune appears, cross to the opposite radio. Tune once, twice and three times over successive rounds. The next shelter is on the side you just tuned. Pause offers longer windows. Running out of time repeats the window. Losing all hearts restarts the current round with completed turns intact.
+
+Return to the mic and choose Go live. Orlando lights up and the save records the Alexandra pass. Alexandra itself is still in development. At the left radio, enter rehearsal and mix bass at centre and keys on the right over Aerial Swing, an original 114 BPM loop. Exit on the left. Replay from the right radio outside rehearsal. A replay can earn a missing star and never replaces the original campaign victory.
+
+The optional roof record requires all three market catches. It saves dish turns, hint use, alignment, six tuning steps, the star, the broadcast and the active area. Travel eligibility follows the saved broadcast victory. Sweep position, hearts, studio switches and replay attempts are temporary. Reopening during a sweep puts the runner on the correct panel. Use ORLANDO_ROOF_ONLY=1 for a shorter browser check starting with a completed legacy market fixture. The default browser run starts fresh.
+
 ## Runtime
 
 The scene uses the existing locally hosted Babylon 9.31.0 bundle and its licence in the Space Dodger vendor directory. Keep that asset available when changing either game. Geometry is built locally and batched by moving joint. The hero, performers, street, lift and boss are modelled geometry. The mural and cover are original generated concept artwork. The soundtrack is the Orlando sketch with generated cues and additional musical parts during play.
@@ -48,4 +58,4 @@ From apps/web run `node --test scripts/orlando-east.test.mjs scripts/guest-trans
 
 The CommonJS export in `scripts/orlando-east-browser.cjs` takes a Playwright Chromium browser, one of desktop/mobile/portrait and a screenshot directory. Use a WebGL-capable browser. It serves local assets through route interception, advances animation frames deterministically and observes level state without injecting progress. Input uses keyboard or Chromium touch events. Set ORLANDO_SAMPLE_DRAW=1 on slow software renderers to draw every eighteenth frame plus each screenshot while retaining all simulation steps. The default draws every frame. Neither mode measures physical phone performance.
 
-Before public release, inspect physical phone controls, heat, memory, audio balance, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.4 before starting the Orlando finale.
+Before public release, inspect physical phone controls, heat, memory, audio balance, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review all five Orlando missions before starting Alexandra.

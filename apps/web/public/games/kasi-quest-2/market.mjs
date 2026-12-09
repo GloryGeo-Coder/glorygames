@@ -182,7 +182,7 @@ export class Market {
     if (this.rolling >= 0) return "Rolling into shade · Watch the awning rise";
     if (this.won)
       return this.floor === 2
-        ? "Shortcut to the alley at the right end"
+        ? "Pause for Level 1.5 · Alley shortcut →"
         : "Shortcut at the left arch · Replay at stall 1";
     if (!this.climbing) {
       if (this.m.parked === 3)
