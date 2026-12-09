@@ -74,6 +74,7 @@ export class Alley {
     this.alex = this.alley = true;
     this.replay = replay;
     p.alex.active = true;
+    if (p.alex.paint) p.alex.paint.active = false;
     p.alex.alley ??= freshAlley();
     p.alex.alley.active = true;
     p.roof.active = p.market.active = p.encore.active = false;

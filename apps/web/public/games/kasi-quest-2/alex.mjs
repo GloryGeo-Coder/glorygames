@@ -1,3 +1,4 @@
+import { validPaint, mergePaint } from "./paint.mjs";
 import { validAlley, mergeAlley } from "./alley.mjs";
 import { bits, total } from "./streets.mjs";
 export const symbols = ["Sun", "Moon", "Star"],
@@ -20,7 +21,14 @@ export function validAlex(a) {
   const n = (v, m) => Number.isInteger(v) && v >= 0 && v <= m;
   if (
     !a ||
-    Object.keys(a).length !== 7 + Number(Object.hasOwn(a, "alley")) ||
+    Object.keys(a).length !==
+      7 +
+        Number(Object.hasOwn(a, "alley")) +
+        Number(Object.hasOwn(a, "paint")) ||
+    (Object.hasOwn(a, "paint") &&
+      (a.alley?.round !== 3 ||
+        !validPaint(a.paint) ||
+        (a.paint.active && a.alley.active))) ||
     (Object.hasOwn(a, "alley") && (!a.live || !validAlley(a.alley))) ||
     typeof a.active !== "boolean" ||
     typeof a.live !== "boolean" ||
@@ -44,6 +52,7 @@ export function validAlex(a) {
 export function mergeAlex(a, b) {
   if (!a || !b) return b ?? { ...a, active: false };
   return {
+    ...(a.paint || b.paint ? { paint: mergePaint(a.paint, b.paint) } : {}),
     ...(a.alley || b.alley ? { alley: mergeAlley(a.alley, b.alley) } : {}),
     active: b.active,
     answered: Math.max(a.answered, b.answered),
@@ -91,6 +100,7 @@ export class Alex {
     this.replay = replay;
     p.alex ??= freshAlex();
     p.alex.active = true;
+    if (p.alex.paint) p.alex.paint.active = false;
     if (p.alex.alley) p.alex.alley.active = false;
     p.roof.active = p.market.active = p.encore.active = false;
     this.a = replay ? { ...freshAlex(), notes: p.alex.notes } : p.alex;

@@ -8,9 +8,14 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const alley = process.argv.includes("--alley");
+const paint = process.argv.includes("--paint");
+const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = alley ? "practice.kasi2.alley.22.v1" : "practice.kasi2.alex.21.v1";
+  practice = paint
+    ? "practice.kasi2.paint.23.v1"
+    : alley
+      ? "practice.kasi2.alley.22.v1"
+      : "practice.kasi2.alex.21.v1";
 const seed = {
   v: 1,
   met: true,
@@ -60,6 +65,24 @@ if (alley)
       star: false,
     },
   });
+if (paint) {
+  Object.assign(seed.alex.alley, {
+    active: false,
+    vents: 3,
+    round: 3,
+    kicks: 3,
+  });
+  seed.alex.paint = {
+    active: true,
+    tins: 0,
+    raised: 0,
+    locked: 0,
+    notes: 0,
+    hinted: false,
+    patch: false,
+    star: false,
+  };
+}
 assert.equal(src.split(key).length, 2);
 const html = src
   .replaceAll(key, practice)
@@ -73,9 +96,11 @@ assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    alley
-      ? "Kasi-Quest-2-Alley-Practice.html"
-      : "Kasi-Quest-2-Alexandra-Practice.html",
+    paint
+      ? "Kasi-Quest-2-Paint-Practice.html"
+      : alley
+        ? "Kasi-Quest-2-Alley-Practice.html"
+        : "Kasi-Quest-2-Alexandra-Practice.html",
   ),
   html,
 );

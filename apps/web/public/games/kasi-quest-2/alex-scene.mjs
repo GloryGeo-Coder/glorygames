@@ -1,3 +1,5 @@
+import { paintSet } from "./paint-scene.mjs";
+import { paintNotes } from "./paint.mjs";
 import { alleySet } from "./alley-scene.mjs";
 import { coins } from "./alley.mjs";
 import { festivalStage } from "./festival-stage.mjs";
@@ -175,8 +177,8 @@ export function alexScene(canvas, existing, run) {
     for (let n = 0; n < 4; n++)
       P(o, "garden.webp", n * 1.52 - 2.22, 0.22, -2.16, 1.98, 1.2);
   }
-  if (run.alley)
-    alleySet({
+  if (run.paint || run.alley)
+    (run.paint ? paintSet : alleySet)({
       s,
       root,
       group,
@@ -397,7 +399,7 @@ export function alexScene(canvas, existing, run) {
         o.position.set((a.l + a.r) / 2, a.y, 0);
       });
   });
-  (run.alley ? coins : notes).forEach(([x, y], n) => {
+  (run.paint ? paintNotes : run.alley ? coins : notes).forEach(([x, y], n) => {
     const o = group(x, y, -0.35);
     D(o, brass, 0, 0, 0, 0.58, 0.58, 0.15);
     ring(o, gold, 0.3, 0.065);
@@ -412,7 +414,7 @@ export function alexScene(canvas, existing, run) {
     });
   });
   let snapTick = () => {};
-  if (!run.alley) {
+  if (!run.alley && !run.paint) {
     const boss = group(base + 10, 5.36, 1),
       arms = [];
     R(boss, ink, 0, 0, 0, 2.55, 1.57, 1.1);
@@ -492,22 +494,26 @@ export function alexScene(canvas, existing, run) {
       engine.setSize(Math.round(w * d), Math.round(h * d));
       const t = reduced ? 0 : g.clock,
         ratio = w / h,
+        plaza = g.paint && g.a.tins === 3 && g.x < 109,
         width = Math.max(
-          g.alley && g.a.vents === 3 ? 16 : 10,
-          ratio * (g.alley ? 10.6 : g.fight ? 9.15 : 7.8),
+          plaza ? 17 : g.alley && g.a.vents === 3 ? 16 : 10,
+          ratio * (g.paint ? 13 : g.alley ? 10.6 : g.fight ? 9.15 : 7.8),
         ),
         ease = dt >= 0.9 ? 1 : 1 - Math.exp(-dt * 10);
       cx +=
-        ((g.alley && g.a.vents === 3
-          ? 107 + (g.x - 107) * 0.39
-          : g.x + 1.56 * g.face) -
+        ((plaza
+          ? 100 + (g.x - 100) * 0.33
+          : g.alley && g.a.vents === 3
+            ? 107 + (g.x - 107) * 0.39
+            : g.x + 1.56 * g.face) -
           cx) *
         ease;
       cy +=
-        ((g.alley ? 3.2 : g.fight ? 2.97 : 1.72) +
-          Math.max(0, g.y - 1) * (g.alley ? 0.73 : 0.49) -
-          cy) *
-        ease;
+        (plaza
+          ? 3.6 - cy
+          : (g.alley || g.paint ? 3.2 : g.fight ? 2.97 : 1.72) +
+            Math.max(0, g.y - 1) * (g.alley || g.paint ? 0.73 : 0.49) -
+            cy) * ease;
       cam.position.set(cx, cy + 2.1, -12);
       cam.setTarget(new B.Vector3(cx, cy, 0));
       cam.fov = 2 * Math.atan(width / 24);

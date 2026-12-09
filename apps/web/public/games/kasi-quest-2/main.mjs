@@ -1,3 +1,4 @@
+import { Paint, paintDetail } from "./paint.mjs";
 import { Alley, alleyDetail } from "./alley.mjs";
 import { Alex, alexDetail } from "./alex.mjs";
 import { alexScene } from "./alex-scene.mjs";
@@ -28,6 +29,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.paint) return $("paintSong");
   if (g.alley) return $("alleySong");
   if (g.alex) return $("alexSong");
   if (g.run)
@@ -58,9 +60,11 @@ function renderer(g) {
         : createScene;
 }
 let g = initial.p.alex?.active
-  ? initial.p.alex.alley?.active
-    ? new Alley(initial.p, event)
-    : new Alex(initial.p, event)
+  ? initial.p.alex.paint?.active
+    ? new Paint(initial.p, event)
+    : initial.p.alex.alley?.active
+      ? new Alley(initial.p, event)
+      : new Alex(initial.p, event)
   : initial.p.runs?.active >= 0
     ? new StreetRun(initial.p, event, initial.p.runs.active)
     : !initial.exists
@@ -783,7 +787,7 @@ function panel(which) {
         (g.replay ? " · Practice. Only new notes carry over." : "");
   }
 
-  $("alley").hidden = !g.alex || !p.alex.live || which === "retry";
+  $("alley").hidden = !g.alex || g.paint || !p.alex.live || which === "retry";
   $("alley").textContent = g.alley ? "Back to Zee · 2.1" : "Up the Alley · 2.2";
   $("again").textContent = g.alley ? "Replay 2.2" : "Replay 2.1";
   if (g.alley) {
@@ -797,7 +801,7 @@ function panel(which) {
             ? "The Bellows"
             : "Up the Alley";
     $("description").textContent = g.won
-      ? "Zee opened the roof hatch. Wall Kick and the stair shortcut are yours. Replay to collect 15 notes or take the stairs straight to The Bellows."
+      ? "Zee opened the roof hatch. Wall Kick and the stair shortcut are yours. Choose Paint the Phrase to meet the mural crew."
       : g.fight
         ? "Stay in the centre as the walls close. When they open, jump onto the lit side pad and press Release or E. Free both tabs, then double jump to the centre hatch. Each tab saves."
         : "The Bellows is drowning out Zee’s band. Hold right against a striped wall. Jump, tap Jump again to kick away, then steer right and jump once more. Dash with X or Dash. Follow the roofs or cross below and use Pulse near a fan. Open each brass vent with E or Vent to save.";
@@ -822,8 +826,56 @@ function panel(which) {
             ? "Resume"
             : "Play 2.2";
   }
+  $("paint").hidden = !g.alex || p.alex.alley?.round !== 3 || which === "retry";
+  $("paint").textContent = g.paint
+    ? "Back to Up the Alley · 2.2"
+    : "Paint the Phrase · 2.3";
+  $("paintHint").hidden =
+    !g.paint || g.a.tins !== 3 || g.a.raised === 3 || g.a.hinted;
+  if (g.paint) {
+    $("eyebrow").textContent = "ALEXANDRA   /   2.3   /   WET PAINT WALTZ";
+    $("title").textContent = g.won
+      ? "The rehearsal yard is open!"
+      : g.fight
+        ? "Stencil Spinner"
+        : "Paint the Phrase";
+    $("description").textContent = g.won
+      ? "The painters stitched a mural patch for you. Jam with the crew or replay for the mural reader star and all 15 notes."
+      : g.a.locked === 3
+        ? "The mural is complete. Run right through the arch to earn your patch."
+        : g.fight
+          ? "Stay above the roller. When the wheel opens, land on the matching platform and press Lock or E. Each lock saves. Use the slower hazards option for extra time."
+          : g.a.tins === 3
+            ? "Read the three pictures from left to right. Jump onto the platform named for each picture and press Raise or E. Each panel saves. Solve without the hint for a star."
+            : "Bring three paint tins to the mural crew. Jump twice over gaps, dash with X and use Pulse near a roller to stop it. Wall Kick up the striped tower. Land beside each tin and press Take or E to save.";
+    $("notice").textContent =
+      warning ||
+      paintDetail(g.a) +
+        (g.replay
+          ? " · Practice restarts on reopening. Rewards carry over."
+          : "");
+    $("again").textContent = "Replay 2.3";
+    $("primary").textContent =
+      which === "retry"
+        ? "Retry"
+        : g.won
+          ? "Jam with the crew"
+          : which === "pause"
+            ? "Resume"
+            : "Play 2.3";
+  }
   $("primary").focus({ preventScroll: true });
 }
+$("paint").onclick = () => {
+  if (g.alex && g.p.alex.alley?.round === 3)
+    swap(g.paint ? new Alley(g.p, event) : new Paint(g.p, event));
+};
+$("paintHint").onclick = () => {
+  if (g.paint) {
+    g.hint();
+    panel("play");
+  }
+};
 $("alley").onclick = () => {
   if (g.alex && g.p.alex.live)
     swap(g.alley ? new Alex(g.p, event) : new Alley(g.p, event));
@@ -831,11 +883,23 @@ $("alley").onclick = () => {
 $("alex").onclick = () => {
   if (g.alex) return travel("roof", true);
   if (g.p.roof?.live)
-    swap(g.p.alex.alley?.active ? new Alley(g.p, event) : new Alex(g.p, event));
+    swap(
+      g.p.alex.paint?.active
+        ? new Paint(g.p, event)
+        : g.p.alex.alley?.active
+          ? new Alley(g.p, event)
+          : new Alex(g.p, event),
+    );
 };
 $("again").onclick = () => {
   if (g.alex && g.won)
-    swap(g.alley ? new Alley(g.p, event, true) : new Alex(g.p, event, true));
+    swap(
+      g.paint
+        ? new Paint(g.p, event, true)
+        : g.alley
+          ? new Alley(g.p, event, true)
+          : new Alex(g.p, event, true),
+    );
 };
 $("listen").onclick = () => {
   if (g.alex && screen === "play") {
@@ -907,7 +971,7 @@ $("mute").onclick = () => {
 function press(k) {
   if (screen !== "play") return;
 
-  if (g.alley && k === "dash") return g.dash();
+  if ((g.alley || g.paint) && k === "dash") return g.dash();
   if (
     k === "dash" ||
     (k === "jump" && g.canDash && !g.on && !g.spent && g.coyote <= 0)
@@ -917,7 +981,7 @@ function press(k) {
     startDash(g);
     return;
   }
-  if (g.alley && k === "listen") return;
+  if ((g.alley || g.paint) && k === "listen") return;
   if (g.alex && k === "listen") return g.replayCall();
   if ((g.run || g.alex) && k === "jump") return g.jump();
   if ((g.run || g.alex) && k === "dash") return;
@@ -997,7 +1061,7 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
-  if (g.alley) {
+  if (g.alley || g.paint) {
     $("listen").hidden = true;
     $("dash").hidden = false;
     label("dash", g.spent ? "Spent" : "Dash");
@@ -1005,18 +1069,34 @@ function ui() {
     $("hud").classList.remove("street");
     label(
       "place",
-      g.won ? "BAND LIVE" : g.fight ? "THE BELLOWS" : "ALEXANDRA · 2.2",
+      g.paint
+        ? g.won
+          ? "MURAL CREW"
+          : g.fight
+            ? "STENCIL SPINNER"
+            : "ALEXANDRA · 2.3"
+        : g.won
+          ? "BAND LIVE"
+          : g.fight
+            ? "THE BELLOWS"
+            : "ALEXANDRA · 2.2",
     );
     label("hearts", "♥".repeat(g.hp));
     label(
       "count",
       bits(g.a.notes) +
         "/15 ♪ · " +
-        (g.a.vents === 3
-          ? g.won
-            ? "Roof open"
-            : g.a.round + "/3 locks"
-          : g.a.vents + "/3 vents"),
+        (g.paint
+          ? g.a.tins < 3
+            ? g.a.tins + "/3 tins"
+            : g.a.raised < 3
+              ? g.a.raised + "/3 panels"
+              : g.a.locked + "/3 locks"
+          : g.a.vents === 3
+            ? g.won
+              ? "Roof open"
+              : g.a.round + "/3 locks"
+            : g.a.vents + "/3 vents"),
     );
     label("cue", g.objective());
     label("speech", "");
@@ -1198,7 +1278,7 @@ function frame(ms) {
     let beat = Math.floor(
       (song.currentTime *
         (g.alex
-          ? g.alley
+          ? g.alley || g.paint
             ? 112
             : 109
           : g.run
@@ -1216,6 +1296,11 @@ function frame(ms) {
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
+      const muralBeat = [0, 3, 6].indexOf(beat % 8);
+      if (g.paint && !muted && muralBeat >= 0 && muralBeat < g.a.raised) {
+        const f = [349.23, 415.3, 523.25][muralBeat];
+        tone(f, 0.26, "triangle", f, (0.08 * Number($("music").value)) / 100);
+      }
       if (g.alley && g.won && beat % 2 === 1) {
         const f = [174.61, 220, 261.63, 196][Math.floor(beat / 2) % 4];
         tone(f, 0.19, "triangle", f, (0.095 * Number($("music").value)) / 100);

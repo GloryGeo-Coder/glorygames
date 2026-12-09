@@ -396,6 +396,24 @@ export function runner(
     D(sleeve, 0xffed72, 0, -0.018, k * 0.128, 0.19, 0.19, 0.028);
     D(sleeve, 0xff7415, 0, -0.018, k * 0.145, 0.145, 0.145, 0.019);
   }
+  // The crew's woven patch stays on both sides of the cassette pack.
+  const muralPatch = J(pack);
+  for (const side of [-1, 1]) {
+    D(muralPatch, yellow, 0, -0.031, side * 0.285, 0.194, 0.194, 0.018);
+    D(muralPatch, deep, 0, -0.031, side * 0.298, 0.157, 0.157, 0.014);
+    for (let j = -1; j <= 1; j++)
+      Q(
+        muralPatch,
+        [cyan, yellow, 0xff3980][j + 1],
+        j * 0.037,
+        -0.031,
+        side * 0.308,
+        0.029,
+        j === 0 ? 0.115 : 0.075,
+        0.012,
+        0.18,
+      );
+  }
   let last = null,
     phase = 0,
     pace = 0,
@@ -406,6 +424,7 @@ export function runner(
   return {
     root,
     animate(g, t) {
+      muralPatch.setEnabled(!!g.p?.alex?.paint?.patch);
       for (const part of accents) part.setEnabled(g.p?.market?.locks === 3);
       const dt = last === null ? 0 : Math.max(0, Math.min(0.1, t - last)),
         ease = 1 - Math.exp(-18 * dt);
@@ -433,7 +452,7 @@ export function runner(
         -0.18 * pace -
         0.19 * land +
         0.075 * flight * rise +
-        (g.alley
+        (g.alley || g.paint
           ? (g.wall ? 0.27 : 0) + (g.kick || 0) * 1.25
           : g.stun > t
             ? 0.29
@@ -497,7 +516,7 @@ export function runner(
           0.33 + 0.83 * pace + 0.23 * k * stride * pace,
           0.67 + 0.21 * k,
         );
-        if (g.alley && (g.wall || g.kick > 0)) {
+        if ((g.alley || g.paint) && (g.wall || g.kick > 0)) {
           const push = Math.min(1, g.kick / 0.26);
           l.rotation.z = i ? 1.18 - 0.82 * push : 0.29;
           f.rotation.z = i ? -1.49 + 1.22 * push : -0.78;

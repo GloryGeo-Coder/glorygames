@@ -1114,3 +1114,125 @@ test("only a completed climb offers the saved stair shortcut on replay", () => {
   assert(replay.fight);
   assert.equal(p.alex.alley.round, 3);
 });
+
+import {
+  Paint,
+  validPaint,
+  heights,
+  pads,
+} from "../public/games/kasi-quest-2/paint.mjs";
+function roofHatch() {
+  const p = duet(),
+    g = new Alley(p, () => {});
+  Object.assign(g.a, { vents: 3, round: 3, kicks: 3 });
+  return p;
+}
+test("Paint requires the roof hatch, preserves earlier saves and rejects impossible rewards", () => {
+  assert.throws(() => new Paint(duet(), () => {}));
+  const p = roofHatch();
+  assert(valid(p));
+  const g = new Paint(p, () => {});
+  assert(valid(p));
+  assert.throws(() => new Paint(p, () => {}, true));
+  for (const patch of [
+    { raised: 1 },
+    { locked: 1 },
+    { tins: 4 },
+    { star: true },
+    { patch: true },
+    { notes: 32768 },
+    { hinted: 1 },
+    { extra: 0 },
+  ])
+    assert(!validPaint({ ...g.a, ...patch }));
+  p.alex.alley.active = true;
+  assert(!valid(p));
+  new Alley(p, () => {});
+  assert(valid(p) && !g.a.active);
+});
+test("The reopened plaza and retry start above a complete sweep, even without input", () => {
+  const p = roofHatch(),
+    g = new Paint(p, () => {});
+  Object.assign(g.a, { tins: 3, raised: 3, locked: 1 });
+  const h = new Paint(p, () => {});
+  const hp = h.hp;
+  for (let j = 0; j < 1400; j++) h.update(1 / 120, 0);
+  assert.equal(h.pad, 1);
+  assert.equal(h.hp, hp);
+  while (h.hp) h.damage("fall", true);
+  assert(h.failed);
+  h.spawn();
+  h.update(1 / 120, 0);
+  assert(!h.failed && h.pad === 1 && h.a.locked === 1);
+});
+test("Wrong and closed stencil choices cannot advance a layer", () => {
+  const g = new Paint(roofHatch(), () => {});
+  Object.assign(g.a, { tins: 3, raised: 3 });
+  g.spawn();
+  g.update(1 / 120, 0);
+  g.use();
+  assert.equal(g.a.locked, 0);
+  g.x = pads[0];
+  g.y = heights[0];
+  g.floor = -1;
+  g.clock = 3;
+  g.update(1 / 120, 0);
+  const hp = g.hp;
+  g.use();
+  assert.equal(g.hp, hp - 1);
+  assert.equal(g.a.locked, 0);
+});
+test("Hint persists and leaves the patch available. A clean replay earns the star without losing notes", () => {
+  const p = roofHatch(),
+    g = new Paint(p, () => {});
+  Object.assign(g.a, { tins: 3, notes: 7 });
+  g.hint();
+  assert.match(g.objective(), /Wave/);
+  const a = store();
+  assert(save(a, p));
+  assert(load(a).p.alex.paint.hinted);
+  function exit(h) {
+    Object.assign(h.a, { tins: 3, raised: 3, locked: 3 });
+    h.spawn();
+    h.x = 114;
+    h.update(1 / 120, 0);
+  }
+  exit(g);
+  assert(g.a.patch && !g.a.star);
+  const r = new Paint(p, () => {}, true);
+  assert(!r.a.hinted && !r.won);
+  exit(r);
+  assert(g.a.patch && g.a.star && g.a.notes === 7 && valid(p));
+});
+test("An older tab cannot erase panels, locks, hints or notes", () => {
+  const p = roofHatch(),
+    g = new Paint(p, () => {}),
+    a = store();
+  Object.assign(g.a, { tins: 3, raised: 3, locked: 2, hinted: true, notes: 4 });
+  assert(save(a, p));
+  Object.assign(g.a, { raised: 1, locked: 0, hinted: false, notes: 1 });
+  assert(save(a, p));
+  assert.deepEqual(load(a).p.alex.paint, {
+    ...g.a,
+    raised: 3,
+    locked: 2,
+    hinted: true,
+    notes: 5,
+  });
+});
+test("Encrypted transfer reopens the correct Stencil Spinner checkpoint and Continue card, and supports undo", async () => {
+  const p = roofHatch(),
+    g = new Paint(p, () => {}),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { tins: 3, raised: 3, locked: 1, notes: 7 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  const c = readResumeCards(b)[0];
+  assert.match(c.title, /Paint the Phrase/);
+  assert.match(c.detail, /Stencil Spinner 1\/3/);
+  undo(b);
+  assert(!load(b).exists);
+});

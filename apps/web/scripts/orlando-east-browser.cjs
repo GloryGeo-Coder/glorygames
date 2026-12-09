@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,alex:g.alex&&!g.alley?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,alex:g.alex&&!g.alley&&!g.paint?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -94,7 +94,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: 8,
+          surfaces: n.startsWith("paint-") ? 9 : 8,
         });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
@@ -233,7 +233,11 @@ module.exports = async function run(b, mode, shots) {
       }
       assert(!(await snap()).run);
     }
-    if (process.env.ALEX_ONLY === "1" || process.env.ALLEY_ONLY) {
+    if (
+      process.env.ALEX_ONLY === "1" ||
+      process.env.ALLEY_ONLY ||
+      process.env.PAINT_ONLY
+    ) {
       const seed = {
         v: 1,
         met: true,
@@ -258,6 +262,124 @@ module.exports = async function run(b, mode, shots) {
         },
       };
 
+      if (process.env.PAINT_ONLY) {
+        seed.roof.active = false;
+        seed.alex = {
+          active: true,
+          answered: 3,
+          heard: 7,
+          bots: 7,
+          notes: 0,
+          round: 2,
+          live: true,
+          alley: {
+            active: true,
+            vents: 3,
+            round: 3,
+            notes: 0,
+            kicks: 3,
+            shortcut: false,
+            star: true,
+          },
+        };
+        await ctx.addInitScript((seed) => {
+          let k = "wga.kasi2.orlando-east.v1";
+          if (!localStorage.getItem(k))
+            localStorage.setItem(k, JSON.stringify(seed));
+        }, seed);
+        await open();
+        await click("#pause");
+        await click("#paint");
+        await snap(3);
+        await shot("paint-start");
+        const land = () => until((v) => v.on, 45);
+        async function up(twice = false) {
+          await tap("jump");
+          if (twice) {
+            await snap(4);
+            await tap("jump");
+          }
+          await land();
+        }
+        for (let i = 0; i < 3; i++) {
+          let x = i * 30;
+          await go(x + 7);
+          await up();
+          await go(x + 8);
+          await leap(x + 12);
+          await leap(x + 16.35);
+          await tap("use");
+          await go(x + 21.65);
+          if (i === 2) {
+            await press("right", true);
+            await tap("jump");
+            await snap(4);
+            assert((await snap()).paint.wall);
+            await tap("jump");
+            await snap(5);
+            await tap("jump");
+            await until((v) => v.x >= 83.6);
+            await press("right", false);
+            await land();
+          } else {
+            await go(x + 24);
+            await up(i === 1);
+          }
+          let v = await snap();
+          console.log("tin", i, v.x, v.y, v.hp, v.p.alex.paint);
+          await shot("paint-tin-" + i);
+          await tap("use");
+          assert.equal((await snap()).p.alex.paint.tins, i + 1);
+          await open();
+          assert.equal((await snap()).p.alex.paint.tins, i + 1);
+        }
+        assert.equal((await snap()).p.alex.paint.notes, 32767);
+        assert.equal((await snap()).paint.pad, 1);
+        await shot("paint-mural");
+        async function pad(k) {
+          await go(95 + 5 * k);
+          await up(true);
+          assert.equal((await snap()).paint.pad, k);
+        }
+        await pad(0);
+        await tap("use");
+        assert.equal((await snap()).p.alex.paint.raised, 0);
+        for (let [i, k] of [2, 0, 1].entries()) {
+          await pad(k);
+          await tap("use");
+          await open();
+          assert.equal((await snap()).p.alex.paint.raised, i + 1);
+        }
+        for (let [i, k] of [1, 2, 0].entries()) {
+          assert.equal((await snap()).paint.pad, 1);
+          await pad(k);
+          await until((v) => v.open);
+          await shot("paint-spinner-" + i);
+          await tap("use");
+          assert.equal((await snap()).p.alex.paint.locked, i + 1);
+          await open();
+        }
+        await go(112);
+        await shot("paint-arch");
+        await press("right", true);
+        await until((v) => v.paint.won);
+        await press("right", false);
+        assert((await snap()).p.alex.paint.star);
+        await shot("paint-win");
+        await click("#again");
+        assert(!(await snap()).paint.won);
+        await open();
+        assert((await snap()).paint.won);
+        await click("#pause");
+        await click("#paint");
+        assert((await snap()).alley.won);
+        await click("#pause");
+        await click("#paint");
+        assert((await snap()).paint.won);
+        assert.deepEqual(errors, []);
+        console.log("PASS paint", mode);
+        return;
+      }
       if (process.env.ALLEY_ONLY) {
         seed.roof.active = false;
         seed.alex = {
