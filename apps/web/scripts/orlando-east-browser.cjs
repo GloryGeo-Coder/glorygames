@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,alex:g.alex?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -103,8 +103,9 @@ module.exports = async function run(b, mode, shots) {
         });
       };
     async function click(sel) {
-      const loc = p.locator(sel),
-        r = await loc.boundingBox();
+      const loc = p.locator(sel);
+      await loc.evaluate((e) => e.scrollIntoView({ block: "center" }));
+      const r = await loc.boundingBox();
       assert(r && r.width && r.height, sel);
       let x = r.x + r.width / 2,
         y = r.y + r.height / 2;
@@ -231,6 +232,140 @@ module.exports = async function run(b, mode, shots) {
         await snap(3);
       }
       assert(!(await snap()).run);
+    }
+    if (process.env.ALEX_ONLY === "1") {
+      const seed = {
+        v: 1,
+        met: true,
+        pads: 3,
+        arena: true,
+        round: 3,
+        shade: false,
+        poster: false,
+        clean: false,
+        west: { bits: 3, stage: 4, poster: false, area: "west" },
+        encore: { keys: 3, pin: true, active: false },
+        market: { parked: 3, locks: 3, clean: false, active: false },
+        roof: {
+          left: 3,
+          right: 2,
+          linked: true,
+          hinted: false,
+          star: true,
+          tuned: 6,
+          live: true,
+          active: true,
+        },
+      };
+      await ctx.addInitScript((seed) => {
+        const k = "wga.kasi2.orlando-east.v1";
+        if (!localStorage.getItem(k))
+          localStorage.setItem(k, JSON.stringify(seed));
+      }, seed);
+      await open();
+      await click("#pause");
+      await click("#alex");
+      await snap(4);
+      await shot("alex-arrival");
+      let dir = 0;
+      async function steer(d) {
+        if (dir === d) return;
+        if (dir) await press(dir > 0 ? "right" : "left", false);
+        if (d) await press(d > 0 ? "right" : "left", true);
+        dir = d;
+      }
+      async function reach(x, jump = false) {
+        for (let n = 0; n < 90; n++) {
+          let s = await snap(0),
+            dx = x - s.x;
+          if (s.mode !== "play")
+            throw Error("Stopped at " + s.x + " " + s.mode);
+          if (Math.abs(dx) < 0.39 && s.on && (!jump || n)) {
+            await steer(0);
+            return snap(2);
+          }
+          await steer(Math.abs(dx) < 0.22 ? 0 : Math.sign(dx));
+          if (jump && (n === 0 || n === 5)) await tap("jump");
+          else await snap();
+        }
+        throw Error(
+          "Missed landing " + x + " " + JSON.stringify(await snap(0)),
+        );
+      }
+      const action = () => tap("use");
+      for (let i = 0; i < 3; i++) {
+        const x = i * 32;
+        await reach(x + 2);
+        await action();
+        await click("#listen");
+        await snap(2);
+        await reach(x + 5.45);
+        for (let n = 0; n < 95; n++) {
+          let s = await snap();
+          if (s.p.alex.bots & (1 << i)) break;
+          if (!s.alex.closed && s.action === "Pulse") await action();
+        }
+        assert((await snap()).p.alex.bots & (1 << i), "bot " + i);
+        await reach(x + 9.55);
+        await reach(x + 15, true);
+        await reach(x + 20, true);
+        if (i === 0) {
+          await action();
+          assert.equal((await snap()).p.alex.answered, 0);
+          await shot("alex-windows");
+        }
+        for (let k of [[24], [24, 20], [28, 20, 24]][i]) {
+          await reach(x + k);
+          await action();
+        }
+        assert.equal((await snap()).p.alex.answered, i + 1);
+        await open();
+        assert.equal((await snap()).p.alex.answered, i + 1);
+        console.log("PASS reply and reopen", i + 1);
+      }
+      await action();
+      await snap(157);
+      assert.equal((await snap()).hp, 2);
+      for (let i = 0; i < 2; i++) {
+        await reach(98);
+        await action();
+        if (i === 1) await reach(105, true);
+        for (let x of [
+          [101, 111],
+          [111, 106, 101],
+        ][i]) {
+          if (Math.abs((await snap()).x - x) > 7) await reach(106, true);
+          await reach(x, true);
+          if (x === 106 || (i === 0 && x === 101)) await shot("alex-boss-" + i);
+          await action();
+        }
+        assert.equal((await snap()).p.alex.round, i + 1);
+        await open();
+        assert.equal((await snap()).p.alex.round, i + 1);
+        console.log("PASS Shutter Snap round", i + 1);
+      }
+      await reach(115);
+      await shot("alex-zee");
+      await action();
+      assert.equal((await snap()).mode, "win");
+      await open();
+      assert((await snap()).p.alex.live);
+      await click("#pause");
+      await click("#again");
+      assert.equal((await snap()).p.alex.live, true);
+      await open();
+      assert((await snap()).p.alex.live);
+      await click("#pause");
+      await click("#alex");
+      await open();
+      assert((await snap()).p.roof.active);
+      await click("#pause");
+      await click("#alex");
+      await open();
+      assert((await snap()).p.alex.live);
+      assert.deepEqual(errors, []);
+      console.log("PASS Alexandra, duet, replay protection and return", mode);
+      return;
     }
     async function broadcast() {
       await click("#pause");

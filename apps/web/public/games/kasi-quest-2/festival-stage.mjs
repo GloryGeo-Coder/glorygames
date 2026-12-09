@@ -2,7 +2,12 @@ import { studio } from "./models.mjs";
 import { street } from "./street.mjs";
 const B = globalThis.BABYLON,
   V = B.Vector3;
-export function festivalStage(canvas, existing, promenade = false) {
+export function festivalStage(
+  canvas,
+  existing,
+  promenade = false,
+  panorama = "orlando-vista.webp",
+) {
   const engine =
       existing ??
       new B.Engine(canvas, true, {
@@ -10,7 +15,7 @@ export function festivalStage(canvas, existing, promenade = false) {
         stencil: false,
       }),
     scene = new B.Scene(engine);
-  const sky = new B.Layer("Sunset", "orlando-vista.webp", scene, true);
+  const sky = new B.Layer("Sunset", panorama, scene, true);
   sky.texture.wrapU = sky.texture.wrapV = B.Texture.CLAMP_ADDRESSMODE;
   sky.texture.uScale = 0.76;
   sky.texture.vScale = 1;

@@ -1,3 +1,5 @@
+import { Alex, alexDetail } from "./alex.mjs";
+import { alexScene } from "./alex-scene.mjs";
 import { StreetRun, areas, unlocked, routes, total, bits } from "./streets.mjs";
 import { streetScene } from "./street-scene.mjs";
 import { Broadcast } from "./broadcast.mjs";
@@ -25,6 +27,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.alex) return $("alexSong");
   if (g.run)
     return $(
       ["song", "crossingSong", "encoreSong", "marketSong", "roofSong"][g.i],
@@ -41,6 +44,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.alex) return alexScene;
   if (g.run) return streetScene;
   if (g.roof) return roofScene;
   return g.market
@@ -51,8 +55,9 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
-let g =
-  initial.p.runs?.active >= 0
+let g = initial.p.alex?.active
+  ? new Alex(initial.p, event)
+  : initial.p.runs?.active >= 0
     ? new StreetRun(initial.p, event, initial.p.runs.active)
     : !initial.exists
       ? new StreetRun(initial.p, event, 0)
@@ -65,7 +70,14 @@ let g =
             : initial.p.west && initial.p.west.area !== "east"
               ? new Crossing(initial.p, event)
               : new Level(initial.p, event);
-if (!g.run && !g.roof && !g.market && !g.encore && g.p.west?.area === "east")
+if (
+  !g.alex &&
+  !g.run &&
+  !g.roof &&
+  !g.market &&
+  !g.encore &&
+  g.p.west?.area === "east"
+)
   g.x = 0.5;
 let song = soundtrack(g);
 function swap(next) {
@@ -118,6 +130,7 @@ function travel(area, story = false) {
   );
 }
 function destination(p, area) {
+  if (p.alex) p.alex.active = false;
   if (p.runs) {
     p.runs.active = -1;
     p.runs.replay = false;
@@ -196,8 +209,29 @@ function bank() {
     : "Could not save. Allow browser storage and retry before leaving.";
   savedUntil = g.t + 2;
 }
+function horn(k, d = 0) {
+  const f = [349.23, 415.3, 523.25][k];
+  tone(f, 0.49, "triangle", f, 0.21, d);
+  tone(2 * f, 0.37, "sine", 2 * f, 0.07, d + 0.026);
+  tone(f * 0.997, 0.52, "sine", f, 0.11, d);
+}
 function event(kind) {
   switch (kind) {
+    case "horn":
+      g.pattern.forEach((k, n) => horn(k, n * 0.66));
+      break;
+    case "duet":
+      [0, 2, 1, 0, 1, 2].forEach((k, n) => horn(k, n * 0.275));
+      break;
+    case "reply0":
+    case "reply1":
+    case "reply2":
+      horn(+kind.at(-1));
+      break;
+    case "alexCoin":
+      tone(1046, 0.23);
+      tone(1568, 0.21, "sine", 1568, 0.08, 0.07);
+      break;
     case "streetWin":
       if (g.j === 2) destination(g.p, areas[g.i]);
       bank();
@@ -335,6 +369,7 @@ function panel(which) {
   overlay.hidden = which === "play";
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
+  overlay.classList.toggle("alex", !!g.alex);
   if (which === "play") {
     $("view").focus();
     sound();
@@ -469,7 +504,7 @@ function panel(which) {
       ],
       win: [
         "Orlando is on air!",
-        "All five Orlando missions complete. The rehearsal studio is open on the left. You earned the Alexandra travel pass. Its first mission is still in development.",
+        "All five Orlando missions complete. The rehearsal studio is open on the left. You earned the Alexandra travel pass. Travel to Alexandra to answer Zee’s horn call.",
         "Explore the roof",
       ],
     }[which];
@@ -536,6 +571,39 @@ function panel(which) {
                 : initial.exists
                   ? "Continue"
                   : "Start run",
+            ];
+  }
+  $("alex").hidden = !!g.run || !p.roof?.live || which === "retry";
+  $("alex").textContent = g.alex
+    ? "Return to Orlando"
+    : p.alex
+      ? "Return to Alexandra"
+      : "Travel to Alexandra · 2.1";
+  $("again").hidden = !(g.alex && g.won);
+  if (g.alex) {
+    for (const id of ["travel", "market", "encore", "roof"])
+      $(id).hidden = true;
+    config =
+      which === "win"
+        ? [
+            "Alex answers Orlando!",
+            "You opened Zee’s balcony and silenced Shutter Snap. The horn duet is yours to replay. Up the Alley is the next mission in development.",
+            "Visit Zee",
+          ]
+        : which === "retry"
+          ? [
+              "Take it from the checkpoint",
+              "Your notes and completed replies are safe. Turn on slower shutters for more time.",
+              "Retry",
+            ]
+          : [
+              g.fight ? "Shutter Snap" : "A Reply from Alex",
+              g.won
+                ? "Play the duet again, revisit Orlando or replay the street."
+                : g.fight
+                  ? "Start at the microphone. Double jump to the open balcony and press E or Answer while standing on it. Finish the sequence before time runs out. Jump the pink ripple in round two."
+                  : "Zee heard Orlando on the radio. Help the balcony band answer back! Move with arrows or A/D. Play the blue microphone with E or Call. Pulse near the drum bot, jump twice with Space or ↑, then answer on the matching street symbols. Use ♫ Call or R to hear the pattern again. Find 15 notes for a gold halo.",
+              which === "pause" ? "Resume" : "Play 2.1",
             ];
   }
   $("title").textContent = config[0];
@@ -702,8 +770,29 @@ function panel(which) {
           $("routeList").append(pick);
         }
     });
+  if (g.alex) {
+    $("streets").hidden = true;
+    $("eyebrow").textContent = "ALEXANDRA   /   2.1   /   WINDOW ANSWER";
+    $("notice").textContent =
+      warning ||
+      alexDetail(g.a) +
+        (g.replay ? " · Practice. Only new notes carry over." : "");
+  }
   $("primary").focus({ preventScroll: true });
 }
+$("alex").onclick = () => {
+  if (g.alex) return travel("roof", true);
+  if (g.p.roof?.live) swap(new Alex(g.p, event));
+};
+$("again").onclick = () => {
+  if (g.alex && g.won) swap(new Alex(g.p, event, true));
+};
+$("listen").onclick = () => {
+  if (g.alex && screen === "play") {
+    g.replayCall();
+    $("view").focus();
+  }
+};
 $("roof").onclick = () => travel("roof");
 $("hint").onclick = () => {
   if (g.roof) {
@@ -736,7 +825,7 @@ $("primary").onclick = () => {
   let old = screen;
   if (old === "retry") g.spawn();
   panel("play");
-  if (old === "win" && !g.encore) {
+  if (old === "win" && !g.encore && !g.alex) {
     if (!g.roof && !g.market && !g.west)
       g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
@@ -777,12 +866,14 @@ function press(k) {
     startDash(g);
     return;
   }
-  if (g.run && k === "jump") return g.jump();
-  if (g.run && k === "dash") return;
+  if (g.alex && k === "listen") return g.replayCall();
+  if ((g.run || g.alex) && k === "jump") return g.jump();
+  if ((g.run || g.alex) && k === "dash") return;
   if (k === "jump") g.buffer = 0.14;
   if (k === "use") g.use();
 }
 const bindings = {
+  KeyR: "listen",
   ArrowLeft: "left",
   KeyA: "left",
   ArrowRight: "right",
@@ -854,6 +945,38 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
+  $("listen").hidden = !g.alex || !(g.timed || g.a.heard & (1 << g.a.answered));
+  if (g.alex) {
+    $("hud").classList.remove("street");
+    $("dash").hidden = true;
+    label(
+      "place",
+      g.won ? "ZEE’S BALCONY" : g.fight ? "SHUTTER SNAP" : "ALEXANDRA · 2.1",
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      bits(g.a.notes) +
+        "/15 ♪ · " +
+        (g.a.answered === 3
+          ? g.a.round + "/2 rounds"
+          : g.a.answered + "/3 calls"),
+    );
+    label("cue", g.objective());
+    label("speech", "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Run · Space twice   Double jump · E   Action · R   Replay call",
+    );
+    label("use", g.context());
+    $("use").classList.toggle(
+      "unavailable",
+      !!g.cool && g.x < g.a.answered * 32 + 18 && g.a.answered < 3,
+    );
+    return;
+  }
   $("hud").classList.toggle("street", !!g.run);
   if (g.run) {
     const effect = g.shield
@@ -986,21 +1109,27 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.run
-          ? [108, 111, 120, 111, 114][g.i]
-          : g.roof
-            ? 114
-            : g.market
-              ? 111
-              : g.encore
-                ? 120
-                : g.west
-                  ? 111
-                  : 108)) /
+        (g.alex
+          ? 109
+          : g.run
+            ? [108, 111, 120, 111, 114][g.i]
+            : g.roof
+              ? 114
+              : g.market
+                ? 111
+                : g.encore
+                  ? 120
+                  : g.west
+                    ? 111
+                    : 108)) /
         30,
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
+      if (g.alex && g.a.answered && beat % 8 === 6) {
+        const f = g.fight ? 87.31 : 130.81;
+        tone(f, 0.34, "sine", f / 2, (0.14 * Number($("music").value)) / 100);
+      }
       if (g.run && g.mask && !muted) {
         const vol = Number($("music").value) / 100,
           base = [146.83, 164.81, 174.61, 196, 130.81][g.i];
@@ -1041,9 +1170,23 @@ function frame(ms) {
         Number($("music").value) > 0
       ) {
         tone(146, 0.32, "sine", 48, (0.25 * Number($("music").value)) / 100);
-      } else if (!g.roof && !g.market && !g.encore && g.fight && beat % 2 === 0)
+      } else if (
+        !g.alex &&
+        !g.roof &&
+        !g.market &&
+        !g.encore &&
+        g.fight &&
+        beat % 2 === 0
+      )
         tone(beat % 8 ? 92 : 138, 0.2, "sine", 46, 0.18);
-      else if (!g.roof && !g.market && !g.encore && g.won && beat % 4 === 0)
+      else if (
+        !g.alex &&
+        !g.roof &&
+        !g.market &&
+        !g.encore &&
+        g.won &&
+        beat % 4 === 0
+      )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
     }
     ui();

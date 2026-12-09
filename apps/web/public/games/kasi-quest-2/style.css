@@ -479,3 +479,50 @@ input[type="checkbox"] {
     height: 57px;
   }
 }
+
+#listen {
+  font-weight: 800;
+  color: #ffe788;
+}
+@media (max-width: 500px) {
+  #hud:has(#listen:not([hidden])) .plate {
+    font-size: 11px;
+    padding: 6px;
+  }
+  #listen {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 355px) {
+  #hud:has(#listen:not([hidden])) .plate {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  #hud:has(#listen:not([hidden])) .plate b {
+    letter-spacing: 0;
+  }
+}
+
+#overlay.intro.alex {
+  background: linear-gradient(90deg, #100927ac, transparent);
+  place-items: end start;
+}
+#overlay.alex section {
+  border-color: #ffcf74;
+  background: linear-gradient(145deg, #132553fa, #251337f7);
+}
+#alex {
+  background: #ffce5b;
+  color: #241235;
+  font-weight: 850;
+}
+@media (max-height: 500px) {
+  #overlay.intro.alex {
+    place-items: start center;
+    padding: 8px;
+  }
+}

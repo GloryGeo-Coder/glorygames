@@ -1,0 +1,55 @@
+// The practice file has its own key and an earned-pass fixture. Never seed the campaign.
+const fs = require("node:fs"),
+  path = require("node:path"),
+  assert = require("node:assert/strict");
+const dir = process.argv[2];
+if (!dir) throw Error("Supply the offline campaign directory");
+const src = fs.readFileSync(
+  path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
+  "utf8",
+);
+const key = "wga.kasi2.orlando-east.v1",
+  practice = "practice.kasi2.alex.21.v1";
+const seed = {
+  v: 1,
+  met: true,
+  pads: 3,
+  arena: true,
+  round: 3,
+  shade: false,
+  poster: false,
+  clean: false,
+  west: { bits: 3, stage: 4, poster: false, area: "west" },
+  encore: { keys: 3, pin: true, active: false },
+  market: { parked: 3, locks: 3, clean: false, active: false },
+  roof: {
+    left: 3,
+    right: 2,
+    linked: true,
+    hinted: false,
+    star: false,
+    tuned: 6,
+    live: true,
+    active: false,
+  },
+  alex: {
+    active: true,
+    answered: 0,
+    heard: 0,
+    bots: 0,
+    round: 0,
+    notes: 0,
+    live: false,
+  },
+};
+assert.equal(src.split(key).length, 2);
+const html = src
+  .replaceAll(key, practice)
+  .replace("<title>", "<title>Alexandra practice · ")
+  .replace(
+    "<body>",
+    () =>
+      `<body><script>try{const k=${JSON.stringify(practice)};if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(${JSON.stringify(seed)}))}catch{}</script><small style="position:fixed;bottom:0;left:4px;z-index:4;pointer-events:none;font-size:9px">Alexandra practice · Separate save</small>`,
+  );
+assert(!html.includes(key));
+fs.writeFileSync(path.join(dir, "Kasi-Quest-2-Alexandra-Practice.html"), html);

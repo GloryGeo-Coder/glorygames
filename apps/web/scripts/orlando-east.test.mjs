@@ -795,3 +795,198 @@ test("all 150 unique music coins are reachable across attempts", () => {
       assert.equal(seen, 1023, "Every note is reachable on " + i + " / " + j);
     }
 });
+
+import {
+  Alex,
+  validAlex,
+  freshAlex,
+  balcony,
+  bellX,
+} from "../public/games/kasi-quest-2/alex.mjs";
+function pass() {
+  return {
+    ...allOpen(),
+    market: { parked: 3, locks: 3, active: false, clean: false },
+    roof: {
+      active: true,
+      left: 3,
+      right: 2,
+      linked: true,
+      hinted: false,
+      star: true,
+      tuned: 6,
+      live: true,
+    },
+  };
+}
+test("Alexandra requires the live Orlando broadcast and rejects skipped checkpoints", () => {
+  assert.throws(() => new Alex(allOpen(), () => {}));
+  const p = pass();
+  assert(valid(p));
+  const g = new Alex(p, () => {});
+  assert(valid(p));
+  assert(!p.roof.active);
+  assert(!validAlex({ ...freshAlex(), live: true }));
+  assert(!validAlex({ ...freshAlex(), answered: 1 }));
+  assert(!validAlex({ ...freshAlex(), notes: 32768 }));
+  p.roof.live = false;
+  assert(!valid(p));
+  assert.equal(g.hp, 3);
+});
+test("horn replay, wrong replies and attacks cannot bypass a street", () => {
+  const events = [],
+    g = new Alex(pass(), (e) => events.push(e));
+  g.use();
+  g.replayCall();
+  assert.deepEqual(events, ["save", "horn", "horn"]);
+  g.x = 24;
+  g.use();
+  assert.equal(g.a.answered, 0);
+  g.x = 6;
+  g.use();
+  assert.equal(g.a.bots, 1);
+  g.x = 20;
+  g.use();
+  assert.equal(g.a.answered, 0);
+  g.x = 24;
+  g.use();
+  assert.equal(g.a.answered, 1);
+  g.x = 100;
+  g.update(0.01, 0);
+  assert(g.x < 64);
+});
+test("balcony timer, floor and correct shutter are required, assist slows the clock", () => {
+  const p = pass(),
+    g = new Alex(p, () => {});
+  Object.assign(g.a, { answered: 3, heard: 7, bots: 7 });
+  g.spawn();
+  g.use();
+  g.assist = true;
+  g.update(0.01, 0);
+  assert(g.left > 11.99);
+  g.x = balcony(0);
+  g.use();
+  assert.equal(g.step, 0);
+  g.left = 0.002;
+  g.update(0.01, 0);
+  assert.equal(g.hp, 2);
+  assert.equal(g.a.round, 0);
+});
+test("older tabs retain Alexandra wins and replay only banks newly collected notes", () => {
+  const p = pass(),
+    a = store(),
+    old = structuredClone(p),
+    g = new Alex(p, () => {});
+  Object.assign(g.a, {
+    answered: 3,
+    heard: 7,
+    bots: 7,
+    round: 2,
+    live: true,
+    notes: 2,
+  });
+  assert(save(a, p));
+  assert(save(a, old));
+  const v = load(a).p;
+  assert(v.alex.live && !v.alex.active && v.roof.active);
+  const r = new Alex(v, () => {}, true);
+  assert.equal(r.a.answered, 0);
+  r.x = 5;
+  r.update(0.01, 0);
+  assert(save(a, v));
+  assert.equal(load(a).p.alex.notes, 3);
+  assert(load(a).p.alex.live);
+});
+test("encrypted transfer restores the Alex card and balcony checkpoint, with undo", async () => {
+  const p = pass(),
+    a = store(),
+    b = store(),
+    g = new Alex(p, () => {});
+  Object.assign(g.a, { answered: 3, heard: 7, bots: 7, round: 1, notes: 17 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  const c = readResumeCards(b)[0];
+  assert.match(c.title, /Alexandra/);
+  assert.match(c.detail, /Shutter Snap 1\/2/);
+  undo(b);
+  assert(!load(b).exists);
+});
+
+test("one continuous run can collect all 15 notes, win both rounds and play the duet", () => {
+  const g = new Alex(pass(), () => {});
+
+  function tick(d, j) {
+    if (j) g.jump();
+    for (let n = 0; n < 6; n++) g.update(1 / 120, d);
+    if (g.failed) throw Error("lost " + g.x);
+  }
+  function go(x, j = 0) {
+    for (let n = 0; n < 110; n++) {
+      let dx = x - g.x;
+      if (n && Math.abs(dx) < 0.26 && g.on) {
+        tick(0);
+        return;
+      }
+      tick(
+        Math.abs(dx) < 0.19 ? 0 : Math.sign(dx),
+        j && (!n || (j === 2 && n === 8)),
+      );
+    }
+    throw Error("missed " + x + " " + g.x);
+  }
+  for (let i = 0; i < 3; i++) {
+    let x = i * 32;
+    go(x + 2);
+    g.use();
+    go(x + 5.4);
+    for (let n = 0; n < 120 && !(g.a.bots & (1 << i)); n++) {
+      if (!g.bot(i).closed) g.use();
+      tick(0);
+    }
+    go(x + 8, 1);
+    go(x + 9.7);
+    go(x + 15, 2);
+    go(x + 20, 2);
+    go(x + 22);
+    go(x + 26, 2);
+    go(x + 23);
+    for (let k of [[0], [2, 1], [1, 0, 2]][i]) {
+      go(bellX(i, k));
+      g.use();
+    }
+    assert.equal(g.a.answered, i + 1);
+  }
+  for (let row of [
+    [101, 106, 111],
+    [106, 111, 106, 101],
+  ]) {
+    go(98);
+    g.use();
+    for (let x of row) {
+      go(x, 2);
+      if (balcony(g.target) === x) g.use();
+    }
+  }
+  go(115);
+  g.use();
+  assert.equal(g.a.notes, 32767);
+  assert(g.won);
+  assert(valid(g.p));
+});
+test("losing the final heart and retrying preserves the first balcony reply", () => {
+  const g = new Alex(pass(), () => {});
+  Object.assign(g.a, { answered: 3, heard: 7, bots: 7, round: 1 });
+  g.spawn();
+  for (let i = 0; i < 3; i++) {
+    g.use();
+    g.left = 0.001;
+    g.update(0.01, 0);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.a.round, 1);
+  assert.equal(g.hp, 3);
+  assert(!g.timed);
+});
