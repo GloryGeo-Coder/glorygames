@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ArenaXp · WebGameArena store preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#0b6056,transparent 50%),#032822;color:#fff9e9;font:16px/1.5 system-ui,sans-serif;min-height:100vh}main,header{width:min(940px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:20px 0;font-size:1.3rem;font-weight:900}em{font-style:normal;color:#55ecc0}small{font-weight:650;color:#bde5da}header small{font-size:.8rem;color:#ffdf75}h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.05em;margin:0}h2{margin:28px 0 12px}h3{margin:4px 0}p{margin:6px 0 16px;color:#d1e9e1}article,section,dialog{color:inherit;background:#0a3a34;border:1px solid #417e70;border-radius:20px;padding:22px}section{background:linear-gradient(115deg,#105846,#062a29);margin-top:16px}strong{color:#ffdf75}.balance{font-size:2rem;font-weight:900}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}button{border:1px solid #5aab96;color:white;border-radius:28px;padding:11px 18px;background:#06312d;cursor:pointer;font:inherit;font-weight:700;min-height:44px}button:focus-visible{outline:3px solid white;outline-offset:3px}.gold{background:linear-gradient(#ffedab,#ffc447);color:#392500;border-color:#ffdf75}svg{display:block;width:100%;height:144px;border-radius:14px;background:radial-gradient(ellipse,#29315e,#071327);margin-bottom:16px}dialog{width:min(390px,92%);margin:auto;color:#fff9e9}dialog::backdrop{background:#001614ce}li{margin:10px 0}footer{padding:20px 0 38px;color:#c1d8d2}#notice{min-height:25px;color:#ffdf75;margin:10px 0}article{display:flex;flex-direction:column}article button{margin-top:auto} @media(max-width:600px){.grid{grid-template-columns:1fr}article,section{padding:16px}}
+</style></head><body>
+<header><span>WebGame<em>Arena</em></span><small>OFFLINE PREVIEW · NO REAL MONEY</small></header>
+<main><h1>Make it yours.</h1><p>Try buying ArenaXp for a sample account, then spend it across two games. All prices are examples.</p>
+<section class="row"><div><small>Demo player · Account balance</small><div class="balance"><strong id="balance">0</strong> ArenaXp</div></div>
+<button id="top" class="gold">Try 100 ArenaXp · R10</button></section>
+<div id="notice" role="status"></div>
+<h2>Game upgrades</h2><div class="grid">
+<article><svg viewBox="0 0 320 144" aria-label="Gold ball above a glowing turquoise and violet paddle" role="img"><defs><linearGradient id="a"><stop stop-color="#59ffe1"/><stop offset=".5" stop-color="#50ccff"/><stop offset="1" stop-color="#ba70ff"/></linearGradient></defs><g fill="url(#a)"><rect x="52" y="15" width="65" height="18" rx="5"/><rect x="127" y="15" width="65" height="18" rx="5"/><rect x="202" y="15" width="65" height="18" rx="5"/><rect x="71" y="102" width="178" height="20" rx="10" stroke="white" stroke-width="2"/></g><path d="M105 41L147 71" stroke="#ffe073" stroke-width="3" stroke-dasharray="4 6"/><circle cx="159" cy="79" r="11" fill="#ffdc63"/></svg>
+<small>BRICK BLASTER</small><h3>Aurora paddle</h3><p>A turquoise and violet finish. Same paddle size and speed.</p><button id="paddle"></button></article>
+<article><svg viewBox="0 0 320 144" aria-label="Golden comet drawing a curved trail of stars" role="img"><path d="M20 121 Q155 118 237 43 Q170 128 20 121" fill="#ffba36"/><path d="M80 128Q177 123 234 51" stroke="#62eeeb" fill="none" stroke-width="3"/><g fill="#fff3be"><path d="M236 15l9 19 21 7-19 10-8 20-10-20-19-7 19-9z"/><circle cx="70" cy="95" r="3"/><circle cx="123" cy="89" r="4"/><circle cx="161" cy="68" r="2"/><circle cx="269" cy="87" r="3"/><circle cx="194" cy="103" r="4"/></g></svg>
+<small>WORD DASH</small><h3>Golden comet trail</h3><p>Leave a trail of stars with each shot. The scoring rules stay the same.</p><button id="trail"></button></article></div>
+<h2>Account activity</h2><ol id="history"><li>No purchases yet.</li></ol>
+<footer class="row"><span>Demo only. Reloading clears this sample account.</span><button id="reset">Reset demo</button></footer></main>
+<dialog aria-labelledby="question"><h3 id="question"></h3><p id="detail"></p><div class="row"><button id="cancel" autofocus>Cancel</button><button class="gold" id="confirm">Confirm demo</button></div></dialog>
+<script>
+const el=id=>document.getElementById(id),items=[['paddle','Aurora paddle',40],['trail','Golden comet trail',70]];
+let balance=0;const owned=new Set(),equipped=new Set(),log=[];
+function render(note=''){
+ el('balance').textContent=balance;el('notice').textContent=note;
+ for(const [id,name,cost] of items){
+ const b=el(id);b.textContent=owned.has(id)?(equipped.has(id)?'Equipped · Remove':'Owned · Equip'):cost+' ArenaXp · R'+cost/10+' equivalent';
+ b.onclick=()=>{
+ if(owned.has(id)){equipped.has(id)?equipped.delete(id):equipped.add(id);render(name+(equipped.has(id)?' equipped in this preview.':' removed. You still own it.'));return}
+ if(balance<cost){render('You need '+(cost-balance)+' more ArenaXp for '+name+'. Nothing spent.');return}
+ ask('Unlock '+name+'?', 'Spend '+cost+' ArenaXp (R'+cost/10+' equivalent) once. Your balance will change from '+balance+' to '+(balance-cost)+' ArenaXp.',()=>{balance-=cost;owned.add(id);log.unshift(name+' · −'+cost+' ArenaXp');render(name+' unlocked. Equip it whenever you like.')});
+ }};
+ if(log.length)el('history').replaceChildren(...log.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
+}
+const dialog=document.querySelector('dialog');
+function ask(title,detail,action){el('question').textContent=title;el('detail').textContent=detail;el('confirm').onclick=()=>{if(!dialog.open)return;dialog.close();action()};dialog.showModal()}
+el('cancel').onclick=()=>dialog.close();
+el('top').onclick=()=>ask('Simulate a R10 purchase?', 'Add 100 ArenaXp to this demo account. Your new balance will be '+(balance+100)+'. No payment will be taken.',()=>{balance+=100;log.unshift('Sample top-up · +100 ArenaXp');render('Demo balance updated.')});
+el('reset').onclick=()=>location.reload();render();
+</script></body></html>
