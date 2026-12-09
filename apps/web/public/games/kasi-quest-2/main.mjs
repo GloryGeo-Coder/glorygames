@@ -1,3 +1,6 @@
+import { Market } from "./market.mjs";
+import { marketScene } from "./market-scene.mjs";
+import { marketDetail } from "./progress.mjs";
 import { Encore } from "./encore.mjs";
 import { encoreScene } from "./encore-scene.mjs";
 import { encoreDetail } from "./progress.mjs";
@@ -16,54 +19,87 @@ try {
 } catch {}
 
 const initial = load(store);
-let g = initial.p.encore?.active
-  ? new Encore(initial.p, event)
-  : initial.p.west && initial.p.west.area !== "east"
-    ? new Crossing(initial.p, event)
-    : new Level(initial.p, event);
-if (!g.encore && g.p.west?.area === "east") g.x = 0.5;
-let song = $(g.encore ? "encoreSong" : g.west ? "crossingSong" : "song");
+function soundtrack(g) {
+  return $(
+    g.market
+      ? "marketSong"
+      : g.encore
+        ? "encoreSong"
+        : g.west
+          ? "crossingSong"
+          : "song",
+  );
+}
+function renderer(g) {
+  return g.market
+    ? marketScene
+    : g.encore
+      ? encoreScene
+      : g.west
+        ? westScene
+        : createScene;
+}
+let g = initial.p.market?.active
+  ? new Market(initial.p, event)
+  : initial.p.encore?.active
+    ? new Encore(initial.p, event)
+    : initial.p.west && initial.p.west.area !== "east"
+      ? new Crossing(initial.p, event)
+      : new Level(initial.p, event);
+if (!g.market && !g.encore && g.p.west?.area === "east") g.x = 0.5;
+let song = soundtrack(g);
 function travel(area) {
-  if (g.p.round !== 3 || (area === "encore" && g.p.west?.stage !== 4)) return;
+  if (
+    (area === "market" && !g.p.encore?.pin) ||
+    g.p.round !== 3 ||
+    (area === "encore" && g.p.west?.stage !== 4)
+  )
+    return;
   const p = g.p,
     assist = g.assist;
   p.west ??= freshWest();
   if (p.encore) p.encore.active = area === "encore";
-  if (area !== "encore") p.west.area = area;
+  if (p.market) p.market.active = area === "market";
+  if (area !== "encore" && area !== "market") p.west.area = area;
   song.pause();
   release();
   const engine = view.engine;
   view.scene.dispose();
   g =
-    area === "encore"
-      ? new Encore(p, event)
-      : area === "east"
-        ? new Level(p, event)
-        : new Crossing(p, event);
+    area === "market"
+      ? new Market(p, event)
+      : area === "encore"
+        ? new Encore(p, event)
+        : area === "east"
+          ? new Level(p, event)
+          : new Crossing(p, event);
   if (area === "east") g.x = 0.5;
   g.assist = assist;
   lastBeat = -1;
   acc = 0;
-  song = $(g.encore ? "encoreSong" : g.west ? "crossingSong" : "song");
-  view = (g.encore ? encoreScene : g.west ? westScene : createScene)(
-    $("view"),
-    engine,
-  );
+  song = soundtrack(g);
+  view = renderer(g)($("view"), engine);
   view.render(g, 1, $("reduce").checked);
   bank();
   panel("play");
   g.say(
-    area === "encore"
+    area === "market"
       ? g.won
-        ? "Lebo   /   Ready for another set?"
-        : "Lebo   /   The bass is drowning out the keys. Follow the Guard!"
-      : area === "east"
-        ? "Lebo   /   Welcome back!"
-        : area === "west"
-          ? "Orlando West   /   Festival stage"
-          : g.canDash
-            ? "Workshop   /   Air Dash ready"
-            : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
+        ? "Fruit seller   /   The market shortcut is open!"
+        : g.m.parked === 3
+          ? "Fruit seller   /   Watch the claw. Release all three catches."
+          : "Fruit seller   /   Help me roll the three carts into shade!"
+      : area === "encore"
+        ? g.won
+          ? "Lebo   /   Ready for another set?"
+          : "Lebo   /   The bass is drowning out the keys. Follow the Guard!"
+        : area === "east"
+          ? "Lebo   /   Welcome back!"
+          : area === "west"
+            ? "Orlando West   /   Festival stage"
+            : g.canDash
+              ? "Workshop   /   Air Dash ready"
+              : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
     2.8,
   );
 }
@@ -122,6 +158,21 @@ function bank() {
 }
 function event(kind) {
   switch (kind) {
+    case "market":
+      travel("market");
+      break;
+    case "roll":
+      for (let i = 0; i < 6; i++)
+        tone(120 + i * 12, 0.085, "triangle", 63, 0.1, i * 0.15);
+      break;
+    case "catch1":
+    case "catch2":
+    case "catch3": {
+      const f = [293.66, 349.23, 440][Number(kind.at(-1)) - 1];
+      tone(f, 0.46, "sine", f, 0.21);
+      tone(f * 1.5, 0.4, "sine", f * 1.5, 0.12, 0.1);
+      break;
+    }
     case "encore":
       travel("encore");
       break;
@@ -269,7 +320,7 @@ function panel(which) {
       intro: [
         "Spaza Guard’s Encore",
         g.won
-          ? "The relay pin is yours. Play an encore or return to West."
+          ? "The relay pin opens Market on the Move. Enter 1.4, replay the set or return to West."
           : "Lebo can barely hear the piano. Cue the Guard on the lit pad. Jump two pink waves, dash through gold and pulse the far key.",
         "Continue 1.3",
       ],
@@ -285,11 +336,42 @@ function panel(which) {
       ],
       win: [
         "The keys are back!",
-        "Lebo plays the complete phrase. The Guard bows and opens the gate. Your Orlando relay pin is saved. Two more Orlando missions follow in the tour.",
+        "Lebo plays the complete phrase. The Guard bows and opens the gate. Your Orlando relay pin is saved. Market on the Move is unlocked.",
         "Explore stage",
       ],
     }[which];
-  $("encore").hidden = g.encore || p.west?.stage !== 4 || which === "retry";
+  if (g.market)
+    config = {
+      intro: [
+        "Market on the Move",
+        g.won
+          ? "The market is open. Take the shortcut or retry the climb for a clean run."
+          : "Roll the numbered stalls into shade, then outsmart Canopy Crab. Move with arrows or A/D. Press E or tap the turquoise action near a stall or catch.",
+        "Continue 1.4",
+      ],
+      pause: [
+        "Watch the claw",
+        "Roll each stall from street level. Call Crab, then jump right onto the open stripes. Release each catch near its centre before the cloth folds. For longer gaps, jump and press X or Dash near the top. Each catch saves. Clear the whole climb without falling or reloading for a clean climb.",
+        "Resume",
+      ],
+      retry: [
+        "Back to the market",
+        "Your secured catches stay open. Wait for the next awning to unroll, then jump and release its catch. Slow the awnings below for more time.",
+        "Retry climb",
+      ],
+      win: [
+        "Shade for the market!",
+        "The stalls can stay open. You earned citrus suit trim and a shortcut between the alley and the roof. " +
+          (g.m.clean
+            ? "Clean climb earned!"
+            : "Retry at stall 1 for a clean climb."),
+        "Explore market",
+      ],
+    }[which];
+  $("market").hidden = g.market || !p.encore?.pin || which === "retry";
+  $("market").textContent = p.market ? "Return to 1.4" : "Enter 1.4 · Market";
+  $("encore").hidden =
+    g.market || g.encore || p.west?.stage !== 4 || which === "retry";
   $("encore").textContent = p.encore
     ? "Return to 1.3"
     : "Enter 1.3 · Spaza Guard";
@@ -297,11 +379,13 @@ function panel(which) {
     p.round === 3 &&
     (which === "intro" || which === "pause" || which === "win")
   );
-  $("travel").textContent = g.encore
-    ? "Return to West"
-    : g.west
-      ? "Visit Lebo"
-      : "Enter 1.2 workshop";
+  $("travel").textContent = g.market
+    ? "Return to 1.3"
+    : g.encore
+      ? "Return to West"
+      : g.west
+        ? "Visit Lebo"
+        : "Enter 1.2 workshop";
   $("title").textContent = config[0];
   $("description").textContent = config[1];
   $("primary").textContent = config[2];
@@ -347,10 +431,19 @@ function panel(which) {
       ? "East and West are connected. Ride Rail Rumbler or revisit the workshop balcony."
       : "Both brakes are locked. Ride Rail Rumbler up and jump right to open the shortcut.";
   if (!warning && g.west) $("notice").textContent = westDetail(g.w);
-  if (!warning && !g.west && !g.encore && p.round === 3 && which === "intro")
+  if (
+    !warning &&
+    !g.market &&
+    !g.west &&
+    !g.encore &&
+    p.round === 3 &&
+    which === "intro"
+  )
     $("notice").textContent =
       p.west?.stage === 4
-        ? "Spaza Guard’s Encore is unlocked"
+        ? p.encore?.pin
+          ? "Market on the Move is unlocked"
+          : "Spaza Guard’s Encore is unlocked"
         : "Level 1.1 complete · The Missing Downbeat is unlocked";
   if (g.encore) {
     $("eyebrow").textContent =
@@ -359,17 +452,25 @@ function panel(which) {
         : "ORLANDO   /   1.3   /   KEYS FOR ORLANDO";
     if (!warning) $("notice").textContent = encoreDetail(g.e);
   }
+  if (g.market) {
+    $("eyebrow").textContent =
+      which === "win"
+        ? "LEVEL 1.4 CLEARED"
+        : "ORLANDO   /   1.4   /   ORANGE AWNING";
+    if (!warning) $("notice").textContent = marketDetail(g.m);
+  }
   $("primary").focus({ preventScroll: true });
 }
+$("market").onclick = () => travel("market");
 $("encore").onclick = () => travel("encore");
 $("travel").onclick = () =>
-  travel(g.encore ? "west" : g.west ? "east" : "shop");
+  travel(g.market ? "encore" : g.encore ? "west" : g.west ? "east" : "shop");
 $("primary").onclick = () => {
   let old = screen;
   if (old === "retry") g.spawn();
   panel("play");
   if (old === "win" && !g.encore) {
-    if (!g.west)
+    if (!g.market && !g.west)
       g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
       tone(f, 0.6, "sine", f, 0.18, i * 0.16),
@@ -486,17 +587,21 @@ function label(id, value) {
 function ui() {
   label(
     "place",
-    g.encore
-      ? "SPAZA GUARD"
-      : g.west
-        ? g.fight
-          ? "RAIL RUMBLER"
-          : g.w.area === "shop"
-            ? "EAST WORKSHOP"
-            : "ORLANDO WEST"
-        : g.fight
-          ? "BASS BOUNCER"
-          : "ORLANDO EAST",
+    g.market
+      ? g.fight
+        ? "CANOPY CRAB"
+        : "ORLANDO MARKET"
+      : g.encore
+        ? "SPAZA GUARD"
+        : g.west
+          ? g.fight
+            ? "RAIL RUMBLER"
+            : g.w.area === "shop"
+              ? "EAST WORKSHOP"
+              : "ORLANDO WEST"
+          : g.fight
+            ? "BASS BOUNCER"
+            : "ORLANDO EAST",
   );
   $("dash").hidden = !g.canDash;
   $("dash").classList.toggle("used", !!g.spent);
@@ -511,26 +616,37 @@ function ui() {
   label("hearts", "♥".repeat(g.hp) + "♡".repeat(3 - g.hp));
   label(
     "count",
-    g.encore
+    g.market
       ? g.won
-        ? "Relay pin"
-        : g.round + "/3 keys"
-      : g.west
-        ? g.w.area === "shop"
-          ? g.canDash
-            ? "Air Dash"
-            : Number(!!g.w.bits) + "/2 switches"
-          : g.w.stage >= 3
-            ? "Lift ready"
-            : g.w.stage - 1 + "/2 brakes"
-        : g.fight
-          ? g.round + "/3 tuned"
-          : g.won
-            ? "Workshop earned"
-            : g.p.pads + "/3 checks",
+        ? "Citrus trim"
+        : g.climbing
+          ? g.round + "/3 catches"
+          : g.m.parked + "/3 stalls"
+      : g.encore
+        ? g.won
+          ? "Relay pin"
+          : g.round + "/3 keys"
+        : g.west
+          ? g.w.area === "shop"
+            ? g.canDash
+              ? "Air Dash"
+              : Number(!!g.w.bits) + "/2 switches"
+            : g.w.stage >= 3
+              ? "Lift ready"
+              : g.w.stage - 1 + "/2 brakes"
+          : g.fight
+            ? g.round + "/3 tuned"
+            : g.won
+              ? "Workshop earned"
+              : g.p.pads + "/3 checks",
   );
-  label("cue", g.objective());
-  label("speech", g.t < g.until ? g.msg : "");
+  const speech = g.t < g.until ? g.msg : "";
+  // The market camera shows the overhead rail, placing the street runner
+  // behind the usual dialogue strip. Keep timed climbing instructions visible.
+  const marketMessage =
+    g.market && g.rolling < 0 && (!g.fight || (!g.open && g.on)) && speech;
+  label("cue", marketMessage || g.objective());
+  label("speech", g.market ? "" : speech);
   label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
   $("saved").classList.toggle("bad", !!warning);
   let action = g.context();
@@ -548,11 +664,17 @@ function frame(ms) {
       acc -= 1 / 120;
     }
     let beat = Math.floor(
-      (song.currentTime * (g.encore ? 120 : g.west ? 111 : 108)) / 30,
+      (song.currentTime *
+        (g.market ? 111 : g.encore ? 120 : g.west ? 111 : 108)) /
+        30,
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
       const answer = [0, 3, 6].indexOf(beat % 16);
+      if (g.market && answer >= 0 && answer < g.m.parked) {
+        const f = [293.66, 349.23, 440][answer];
+        tone(f, 0.32, "sine", f, (0.085 * Number($("music").value)) / 100);
+      }
       if (g.encore && answer >= 0 && answer < g.round) {
         const f = [293.66, 349.23, 440][answer];
         tone(f, 0.38, "sine", f, (0.11 * Number($("music").value)) / 100);
@@ -565,9 +687,9 @@ function frame(ms) {
         Number($("music").value) > 0
       ) {
         tone(146, 0.32, "sine", 48, (0.25 * Number($("music").value)) / 100);
-      } else if (!g.encore && g.fight && beat % 2 === 0)
+      } else if (!g.market && !g.encore && g.fight && beat % 2 === 0)
         tone(beat % 8 ? 92 : 138, 0.2, "sine", 46, 0.18);
-      else if (!g.encore && g.won && beat % 4 === 0)
+      else if (!g.market && !g.encore && g.won && beat % 4 === 0)
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
     }
     ui();
@@ -576,7 +698,7 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 try {
-  view = (g.encore ? encoreScene : g.west ? westScene : createScene)($("view"));
+  view = renderer(g)($("view"));
   view.render(g, 1, true);
   panel("intro");
   requestAnimationFrame(frame);

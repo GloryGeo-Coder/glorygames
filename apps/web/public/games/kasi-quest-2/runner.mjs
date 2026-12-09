@@ -378,6 +378,24 @@ export function runner(
     A(hand, cloth, 0.096, -0.085, 0, 0.091, 0.136, 0.095);
   }
 
+  const trim = J(body);
+  trim.name = "Market citrus trim";
+  Q(trim, 0xff7415, 0, -0.02, 0, 0.463, 0.071, 0.538);
+  A(trim, 0xff8d16, 0, 0.445, 0, 0.514, 0.077, 0.555);
+  for (const k of [-1, 1]) {
+    D(trim, 0xffde47, 0, 0.19, k * 0.273, 0.178, 0.178, 0.028);
+    D(trim, 0xff711c, 0, 0.19, k * 0.292, 0.13, 0.13, 0.019);
+  }
+  const accents = [trim];
+  for (let i = 0; i < 2; i++) {
+    const k = i ? 1 : -1,
+      shoe = J(legs[i][2]),
+      sleeve = J(arms[i][0]);
+    accents.push(shoe, sleeve);
+    Q(shoe, 0xff7b12, 0.056, -0.063, 0, 0.394, 0.047, 0.293);
+    D(sleeve, 0xffed72, 0, -0.018, k * 0.128, 0.19, 0.19, 0.028);
+    D(sleeve, 0xff7415, 0, -0.018, k * 0.145, 0.145, 0.145, 0.019);
+  }
   let last = null,
     phase = 0,
     pace = 0,
@@ -388,6 +406,7 @@ export function runner(
   return {
     root,
     animate(g, t) {
+      for (const part of accents) part.setEnabled(g.p?.market?.locks === 3);
       const dt = last === null ? 0 : Math.max(0, Math.min(0.1, t - last)),
         ease = 1 - Math.exp(-18 * dt);
       last = t;

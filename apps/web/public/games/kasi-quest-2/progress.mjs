@@ -62,13 +62,39 @@ function validEncore(e) {
     typeof e.active === "boolean"
   );
 }
+export function marketDetail(m) {
+  return m.locks === 3
+    ? "Citrus trim · " +
+        (m.clean ? "Clean climb earned" : "Market shortcut open")
+    : m.parked === 3
+      ? "Canopy Crab · " + m.locks + " of 3 catches"
+      : "Market · " + m.parked + " of 3 stalls";
+}
+function validMarket(m) {
+  return (
+    !!m &&
+    Object.keys(m).length === 4 &&
+    [m.parked, m.locks].every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
+    typeof m.clean === "boolean" &&
+    typeof m.active === "boolean" &&
+    (!m.locks || m.parked === 3) &&
+    (!m.clean || m.locks === 3)
+  );
+}
 export function valid(p) {
   return (
     !!p &&
     typeof p === "object" &&
     !Array.isArray(p) &&
     Object.keys(p).length ===
-      (Object.hasOwn(p, "encore") ? 10 : Object.hasOwn(p, "west") ? 9 : 8) &&
+      8 +
+        Number(Object.hasOwn(p, "west")) +
+        Number(Object.hasOwn(p, "encore")) +
+        Number(Object.hasOwn(p, "market")) &&
+    (!Object.hasOwn(p, "market") ||
+      (p.encore?.pin &&
+        validMarket(p.market) &&
+        !(p.market.active && p.encore.active))) &&
     (!Object.hasOwn(p, "encore") ||
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
@@ -137,6 +163,20 @@ export function save(store, p) {
           }
         : a;
     }
+    if (prev.market) {
+      const a = prev.market,
+        b = p.market;
+      merged.market = b
+        ? {
+            parked: Math.max(a.parked, b.parked),
+            locks: Math.max(a.locks, b.locks),
+            clean: a.clean || b.clean,
+            active: b.active,
+          }
+        : a;
+      if (merged.market.active) merged.encore.active = false;
+    }
+    if (!valid(merged)) return false;
     store.setItem(key, JSON.stringify(merged));
     return true;
   } catch {

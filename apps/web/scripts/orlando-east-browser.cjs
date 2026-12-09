@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -428,8 +428,118 @@ module.exports = async function run(b, mode, shots) {
     await click("#encore");
     assert((await snap()).p.encore.pin);
     console.log("PASS relay pin, replay, West and return", mode);
+
+    // The pin unlocks the market even if neither optional poster was collected.
+    await click("#pause");
+    await click("#market");
+    assert((await snap()).market);
+    await shot("market");
+    assert(
+      await p.evaluate(
+        () =>
+          !document.querySelector("#marketSong").paused &&
+          document.querySelector("#encoreSong").paused,
+      ),
+    );
+    for (let i = 0; i < 3; i++) {
+      await go(-6 + 5 * i);
+      assert.equal((await snap()).action, "Roll stall");
+      await tap("use");
+      if (!i) {
+        let v = await snap(4);
+        assert(v.cart > -6 && v.cart < -4);
+        await shot("rolling");
+      }
+      await until((v) => v.rolling === -1);
+      await open();
+      assert.equal((await snap()).p.market.parked, i + 1);
+    }
+    console.log("PASS carts and reopen");
+    assert.equal((await snap()).action, "Call Crab");
+    await tap("use");
+    async function climb(i) {
+      await until(
+        (v) => v.open && !v.closing && v.clock % [6.3, 5.6, 5.05][i] < 0.7,
+        120,
+      );
+      if (!i) await leap(-4);
+      else {
+        await go(i === 1 ? -4 : 1);
+        await press("right", true);
+        await tap("jump");
+        await snap(2);
+        await tap("dash");
+        await press("right", false);
+        if (i === 1) await shot("crab-dash");
+        await until((v) => v.on, 22);
+      }
+      const v = await snap();
+      assert.equal(v.floor, i, JSON.stringify(v));
+      assert.equal(v.action, "Release " + (i + 1));
+    }
+    // Let the first roof roll away under the player, then exhaust the remaining hearts.
+    await climb(0);
+    await shot("canopy");
+    await until((v) => v.hp === 2, 85);
+    for (let i = 1; i >= 0; i--) {
+      await tap("jump");
+      await until((v) => v.hp === i, 25);
+    }
+    assert.equal((await snap()).mode, "retry");
+    await click("#primary");
+    for (let i = 0; i < 3; i++) {
+      await climb(i);
+      await tap("use");
+      if (i === 2) {
+        assert.equal((await snap()).mode, "win");
+        await shot("market-win");
+      }
+      await open();
+      assert.equal((await snap()).p.market.locks, i + 1);
+    }
+    console.log("PASS folding cloth, loss, retry and three saved catches");
+    assert(!(await snap()).p.market.clean);
+    await shot("citrus");
+    assert(
+      await p.evaluate(() =>
+        BABYLON.Engine.LastCreatedScene.getTransformNodeByName(
+          "Market citrus trim",
+        ).isEnabled(),
+      ),
+    );
+    await tap("use");
+    assert.equal((await snap()).action, "To roof");
+    await tap("use");
+    assert.equal((await snap()).action, "To alley");
+    await tap("use");
+    await go(-4);
+    await tap("use");
+    assert.equal((await snap()).round, 0);
+    for (let i = 0; i < 3; i++) {
+      await climb(i);
+      await tap("use");
+    }
+    await open();
+    assert((await snap()).p.market.clean);
+    await click("#pause");
+    await click("#travel");
+    assert((await snap()).encore);
+    await open();
+    assert((await snap()).encore);
+    assert(
+      await p.evaluate(() =>
+        BABYLON.Engine.LastCreatedScene.getTransformNodeByName(
+          "Market citrus trim",
+        ).isEnabled(),
+      ),
+    );
+    await go(0);
+    await tap("use");
+    assert((await snap()).market);
+    assert((await snap()).p.market.clean);
+    console.log("PASS shortcut, trim, clean replay and return", mode);
     assert.deepEqual(errors, []);
-    console.log("PASS three Orlando missions", mode);
+    console.log("PASS four Orlando missions", mode);
   } finally {
     await ctx.close();
   }

@@ -1,5 +1,5 @@
-import { studio, ink, gold, cream, cyan, pink } from "./models.mjs";
-import { street } from "./street.mjs";
+import { ink, gold, cream, cyan, pink } from "./models.mjs";
+import { festivalStage } from "./festival-stage.mjs";
 import { notes } from "./encore.mjs";
 const B = globalThis.BABYLON,
   V = B.Vector3,
@@ -8,82 +8,11 @@ const B = globalThis.BABYLON,
   plum = 0x3b204b,
   copper = 0xee7842;
 export function encoreScene(canvas, existing) {
-  const engine =
-      existing ??
-      new B.Engine(canvas, true, {
-        preserveDrawingBuffer: true,
-        stencil: false,
-      }),
-    scene = new B.Scene(engine);
-  const sky = new B.Layer("Sunset", "sky.webp", scene, true);
-  sky.texture.wrapU = sky.texture.wrapV = B.Texture.CLAMP_ADDRESSMODE;
-  sky.texture.uScale = 0.76;
-  sky.texture.vScale = 1.7;
-  sky.texture.vOffset = -0.8;
-  scene.fogMode = B.Scene.FOGMODE_LINEAR;
-  scene.fogStart = 17;
-  scene.fogEnd = 96;
-  scene.fogColor = new B.Color3(1, 0.64, 0.62);
-  const cam = new B.FreeCamera("Encore", new V(0, 3.6, -12), scene);
-  cam.minZ = 0.1;
-  cam.maxZ = 180;
-  cam.fovMode = B.Camera.FOVMODE_HORIZONTAL_FIXED;
-  const fill = new B.HemisphericLight("Indigo", new V(0.1, 1, -0.4), scene);
-  fill.diffuse = new B.Color3(0.84, 0.8, 1);
-  fill.groundColor = new B.Color3(0.48, 0.32, 0.6);
-  fill.intensity = 0.89;
-  const sun = new B.DirectionalLight(
-    "Apricot",
-    new V(0.69, -0.71, 0.22),
-    scene,
-  );
-  sun.diffuse = new B.Color3(1, 0.78, 0.54);
-  sun.intensity = 1.28;
-  const rim = new B.DirectionalLight(
-    "Festival",
-    new V(-0.48, -0.22, -0.9),
-    scene,
-  );
-  rim.diffuse = new B.Color3(0.95, 0.44, 0.75);
-  rim.intensity = 1.37;
-  const s = studio(scene),
-    { joint: J, box: Q, round: R, ball: A, tube: T, disc: D, glow: G } = s;
-  const animate = street(s),
-    back = J(null, -15, -1.35, 10);
-  for (const n of scene.transformNodes)
-    if (n !== back && !n.parent) n.parent = back;
-  const root = J(null),
-    hero = s.hero(),
-    lebo = s.person(root, -6, 0.01, 3, 1, "lebo"),
+  const { engine, scene, sky, cam, s, animate, sign, root, hero } =
+    festivalStage(canvas, existing);
+  const { joint: J, box: Q, round: R, ball: A, tube: T, disc: D, glow: G } = s;
+  const lebo = s.person(root, -6, 0.01, 3, 1, "lebo"),
     dancer = s.person(root, 6, 0.01, 3, 2);
-  function sign(o, txt, x, y, z, w, h, color = "#ffe283") {
-    const tex = new B.DynamicTexture(
-        txt,
-        { width: 512, height: 128 },
-        scene,
-        true,
-      ),
-      c = tex.getContext();
-    c.fillStyle = "#201535";
-    c.fillRect(0, 0, 512, 128);
-    c.strokeStyle = color;
-    c.lineWidth = 7;
-    c.strokeRect(6, 6, 500, 116);
-    c.fillStyle = color;
-    c.font = "900 84px system-ui";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    if (txt.length === 1) c.font = "900 105px system-ui";
-    if (txt.length === 1) c.scale(2.45, 1);
-    c.fillText(txt, txt.length === 1 ? 256 / 2.45 : 256, 57, 466);
-    tex.update();
-    const m = B.MeshBuilder.CreatePlane(txt, { width: w, height: h }, scene);
-    m.parent = o;
-    m.position.set(x, y, z);
-    m.material = new B.StandardMaterial(txt, scene);
-    m.material.disableLighting = true;
-    m.material.emissiveTexture = tex;
-  }
   Q(root, plum, 0, -6, 1, 42, 12, 8);
   for (let i = -4; i <= 4; i++) {
     s.panel(root, "wood.webp", i * 3, 0.006, 1, 3, 8, pi / 2);

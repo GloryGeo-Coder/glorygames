@@ -84,12 +84,14 @@ export class Encore {
       return "Pulse " + notes[this.round];
     if (this.phase === "finish" && this.x > 3.1)
       return this.won ? "Play encore" : this.replay ? "Finish set" : "Take pin";
+    if (this.won && Math.abs(this.x) < 1.2) return "To market";
     if (this.won && this.x < -3) return "To West";
     return "";
   }
   use() {
     const a = this.context();
     if (!a) return;
+    if (a === "To market") return this.emit("market");
     if (a === "To West") return this.emit("shortcut");
     if (a === "Play encore") {
       this.replay = true;
@@ -125,8 +127,7 @@ export class Encore {
     );
   }
   objective() {
-    if (this.won)
-      return "Relay pin earned · Encore here or return left to West";
+    if (this.won) return "Market at centre · Encore right · West left";
     if (this.phase === "finish" && this.replay)
       return "Finish the set on the right →";
     if (this.phase === "finish") return "Take the relay pin on the right →";

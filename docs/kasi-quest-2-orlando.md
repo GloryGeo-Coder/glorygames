@@ -1,6 +1,6 @@
-# Kasi Quest 2 · Orlando 1.1–1.3
+# Kasi Quest 2 · Orlando 1.1–1.4
 
-This is a three-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
+This is a four-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
 
 ## Play
 
@@ -26,6 +26,16 @@ Each key is a checkpoint. Collect the relay pin after the third key. Replay pres
 
 Keys for Orlando is an original 32-bar soulful House loop in D minor at 120 BPM. The renderer synthesizes every instrument, including electric piano, organ, pads and percussion. It wraps release tails and stereo delays. Gameplay layers restored keys over the music and plays a phrase at victory. From apps/web, reproduce the MP3 with `node scripts/orlando-house.cjs PATH-TO-FFMPEG public/games/kasi-quest-2/encore.mp3`.
 
+## Market on the Move
+
+Collect the relay pin in 1.3. Select Enter 1.4 in the panel or interact at the centre of the completed concert stage. Roll the numbered fruit carts into shade from street level. Each cart raises a roller. Call Canopy Crab by the last cart or from the far left. Wait for the first striped awning to open, jump right, then release the catch at its centre. Use Air Dash for the longer jumps. The claw closes and the gold strip shrinks before the fabric rolls up. Slower timing is available in Pause.
+
+Each secured awning stays open. Securing the third opens the alley shortcut and adds citrus trim to the runner across all missions. Return to stall one for a fresh climb. The optional clean climb requires all three catches in a single ascent without falling or reopening between catches. Replay cannot remove an earned reward.
+
+The optional market save extends a completed Encore slot. It records committed cart moves, secured catches, the clean climb and the active mission. A move saves when accepted so reopening during the animation finishes parking the cart. Reopening restores a safe position and resets temporary timing, hearts and unfinished replay attempts. An older save without the market field remains valid.
+
+Orange Awning is the original synthesized 111 BPM market theme from the campaign score. Cart motion, claw warnings, keyboard responses and catch chimes add gameplay cues. The shrinking landing surface and visible cloth share one simulation. The shared festival scene setup supplies the original lighting, street animation and runner.
+
 ## Runtime
 
 The scene uses the existing locally hosted Babylon 9.31.0 bundle and its licence in the Space Dodger vendor directory. Keep that asset available when changing either game. Geometry is built locally and batched by moving joint. The hero, performers, street, lift and boss are modelled geometry. The mural and cover are original generated concept artwork. The soundtrack is the Orlando sketch with generated cues and additional musical parts during play.
@@ -38,4 +48,4 @@ From apps/web run `node --test scripts/orlando-east.test.mjs scripts/guest-trans
 
 The CommonJS export in `scripts/orlando-east-browser.cjs` takes a Playwright Chromium browser, one of desktop/mobile/portrait and a screenshot directory. Use a WebGL-capable browser. It serves local assets through route interception, advances animation frames deterministically and observes level state without injecting progress. Input uses keyboard or Chromium touch events. Set ORLANDO_SAMPLE_DRAW=1 on slow software renderers to draw every eighteenth frame plus each screenshot while retaining all simulation steps. The default draws every frame. Neither mode measures physical phone performance.
 
-Before public release, inspect physical phone controls, heat, memory, audio balance, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.3 before starting 1.4.
+Before public release, inspect physical phone controls, heat, memory, audio balance, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.4 before starting the Orlando finale.

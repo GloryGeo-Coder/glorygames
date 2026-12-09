@@ -1,5 +1,6 @@
 import test from "node:test";
 import { Encore } from "../public/games/kasi-quest-2/encore.mjs";
+import { Market } from "../public/games/kasi-quest-2/market.mjs";
 import assert from "node:assert/strict";
 import {
   fresh,
@@ -156,6 +157,87 @@ test("only a saved West shortcut unlocks Encore, even without posters", () => {
   ])
     assert(!valid({ ...p, encore: { ...p.encore, ...bad } }));
   assert(!valid({ ...p, west: { ...p.west, stage: 3 } }));
+});
+const pinSave = () => ({
+  ...unlocked(),
+  encore: { keys: 3, pin: true, active: true },
+});
+test("only a relay pin unlocks the market and malformed shortcuts are rejected", () => {
+  assert.throws(() => new Market(unlocked(), () => {}));
+  const p = pinSave();
+  new Market(p, () => {});
+  assert(valid(p));
+  assert(!p.encore.active);
+  for (const bad of [
+    { locks: 1 },
+    { parked: 4 },
+    { clean: true },
+    { active: 1 },
+    { extra: true },
+    { parked: 2.5 },
+  ])
+    assert(!valid({ ...p, market: { ...p.market, ...bad } }));
+  assert(!valid({ ...p, encore: { ...p.encore, pin: false } }));
+  assert(!valid({ ...p, encore: { ...p.encore, active: true } }));
+});
+test("the cart moves once, raises its roller and reopens at the next stall", () => {
+  const p = pinSave(),
+    g = new Market(p, () => {});
+  g.use();
+  g.use();
+  for (let i = 0; i < 55; i++) g.update(1 / 120, 0);
+  assert(g.cart(0) > -6 && g.cart(0) < -4);
+  assert(g.surface(0).y > 1.1);
+  assert.equal(g.m.parked, 1);
+  const h = new Market(p, () => {});
+  assert.equal(h.cart(0), -4);
+  assert.equal(h.x, -1);
+  assert.equal(h.context(), "Roll stall");
+});
+test("cloth retracts underfoot, assist slows it and locked roofs stay solid", () => {
+  const p = pinSave();
+  p.market = { active: true, parked: 3, locks: 1, clean: false };
+  const g = new Market(p, () => {});
+  g.clock = 1;
+  assert.equal(g.extension(1), 1);
+  g.x = 1;
+  g.y = 2.4;
+  g.floor = 1;
+  g.assist = true;
+  for (let i = 0; i < 360; i++) g.update(1 / 120, 0);
+  assert.equal(g.context(), "Release 2");
+  assert.equal(g.extension(0), 1);
+  for (let i = 0; i < 480; i++) g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert.equal(g.floor, 0);
+  assert.equal(g.round, 1);
+});
+test("a stale pre-market save cannot remove citrus trim or clean climb", () => {
+  const a = store(),
+    p = pinSave();
+  p.encore.active = false;
+  p.market = { active: true, parked: 3, locks: 3, clean: true };
+  assert(save(a, p));
+  assert(save(a, pinSave()));
+  assert.deepEqual(load(a).p, p);
+  assert.match(readResumeCards(a)[0].detail, /Clean climb/);
+});
+test("encrypted guest transfer and undo preserve the exact market checkpoint", async () => {
+  const a = store(),
+    b = store(),
+    p = pinSave();
+  p.encore.active = false;
+  p.market = { active: true, parked: 3, locks: 2, clean: false };
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.match(readResumeCards(b)[0].detail, /2 of 3 catches/);
+  const g = new Market(load(b).p, () => {});
+  assert.equal(g.x, 1);
+  assert.equal(g.y, 2.4);
+  assert(!g.continuous);
+  undo(b);
+  assert.equal(readResumeCards(b).length, 0);
 });
 test("walking through gold, early crossings and expired openings cannot earn keys", () => {
   const g = new Encore(unlocked(), () => {});
