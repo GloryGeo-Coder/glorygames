@@ -130,7 +130,7 @@ export class Level {
         this.say(
           this.won
             ? "Stagehand   /   The flag starts a rematch. Your recorder stays yours."
-            : "Stagehand   /   Past the flag, watch the red beacon. Jump each ripple, then stand on the marked pad.",
+            : "Stagehand   /   Run through the flag. Jump each ripple, then stand on the marked pad.",
         );
         break;
       case "Retry crossing":
@@ -151,8 +151,9 @@ export class Level {
         this.p.arena = true;
         this.bank();
         this.spawn();
+        this.emit("stage");
         this.say(
-          "Lebo   /   Jump over the ripple. Then stand on the flashing pad.",
+          "Bass Bouncer! Wait for the jump cue, then find the lit pad.",
           2,
         );
         break;
@@ -176,19 +177,32 @@ export class Level {
     if (this.won && this.p.west?.stage === 4)
       return "West shortcut at Lebo · Workshop on the right";
     if (this.won) return "Recorder earned · Workshop →   /   ← Replay at flag";
-    if (this.fight)
-      return this.ready
-        ? "Stand on pad " + (this.round + 1) + " to tune it"
-        : this.wave !== null
-          ? "Jump over the pink ripple!"
-          : this.beats
-            ? "One more wave!"
-            : "Watch the speaker · Jump when the wave is close";
+    if (this.fight) {
+      if (this.ready) {
+        const dx = targets[this.round] - this.x;
+        return (dx < -0.96 ? "← " : "") + "Stand on lit pad " +
+          (this.round + 1) + (dx > 0.96 ? " →" : "");
+      }
+      if (this.wave !== null) {
+        const gap = this.wave - this.x;
+        if (gap < 0 || this.y > 0.48) return "Clear the pink ripple";
+        return gap <= 0.48 + 0.48 * (this.waveSpeed + this.vx)
+          ? "Jump now!  ↑  or Space"
+          : "Wait for the pink ripple to get closer";
+      }
+      return this.beats ? "One more wave · Wait for the jump cue" : "Watch for the pink ripple";
+    }
     if (!p.met)
-      return this.x > 1
-        ? "← Return to Lebo and use Talk"
-        : "Meet Lebo at the decks →";
-    if (p.pads === 3) return "Enter the stage at the cyan flag →";
+      return this.context() === "Talk to Lebo"
+        ? "Press E or tap Talk to Lebo"
+        : this.x > 1 ? "← Return to Lebo at the decks" : "Meet Lebo at the decks →";
+    if (p.pads === 3) return "Run through the cyan flag →";
+    if (p.pads === 1 && Math.abs(this.x - 12) < 1.7 && this.y < 1.25)
+      return "Jump straight up onto the gold pad";
+    if (p.pads === 2 && this.x > 17 && this.on && this.y < 2.25)
+      return "← Ride the lift higher, then jump right";
+    if (p.pads === 2 && this.context() === "Start lift")
+      return "Press E or tap Start lift";
     if (this.x > pads[p.pads][0] + 0.85)
       return "← Return to sound check " + (p.pads + 1);
     return [
@@ -198,6 +212,9 @@ export class Level {
         ? "Ride the lift and jump to the high pad →"
         : "Start the lift at the turquoise switch →",
     ][p.pads];
+  }
+  get waveSpeed() {
+    return this.assist ? 3.65 : 5.7 + this.round * 0.55;
   }
   platforms() {
     return [
@@ -258,6 +275,12 @@ export class Level {
     }
     let p = this.p;
     if (!this.fight) {
+      // Walking through the flag starts the first encounter. Rematches
+      // stay opt-in so returning players can walk straight to the workshop.
+      if (!this.won && p.pads === 3 && this.x >= 24) {
+        this.use();
+        return;
+      }
       if (
         p.shade &&
         !p.poster &&
@@ -349,7 +372,7 @@ export class Level {
       }
       return;
     }
-    this.wave -= dt * (this.assist ? 3.65 : 5.7 + this.round * 0.55);
+    this.wave -= dt * this.waveSpeed;
     if (Math.abs(this.wave - this.x) < 0.48 && this.y < 0.48) {
       this.hp--;
       this.stun = this.t + 0.48;

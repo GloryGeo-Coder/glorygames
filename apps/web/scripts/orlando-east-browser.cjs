@@ -202,8 +202,12 @@ module.exports = async function run(b, mode, shots) {
     await until((v) => v.lift > 1.55 && v.on);
     await leap(20);
     assert.equal((await snap()).p.pads, 3);
-    await go(24);
-    await tap("use");
+    await press("right", true);
+    await until((v) => v.p.arena, 22);
+    assert.equal((await snap(4)).x, 28, "held run stops at stage entry");
+    await press("right", false);
+    await open();
+    assert((await snap()).p.arena, "flag checkpoint survives reopening");
     await snap(6);
     await shot("boss");
     console.log("PASS reopen, lift and stage", await snap());
@@ -215,7 +219,8 @@ module.exports = async function run(b, mode, shots) {
       let target = [29, 31.3, 33.6][i];
       await go(target);
       for (let j = 0; j < (i === 2 ? 2 : 1); j++) {
-        await until((v) => v.wave !== null && v.wave - v.x < 2.55);
+        await until((v) => v.objective.startsWith("Jump now"));
+        assert.match(await p.locator("#cue").innerText(), /Jump now/);
         await tap("jump");
         if (i === 1) {
           await snap(3);
@@ -248,6 +253,11 @@ module.exports = async function run(b, mode, shots) {
 
     assert((await snap()).west);
     await shot("workshop");
+    if (process.env.ORLANDO_FIRST_MISSION_ONLY === "1") {
+      assert.deepEqual(errors, []);
+      console.log("PASS flag, reopen, jump cues and workshop", mode);
+      return;
+    }
     assert(
       await p.evaluate(
         () =>

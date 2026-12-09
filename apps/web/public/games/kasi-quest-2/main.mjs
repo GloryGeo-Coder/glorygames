@@ -158,6 +158,10 @@ function bank() {
 }
 function event(kind) {
   switch (kind) {
+    case "stage":
+      // A held run button must not carry the player into the first ripple.
+      release();
+      break;
     case "market":
       travel("market");
       break;
@@ -274,7 +278,7 @@ function panel(which) {
     ],
     pause: [
       "Take a breather",
-      "Move with the arrows or A / D. Jump with Space or ↑. Press E or tap the turquoise prompt near people, the lift and the flag. Progress saves at objectives and boss rounds. Rotate your phone for a wider view.",
+      "Talk to Lebo with E or the turquoise button. Light all three pads, then run through the cyan flag. At Bass Bouncer, wait for Jump now, press Space or ↑, then stand on the lit pad. The last round has two ripples. Each round saves.",
       "Resume",
     ],
     retry: [
@@ -658,8 +662,8 @@ function frame(ms) {
   last = ms;
   if (screen === "play") {
     acc += dt;
-    let dir = Number(held("right")) - Number(held("left"));
     while (acc >= 1 / 120 && screen === "play") {
+      const dir = Number(held("right")) - Number(held("left"));
       g.update(1 / 120, dir);
       acc -= 1 / 120;
     }

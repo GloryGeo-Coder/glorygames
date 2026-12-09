@@ -109,6 +109,29 @@ test("stage entry needs all checks and cannot skip a round by camping", () => {
   assert.equal(h.round, 1);
   assert.equal(h.wave, null);
 });
+test("running through the flag saves stage entry once, only after three checks", () => {
+  for (let pads = 0; pads <= 3; pads++) {
+    const s = store(), p = { ...fresh(), met: true, pads }, events = [];
+    const g = new Level(p, (k) => {
+      events.push(k);
+      if (k === "save") save(s, p);
+    });
+    g.x = 23;
+    for (let i = 0; i < 90; i++) g.update(1 / 120, 1);
+    assert.equal(events.filter(k => k === "stage").length, Number(pads === 3));
+    assert.equal(new Level(load(s).p, () => {}).fight, pads === 3);
+  }
+});
+test("manual entry still works and passing the flag after victory never starts a replay", () => {
+  const g = new Level({ ...fresh(), met: true, pads: 3 }, () => {});
+  g.x = 23;
+  g.use();
+  assert(g.fight);
+  const h = new Level({ ...active(), round: 3 }, () => {});
+  h.x = 23;
+  for (let i = 0; i < 120; i++) h.update(1 / 120, 1);
+  assert(h.won && h.x > 24);
+});
 test("replay keeps workshop access across reopen", () => {
   const p = { ...active(), round: 3 },
     g = new Level(p, () => {});

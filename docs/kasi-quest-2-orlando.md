@@ -4,7 +4,7 @@ This is a four-mission review build. Serve the web public directory and open `/g
 
 ## Play
 
-Talk to Lebo. Follow three gold pads. At the fruit stall, raise the awning and jump to the optional poster. Reach the second pad, start the lift and jump right near its highest point. At the flag, enter the arena. Clear the ripples before standing on each marked pad. The last round has two waves.
+Talk to Lebo with E or the turquoise button. Step on the first gold pad. The fruit stall awning and poster are optional. Jump onto the second pad, start the lift and jump right near its highest point to reach the third. Run through the cyan flag to enter and save automatically. You can also use Enter stage beside the flag. Wait for “Jump now”, then press Space or tap ↑. Stand on the lit pad after the ripple passes. The last round has two waves. After victory, walking past the flag is safe. Use Replay boss to start a rematch.
 
 Use A/D or left/right, Space or up, E to interact and Escape to pause. On touch, hold a direction and tap jump with another finger. Landscape gives more room. Pause offers slower waves, reduced scenery motion and separate music and effect levels.
 
