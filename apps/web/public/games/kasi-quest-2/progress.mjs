@@ -1,3 +1,4 @@
+import { validRuns, mergeRuns } from "./streets.mjs";
 export const key = "wga.kasi2.orlando-east.v1";
 export const fresh = () => ({
   v: 1,
@@ -126,6 +127,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "runs")) +
         Number(Object.hasOwn(p, "west")) +
         Number(Object.hasOwn(p, "encore")) +
         Number(Object.hasOwn(p, "market")) +
@@ -141,6 +143,7 @@ export function valid(p) {
     (!Object.hasOwn(p, "encore") ||
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
+    (!Object.hasOwn(p, "runs") || validRuns(p)) &&
     p.v === 1 &&
     ["met", "arena", "shade", "poster", "clean"].every(
       (k) => typeof p[k] === "boolean",
@@ -241,6 +244,7 @@ export function save(store, p) {
         merged.encore.active = false;
       }
     }
+    if (prev.runs || p.runs) merged.runs = mergeRuns(prev.runs, p.runs);
     if (!valid(merged)) return false;
     store.setItem(key, JSON.stringify(merged));
     return true;

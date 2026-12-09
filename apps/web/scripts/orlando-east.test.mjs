@@ -550,3 +550,248 @@ test("brakes require directional mid-dash crossings and assist extends both wind
     assert.equal(g.w.stage, stage + 1);
   }
 });
+
+import {
+  StreetRun,
+  initRuns,
+  total,
+  unlocked as streetUnlocked,
+} from "../public/games/kasi-quest-2/streets.mjs";
+import drive from "./orlando-street-driver.cjs";
+const allOpen = () => ({
+  ...active(),
+  round: 3,
+  west: { bits: 3, stage: 4, poster: false, area: "west" },
+  encore: { keys: 3, pin: true, active: false },
+  market: { parked: 3, locks: 3, clean: false, active: true },
+});
+test("street saves respect mission locks, unique coin masks and malformed imports", () => {
+  const p = fresh();
+  assert.throws(() => new StreetRun(p, () => {}, 1));
+  assert(!streetUnlocked(p, 4));
+  new StreetRun(p, () => {}, 0);
+  assert(valid(p));
+  const e = p.runs.entries[0];
+  e.coins[0] = 1024;
+  assert(!valid(p));
+  e.coins[0] = 3;
+  e.tune[0] = 1;
+  assert(!valid(p));
+  e.tune[0] = 0;
+  e.bots[2] = 2;
+  assert(!valid(p));
+  e.bots[2] = 0;
+  p.runs.active = 4;
+  assert(!valid(p));
+});
+test("stale tabs union distinct notes, bots and melody checkpoints", () => {
+  const a = store(),
+    p = fresh();
+  new StreetRun(p, () => {}, 0);
+  let e = p.runs.entries[0];
+  e.coins[0] = 5;
+  e.bots[0] = 7;
+  e.tune[0] = 2;
+  assert(save(a, p));
+  e.coins[0] = 6;
+  e.bots[0] = 1;
+  e.tune[0] = 0;
+  assert(save(a, p));
+  const v = load(a).p;
+  assert.equal(total(v), 3);
+  const g = new StreetRun(v, () => {}, 0);
+  assert.equal(g.keys, 2);
+  assert.equal(g.mask, 7);
+  assert(!g.clean);
+});
+test("street progress survives encrypted transfer, Continue, and undo", async () => {
+  const a = store(),
+    b = store(),
+    p = allOpen();
+  new StreetRun(p, () => {}, 4);
+  p.runs.entries[4].coins[0] = 12;
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Skyline Relay/);
+  assert.match(card.detail, /2\/150/);
+  undo(b);
+  assert(!load(b).exists);
+});
+test("all 15 streets clear with movement, jump and Pulse alone, including the full pad sequences", async () => {
+  const p = allOpen(),
+    s = store();
+  for (let i = 0; i < 5; i++)
+    for (let j = 0; j < 3; j++) {
+      let g = new StreetRun(
+        p,
+        (kind) => {
+          if (kind === "save") assert(save(s, p));
+        },
+        i,
+      );
+      assert.equal(g.j, j);
+      let acc = 0;
+      const read = () => ({
+        m: g.map,
+        x: g.x,
+        y: g.y,
+        on: g.on,
+        mask: g.mask,
+        b: [0, 1, 2].map((n) => g.bot(n)),
+        keys: g.keys,
+        failed: g.failed,
+        finished: g.finished,
+      });
+      await drive({
+        read,
+        step(d, jump, pulse) {
+          if (jump) g.jump();
+          if (pulse) g.pulse();
+          acc += 0.08;
+          while (acc >= 1 / 120) {
+            g.update(1 / 120, d);
+            acc -= 1 / 120;
+          }
+          return read();
+        },
+      });
+      assert.equal(g.keys, 3);
+      assert.equal(g.e.done, j + 1);
+      assert(g.e.best[j] > 0);
+      assert(save(s, p));
+      assert(valid(load(s).p));
+    }
+  const replay = new StreetRun(p, () => {}, 3, 1);
+  assert.equal(replay.mask, 0);
+  assert.equal(replay.keys, 0);
+  assert.equal(new StreetRun(p, () => {}, 3).j, 1);
+});
+test("collecting a note twice pays once, shields absorb contact and gaps still hurt", () => {
+  const p = fresh(),
+    g = new StreetRun(p, () => {}, 0);
+  g.x = 3;
+  g.update(0.01, 0);
+  g.update(0.01, 0);
+  assert.equal(total(p), 1);
+  g.x = g.map.pickup[0];
+  g.update(0.01, 0);
+  assert.equal(g.shield, 1);
+  g.hurt();
+  assert.equal(g.hp, 3);
+  assert(!g.shield);
+  g.hurt(true);
+  assert.equal(g.hp, 2);
+  assert.equal(total(p), 1);
+});
+test("blue armour resists Pulse until open, cooldown blocks spam and the flag requires the melody", () => {
+  const g = new StreetRun(allOpen(), () => {}, 2);
+  g.clock = (2 * Math.PI - 1.8) / (1.53 + 0.26);
+  g.x = g.bot(1).x;
+  assert(g.bot(1).closed);
+  g.pulse();
+  assert.equal(g.mask, 0);
+  g.clock = 0;
+  assert(!g.bot(1).closed);
+  g.pulse();
+  assert.equal(g.mask, 0);
+  g.cool = 0;
+  g.pulse();
+  assert.equal(g.mask, 2);
+  g.x = g.map.end;
+  g.mask = 7;
+  g.update(0.01, 0);
+  assert(!g.finished);
+});
+test("music collection unlocks wider range, faster recharge and a fourth heart", () => {
+  const p = allOpen();
+  p.runs = initRuns();
+  for (const e of p.runs.entries.slice(0, 4)) {
+    Object.assign(e, {
+      done: 3,
+      coins: [1023, 1023, 1023],
+      bots: [7, 7, 7],
+      tune: [3, 3, 3],
+    });
+  }
+  assert(valid(p));
+  const g = new StreetRun(p, () => {}, 4);
+  assert.equal(total(p), 120);
+  assert.equal(g.hp, 4);
+  assert.equal(g.radius, 4.6);
+  assert.equal(g.charge, 1.15);
+});
+
+// Try alternate jump timings across separate attempts. Only movement and Pulse can collect notes.
+test("all 150 unique music coins are reachable across attempts", () => {
+  for (let i = 0; i < 5; i++)
+    for (let j = 0; j < 3; j++) {
+      let seen = 0;
+      for (let v = 0; v < 60 && seen !== 1023; v++) {
+        const g = new StreetRun(
+            {
+              round: 3,
+              west: { stage: 4 },
+              encore: { pin: true },
+              market: { locks: 3 },
+            },
+            () => {},
+            i,
+            j,
+          ),
+          m = g.map;
+        function tick(d, jump) {
+          if (jump) g.jump();
+          if (
+            !g.cool &&
+            [0, 1, 2].some(
+              (n) =>
+                !(g.mask & (1 << n)) &&
+                !g.bot(n).closed &&
+                Math.hypot(g.x - g.bot(n).x, g.y + 0.85 - g.bot(n).y) < 3.3,
+            )
+          )
+            g.pulse();
+          for (let a = 0; a < 6; a++) g.update(1 / 120, d);
+        }
+        function go(x, jump = -1, twice = -1, land = true) {
+          for (let k = 0; k < 100; k++) {
+            let d = x - g.x;
+            if (Math.abs(d) < 0.26 && (!land || g.on) && k > 0) return;
+            tick(
+              Math.abs(d) < 0.17 ? 0 : Math.sign(d),
+              k === jump || k === twice,
+            );
+          }
+          throw new RangeError("Missed landing");
+        }
+        try {
+          go(3.8);
+          go(6, 0);
+          go(9.75);
+          go(11 + m.gap, 0, 13);
+          go(m.mid - 2);
+          go(m.mid, 0);
+          go(m.mid + 1.6);
+          go(m.mid + 6, 0, v % 2 ? 7 : -1, false);
+          for (let n = 0; n < Math.floor(v / 2) % 12; n++) tick(0, false);
+          go(g.coin(6)[0], v % 4 === 3 ? 0 : -1);
+          go(m.mid + 14, 0, 8);
+          go(m.far - 7);
+          go(m.far - 4, 0);
+          go(m.far + 0.1, v % 3 === 0 ? 0 : -1, -1, false);
+          go(m.far + m.gap - 1, 0, 6);
+          go(m.lane - 12);
+          go(m.lane - 8, 0, 8);
+          go(m.lane - 5, 0, 7);
+        } catch (e) {
+          if (!(e instanceof RangeError) || e.message !== "Missed landing")
+            throw e;
+        }
+        seen |= g.e.coins[j];
+      }
+      assert.equal(seen, 1023, "Every note is reachable on " + i + " / " + j);
+    }
+});

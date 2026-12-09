@@ -1,3 +1,5 @@
+import { StreetRun, areas, unlocked, routes, total, bits } from "./streets.mjs";
+import { streetScene } from "./street-scene.mjs";
 import { Broadcast } from "./broadcast.mjs";
 import { roofScene } from "./roof-scene.mjs";
 import { roofDetail } from "./progress.mjs";
@@ -23,6 +25,10 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.run)
+    return $(
+      ["song", "crossingSong", "encoreSong", "marketSong", "roofSong"][g.i],
+    );
   if (g.roof) return $("roofSong");
   return $(
     g.market
@@ -35,6 +41,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.run) return streetScene;
   if (g.roof) return roofScene;
   return g.market
     ? marketScene
@@ -44,38 +51,85 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
-let g = initial.p.roof?.active
-  ? new Broadcast(initial.p, event)
-  : initial.p.market?.active
-    ? new Market(initial.p, event)
-    : initial.p.encore?.active
-      ? new Encore(initial.p, event)
-      : initial.p.west && initial.p.west.area !== "east"
-        ? new Crossing(initial.p, event)
-        : new Level(initial.p, event);
-if (!g.roof && !g.market && !g.encore && g.p.west?.area === "east") g.x = 0.5;
+let g =
+  initial.p.runs?.active >= 0
+    ? new StreetRun(initial.p, event, initial.p.runs.active)
+    : !initial.exists
+      ? new StreetRun(initial.p, event, 0)
+      : initial.p.roof?.active
+        ? new Broadcast(initial.p, event)
+        : initial.p.market?.active
+          ? new Market(initial.p, event)
+          : initial.p.encore?.active
+            ? new Encore(initial.p, event)
+            : initial.p.west && initial.p.west.area !== "east"
+              ? new Crossing(initial.p, event)
+              : new Level(initial.p, event);
+if (!g.run && !g.roof && !g.market && !g.encore && g.p.west?.area === "east")
+  g.x = 0.5;
 let song = soundtrack(g);
-function travel(area) {
-  if (
-    (area === "roof" && g.p.market?.locks !== 3) ||
-    (area === "market" && !g.p.encore?.pin) ||
-    g.p.round !== 3 ||
-    (area === "encore" && g.p.west?.stage !== 4)
-  )
-    return;
-  const p = g.p,
-    assist = g.assist;
-  p.west ??= freshWest();
-  if (p.encore) p.encore.active = area === "encore";
-  if (p.roof) p.roof.active = area === "roof";
-  if (p.market) p.market.active = area === "market";
-  if (area !== "encore" && area !== "market" && area !== "roof")
-    p.west.area = area;
+function swap(next) {
+  const assist = g.assist;
   song.pause();
   release();
   const engine = view.engine;
   view.scene.dispose();
-  g =
+  g = next;
+  g.assist = assist;
+  lastBeat = -1;
+  acc = 0;
+  song = soundtrack(g);
+  view = renderer(g)($("view"), engine, g);
+  view.render(g, 1, $("reduce").checked);
+  bank();
+  panel("play");
+}
+function travel(area, story = false) {
+  if (
+    (area === "roof" && g.p.market?.locks !== 3) ||
+    (area === "market" && !g.p.encore?.pin) ||
+    (area !== "east" && g.p.round !== 3) ||
+    (area === "encore" && g.p.west?.stage !== 4)
+  )
+    return;
+  const p = g.p,
+    i = areas.indexOf(area);
+  if (
+    !story &&
+    i > 0 &&
+    ![true, p.west, p.encore, p.market, p.roof][i] &&
+    p.runs?.entries[i]?.done !== 3
+  )
+    return swap(new StreetRun(p, event, i));
+  swap(destination(p, area));
+  g.say(
+    area === "roof"
+      ? "Orlando Radio · Turn both aerials towards gold."
+      : area === "market"
+        ? "Market · Check the stalls and climb the awnings."
+        : area === "encore"
+          ? "Follow the Guard and restore the keys."
+          : area === "east"
+            ? "Meet Lebo by the courtyard sound pads."
+            : area === "west"
+              ? "Orlando West · Festival stage"
+              : "Workshop · Fit two switches to power Air Dash.",
+    2.8,
+  );
+}
+function destination(p, area) {
+  if (p.runs) {
+    p.runs.active = -1;
+    p.runs.replay = false;
+  }
+  if (p.round === 3) p.west ??= freshWest();
+  if (p.encore) p.encore.active = area === "encore";
+  if (p.roof) p.roof.active = area === "roof";
+  if (p.market) p.market.active = area === "market";
+  if (p.west && area !== "encore" && area !== "market" && area !== "roof")
+    p.west.area = area;
+  delete p.runs?.leg;
+  const next =
     area === "roof"
       ? new Broadcast(p, event)
       : area === "market"
@@ -85,37 +139,8 @@ function travel(area) {
           : area === "east"
             ? new Level(p, event)
             : new Crossing(p, event);
-  if (area === "east") g.x = 0.5;
-  g.assist = assist;
-  lastBeat = -1;
-  acc = 0;
-  song = soundtrack(g);
-  view = renderer(g)($("view"), engine);
-  view.render(g, 1, $("reduce").checked);
-  bank();
-  panel("play");
-  g.say(
-    area === "roof"
-      ? "Radio host   /   Let’s get Orlando on air!"
-      : area === "market"
-        ? g.won
-          ? "Fruit seller   /   The market shortcut is open!"
-          : g.m.parked === 3
-            ? "Fruit seller   /   Watch the claw. Release all three catches."
-            : "Fruit seller   /   Help me roll the three carts into shade!"
-        : area === "encore"
-          ? g.won
-            ? "Lebo   /   Ready for another set?"
-            : "Lebo   /   The bass is drowning out the keys. Follow the Guard!"
-          : area === "east"
-            ? "Lebo   /   Welcome back!"
-            : area === "west"
-              ? "Orlando West   /   Festival stage"
-              : g.canDash
-                ? "Workshop   /   Air Dash ready"
-                : "Mechanic   /   West lost the downbeat! Fit two switches to power Air Dash.",
-    2.8,
-  );
+  if (area === "east" && p.round === 3) next.x = 0.5;
+  return next;
 }
 
 let screen = "loading",
@@ -173,6 +198,34 @@ function bank() {
 }
 function event(kind) {
   switch (kind) {
+    case "streetWin":
+      if (g.j === 2) destination(g.p, areas[g.i]);
+      bank();
+      panel("streetWin");
+      break;
+    case "pad0":
+    case "pad1":
+    case "pad2": {
+      const root = [146.83, 164.81, 174.61, 196, 130.81][g.i],
+        f = root * [1, 1.25, 1.5][Number(kind.at(-1))];
+      tone(f, 0.55, "sine", f, 0.23);
+      tone(f * 2, 0.4, "triangle", f * 2, 0.12);
+      tone(f * 3, 0.21, "sine", f * 3, 0.08, 0.08);
+      break;
+    }
+    case "coin": {
+      const f = [587, 659, 784, 880, 1175][g.count % 5];
+      tone(f, 0.23);
+      tone(f * 2, 0.22, "sine", f * 2, 0.08, 0.05);
+      break;
+    }
+    case "spring":
+      tone(271, 0.28, "triangle", 850);
+      break;
+    case "pulse":
+      tone(165, 0.35, "triangle", 42, 0.35);
+      tone(440, 0.25, "sine", 90);
+      break;
     case "rehearse":
       for (const [i, f] of [146.83, 220, 349.23, 440, 523.25].entries())
         tone(f, 0.7, "sine", f, 0.19, i * 0.13);
@@ -449,6 +502,42 @@ function panel(which) {
         : g.west
           ? "Visit Lebo"
           : "Enter 1.2 workshop";
+  if (g.run) {
+    for (const k of ["roof", "market", "travel", "encore"]) $(k).hidden = true;
+    config =
+      which === "streetWin"
+        ? [
+            g.name + " cleared!",
+            g.count +
+              "/10 coins · " +
+              g.t.toFixed(1) +
+              " seconds this visit" +
+              (g.e.best[g.j]
+                ? " · Best " + (g.e.best[g.j] / 1000).toFixed(1) + " s"
+                : " · Replay without reopening to set a time") +
+              (g.clean ? " · Clean run!" : "") +
+              " · " +
+              (g.j === 2
+                ? "The crew is ready for the story mission."
+                : routes[g.i][g.j + 2] + " is next."),
+            g.j === 2 ? "Enter " + routes[g.i][4] : "Next street →",
+          ]
+        : which === "retry"
+          ? [
+              "Catch the beat",
+              "Your music coins and cleared bots are safe for this crossing. Jump twice to cross gaps. Wait for blue shells to open before using Pulse.",
+              "Retry street",
+            ]
+          : [
+              g.name,
+              "Run with ◀ ▶ or A/D. Tap Jump or Space twice to climb higher. Stomp or use Pulse (E) near all three bots, then land on the glowing pads to open the flag. Gold notes unlock street powers. Your coins, defeated bots and correct pads save here.",
+              which === "pause"
+                ? "Resume"
+                : initial.exists
+                  ? "Continue"
+                  : "Start run",
+            ];
+  }
   $("title").textContent = config[0];
   $("description").textContent = config[1];
   $("primary").textContent = config[2];
@@ -533,6 +622,86 @@ function panel(which) {
   }
   if (g.market && p.market.locks === 3 && !warning)
     $("notice").textContent = "The Rooftop Broadcast is unlocked";
+  const n = total(p);
+  if (g.run) {
+    $("eyebrow").textContent =
+      "1." +
+      (g.i + 1) +
+      "   /   " +
+      routes[g.i][0] +
+      "   /   " +
+      (g.j + 1) +
+      " of 3";
+    $("notice").textContent =
+      warning ||
+      n +
+        "/150 music coins · " +
+        bits(g.mask) +
+        "/3 bots · " +
+        (g.replay
+          ? "Replay restarts this street on reopening"
+          : n < 30
+            ? "Wider Pulse at 30"
+            : n < 75
+              ? "Faster Pulse at 75"
+              : n < 120
+                ? "Fourth heart at 120"
+                : "All street powers earned");
+  }
+  $("leaveRun").hidden = !(
+    g.run &&
+    (g.replay || [p.met, p.west, p.encore, p.market, p.roof][g.i]) &&
+    which !== "streetWin"
+  );
+  $("streets").hidden = !!g.run || which === "retry";
+  $("streets").open = false;
+  $("perks").textContent =
+    n +
+    "/150 music coins. Street upgrades unlock at 30 (wider Pulse), 75 (faster recharge) and 120 (fourth heart). Clear a street without a hit or restart for a star. Find all ten notes on a street to unlock a gold trail. Replays keep coins and restart that street when reopened.";
+  $("routeList").replaceChildren();
+  if (!$("streets").hidden)
+    routes.forEach(([name], i) => {
+      if (!unlocked(p, i)) {
+        const locked = document.createElement("small");
+        locked.textContent =
+          "1." + (i + 1) + " · " + name + " · Finish 1." + i + " to unlock";
+        $("routeList").append(locked);
+        return;
+      }
+      const b = document.createElement("button"),
+        e = p.runs?.entries[i];
+      b.textContent =
+        "1." +
+        (i + 1) +
+        "  " +
+        name +
+        " · " +
+        (e?.coins.reduce((s, c) => s + bits(c), 0) || 0) +
+        "/30 ♪ · " +
+        bits(e?.clean || 0) +
+        "/3 ★" +
+        (e?.done === 3
+          ? " · Replay · Best splits " +
+            e.best.map((t) => (t ? (t / 1000).toFixed(1) : "–")).join(" / ") +
+            " s"
+          : "");
+      b.onclick = () =>
+        swap(new StreetRun(p, event, i, e?.done === 3 ? 0 : undefined));
+      $("routeList").append(b);
+      if (e?.done === 3)
+        for (let j = 0; j < 3; j++) {
+          const pick = document.createElement("button");
+          pick.className = "split";
+          pick.textContent =
+            routes[i][j + 1] +
+            " · " +
+            bits(e.coins[j]) +
+            "/10 ♪ " +
+            (e.clean & (1 << j) ? "★" : "");
+          pick.onclick = () => swap(new StreetRun(p, event, i, j));
+          $("routeList").append(pick);
+        }
+    });
   $("primary").focus({ preventScroll: true });
 }
 $("roof").onclick = () => travel("roof");
@@ -556,7 +725,14 @@ $("travel").onclick = () =>
             ? "east"
             : "shop",
   );
+$("leaveRun").onclick = () =>
+  travel(g.i === 1 && g.p.west?.area === "west" ? "west" : areas[g.i], true);
 $("primary").onclick = () => {
+  if (screen === "streetWin")
+    return g.j < 2
+      ? swap(new StreetRun(g.p, event, g.i, g.j + 1))
+      : travel(areas[g.i], true);
+  if (g.run && screen === "intro") bank();
   let old = screen;
   if (old === "retry") g.spawn();
   panel("play");
@@ -601,6 +777,8 @@ function press(k) {
     startDash(g);
     return;
   }
+  if (g.run && k === "jump") return g.jump();
+  if (g.run && k === "dash") return;
   if (k === "jump") g.buffer = 0.14;
   if (k === "use") g.use();
 }
@@ -676,6 +854,44 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
+  $("hud").classList.toggle("street", !!g.run);
+  if (g.run) {
+    const effect = g.shield
+      ? "Shield"
+      : g.magnet
+        ? "Magnet " + Math.ceil(g.magnet)
+        : g.slow
+          ? "Slow " + Math.ceil(g.slow)
+          : "";
+    label("place", routes[g.i][0] + "  " + (g.j + 1) + "/3");
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      "♪ " +
+        g.count +
+        "/10 · " +
+        (g.ready ? g.keys + "/3 pads" : bits(g.mask) + "/3 bots") +
+        " " +
+        effect,
+    );
+    $("distance").style.width =
+      Math.round(100 * Math.min(1, g.x / g.map.end)) + "%";
+    label("cue", g.objective());
+    label("speech", "");
+    label(
+      "saved",
+      warning || (g.t < savedUntil ? "✓ " + total(g.p) + "/150 saved" : ""),
+    );
+    $("saved").classList.toggle("bad", !!warning);
+    $("dash").hidden = true;
+    label("use", g.context());
+    $("use").classList.toggle("unavailable", g.cool > 0);
+    label(
+      "keys",
+      "A D   Run   ·   Space twice   Double jump   ·   E   Pulse   ·   Esc   Pause",
+    );
+    return;
+  }
   label(
     "place",
     g.roof
@@ -770,11 +986,31 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.roof ? 114 : g.market ? 111 : g.encore ? 120 : g.west ? 111 : 108)) /
+        (g.run
+          ? [108, 111, 120, 111, 114][g.i]
+          : g.roof
+            ? 114
+            : g.market
+              ? 111
+              : g.encore
+                ? 120
+                : g.west
+                  ? 111
+                  : 108)) /
         30,
     );
     if (beat !== lastBeat) {
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
+      if (g.run && g.mask && !muted) {
+        const vol = Number($("music").value) / 100,
+          base = [146.83, 164.81, 174.61, 196, 130.81][g.i];
+        if (g.mask & 1 && beat % 4 === 2)
+          tone(base / 2, 0.19, "sine", base / 4, 0.13 * vol);
+        if (g.mask & 2 && beat % 8 === 5)
+          tone(base * 3, 0.17, "triangle", base * 3, 0.045 * vol);
+        if (g.mask & 4 && beat % 8 === 7)
+          tone(base * 2, 0.25, "sine", base * 2, 0.1 * vol);
+      }
       const answer = [0, 3, 6].indexOf(beat % 16);
       // Match the C Dorian loop. Entering the studio hands both parts to the player.
       if (g.roof && g.won) {
@@ -816,7 +1052,7 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 try {
-  view = renderer(g)($("view"));
+  view = renderer(g)($("view"), undefined, g);
   view.render(g, 1, true);
   panel("intro");
   requestAnimationFrame(frame);

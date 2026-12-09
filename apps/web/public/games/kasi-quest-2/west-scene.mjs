@@ -13,11 +13,11 @@ export function westScene(canvas, existing) {
       }),
     scene = new B.Scene(engine);
   scene.clearColor = new B.Color4(0.26, 0.13, 0.31, 1);
-  const sky = new B.Layer("Late afternoon", "sky.webp", scene, true);
+  const sky = new B.Layer("Late afternoon", "orlando-vista.webp", scene, true);
   sky.texture.wrapU = sky.texture.wrapV = B.Texture.CLAMP_ADDRESSMODE;
   sky.texture.uScale = 0.75;
-  sky.texture.vScale = 1.65;
-  sky.texture.vOffset = -0.77;
+  sky.texture.vScale = 1;
+  sky.texture.vOffset = 0;
   scene.fogMode = B.Scene.FOGMODE_LINEAR;
   scene.fogStart = 16;
   scene.fogEnd = 97;

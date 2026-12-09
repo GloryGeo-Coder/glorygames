@@ -399,3 +399,83 @@ input[type="checkbox"] {
     max-width: 58%;
   }
 }
+
+#streets {
+  margin: 12px 0 2px;
+  color: #ffd870;
+  font: 700 14px system-ui;
+}
+#streets summary {
+  cursor: pointer;
+  padding: 9px 0;
+}
+#routeList {
+  display: grid;
+  gap: 6px;
+}
+#routeList button {
+  text-align: left;
+  font-size: 14px;
+  padding: 10px;
+  height: auto;
+  white-space: normal;
+}
+#streets p {
+  font-size: 14px;
+  color: #f9ebff;
+}
+#overlay section {
+  max-height: 94dvh;
+  overflow: auto;
+}
+#hud.street .plate {
+  background: linear-gradient(115deg, #21103df7, #432065ed);
+  border: 1px solid #ffd75c;
+  border-radius: 16px;
+}
+#hud.street #count {
+  color: #ffdb69;
+}
+#hud.street #use {
+  font-size: 15px;
+}
+@media (max-width: 500px) {
+  #hud.street .plate {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  #hud.street #place {
+    font-size: 12px;
+  }
+}
+
+.track {
+  display: none;
+}
+.street .track {
+  display: block;
+  height: 4px;
+  margin: 6px 0 2px;
+  background: #120c29;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#distance {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffd343, #68ffeb);
+}
+#routeList .split {
+  margin-left: 14px;
+  color: #78ffed;
+  font-size: 13px;
+}
+@media (max-aspect-ratio: 1/1) {
+  #game:has(.street) {
+    background: radial-gradient(ellipse at center, #73369d, #180f2b 79%);
+  }
+  #hud.street #controls button {
+    min-width: 54px;
+    height: 57px;
+  }
+}

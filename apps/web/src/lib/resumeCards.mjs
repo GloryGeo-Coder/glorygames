@@ -1,3 +1,4 @@
+import {routes,runDetail} from "../../public/games/kasi-quest-2/streets.mjs";
 import academy from "../../public/games/cyber-shield-academy/cyber-progress.js";
 import chapters from "./academyChapters.json" with {type:"json"};
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
@@ -23,8 +24,8 @@ export function readResumeCards(storage) {
   const cards = [];
   const east = read(storage, orlandoKey);
   if (validOrlando(east)) cards.push({
-    slug: "kasi-quest-2", game: "Kasi Quest 2", title: east.roof?.active ? "Orlando · The Rooftop Broadcast" : east.market?.active ? "Orlando · Market on the Move" : east.encore?.active ? "Orlando · Spaza Guard’s Encore" : east.west && east.west.area !== "east" ? "Orlando · The Missing Downbeat" : "Orlando East · Warm-Up Returns",
-    detail: east.roof?.active ? roofDetail(east.roof) : east.market?.active ? marketDetail(east.market) : east.encore?.active ? encoreDetail(east.encore) : east.west ? westDetail(east.west) : east.round === 3 ? "Level cleared · Revisit the courtyard" : east.arena ?
+    slug: "kasi-quest-2", game: "Kasi Quest 2", title: east.runs?.active >= 0 ? "Orlando · "+routes[east.runs.active][0] : east.roof?.active ? "Orlando · The Rooftop Broadcast" : east.market?.active ? "Orlando · Market on the Move" : east.encore?.active ? "Orlando · Spaza Guard’s Encore" : east.west && east.west.area !== "east" ? "Orlando · The Missing Downbeat" : "Orlando East · Warm-Up Returns",
+    detail: east.runs?.active >= 0 ? runDetail(east) : east.roof?.active ? roofDetail(east.roof) : east.market?.active ? marketDetail(east.market) : east.encore?.active ? encoreDetail(east.encore) : east.west ? westDetail(east.west) : east.round === 3 ? "Level cleared · Revisit the courtyard" : east.arena ?
       `Bass Bouncer · ${east.round} of 3 channels restored` : `Rehearsal · ${east.pads} of 3 sound checks`,
     href: "/games/kasi-quest-2/index.html?resume=1"
   });

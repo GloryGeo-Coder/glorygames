@@ -2,7 +2,7 @@ import { studio } from "./models.mjs";
 import { street } from "./street.mjs";
 const B = globalThis.BABYLON,
   V = B.Vector3;
-export function festivalStage(canvas, existing) {
+export function festivalStage(canvas, existing, promenade = false) {
   const engine =
       existing ??
       new B.Engine(canvas, true, {
@@ -10,11 +10,11 @@ export function festivalStage(canvas, existing) {
         stencil: false,
       }),
     scene = new B.Scene(engine);
-  const sky = new B.Layer("Sunset", "sky.webp", scene, true);
+  const sky = new B.Layer("Sunset", "orlando-vista.webp", scene, true);
   sky.texture.wrapU = sky.texture.wrapV = B.Texture.CLAMP_ADDRESSMODE;
   sky.texture.uScale = 0.76;
-  sky.texture.vScale = 1.7;
-  sky.texture.vOffset = -0.8;
+  sky.texture.vScale = 1;
+  sky.texture.vOffset = 0;
   scene.fogMode = B.Scene.FOGMODE_LINEAR;
   scene.fogStart = 17;
   scene.fogEnd = 96;
@@ -43,7 +43,7 @@ export function festivalStage(canvas, existing) {
   rim.intensity = 1.37;
   const s = studio(scene),
     { joint: J } = s;
-  const animate = street(s),
+  const animate = promenade ? () => {} : street(s),
     back = J(null, -15, -1.35, 10);
   for (const n of scene.transformNodes)
     if (n !== back && !n.parent) n.parent = back;

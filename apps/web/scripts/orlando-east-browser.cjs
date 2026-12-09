@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({sweeping:g.sweeping,clear:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -115,7 +115,10 @@ module.exports = async function run(b, mode, shots) {
       if (p) await p.close();
       p = await ctx.newPage();
       cdp = await ctx.newCDPSession(p);
-      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("pageerror", (e) => {
+        console.error(e);
+        errors.push(e.message);
+      });
       await p.goto(base);
       await p.waitForFunction(() => typeof observe === "function", null, {
         polling: 50,
@@ -180,9 +183,59 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    async function streets() {
+      const drive = require("./orlando-street-driver.cjs");
+      for (let leg = 0; leg < 3; leg++) {
+        const start = (await snap()).run;
+        assert.equal(start.j, leg);
+        if (!leg) await shot("street-" + start.i);
+        let dir = 0;
+        async function steer(d) {
+          if (dir === d) return;
+          if (dir) await press(dir > 0 ? "right" : "left", false);
+          if (d) await press(d > 0 ? "right" : "left", true);
+          dir = d;
+        }
+        await drive({
+          read: async () => (await snap(0)).run,
+          step: async (d, j, pulse) => {
+            await steer(d);
+            for (const k of [
+              ...(j ? ["jump"] : []),
+              ...(pulse ? ["use"] : []),
+            ]) {
+              await press(k, true);
+              await press(k, false);
+            }
+            return (await snap()).run;
+          },
+          onCheckpoint: async () => {
+            if (leg) return;
+            await steer(0);
+            const before = await snap(0);
+            await open();
+            const after = await snap(0);
+            assert.equal(after.run.mask, 1);
+            assert.deepEqual(after.p.runs, before.p.runs);
+          },
+          onMelody: async () => {
+            if (!leg) await shot("melody-" + start.i);
+          },
+        });
+        await steer(0);
+        const result = await snap(0);
+        assert.equal(result.mode, "streetWin");
+        assert.equal(result.p.runs.entries[start.i].done, leg + 1);
+        console.log("PASS street", start.i + 1, leg + 1, mode);
+        await click("#primary");
+        await snap(3);
+      }
+      assert(!(await snap()).run);
+    }
     async function broadcast() {
       await click("#pause");
       await click("#roof");
+      await streets();
       assert((await snap()).p.roof.active);
       await p.waitForFunction(
         () =>
@@ -309,6 +362,7 @@ module.exports = async function run(b, mode, shots) {
     }
 
     await open();
+    await streets();
     await shot("arrival");
     await tap("use");
     assert((await snap()).p.met);
@@ -379,6 +433,7 @@ module.exports = async function run(b, mode, shots) {
     await go(39);
     await tap("use");
 
+    await streets();
     assert((await snap()).west);
     await shot("workshop");
     if (process.env.ORLANDO_FIRST_MISSION_ONLY === "1") {
@@ -497,6 +552,7 @@ module.exports = async function run(b, mode, shots) {
 
     await click("#pause");
     await click("#encore");
+    await streets();
     assert((await snap()).encore);
     await shot("encore");
     await open();
@@ -570,6 +626,7 @@ module.exports = async function run(b, mode, shots) {
     // The pin unlocks the market even if neither optional poster was collected.
     await click("#pause");
     await click("#market");
+    await streets();
     assert((await snap()).market);
     await shot("market");
     assert(

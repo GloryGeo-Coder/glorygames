@@ -246,21 +246,23 @@ function bouncer(s) {
     beacon.setEnabled(!g.won);
   };
 }
-export function createScene(canvas,existing) {
-  const engine = existing??new B.Engine(canvas, true, {
-      preserveDrawingBuffer: true,
-      stencil: false,
-      adaptToDeviceRatio: false,
-    }),
+export function createScene(canvas, existing) {
+  const engine =
+      existing ??
+      new B.Engine(canvas, true, {
+        preserveDrawingBuffer: true,
+        stencil: false,
+        adaptToDeviceRatio: false,
+      }),
     scene = new B.Scene(engine);
   scene.clearColor = new B.Color4(0.36, 0.7, 0.98, 1);
 
-  const skyLight = new B.Layer("evening", "sky.webp", scene, true);
+  const skyLight = new B.Layer("evening", "orlando-vista.webp", scene, true);
 
   skyLight.texture.wrapU = skyLight.texture.wrapV = B.Texture.CLAMP_ADDRESSMODE;
   skyLight.texture.uScale = 0.72;
-  skyLight.texture.vScale = 1.82;
-  skyLight.texture.vOffset = -0.89;
+  skyLight.texture.vScale = 1;
+  skyLight.texture.vOffset = 0;
   scene.fogMode = B.Scene.FOGMODE_LINEAR;
   scene.fogStart = 15;
   scene.fogEnd = 95;

@@ -493,6 +493,12 @@ export function runner(
           0.33 + 0.83 * pace + 0.23 * k * stride * pace,
           0.67 + 0.21 * k,
         );
+        if (g.pulseAge > 0) {
+          const push = Math.sin((Math.PI * g.pulseAge) / 0.34);
+          a.rotation.z += (1.45 - a.rotation.z) * push;
+          e.rotation.z *= 1 - push;
+          a.rotation.x -= k * 0.45 * push;
+        }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
       }
     },

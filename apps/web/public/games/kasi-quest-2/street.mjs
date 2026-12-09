@@ -18,57 +18,6 @@ export function street(s) {
     motions = [],
     paint = [0xd7623f, 0xffb267, 0xdf7b47, 0xe69652, 0x28a4ac, 0xc55945],
     trim = [gold, pink, cyan, 0x7136ad];
-  // A layered skyline with physical depth. The towers are textured curved meshes.
-  const far = J(null);
-  Q(far, 0xffc895, 18, -2.56, 46, 170, 5, 89);
-  for (let i = 0; i < 24; i++)
-    A(far, 0x916fa4, i * 7 - 65, -1, 57 + R() * 7, 24, 10 + R() * 12, 17);
-  for (let i = 0; i < 430; i++) {
-    let x = R() * 143 - 50,
-      y = R() * 6.1,
-      z = 37 + y * 2 + R() * 3;
-    Q(far, paint[i % 6], x, y, z, 2, 1.2, 1.3);
-
-    Q(far, 0x413759, x - 0.45, y, z - 0.66, 0.32, 0.36, 0.03);
-    Q(far, cream, x + 0.36, y - 0.14, z - 0.66, 0.22, 0.65, 0.03);
-    G(
-      far,
-      i % 2 ? 0x476442 : 0x596b37,
-      x + 0.88,
-      y - 0.32,
-      z - 0.8,
-      1.35,
-      1.47,
-      1.12,
-    );
-    Q(far, ink, x, y + 0.63, z, 2.13, 0.16, 1.4);
-  }
-  tower(far, 5, 1.25, 31, 8.6, false);
-  tower(far, 10.4, 1.25, 32, 8.3, true);
-  // Layered hillside roofs and tree crowns at different depths.
-  for (let i = 0; i < 540; i++) {
-    const x = -48 + ((i * 17.31) % 137),
-      z = 43 + (i % 13) * 1.3,
-      y =
-        1.6 +
-        0.31 * (z - 43) +
-        1.14 * Math.sin(x * 0.16) +
-        0.51 * Math.sin(i * 3.71);
-    G(far, [0x465836, 0x748644, 0x435748][i % 3], x, y, z, 1.48, 1.25, 1.3);
-    Q(far, paint[i % 6], x + 0.69, y - 0.49, z - 0.56, 1.06, 0.69, 0.91);
-    Q(
-      far,
-      0x554659,
-      x + 0.69,
-      y - 0.103,
-      z - 0.56,
-      1.21,
-      0.1,
-      1.04,
-      0.1 * Math.sin(i),
-    );
-  }
-  flush();
   function house(x, z, i) {
     let h = 1.98 + R() * 1.32,
       c = paint[i % 6],
@@ -157,155 +106,7 @@ export function street(s) {
     if (i % 4 === 3) flush();
   }
 
-  const bark = new BABYLON.StandardMaterial("Jacaranda bark", set.getScene());
-  bark.diffuseTexture = new BABYLON.Texture("bark.webp", set.getScene());
-  bark.specularColor = BABYLON.Color3.Black();
-  bark.diffuseColor = new BABYLON.Color3(0.77, 0.67, 0.68);
-  function limb(parent, points, radii) {
-    const V = BABYLON.Vector3;
-    const branch = BABYLON.MeshBuilder.CreateTube(
-      "Tapered bough",
-      {
-        path: points.map((p) => V.FromArray(p)),
-        radiusFunction: (i) => radii[i],
-        tessellation: 12,
-        cap: BABYLON.Mesh.CAP_ALL,
-      },
-      set.getScene(),
-    );
-    branch.parent = parent;
-    branch.material = bark;
-    branch.isPickable = false;
-  }
-  function tree(x, z, h, i) {
-    let o = J(set, x, 0, z);
-
-    s.shadow(o, 0, 0, 0, 1.9, 0.98);
-
-    for (let k of [-1, 1])
-      limb(
-        o,
-        [
-          [k * 0.68, -0.08, 0.12],
-          [k * 0.31, 0.05, 0.07],
-          [0, 0.46, 0],
-        ],
-        [0.051, 0.159, 0.22],
-      );
-    const crown = J(o, 0, h * 0.45, 0);
-    limb(
-      o,
-      [
-        [0, 0, 0],
-        [-0.083, 0.39, 0],
-        [-0.175, h * 0.21, 0.06],
-        [-0.03, h * 0.39, 0],
-        [0, h * 0.46, 0],
-      ],
-      [0.43, 0.301, 0.218, 0.198, 0.162],
-    );
-    for (let k of [-1, 1]) {
-      limb(
-        crown,
-        [
-          [0, -0.22, 0],
-          [k * 0.21, 0.28, 0],
-          [k * 0.72, 0.77, 0.07],
-          [k * 1.19, 1.09, 0],
-          [k * 1.86, 1.39, 0],
-        ],
-        [0.184, 0.168, 0.134, 0.091, 0.036],
-      );
-      for (let j = 0; j < 4; j++) {
-        const x = k * (0.43 + j * 0.57),
-          y = h * 0.33 + 0.22 * Math.sin(j * 2 + i),
-          z = R() - 0.5;
-
-        limb(
-          crown,
-          [
-            [k * 0.7, 0.76, 0.07],
-            [x * 0.66, 0.98, z * 0.3],
-            [x - 0.18 * k, y - 0.42, z * 0.81],
-            [x, y + 0.16, z],
-          ],
-          [0.099, 0.081, 0.046, 0.018],
-        );
-        for (let n = 0; n < 6; n++)
-          G(
-            crown,
-            0x402838,
-            x + R() * 0.71 - 0.35,
-            y - 0.08 + R() * 0.39,
-            z - 0.12,
-            0.22,
-            0.38,
-            0.24,
-          );
-
-        for (let n = 0; n < 7; n++)
-          G(
-            crown,
-            i % 3 ? 0x642983 : 0x417335,
-            x + R() - 0.5,
-            y + R() * 0.71,
-            z + R() - 0.5,
-            1.24,
-            0.86,
-            1.06,
-          );
-        if (i % 3) {
-          s.panel(
-            crown,
-            "flowers.webp",
-            x,
-            y + 0.24,
-            z - 0.82,
-            3.45,
-            2.3,
-            0,
-            k * (0.22 - j * 0.16),
-            k * 0.22,
-          );
-          s.panel(
-            crown,
-            "flowers.webp",
-            x + 0.28,
-            y - 0.03,
-            z - 0.94,
-            2.05,
-            1.37,
-            0.18,
-            -k * 0.42,
-            -k * 0.29,
-          );
-        } else
-          for (let n = 0; n < 62; n++)
-            G(
-              crown,
-              [0x548537, 0xbeca38, 0x86a934][n % 3],
-              x + R() * 1.86 - 0.93,
-              y + R() * 1.11 - 0.24,
-              z - 0.81,
-              0.32,
-              0.13,
-              0.15,
-              R() * pi,
-            );
-      }
-    }
-
-    // Keep bark continuous on each moving crown without a draw per twig.
-    for (const part of [o, crown]) {
-      const meshes = part.getChildMeshes(true, (m) => m.material === bark);
-      for (const mesh of meshes) mesh.parent = null;
-      const merged = BABYLON.Mesh.MergeMeshes(meshes, true, true);
-      merged.parent = part;
-      merged.isPickable = false;
-    }
-    motions.push((t) => (crown.rotation.z = 0.023 * Math.sin(t * 1.12 + i)));
-  }
-
+  const tree = jacarandas(s, set, motions);
   tree(-5.8, 2.8, 5.7, 1);
   tree(23.55, 3.7, 6.3, 2);
   [-7, -3, 13, 21, 25, 41, 49].forEach((x, i) =>
@@ -738,4 +539,159 @@ export function street(s) {
   );
   flush();
   return (t, g) => motions.forEach((f) => f(t, g));
+}
+
+export function jacarandas(s, set, motions) {
+  const { joint: J, random: R, gem: G } = s,
+    pi = Math.PI;
+  const bark = new BABYLON.StandardMaterial("Jacaranda bark", set.getScene());
+  bark.diffuseTexture = new BABYLON.Texture("bark.webp", set.getScene());
+  bark.specularColor = BABYLON.Color3.Black();
+  bark.diffuseColor = new BABYLON.Color3(0.77, 0.67, 0.68);
+  function limb(parent, points, radii) {
+    const V = BABYLON.Vector3;
+    const branch = BABYLON.MeshBuilder.CreateTube(
+      "Tapered bough",
+      {
+        path: points.map((p) => V.FromArray(p)),
+        radiusFunction: (i) => radii[i],
+        tessellation: 12,
+        cap: BABYLON.Mesh.CAP_ALL,
+      },
+      set.getScene(),
+    );
+    branch.parent = parent;
+    branch.material = bark;
+    branch.isPickable = false;
+  }
+  function tree(x, z, h, i) {
+    let o = J(set, x, 0, z);
+
+    s.shadow(o, 0, 0, 0, 1.9, 0.98);
+
+    for (let k of [-1, 1])
+      limb(
+        o,
+        [
+          [k * 0.68, -0.08, 0.12],
+          [k * 0.31, 0.05, 0.07],
+          [0, 0.46, 0],
+        ],
+        [0.051, 0.159, 0.22],
+      );
+    const crown = J(o, 0, h * 0.45, 0);
+    limb(
+      o,
+      [
+        [0, 0, 0],
+        [-0.083, 0.39, 0],
+        [-0.175, h * 0.21, 0.06],
+        [-0.03, h * 0.39, 0],
+        [0, h * 0.46, 0],
+      ],
+      [0.43, 0.301, 0.218, 0.198, 0.162],
+    );
+    for (let k of [-1, 1]) {
+      limb(
+        crown,
+        [
+          [0, -0.22, 0],
+          [k * 0.21, 0.28, 0],
+          [k * 0.72, 0.77, 0.07],
+          [k * 1.19, 1.09, 0],
+          [k * 1.86, 1.39, 0],
+        ],
+        [0.184, 0.168, 0.134, 0.091, 0.036],
+      );
+      for (let j = 0; j < 4; j++) {
+        const x = k * (0.43 + j * 0.57),
+          y = h * 0.33 + 0.22 * Math.sin(j * 2 + i),
+          z = R() - 0.5;
+
+        limb(
+          crown,
+          [
+            [k * 0.7, 0.76, 0.07],
+            [x * 0.66, 0.98, z * 0.3],
+            [x - 0.18 * k, y - 0.42, z * 0.81],
+            [x, y + 0.16, z],
+          ],
+          [0.099, 0.081, 0.046, 0.018],
+        );
+        for (let n = 0; n < 6; n++)
+          G(
+            crown,
+            0x402838,
+            x + R() * 0.71 - 0.35,
+            y - 0.08 + R() * 0.39,
+            z - 0.12,
+            0.22,
+            0.38,
+            0.24,
+          );
+
+        for (let n = 0; n < 7; n++)
+          G(
+            crown,
+            i % 3 ? 0x642983 : 0x417335,
+            x + R() - 0.5,
+            y + R() * 0.71,
+            z + R() - 0.5,
+            1.24,
+            0.86,
+            1.06,
+          );
+        if (i % 3) {
+          s.panel(
+            crown,
+            "flowers.webp",
+            x,
+            y + 0.24,
+            z - 0.82,
+            3.45,
+            2.3,
+            0,
+            k * (0.22 - j * 0.16),
+            k * 0.22,
+          );
+          s.panel(
+            crown,
+            "flowers.webp",
+            x + 0.28,
+            y - 0.03,
+            z - 0.94,
+            2.05,
+            1.37,
+            0.18,
+            -k * 0.42,
+            -k * 0.29,
+          );
+        } else
+          for (let n = 0; n < 62; n++)
+            G(
+              crown,
+              [0x548537, 0xbeca38, 0x86a934][n % 3],
+              x + R() * 1.86 - 0.93,
+              y + R() * 1.11 - 0.24,
+              z - 0.81,
+              0.32,
+              0.13,
+              0.15,
+              R() * pi,
+            );
+      }
+    }
+
+    // Keep bark continuous on each moving crown without a draw per twig.
+    for (const part of [o, crown]) {
+      const meshes = part.getChildMeshes(true, (m) => m.material === bark);
+      for (const mesh of meshes) mesh.parent = null;
+      const merged = BABYLON.Mesh.MergeMeshes(meshes, true, true);
+      merged.parent = part;
+      merged.isPickable = false;
+    }
+    motions.push((t) => (crown.rotation.z = 0.023 * Math.sin(t * 1.12 + i)));
+  }
+
+  return tree;
 }
