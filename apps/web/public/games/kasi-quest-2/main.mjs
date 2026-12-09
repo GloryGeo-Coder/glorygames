@@ -1,3 +1,4 @@
+import { phrases, bandNotes, Voices, voicesDetail } from "./voices.mjs";
 import { Quiet, quietDetail } from "./quiet.mjs";
 import { Paint, paintDetail } from "./paint.mjs";
 import { Alley, alleyDetail } from "./alley.mjs";
@@ -30,6 +31,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.voices) return $("voicesSong");
   if (g.quiet) return $("quietSong");
   if (g.paint) return $("paintSong");
   if (g.alley) return $("alleySong");
@@ -62,13 +64,15 @@ function renderer(g) {
         : createScene;
 }
 let g = initial.p.alex?.active
-  ? initial.p.alex.quiet?.active
-    ? new Quiet(initial.p, event)
-    : initial.p.alex.paint?.active
-      ? new Paint(initial.p, event)
-      : initial.p.alex.alley?.active
-        ? new Alley(initial.p, event)
-        : new Alex(initial.p, event)
+  ? initial.p.alex.voices?.active
+    ? new Voices(initial.p, event)
+    : initial.p.alex.quiet?.active
+      ? new Quiet(initial.p, event)
+      : initial.p.alex.paint?.active
+        ? new Paint(initial.p, event)
+        : initial.p.alex.alley?.active
+          ? new Alley(initial.p, event)
+          : new Alex(initial.p, event)
   : initial.p.runs?.active >= 0
     ? new StreetRun(initial.p, event, initial.p.runs.active)
     : !initial.exists
@@ -251,6 +255,17 @@ function event(kind) {
     case "horn":
       g.pattern.forEach((k, n) => horn(k, n * 0.66));
       break;
+    case "fanCall":
+    case "fanReply": {
+      const reply = kind === "fanReply";
+      phrases[g.a.round].forEach((n, i) => {
+        const f = [392, 466.16, 523.25][n],
+          delay = i * 0.23;
+        tone(f, 0.28, reply ? "triangle" : "sine", f, 0.17, delay);
+        if (reply) tone(f * 2, 0.22, "sine", f * 2, 0.055, delay + 0.02);
+      });
+      break;
+    }
     case "duet":
       [0, 2, 1, 0, 1, 2].forEach((k, n) => horn(k, n * 0.275));
       break;
@@ -811,7 +826,12 @@ function panel(which) {
   }
 
   $("alley").hidden =
-    !g.alex || g.quiet || g.paint || !p.alex.live || which === "retry";
+    !g.alex ||
+    g.voices ||
+    g.quiet ||
+    g.paint ||
+    !p.alex.live ||
+    which === "retry";
   $("alley").textContent = g.alley ? "Back to Zee · 2.1" : "Up the Alley · 2.2";
   $("again").textContent = g.alley ? "Replay 2.2" : "Replay 2.1";
   if (g.alley) {
@@ -851,7 +871,11 @@ function panel(which) {
             : "Play 2.2";
   }
   $("paint").hidden =
-    !g.alex || g.quiet || p.alex.alley?.round !== 3 || which === "retry";
+    !g.alex ||
+    g.voices ||
+    g.quiet ||
+    p.alex.alley?.round !== 3 ||
+    which === "retry";
   $("paint").textContent = g.paint
     ? "Back to Up the Alley · 2.2"
     : "Paint the Phrase · 2.3";
@@ -889,10 +913,46 @@ function panel(which) {
             ? "Resume"
             : "Play 2.3";
   }
-  $("quiet").hidden = !g.alex || !p.alex.paint?.patch || which === "retry";
+  $("quiet").hidden =
+    !g.alex || g.voices || !p.alex.paint?.patch || which === "retry";
   $("quiet").textContent = g.quiet
     ? "Back to Paint the Phrase · 2.3"
     : "The Quiet Balcony · 2.4";
+
+  $("voices").hidden = !g.alex || !p.alex.quiet?.solo || which === "retry";
+  $("voices").textContent = g.voices
+    ? "Back to The Quiet Balcony · 2.4"
+    : "Two Voices · 2.5";
+  if (g.voices) {
+    $("eyebrow").textContent = "ALEXANDRA / 2.5 / ROOFTOP FINALE";
+    $("title").textContent = g.won
+      ? "Alexandra is on air!"
+      : g.fight
+        ? "Echo Fan"
+        : "Two Voices";
+    $("description").textContent = g.won
+      ? "“The mixer copied the loudest voice,” says Zee. “Now we can hear everyone.” Your Duet badge marks the route to Mamelodi for the next chapter. Replay without falling or losing a call for the star."
+      : g.fight
+        ? "Call from the gold mic. Jump through the ring and Reply at the blue mic before the echo fades. Watch the wind arrows. The second call reverses direction and the last ring needs two jumps. Each reply saves and brings back drums, keys, then brass."
+        : g.a.round === 3
+          ? "Echo Fan is still. Go right and press Live beside Zee."
+          : "Carry Zee’s solo across three windy roofs. Jump twice or dash across gaps. Tune each raised aerial and press Next. Each relay saves. Finish without falls or expired calls for the star.";
+    $("notice").textContent =
+      warning ||
+      voicesDetail(g.a) +
+        (g.replay
+          ? " · Replay restarts on reopening. Rewards carry over."
+          : "");
+    $("again").textContent = "Replay 2.5";
+    $("primary").textContent =
+      which === "retry"
+        ? "Retry"
+        : g.won
+          ? "Play the duet"
+          : which === "pause"
+            ? "Resume"
+            : "Play 2.5";
+  }
   if (g.quiet) {
     $("eyebrow").textContent = "ALEXANDRA   /   2.4   /   SOFTEST NOTE";
     $("title").textContent = g.won
@@ -901,7 +961,7 @@ function panel(which) {
         ? "Hush Hound"
         : "The Quiet Balcony";
     $("description").textContent = g.won
-      ? "Hush Hound is resting by Zee. The lift is open. Replay to pick the softest solo on your first try or collect every note."
+      ? "Zee is ready. Choose Two Voices to take the lift to the Alexandra finale."
       : g.a.round === 2
         ? "Walk right into the backstage lift and press Lift or E to save the solo."
         : g.fight
@@ -927,6 +987,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("voices").onclick = () => {
+  if (g.alex && g.p.alex.quiet?.solo)
+    swap(g.voices ? new Quiet(g.p, event) : new Voices(g.p, event));
+};
 $("quiet").onclick = () => {
   if (g.alex && g.p.alex.paint?.patch)
     swap(g.quiet ? new Paint(g.p, event) : new Quiet(g.p, event));
@@ -949,25 +1013,29 @@ $("alex").onclick = () => {
   if (g.alex) return travel("roof", true);
   if (g.p.roof?.live)
     swap(
-      g.p.alex.quiet?.active
-        ? new Quiet(g.p, event)
-        : g.p.alex.paint?.active
-          ? new Paint(g.p, event)
-          : g.p.alex.alley?.active
-            ? new Alley(g.p, event)
-            : new Alex(g.p, event),
+      g.p.alex.voices?.active
+        ? new Voices(g.p, event)
+        : g.p.alex.quiet?.active
+          ? new Quiet(g.p, event)
+          : g.p.alex.paint?.active
+            ? new Paint(g.p, event)
+            : g.p.alex.alley?.active
+              ? new Alley(g.p, event)
+              : new Alex(g.p, event),
     );
 };
 $("again").onclick = () => {
   if (g.alex && g.won)
     swap(
-      g.quiet
-        ? new Quiet(g.p, event, true)
-        : g.paint
-          ? new Paint(g.p, event, true)
-          : g.alley
-            ? new Alley(g.p, event, true)
-            : new Alex(g.p, event, true),
+      g.voices
+        ? new Voices(g.p, event, true)
+        : g.quiet
+          ? new Quiet(g.p, event, true)
+          : g.paint
+            ? new Paint(g.p, event, true)
+            : g.alley
+              ? new Alley(g.p, event, true)
+              : new Alex(g.p, event, true),
     );
 };
 $("listen").onclick = () => {
@@ -1007,6 +1075,7 @@ $("primary").onclick = () => {
   if (g.run && screen === "intro") bank();
   let old = screen;
   if (old === "retry") g.spawn();
+  if (g.voices && g.won) event("duet");
   panel("play");
   if (old === "win" && !g.encore && !g.alex) {
     if (!g.roof && !g.market && !g.west)
@@ -1040,7 +1109,8 @@ $("mute").onclick = () => {
 function press(k) {
   if (screen !== "play") return;
 
-  if ((g.alley || g.paint || g.quiet) && k === "dash") return g.dash();
+  if ((g.voices || g.alley || g.paint || g.quiet) && k === "dash")
+    return g.dash();
   if (
     k === "dash" ||
     (k === "jump" && g.canDash && !g.on && !g.spent && g.coyote <= 0)
@@ -1050,7 +1120,7 @@ function press(k) {
     startDash(g);
     return;
   }
-  if ((g.alley || g.paint || g.quiet) && k === "listen") return;
+  if ((g.voices || g.alley || g.paint || g.quiet) && k === "listen") return;
   if (g.alex && k === "listen") return g.replayCall();
   if ((g.run || g.alex) && k === "jump") return g.jump();
   if ((g.run || g.alex) && k === "dash") return;
@@ -1130,7 +1200,7 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
-  if (g.alley || g.paint || g.quiet) {
+  if (g.voices || g.alley || g.paint || g.quiet) {
     $("listen").hidden = true;
     $("dash").hidden = false;
     label("dash", g.spent ? "Spent" : "Dash");
@@ -1138,44 +1208,54 @@ function ui() {
     $("hud").classList.remove("street");
     label(
       "place",
-      g.quiet
+      g.voices
         ? g.won
-          ? "SOLO SAVED"
+          ? "ALEXANDRA LIVE"
           : g.fight
-            ? "HUSH HOUND"
-            : "ALEXANDRA · 2.4"
-        : g.paint
+            ? "ECHO FAN"
+            : "ALEXANDRA · 2.5"
+        : g.quiet
           ? g.won
-            ? "MURAL CREW"
+            ? "SOLO SAVED"
             : g.fight
-              ? "STENCIL SPINNER"
-              : "ALEXANDRA · 2.3"
-          : g.won
-            ? "BAND LIVE"
-            : g.fight
-              ? "THE BELLOWS"
-              : "ALEXANDRA · 2.2",
+              ? "HUSH HOUND"
+              : "ALEXANDRA · 2.4"
+          : g.paint
+            ? g.won
+              ? "MURAL CREW"
+              : g.fight
+                ? "STENCIL SPINNER"
+                : "ALEXANDRA · 2.3"
+            : g.won
+              ? "BAND LIVE"
+              : g.fight
+                ? "THE BELLOWS"
+                : "ALEXANDRA · 2.2",
     );
     label("hearts", "♥".repeat(g.hp));
     label(
       "count",
       bits(g.a.notes) +
         "/15 ♪ · " +
-        (g.quiet
-          ? g.a.selected
-            ? g.a.round + "/2 solos"
-            : g.a.heard + "/3 calls"
-          : g.paint
-            ? g.a.tins < 3
-              ? g.a.tins + "/3 tins"
-              : g.a.raised < 3
-                ? g.a.raised + "/3 panels"
-                : g.a.locked + "/3 locks"
-            : g.a.vents === 3
-              ? g.won
-                ? "Roof open"
-                : g.a.round + "/3 locks"
-              : g.a.vents + "/3 vents"),
+        (g.voices
+          ? g.a.masts < 3
+            ? g.a.masts + "/3 relays"
+            : g.a.round + "/3 replies"
+          : g.quiet
+            ? g.a.selected
+              ? g.a.round + "/2 solos"
+              : g.a.heard + "/3 calls"
+            : g.paint
+              ? g.a.tins < 3
+                ? g.a.tins + "/3 tins"
+                : g.a.raised < 3
+                  ? g.a.raised + "/3 panels"
+                  : g.a.locked + "/3 locks"
+              : g.a.vents === 3
+                ? g.won
+                  ? "Roof open"
+                  : g.a.round + "/3 locks"
+                : g.a.vents + "/3 vents"),
     );
     label("cue", g.objective());
     label("speech", "");
@@ -1183,7 +1263,7 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label(
       "keys",
-      g.quiet
+      g.voices || g.quiet
         ? "A D   Run · Space   Jump · X   Dash · E   Action"
         : "A D   Run · Space   Jump / Wall Kick · X   Dash · E   Action",
     );
@@ -1359,11 +1439,13 @@ function frame(ms) {
     let beat = Math.floor(
       (song.currentTime *
         (g.alex
-          ? g.quiet
-            ? 115
-            : g.alley || g.paint
-              ? 112
-              : 109
+          ? g.voices
+            ? 120
+            : g.quiet
+              ? 115
+              : g.alley || g.paint
+                ? 112
+                : 109
           : g.run
             ? [108, 111, 120, 111, 114][g.i]
             : g.roof
@@ -1378,6 +1460,9 @@ function frame(ms) {
         30,
     );
     if (beat !== lastBeat) {
+      if (g.voices && !muted)
+        for (const [f, d, type, end, vol] of bandNotes(g.a.round, beat))
+          tone(f, d, type, end, (vol * Number($("music").value)) / 100);
       // Each restored key rejoins the repeating answer on the next two-bar phrase.
       const muralBeat = [0, 3, 6].indexOf(beat % 8);
       if (g.paint && !muted && muralBeat >= 0 && muralBeat < g.a.raised) {

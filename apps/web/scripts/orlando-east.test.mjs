@@ -1393,3 +1393,132 @@ test("Encrypted guest transfer restores the reverse crossing and Continue card, 
   undo(b);
   assert(!load(b).exists);
 });
+import { Voices, validVoices } from "../public/games/kasi-quest-2/voices.mjs";
+function liftPass() {
+  const p = yardPass(),
+    g = new Quiet(p, () => {});
+  Object.assign(g.a, { heard: 3, selected: true, round: 2, solo: true });
+  return p;
+}
+test("Two Voices requires the saved solo and validates sequential checkpoints", () => {
+  assert.throws(() => new Voices(yardPass(), () => {}));
+  const p = liftPass();
+  assert(valid(p));
+  const g = new Voices(p, () => {});
+  assert(valid(p));
+  for (const patch of [
+    { masts: 4 },
+    { round: 1 },
+    { live: true },
+    { star: true },
+    { notes: 32768 },
+    { miss: 1 },
+    { extra: 0 },
+  ])
+    assert(!validVoices({ ...g.a, ...patch }));
+  p.alex.quiet.active = true;
+  assert(!valid(p));
+  new Quiet(p, () => {});
+  assert(valid(p) && !g.a.active);
+});
+test("Echo Fan requires an airborne crossing, a grounded reply and a live broadcast for the star", () => {
+  const p = liftPass(),
+    g = new Voices(p, () => {});
+  g.use();
+  assert.equal(g.a.masts, 0);
+  for (let i = 0; i < 3; i++) {
+    g.x = 24 + i * 30;
+    g.y = [1.4, 2.45, 3.25][i];
+    g.use();
+    g.use();
+  }
+  for (let i = 0; i < 3; i++) {
+    g.use();
+    assert(g.timer);
+    g.x = 100;
+    g.update(1 / 120, 0);
+    assert(!g.tagged);
+    g.x = g.reply;
+    g.use();
+    assert.equal(g.a.round, i);
+    g.x = 100;
+    g.y = g.height - 0.95;
+    g.on = false;
+    g.floor = -1;
+    g.update(1 / 120, 0);
+    assert(g.tagged);
+    g.x = g.reply;
+    g.use();
+    assert.equal(g.a.round, i);
+    g.on = true;
+    g.y = 0;
+    g.use();
+    assert.equal(g.a.round, i + 1);
+  }
+  assert(!g.won);
+  g.x = 115;
+  g.use();
+  assert(g.won && g.a.star && valid(p));
+  const replay = new Voices(p, () => {}, true);
+  replay.damage();
+  assert(p.alex.voices.star && !replay.won);
+});
+test("Expiry and lost lives preserve the last relay. Assist extends the response window", () => {
+  const p = liftPass(),
+    g = new Voices(p, () => {});
+  Object.assign(g.a, { masts: 3, round: 1, notes: 7 });
+  g.reset();
+  g.assist = true;
+  g.use();
+  for (let i = 0; i < 720; i++) g.update(1 / 120, 0);
+  assert(g.timer > 0);
+  for (let i = 0; i < 500; i++) g.update(1 / 120, 0);
+  assert(!g.timer && g.a.miss && g.x === 106);
+  while (g.hp) g.damage();
+  assert(g.failed);
+  g.spawn();
+  assert(g.fight && g.x === 106 && g.a.notes === 7);
+});
+test("Stale rooftop saves merge notes and retain the furthest reply", () => {
+  const p = liftPass(),
+    g = new Voices(p, () => {}),
+    s = store();
+  Object.assign(g.a, { masts: 3, round: 2, notes: 2, miss: true });
+  assert(save(s, p));
+  Object.assign(g.a, { masts: 1, round: 0, notes: 4, miss: false });
+  assert(save(s, p));
+  const a = load(s).p.alex.voices;
+  assert(a.round === 2 && a.notes === 6 && a.miss);
+});
+test("Encrypted transfer, Continue Playing and undo preserve the Echo Fan checkpoint", async () => {
+  const p = liftPass(),
+    g = new Voices(p, () => {}),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { masts: 3, round: 1, notes: 31 });
+  assert(save(a, p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Voices(load(b).p, () => {});
+  assert(h.fight && h.x === 106 && !h.timer);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Two Voices/);
+  assert.match(card.detail, /Echo Fan 1\/3/);
+  undo(b);
+  assert(!load(b).exists);
+});
+test("Echo Fan restores drum, keys and brass in sequence and loops on the beat", async () => {
+  const { bandNotes, phrases } = await import(
+    "../public/games/kasi-quest-2/voices.mjs"
+  );
+  assert.deepEqual(
+    phrases.map((p) => p.length),
+    [2, 3, 4],
+  );
+  for (let r = 0; r <= 3; r++) {
+    assert.equal(bandNotes(r, 1).length, r >= 1 ? 1 : 0);
+    assert.equal(bandNotes(r, 2).length, r >= 2 ? 1 : 0);
+    assert.equal(bandNotes(r, 3).length, r === 3 ? 2 : 0);
+    assert.deepEqual(bandNotes(r, 3), bandNotes(r, 19));
+  }
+});

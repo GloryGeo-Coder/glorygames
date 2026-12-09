@@ -74,6 +74,7 @@ export class Alley {
     this.alex = this.alley = true;
     this.replay = replay;
     p.alex.active = true;
+    if (p.alex.voices) p.alex.voices.active = false;
     if (p.alex.quiet) p.alex.quiet.active = false;
     if (p.alex.paint) p.alex.paint.active = false;
     p.alex.alley ??= freshAlley();

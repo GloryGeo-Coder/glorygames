@@ -79,6 +79,7 @@ export class Paint {
     this.replay = replay;
     this.alex = this.paint = true;
     p.alex.active = true;
+    if (p.alex.voices) p.alex.voices.active = false;
     p.alex.alley.active = false;
     p.roof.active = p.market.active = p.encore.active = false;
     if (p.alex.quiet) p.alex.quiet.active = false;

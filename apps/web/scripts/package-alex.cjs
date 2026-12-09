@@ -8,17 +8,20 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const quiet = process.argv.includes("--quiet");
+const voices = process.argv.includes("--voices");
+const quiet = voices || process.argv.includes("--quiet");
 const paint = quiet || process.argv.includes("--paint");
 const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = quiet
-    ? "practice.kasi2.quiet.24.v1"
-    : paint
-      ? "practice.kasi2.paint.23.v1"
-      : alley
-        ? "practice.kasi2.alley.22.v1"
-        : "practice.kasi2.alex.21.v1";
+  practice = voices
+    ? "practice.kasi2.voices.25.v1"
+    : quiet
+      ? "practice.kasi2.quiet.24.v1"
+      : paint
+        ? "practice.kasi2.paint.23.v1"
+        : alley
+          ? "practice.kasi2.alley.22.v1"
+          : "practice.kasi2.alex.21.v1";
 const seed = {
   v: 1,
   met: true,
@@ -105,6 +108,24 @@ if (quiet) {
     star: false,
   };
 }
+if (voices) {
+  Object.assign(seed.alex.quiet, {
+    active: false,
+    heard: 3,
+    selected: true,
+    round: 2,
+    solo: true,
+  });
+  seed.alex.voices = {
+    active: true,
+    masts: 0,
+    round: 0,
+    notes: 0,
+    miss: false,
+    live: false,
+    star: false,
+  };
+}
 assert.equal(src.split(key).length, 2);
 const html = src
   .replaceAll(key, practice)
@@ -118,13 +139,15 @@ assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    quiet
-      ? "Kasi-Quest-2-Quiet-Practice.html"
-      : paint
-        ? "Kasi-Quest-2-Paint-Practice.html"
-        : alley
-          ? "Kasi-Quest-2-Alley-Practice.html"
-          : "Kasi-Quest-2-Alexandra-Practice.html",
+    voices
+      ? "Kasi-Quest-2-Voices-Practice.html"
+      : quiet
+        ? "Kasi-Quest-2-Quiet-Practice.html"
+        : paint
+          ? "Kasi-Quest-2-Paint-Practice.html"
+          : alley
+            ? "Kasi-Quest-2-Alley-Practice.html"
+            : "Kasi-Quest-2-Alexandra-Practice.html",
   ),
   html,
 );

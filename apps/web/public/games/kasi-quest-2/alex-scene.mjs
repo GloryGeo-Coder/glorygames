@@ -1,3 +1,5 @@
+import { voicesSet } from "./voices-scene.mjs";
+import { voiceNotes } from "./voices.mjs";
 import { quietSet } from "./quiet-scene.mjs";
 import { quietNotes } from "./quiet.mjs";
 import { paintSet } from "./paint-scene.mjs";
@@ -216,8 +218,14 @@ export function alexScene(canvas, existing, run) {
     for (let n = 0; n < 4; n++)
       P(o, "garden.webp", n * 1.52 - 2.22, 0.22, -2.16, 1.98, 1.2);
   }
-  if (run.quiet || run.paint || run.alley)
-    (run.quiet ? quietSet : run.paint ? paintSet : alleySet)({
+  if (run.voices || run.quiet || run.paint || run.alley)
+    (run.voices
+      ? voicesSet
+      : run.quiet
+        ? quietSet
+        : run.paint
+          ? paintSet
+          : alleySet)({
       horn,
       s,
       root,
@@ -439,13 +447,15 @@ export function alexScene(canvas, existing, run) {
         o.position.set((a.l + a.r) / 2, a.y, 0);
       });
   });
-  (run.quiet
-    ? quietNotes
-    : run.paint
-      ? paintNotes
-      : run.alley
-        ? coins
-        : notes
+  (run.voices
+    ? voiceNotes
+    : run.quiet
+      ? quietNotes
+      : run.paint
+        ? paintNotes
+        : run.alley
+          ? coins
+          : notes
   ).forEach(([x, y], n) => {
     const o = group(x, y, -0.35);
     D(o, brass, 0, 0, 0, 0.58, 0.58, 0.15);
@@ -461,7 +471,7 @@ export function alexScene(canvas, existing, run) {
     });
   });
   let snapTick = () => {};
-  if (!run.quiet && !run.alley && !run.paint) {
+  if (!run.voices && !run.quiet && !run.alley && !run.paint) {
     const boss = group(base + 10, 5.36, 1),
       arms = [];
     R(boss, ink, 0, 0, 0, 2.55, 1.57, 1.1);
@@ -541,12 +551,13 @@ export function alexScene(canvas, existing, run) {
       engine.setSize(Math.round(w * d), Math.round(h * d));
       const t = reduced ? 0 : g.clock,
         ratio = w / h,
-        court = g.quiet && g.street === 3 && g.a.round < 2,
+        court =
+          (g.voices && g.fight) || (g.quiet && g.street === 3 && g.a.round < 2),
         plaza = g.paint && g.a.tins === 3 && g.x < 109,
         width = Math.max(
           court ? 18 : plaza ? 17 : g.alley && g.a.vents === 3 ? 16 : 10,
           ratio *
-            (g.quiet
+            (g.voices || g.quiet
               ? 13
               : g.paint
                 ? 13
@@ -572,9 +583,13 @@ export function alexScene(canvas, existing, run) {
           ? 3.65 - cy
           : plaza
             ? 3.6 - cy
-            : (g.quiet || g.alley || g.paint ? 3.2 : g.fight ? 2.97 : 1.72) +
+            : (g.voices || g.quiet || g.alley || g.paint
+                ? 3.2
+                : g.fight
+                  ? 2.97
+                  : 1.72) +
               Math.max(0, g.y - 1) *
-                (g.quiet || g.alley || g.paint ? 0.73 : 0.49) -
+                (g.voices || g.quiet || g.alley || g.paint ? 0.73 : 0.49) -
               cy) * ease;
       cam.position.set(cx, cy + 2.1, -12);
       cam.setTarget(new B.Vector3(cx, cy, 0));

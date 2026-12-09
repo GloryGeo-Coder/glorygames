@@ -1,3 +1,4 @@
+import { moveRunner } from "./rooftop-motion.mjs";
 import { bits, total } from "./streets.mjs";
 export const bands = ["Brass", "Keys", "Drums"],
   volume = [2, 3, 1],
@@ -78,6 +79,7 @@ export class Quiet {
     this.replay = replay;
     this.alex = this.quiet = true;
     p.alex.active = true;
+    if (p.alex.voices) p.alex.voices.active = false;
     p.alex.paint.active =
       p.alex.alley.active =
       p.roof.active =
@@ -339,56 +341,16 @@ export class Quiet {
     const i = this.street,
       base = i * 30,
       wasOn = this.on;
-    if (this.floor >= 0) {
-      const s = this.surface(this.floor);
-      this.x += s.l - this.lastL;
-      this.y = s.y;
-    }
-    this.coyote = this.on ? 0.11 : this.coyote - dt;
-    if (this.buffer > 0 && this.coyote > 0) {
-      this.vy = 10;
-      this.on = false;
-      this.buffer = this.coyote = 0;
-      this.emit("jump");
-    }
-    this.buffer -= dt;
-    // Do not carry a held direction across a checkpoint teleport.
-    if (!dir) this.releaseDirection = false;
-    if (this.releaseDirection) dir = 0;
-    if (dir) this.face = dir;
-    if (this.dashTime) {
-      this.dashTime = Math.max(0, this.dashTime - dt);
-      this.vx = this.face * 14;
-      this.vy = Math.max(this.vy, 0);
-    } else this.vx += clamp(dir * 6 - this.vx, -46 * dt, 46 * dt);
-    this.x = clamp(
-      this.x + dt * this.vx,
-      base + 0.3,
-      i < 3 ? base + 28 : this.a.round === 2 ? 118 : 109,
-    );
-    const prev = this.y;
-    this.vy -= 23 * dt;
-    this.y += this.vy * dt;
-    this.floor = -1;
-    this.on = false;
-    for (let n = 0; n < this.platforms.length; n++) {
-      const s = this.surface(n);
-      if (
-        this.vy > 0 ||
-        prev < s.y - 0.055 ||
-        this.y > s.y ||
-        this.x < s.l - 0.14 ||
-        this.x > s.r + 0.14
+    if (
+      !moveRunner.call(
+        this,
+        dt,
+        dir,
+        base,
+        i < 3 ? base + 28 : this.a.round === 2 ? 118 : 109,
       )
-        continue;
-      this.floor = n;
-      this.lastL = s.l;
-      this.y = s.y;
-      this.vy = 0;
-      this.on = this.extra = true;
-      if (!this.dashTime) this.spent = false;
-    }
-    if (this.y < -2.6) return this.damage(true);
+    )
+      return this.damage(true);
     quietNotes.forEach(([x, y], n) => {
       if (
         !(this.a.notes & (1 << n)) &&
