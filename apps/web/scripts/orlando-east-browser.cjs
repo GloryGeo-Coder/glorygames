@@ -47,7 +47,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -356,8 +356,80 @@ module.exports = async function run(b, mode, shots) {
     await tap("jump");
     assert((await snap()).spent, "second jump also activates Air Dash");
     console.log("PASS lift, rooftop, two-way shortcut and final reopen", mode);
+
+    await click("#pause");
+    await click("#encore");
+    assert((await snap()).encore);
+    await shot("encore");
+    await open();
+    assert.equal((await snap()).action, "Cue Guard");
+    assert(
+      await p.evaluate(
+        () =>
+          !document.querySelector("#encoreSong").paused &&
+          document.querySelector("#crossingSong").paused,
+      ),
+    );
+    for (let i = 0; i < 3; i++) {
+      await tap("use");
+      await until((v) => v.hp === 2 - i, 45);
+    }
+    assert.equal((await snap()).mode, "retry");
+    await click("#primary");
+    console.log("PASS encore loss and retry");
+    for (let i = 0; i < 3; i++) {
+      await tap("use");
+      for (let j = 0; j < 2; j++) {
+        await until(
+          (v) =>
+            v.cleared === j && v.wave !== null && Math.abs(v.wave - v.x) < 1.95,
+        );
+        await tap("jump");
+        if (i === 0 && j === 0) {
+          await snap(3);
+          await shot("ripple");
+        }
+        await until((v) => v.on);
+      }
+      await until((v) => v.phase === "gold");
+      if (i === 0) await shot("gold");
+      const k = i === 1 ? "left" : "right";
+      await press(k, true);
+      await tap("jump");
+      await snap(3);
+      await tap("dash");
+      await snap();
+      if (i === 1) await shot("encore-dash");
+      await until((v) => v.on, 24);
+      await press(k, false);
+      await go(i === 1 ? -4 : 4);
+      assert.equal((await snap()).action, "Pulse " + ["D", "F", "A"][i]);
+      await tap("use");
+      await open();
+      assert.equal((await snap()).p.encore.keys, i + 1);
+      console.log("PASS key and reopen", i + 1);
+    }
+    await shot("pin");
+    await tap("use");
+    assert.equal((await snap()).mode, "win");
+    await shot("encore-win");
+    await open();
+    assert((await snap()).p.encore.pin);
+    await tap("use");
+    assert.equal((await snap()).action, "Cue Guard");
+    await open();
+    assert.equal((await snap()).action, "Play encore");
+    await click("#pause");
+    await click("#travel");
+    assert((await snap()).west);
+    await open();
+    assert((await snap()).west);
+    await click("#pause");
+    await click("#encore");
+    assert((await snap()).p.encore.pin);
+    console.log("PASS relay pin, replay, West and return", mode);
     assert.deepEqual(errors, []);
-    console.log("PASS both Orlando missions", mode);
+    console.log("PASS three Orlando missions", mode);
   } finally {
     await ctx.close();
   }

@@ -116,6 +116,7 @@ export class Crossing {
     if (!this.on) return "";
     const near = (x, y = 0) =>
       Math.abs(this.x - x) < 1.04 && Math.abs(this.y - y) < 0.08;
+    if (this.won && near(32.6, 3.75)) return "Enter 1.3";
     if (near(0)) return "To Lebo";
     if (near(3) && !(this.w.bits & 1)) return "Fit switch";
     if (near(7, 1.42) && !(this.w.bits & 2)) return "Fit switch";
@@ -160,6 +161,9 @@ export class Crossing {
         this.w.area = "west";
         this.reset();
         break;
+      case "Enter 1.3":
+        this.emit("encore");
+        return;
       case "To Lebo":
         this.emit("east");
         return;
@@ -203,7 +207,7 @@ export class Crossing {
         ? "Optional poster ← Dash left from the bench · West →"
         : "Run right · Jump at the edge, then Dash in midair";
     }
-    if (this.won) return "Shortcut open · Visit Lebo or return to the workshop";
+    if (this.won) return "1.3 → Right rooftop or Pause · Shortcut to Lebo";
     if (this.w.stage === 3 && this.x > 28 && this.y < 3)
       return "Return left onto the lift when it comes down";
     if (this.w.stage === 3)

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { Encore } from "../public/games/kasi-quest-2/encore.mjs";
 import assert from "node:assert/strict";
 import {
   fresh,
@@ -135,6 +136,78 @@ test("a missed clean crossing can be earned on return", () => {
 import { Crossing, startDash } from "../public/games/kasi-quest-2/crossing.mjs";
 import { freshWest } from "../public/games/kasi-quest-2/progress.mjs";
 const cleared = () => ({ ...active(), round: 3 });
+const unlocked = () => ({
+  ...cleared(),
+  west: { bits: 3, stage: 4, poster: false, area: "west" },
+});
+test("only a saved West shortcut unlocks Encore, even without posters", () => {
+  const p = unlocked();
+  assert(valid(p));
+  assert.throws(() => new Encore(cleared(), () => {}));
+  const g = new Encore(p, () => {});
+  assert(valid(p));
+  assert.equal(g.context(), "Cue Guard");
+  for (const bad of [
+    { keys: 4 },
+    { keys: 0.5 },
+    { pin: true },
+    { active: 0 },
+    { extra: true },
+  ])
+    assert(!valid({ ...p, encore: { ...p.encore, ...bad } }));
+  assert(!valid({ ...p, west: { ...p.west, stage: 3 } }));
+});
+test("walking through gold, early crossings and expired openings cannot earn keys", () => {
+  const g = new Encore(unlocked(), () => {});
+  g.use();
+  g.x = -0.74;
+  g.update(1 / 120, 1);
+  assert(g.x < 0);
+  g.phase = "gold";
+  g.x = -0.01;
+  g.vx = 5;
+  g.update(1 / 120, 1);
+  assert.equal(g.hp, 2);
+  g.phase = "gold";
+  g.clock = g.limit;
+  g.update(1 / 120, 0);
+  assert.equal(g.hp, 1);
+  assert.equal(g.e.keys, 0);
+  assert.equal(g.context(), "Cue Guard");
+});
+test("assist lengthens timing without awarding a key, and a hit preserves the last key", () => {
+  const p = unlocked();
+  p.encore = { active: true, keys: 1, pin: false };
+  const g = new Encore(p, () => {});
+  g.assist = true;
+  g.use();
+  for (let i = 0; i < 120; i++) g.update(1 / 120, 0);
+  assert(g.clock < 0);
+  for (let i = 0; i < 400; i++) g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert.equal(g.e.keys, 1);
+  assert.equal(g.x, 4);
+});
+test("older tabs retain the pin, encrypted transfer restores the Encore card and undo works", async () => {
+  const a = store(),
+    b = store(),
+    p = unlocked();
+  p.encore = { active: true, keys: 3, pin: true };
+  assert(save(a, p));
+  assert(save(a, unlocked()));
+  assert(save(a, { ...p, encore: { active: true, keys: 1, pin: false } }));
+  assert.deepEqual(load(a).p, p);
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  assert.deepEqual(load(b).p, p);
+  assert.match(readResumeCards(b)[0].detail, /relay pin/);
+  const g = new Encore(load(b).p, () => {});
+  g.use();
+  assert.equal(g.round, 0);
+  assert(g.e.pin);
+  undo(b);
+  assert.equal(readResumeCards(b).length, 0);
+});
 const rail = () => ({
   ...cleared(),
   west: { bits: 3, stage: 1, poster: false, area: "west" },

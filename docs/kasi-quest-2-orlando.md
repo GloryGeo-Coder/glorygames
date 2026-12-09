@@ -1,6 +1,6 @@
-# Kasi Quest 2 · Orlando 1.1 and 1.2
+# Kasi Quest 2 · Orlando 1.1–1.3
 
-This is a two-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
+This is a three-mission review build. Serve the web public directory and open `/games/kasi-quest-2/index.html`. It has no catalogue entry yet. The original Kasi Quest, its saves and the public Passport remain independent.
 
 ## Play
 
@@ -18,6 +18,14 @@ Watch Rail Rumbler's arrows. Dash through the centre while the bridge is open an
 
 The optional west field extends existing victorious 1.1 saves. It retains switches, the balcony poster, crossing, each brake, the shortcut and the last visited area. Reloading resets temporary motion and hearts. The level uses Across the Courtyard at 111 BPM with a restored bass accent. Plan original House-inspired tracks alongside amapiano in later missions.
 
+## Spaza Guard’s Encore
+
+Open the West shortcut to unlock 1.3. Choose it from the start, victory or pause panel, or walk to the far right of the rooftop. Cue the conductor on the lit pad. Jump two approaching rings, then run, jump and Air Dash through the gold centre. Pulse the opposite pad. Repeat in alternating directions as the timing gets tighter. Pause offers longer openings. The visual cues work with muted audio.
+
+Each key is a checkpoint. Collect the relay pin after the third key. Replay preserves the pin. Returning to West suspends the saved Encore mission. The optional encore object stores the key count, pin and active area flag. Old saves need no conversion. Temporary motion, hearts and partial replay rounds reset on reopening. The relay pin belongs to Orlando and does not unlock another township.
+
+Keys for Orlando is an original 32-bar soulful House loop in D minor at 120 BPM. The renderer synthesizes every instrument, including electric piano, organ, pads and percussion. It wraps release tails and stereo delays. Gameplay layers restored keys over the music and plays a phrase at victory. From apps/web, reproduce the MP3 with `node scripts/orlando-house.cjs PATH-TO-FFMPEG public/games/kasi-quest-2/encore.mp3`.
+
 ## Runtime
 
 The scene uses the existing locally hosted Babylon 9.31.0 bundle and its licence in the Space Dodger vendor directory. Keep that asset available when changing either game. Geometry is built locally and batched by moving joint. The hero, performers, street, lift and boss are modelled geometry. The mural and cover are original generated concept artwork. The soundtrack is the Orlando sketch with generated cues and additional musical parts during play.
@@ -30,4 +38,4 @@ From apps/web run `node --test scripts/orlando-east.test.mjs scripts/guest-trans
 
 The CommonJS export in `scripts/orlando-east-browser.cjs` takes a Playwright Chromium browser, one of desktop/mobile/portrait and a screenshot directory. Use a WebGL-capable browser. It serves local assets through route interception, advances animation frames deterministically and observes level state without injecting progress. Input uses keyboard or Chromium touch events. Set ORLANDO_SAMPLE_DRAW=1 on slow software renderers to draw every eighteenth frame plus each screenshot while retaining all simulation steps. The default draws every frame. Neither mode measures physical phone performance.
 
-Before public release, inspect physical phone controls, heat, memory, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.2 before starting 1.3.
+Before public release, inspect physical phone controls, heat, memory, audio balance, loading and frame pacing. Review character fidelity, neighbourhood details and dialogue. Verify hosted Continue and transfer through their actual pages. Review 1.3 before starting 1.4.

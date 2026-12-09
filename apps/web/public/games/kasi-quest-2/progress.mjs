@@ -43,12 +43,34 @@ export function westDetail(w) {
     ? "Air Dash earned · Cross to West"
     : "Workshop · " + Number(!!w.bits) + " of 2 switches";
 }
+export function encoreDetail(e) {
+  return e.pin
+    ? "Orlando relay pin earned · Encore available"
+    : e.keys === 3
+      ? "Collect the relay pin"
+      : "Spaza Guard · " + e.keys + " of 3 keys";
+}
+function validEncore(e) {
+  return (
+    !!e &&
+    Object.keys(e).length === 3 &&
+    Number.isInteger(e.keys) &&
+    e.keys >= 0 &&
+    e.keys <= 3 &&
+    typeof e.pin === "boolean" &&
+    (!e.pin || e.keys === 3) &&
+    typeof e.active === "boolean"
+  );
+}
 export function valid(p) {
   return (
     !!p &&
     typeof p === "object" &&
     !Array.isArray(p) &&
-    Object.keys(p).length === (Object.hasOwn(p, "west") ? 9 : 8) &&
+    Object.keys(p).length ===
+      (Object.hasOwn(p, "encore") ? 10 : Object.hasOwn(p, "west") ? 9 : 8) &&
+    (!Object.hasOwn(p, "encore") ||
+      (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     p.v === 1 &&
     ["met", "arena", "shade", "poster", "clean"].every(
@@ -101,6 +123,17 @@ export function save(store, p) {
             stage: Math.max(a.stage, b.stage),
             poster: a.poster || b.poster,
             area: a.stage > b.stage ? a.area : b.area,
+          }
+        : a;
+    }
+    if (prev.encore) {
+      const a = prev.encore,
+        b = p.encore;
+      merged.encore = b
+        ? {
+            keys: Math.max(a.keys, b.keys),
+            pin: a.pin || b.pin,
+            active: b.active,
           }
         : a;
     }

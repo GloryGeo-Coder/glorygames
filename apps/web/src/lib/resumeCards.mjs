@@ -3,7 +3,7 @@ import chapters from "./academyChapters.json" with {type:"json"};
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
 import brick from "../../public/games/brick-blaster/brick-campaign.js";
 import kasi from "../../public/games/kasi-quest/campaign-progress.js";
-import { key as orlandoKey, valid as validOrlando, westDetail } from "../../public/games/kasi-quest-2/progress.mjs";
+import { key as orlandoKey, valid as validOrlando, westDetail, encoreDetail } from "../../public/games/kasi-quest-2/progress.mjs";
 import { CAMPAIGN_WORLD_PATHS, CAMPAIGN_WORLD_TITLES, resumableWorld } from "../../public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/campaign-save.mjs";
 
 const sky = "sky-temple-3d-rise-of-the-relic-master";
@@ -23,8 +23,8 @@ export function readResumeCards(storage) {
   const cards = [];
   const east = read(storage, orlandoKey);
   if (validOrlando(east)) cards.push({
-    slug: "kasi-quest-2", game: "Kasi Quest 2", title: east.west && east.west.area !== "east" ? "Orlando · The Missing Downbeat" : "Orlando East · Warm-Up Returns",
-    detail: east.west ? westDetail(east.west) : east.round === 3 ? "Level cleared · Revisit the courtyard" : east.arena ?
+    slug: "kasi-quest-2", game: "Kasi Quest 2", title: east.encore?.active ? "Orlando · Spaza Guard’s Encore" : east.west && east.west.area !== "east" ? "Orlando · The Missing Downbeat" : "Orlando East · Warm-Up Returns",
+    detail: east.encore?.active ? encoreDetail(east.encore) : east.west ? westDetail(east.west) : east.round === 3 ? "Level cleared · Revisit the courtyard" : east.arena ?
       `Bass Bouncer · ${east.round} of 3 channels restored` : `Rehearsal · ${east.pads} of 3 sound checks`,
     href: "/games/kasi-quest-2/index.html?resume=1"
   });
