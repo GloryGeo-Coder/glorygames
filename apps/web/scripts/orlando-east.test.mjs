@@ -2754,3 +2754,147 @@ test("Guest transfer and undo keep the player-authored sequence and My Arcade re
   undo(b);
   assert(!load(b).exists);
 });
+import {
+  Backstage,
+  validBackstage,
+  mergeBackstage,
+  allNotes,
+  beat as stageBeat,
+} from "../public/games/kasi-quest-2/backstage.mjs";
+function stageAt(step = 0) {
+  const p = spinRun(15).p;
+  p.backstage = { active: false, step, notes: 0, miss: false, star: false };
+  return new Backstage(p, () => {});
+}
+test("Floor Captain opens Backstage Double without invalidating earlier saves", () => {
+  const earlier = spinRun(14).p;
+  assert(valid(earlier));
+  assert.throws(() => new Backstage(earlier, () => {}));
+  const g = stageAt();
+  assert(valid(g.p));
+  assert.throws(() => new Backstage(g.p, () => {}, true));
+  assert(!valid({ ...g.p, spin: { ...g.p.spin, active: true } }));
+  for (const change of [
+    { step: -1 },
+    { step: 15 },
+    { step: 1.5 },
+    { notes: allNotes + 1 },
+    { star: true },
+    { extra: true },
+    { miss: 0 },
+  ]) {
+    assert(!validBackstage({ ...g.a, ...change }));
+  }
+});
+test("Echo powers the lift, Pin opens only its far bridge and a fall restores the pin", () => {
+  const g = stageAt();
+  assert.equal(g.context(), "Echo");
+  g.use();
+  advanceFinal(g, 1);
+  assert(g.liftY > 0 && g.surface(3).y < 0);
+  g.x = g.target;
+  g.use();
+  assert.equal(g.step, 0);
+  g.x = g.mid;
+  g.use();
+  advanceFinal(g, 0.6);
+  assert.equal(g.step, 1);
+  assert(g.surface(3).y > 0);
+  g.x = g.target;
+  g.y = -3;
+  g.floor = -1;
+  g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert.equal(g.x, g.mid);
+  assert(g.a.miss && g.pinned);
+  g.dash();
+  assert.equal(g.x, g.mid);
+});
+test("Each raised flat reverses travel and changes the geometry of the way back", () => {
+  const a = stageAt(0),
+    b = stageAt(2),
+    c = stageAt(6);
+  for (const g of [a, b, c]) {
+    g.use();
+    advanceFinal(g, 1);
+  }
+  assert.equal(a.dir, -b.dir);
+  assert.equal(b.raised, 1);
+  assert.equal(c.raised, 2);
+  assert.equal(a.surface(0).r,a.surface(1).l);
+  assert.equal(a.surface(1).r,a.surface(2).l);
+  assert(b.surface(1).y > a.surface(1).y && c.surface(1).y > b.surface(1).y);
+  assert(c.surface(1).r - c.surface(1).l < b.surface(1).r - b.surface(1).l);
+});
+test("A moving hem costs one heart. Retry keeps the pin. Assistance clears the hem and opens the tie", () => {
+  const g = stageAt(13);
+  for (let i = 0; i < 3; i++) {
+    g.x = g.hems[1].x;
+    g.floor = -1;
+    g.y = 0.55;
+    g.update(1 / 120, 0);
+    assert.equal(g.x, g.mid);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert(g.pinned && g.hp === 3);
+  g.assist = true;
+  assert.deepEqual(g.hems, []);
+  g.x = g.target;
+  g.use();
+  assert(g.won && !g.a.star);
+});
+test("The three ties stay locked through WAIT and accept the gold cue without sound", () => {
+  for (const step of [9, 11, 13]) {
+    const g = stageAt(step);
+    g.x = g.target;
+    g.y = 0;
+    assert.equal(g.context(), "Wait");
+    g.use();
+    assert.equal(g.step, step);
+    assert.equal(g.hp, 3);
+    advanceFinal(g, stageBeat * 2.5);
+    g.use();
+    assert.equal(g.step, step + 1);
+    assert.equal(g.a.star, step === 13);
+  }
+});
+test("Replay and late saves retain the win, collected notes and clean star", () => {
+  const g = stageAt(14);
+  g.a.star = true;
+  g.a.notes = 1;
+  const r = new Backstage(g.p, () => {}, true);
+  assert.equal(r.step, 0);
+  assert.equal(r.p.backstage.step, 14);
+  const merged = mergeBackstage(g.a, { ...r.a, active: false, notes: 2 });
+  assert.deepEqual(merged, {
+    active: false,
+    step: 14,
+    notes: 3,
+    miss: false,
+    star: true,
+  });
+});
+test("Encrypted guest transfer, Continue Playing and undo preserve a pinned boss lift", async () => {
+  const g = stageAt(11),
+    a = store(),
+    b = store();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Backstage(load(b).p, () => {});
+  assert(h.pinned && h.fight && h.x === h.mid);
+  assert.deepEqual(h.a, g.a);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Backstage Double/);
+  assert.match(card.detail, /Lift pinned/);
+  undo(b);
+  assert(!load(b).exists);
+});
+
+
+test("The open hall has a continuous floor for the victory dance",()=>{
+ const g=stageAt(14);
+ const floor=Array.from({length:5},(_,i)=>g.surface(i)).sort((a,b)=>a.l-b.l);
+ for(let i=0;i<5;i++){assert.equal(floor[i].y,0);if(i)assert(Math.abs(floor[i-1].r-floor[i].l)<1e-8)}
+});

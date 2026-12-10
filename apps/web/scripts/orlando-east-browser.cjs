@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,122 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.BACKSTAGE_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.spin?.moves.length === 15 && !startingSave.backstage);
+      const prior = startingSave.spin;
+      await open();
+      await click("#pause");
+      await click("#backstage");
+      await click("#primary");
+      await snap(3);
+      await shot("backstage-echo");
+      await p.waitForFunction(
+        () => document.querySelector("#backstageSong").currentTime > 0,
+        null,
+        { polling: 100, timeout: 12000 },
+      );
+      if (!portrait) {
+        await press("right", true);
+        await snap(20);
+        await press("right", false);
+        assert.equal((await snap()).hp, 2);
+        await tap("dash");
+      }
+      for (let leg = 0; leg < 7; leg++) {
+        const from = [24, 42, 24, 6, 24, 42, 24][leg],
+          dir = [1, -1, -1, 1, 1, -1, -1][leg],
+          key = dir === 1 ? "right" : "left";
+        const dist = (v) => dir * (v.x - from);
+        assert.equal((await snap()).action, "Echo");
+        await tap("use");
+        await snap(7);
+        await press(key, true);
+        if (leg) {
+          await until((v) => dist(v) > 1.58, 10);
+          await tap("jump");
+          await until((v) => dist(v) > 5.45, 14);
+          await tap("jump");
+        } else {
+          await until((v) => dist(v) > 5.35, 18);
+          await tap("jump");
+        }
+        await until((v) => dist(v) > 8.6, 25);
+        await press(key, false);
+        let v = await snap(15);
+        console.log("Lift", leg, v.x, v.y, v.action, v.hp);
+        assert.equal(v.action, "Pin");
+        await tap("use");
+        v = await snap(9);
+        assert.equal(v.p.backstage.step, leg * 2 + 1);
+        if ([0, 1, 3, 4, 6].includes(leg)) await shot("backstage-pin-" + leg);
+        await open();
+        assert.deepEqual((await snap()).p.backstage, v.p.backstage);
+        if (leg === 4 && !portrait) {
+          // Cross once too early, verify recovery at the pin, then jump normally.
+          await press(key, true);
+          await snap(13);
+          await press(key, false);
+          const retry = await snap(3);
+          assert.equal(retry.hp, 2);
+          assert.equal(retry.p.backstage.step, 9);
+          assert(Math.abs(dist(retry) - 9) < 0.1);
+        }
+        await press(key, true);
+        if (leg >= 2) {
+          await until((v) => dist(v) > 9.78, 8);
+          await tap("jump");
+        }
+        await until((v) => dist(v) > 17.5, 32);
+        await press(key, false);
+        v = await snap(5);
+        if (leg >= 4) {
+          if (leg === 4) {
+            await until((w) => w.action === "Wait");
+            await tap("use");
+            assert.equal((await snap()).p.backstage.step, 9);
+          }
+          v = await until((w) => w.action === (leg === 6 ? "Open" : "Pull"), 40);
+          if (leg === 6) await shot("backstage-gold");
+        }
+        assert.equal(
+          v.action,
+          ["Raise", "Lock", "Raise", "Lock", "Pull", "Pull", "Open"][leg],
+        );
+        await tap("use");
+        v = await snap(12);
+        assert.equal(v.p.backstage.step, leg * 2 + 2);
+        if (leg === 6) {
+          assert.equal(v.mode, "win");
+          await shot("backstage-win");
+        }
+        await open();
+        let w = await snap(5);
+        assert.deepEqual(w.p.backstage, v.p.backstage);
+        assert.deepEqual(w.p.spin, { ...prior, active: false });
+        console.log("Reopened both checkpoints", leg + 1, w.p.backstage);
+      }
+      const done = (await snap()).p.backstage;
+      assert.equal(done.notes, 2097151);
+      assert.equal(done.star, portrait);
+      await snap(12);
+      await tap("use");
+      await snap(1);
+      await shot("backstage-bow");
+      await click("#pause");
+      await click("#again");
+      assert.equal((await snap(3)).action, "Echo");
+      await click("#pause");
+      await click("#backstage");
+      assert((await snap()).p.spin.active);
+      await click("#pause");
+      await click("#backstage");
+      await open();
+      assert.deepEqual((await snap()).p.backstage, done);
+      assert.deepEqual(errors, []);
+      console.log("PASS Backstage Double", mode, done);
+      return;
     }
     if (process.env.SPIN_ONLY) {
       startingSave = previousSave(null);

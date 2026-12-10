@@ -1,3 +1,5 @@
+import {Backstage,backstageDetail} from "./backstage.mjs";
+import {backstageScene} from "./backstage-scene.mjs";
 import { Spin, spinDetail } from "./spin.mjs";
 import { spinScene } from "./spin-scene.mjs";
 import { Hold, holdDetail } from "./hold.mjs";
@@ -47,6 +49,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.backstage)return $("backstageSong");
   if (g.spin) return $("spinSong");
   if (g.holdStage) return $("holdSong");
   if (g.circle) return $("circleSong");
@@ -76,6 +79,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.backstage)return backstageScene;
   if (g.spin) return spinScene;
   if (g.holdStage) return holdScene;
   if (g.circle) return circleScene;
@@ -105,7 +109,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.spin?.active
+let g = initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -137,7 +141,7 @@ let g = initial.p.spin?.active
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.spin &&
+  !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -512,7 +516,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -538,7 +542,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -553,7 +557,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage);
+  $("assistBackstage").hidden=!g.backstage;
+  $("backstage").hidden=which==="retry"||!(g.backstage||(g.spin&&p.spin.moves.length===15));
+  $("backstage").textContent=g.backstage?"Back to The Floor Is Yours · 4.3":"Backstage Double · 4.4";
   $("assistSpin").hidden = !g.spin;
   $("spin").hidden =
     which === "retry" || !(g.spin || (g.holdStage && p.hold.step === 5));
@@ -592,7 +599,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.spin ||
+    g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -624,6 +631,44 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.backstage) {
+      $("eyebrow").textContent = "THEMBISA  /  4.4  /  SHADOW PARTNER";
+      $("title").textContent = g.won
+        ? "Stage Director!"
+        : which === "retry"
+          ? "Try the crossing again"
+          : g.fight
+            ? "Curtain Caller"
+            : "Backstage Double";
+      $("description").textContent = g.won
+        ? "Your echoes hold the sun and moon. The hall is open! Take a bow or replay for the gold halo and a clean star."
+        : g.fight
+          ? "Cut the three curtain ties. Jump over the moving pink hems. Pin each lift. At the rope, wait for GOLD and tap Pull or Open. Pause for a clear path and a steady gold cue."
+          : "Raise the sun and moon for the dancers. Tap Echo or press E on blue. Run to the lift, jump aboard and choose Pin to extend the bridge. Use the gold switch. Each raised set changes the way back. Jump twice with ↑ or Space.";
+      $("notice").textContent =
+        warning ||
+        backstageDetail(g.a) +
+          (g.replay
+            ? " · Reopening returns to your win."
+            : g.won
+              ? ""
+              : " · Each pin and gold switch saves. Reset or X returns to your checkpoint.");
+      $("again").hidden = !g.won;
+      $("again").textContent = "Replay 4.4";
+      $("primary").hidden = false;
+      $("primary").textContent =
+        which === "retry"
+          ? "Retry"
+          : g.won
+            ? "Take a bow"
+            : which === "pause"
+              ? "Resume"
+              : g.step
+                ? "Continue 4.4"
+                : "Play 4.4";
+      $("primary").focus({ preventScroll: true });
+      return;
+    }
     if (g.spin) {
       $("eyebrow").textContent = "THEMBISA  /  4.3  /  HEEL TO TOE";
       $("title").textContent = g.won
@@ -634,7 +679,7 @@ function panel(which) {
             ? "Spin Master"
             : "The Floor Is Yours";
       $("description").textContent = g.won
-        ? "You earned split-colour soles. Watch the crowd repeat your moves, then tap Dance to lead, or replay for missing notes and the clean star."
+        ? "Choose Backstage Double for 4.4. You earned split-colour soles. Watch the crowd repeat your moves, then tap Dance to lead, or replay for missing notes and the clean star."
         : g.fight
           ? "Match the shape on your partner’s floor when following. When leading, choose a different shape. Remember your final two leads and repeat them backwards. Hint reveals the next tile. Pause for untimed turns and hints."
           : "You dance on the left. Follow by matching Neo’s shape. Lead by choosing a different shape for Neo to copy. Tap a tile or move one place with ◀ ▶ or A/D. Mid or Space selects the middle. Confirm with Step, Lead or E. Watch where the shapes move after each turn.";
@@ -1465,6 +1510,15 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("backstage").onclick = () => {
+  if (g.backstage) {
+    g.p.backstage.active = false;
+    swap(new Spin(g.p, event));
+  } else if (g.spin && g.p.spin.moves.length === 15) {
+    swap(new Backstage(g.p, event));
+    panel("intro");
+  }
+};
 $("spin").onclick = () => {
   if (g.spin) {
     g.p.spin.active = false;
@@ -1543,6 +1597,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.backstage&&g.won)return swap(new Backstage(g.p,event,true));
   if (g.spin && g.won) return swap(new Spin(g.p, event, true));
   if (g.holdStage && g.won) return swap(new Hold(g.p, event, true));
   if (g.circle && g.won) return swap(new Circle(g.p, event, true));
@@ -1605,7 +1660,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.spin &&
+    !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1655,7 +1710,7 @@ function press(k) {
     return;
   }
   if (
-    g.spin ||
+    g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1779,7 +1834,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.spin ||
+      g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1811,6 +1866,34 @@ function ui() {
     label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
+    return;
+  }
+  if (g.backstage) {
+    $("listen").hidden = true;
+    $("dash").hidden = g.won;
+    $("dash").classList.remove("used");
+    $("use").classList.remove("unavailable");
+    $("hud").classList.remove("street");
+    label("dash", "Reset");
+    label("use", g.context());
+    label(
+      "place",
+      g.won
+        ? "STAGE DIRECTOR"
+        : g.fight
+          ? "CURTAIN CALLER · " + (g.leg - 3) + "/3"
+          : g.title,
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label("count", bits(g.a.notes) + "/21 ♫ · " + g.step + "/14");
+    label("cue", g.objective());
+    label("speech", g.t < g.until ? g.msg : "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Run · Space   Jump twice · E   Echo / Pin / Switch · X   Reset",
+    );
     return;
   }
   if (g.holdStage) {
@@ -2245,7 +2328,7 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.spin || g.holdStage
+        (g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
