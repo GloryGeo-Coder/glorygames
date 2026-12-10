@@ -8,7 +8,7 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const extra=process.argv.includes("--extra");const relay=extra||process.argv.includes("--relay");
+const finale=process.argv.includes("--finale");const extra=finale||process.argv.includes("--extra");const relay=extra||process.argv.includes("--relay");
 const stands = relay || process.argv.includes("--stands");
 const kickoff = stands || process.argv.includes("--kickoff");
 const voices = kickoff || process.argv.includes("--voices");
@@ -16,7 +16,7 @@ const quiet = voices || process.argv.includes("--quiet");
 const paint = quiet || process.argv.includes("--paint");
 const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = extra?"practice.kasi2.extra.34.v1":relay ? "practice.kasi2.relay.33.v1" : stands
+  practice = finale?"practice.kasi2.finale.35.v1":extra?"practice.kasi2.extra.34.v1":relay ? "practice.kasi2.relay.33.v1" : stands
     ? "practice.kasi2.stands.32.v1"
     : kickoff
       ? "practice.kasi2.kickoff.31.v1"
@@ -156,7 +156,8 @@ if (stands) {
   seed.stands = { active: true, step: 0, notes: 0, miss: false, star: false };
 }
 if(relay){Object.assign(seed.stands,{active:false,step:8});seed.relay={active:!extra,step:extra?6:0,notes:0,miss:false,star:false}}
-if(extra)seed.extra={active:true,step:0,notes:0,miss:false,star:false}
+if(extra)seed.extra={active:!finale,step:finale?6:0,notes:0,miss:false,star:false}
+if(finale)seed.finale={active:true,step:0,notes:0,miss:false,star:false}
 const town = kickoff ? "Mamelodi" : "Alexandra";
 assert.equal(src.split(key).length, 2);
 const html = src
@@ -171,7 +172,7 @@ assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    extra?"Kasi-Quest-2-Extra-Practice.html":relay ? "Kasi-Quest-2-Relay-Practice.html" : stands
+    finale?"Kasi-Quest-2-Finale-Practice.html":extra?"Kasi-Quest-2-Extra-Practice.html":relay ? "Kasi-Quest-2-Relay-Practice.html" : stands
       ? "Kasi-Quest-2-Stands-Practice.html"
       : kickoff
         ? "Kasi-Quest-2-Kickoff-Practice.html"

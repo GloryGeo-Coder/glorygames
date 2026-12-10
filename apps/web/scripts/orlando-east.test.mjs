@@ -2181,3 +2181,127 @@ test("Guest transfer and My Arcade reopen the next Trio call, never a running ti
   undo(b);
   assert(!load(b).exists);
 });
+
+import { Finale, finaleDetail } from "../public/games/kasi-quest-2/finale.mjs";
+function finalRun(step = 0) {
+  const g = new Finale(extraRun(6).p, () => {});
+  g.a.step = step;
+  g.spawn();
+  return g;
+}
+function advanceFinal(g, seconds) {
+  for (let i = 0; i < Math.round(seconds * 120); i++) g.update(1 / 120, 0);
+}
+test("Only Gate Maestro opens the finale. Reject competing routes and impossible rewards", () => {
+  assert.throws(() => new Finale(extraRun(5).p, () => {}));
+  const g = finalRun();
+  assert(valid(g.p));
+  for (const patch of [
+    { notes: 32768 },
+    { notes: -1 },
+    { step: 7 },
+    { step: 1.1 },
+    { star: true },
+    { active: 1 },
+    { unknown: true },
+  ]) {
+    assert(!valid({ ...g.p, finale: { ...g.a, ...patch } }));
+  }
+  assert(!valid({ ...g.p, extra: { ...g.p.extra, active: true } }));
+  assert(!valid({ ...g.p, extra: { ...g.p.extra, step: 5 } }));
+});
+test("A fall and a closed curtain return to the banner. Three misses allow a retry there", () => {
+  const g = finalRun(1);
+  g.x = 50;
+  advanceFinal(g, 0.8);
+  assert.equal(g.hp, 2);
+  assert.equal(g.x, 30);
+  for (let i = 0; i < 2; i++) {
+    g.x = 43;
+    g.update(1 / 120, 0);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.step, 1);
+  assert.equal(g.hp, 3);
+  assert(g.a.miss);
+});
+test("The Giant checks lane position at impact and requires a timely centre switch", () => {
+  const g = finalRun(4);
+  g.use();
+  g.x = 118;
+  advanceFinal(g, 2.25);
+  assert.equal(g.hp, 2);
+  assert.equal(g.step, 4);
+  g.engaged = true;
+  g.cursor = g.sequence.length;
+  g.beginCue();
+  g.x = 125;
+  g.use();
+  assert.equal(g.step, 4);
+  advanceFinal(g, 3.7);
+  assert.equal(g.hp, 1);
+  assert.equal(g.step, 4);
+});
+test("Assist extends the warning. Early slides expire and a last-moment slide clears the sweep", () => {
+  const g = finalRun(4);
+  g.assist = true;
+  g.use();
+  g.x = 124;
+  advanceFinal(g, 2.4);
+  assert.equal(g.attack, "Right");
+  advanceFinal(g, 1.25);
+  assert.equal(g.attack, "Slide");
+  g.dash();
+  advanceFinal(g, 3.7);
+  assert.equal(g.hp, 2);
+  g.use();
+  g.x = 124;
+  advanceFinal(g, 6.71);
+  g.dash();
+  advanceFinal(g, 0.5);
+  assert.equal(g.attack, "Left");
+});
+test("Finale merges stale saves and replay can earn a missing clean star without undoing completion", () => {
+  const g = finalRun(4),
+    s = store();
+  g.a.notes = 1;
+  assert(save(s, g.p));
+  const old = load(s).p;
+  Object.assign(g.a, { step: 6, notes: 5, miss: true });
+  assert(save(s, g.p));
+  old.finale.notes = 3;
+  assert(save(s, old));
+  const p = load(s).p;
+  assert.equal(p.finale.notes, 7);
+  assert.equal(p.finale.step, 6);
+  const r = new Finale(p, () => {}, true);
+  assert.equal(r.step, 0);
+  assert(!r.a.miss);
+  r.a.step = 5;
+  r.place();
+  r.engaged = true;
+  r.cursor = r.sequence.length;
+  r.beginCue();
+  r.use();
+  assert(p.finale.star && p.finale.miss && valid(p));
+  assert.match(finaleDetail(p.finale), /Lightkeeper/);
+});
+test("Transferred finale resumes at the saved bank with no active countdown. Undo restores the destination", async () => {
+  const g = finalRun(5),
+    a = store(),
+    b = store();
+  g.a.notes = 32767;
+  g.use();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Finale(load(b).p, () => {});
+  assert(h.ready && !h.engaged && !h.remaining);
+  assert.equal(h.step, 5);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Boots and Banners/);
+  assert.match(card.detail, /Bank 3.*Gold halo/);
+  undo(b);
+  assert(!load(b).exists);
+});

@@ -2,7 +2,8 @@ const assert = require("node:assert/strict"),
   fs = require("fs"),
   path = require("path");
 module.exports = async function run(b, mode, shots) {
-  const extraRoute = process.env.EXTRA_ONLY;
+  const finaleRoute = process.env.FINALE_ONLY;
+  const extraRoute = finaleRoute || process.env.EXTRA_ONLY;
   const standsRoute =
     extraRoute || process.env.RELAY_ONLY || process.env.STANDS_ONLY;
   const voicesRoute =
@@ -52,7 +53,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -95,6 +96,7 @@ module.exports = async function run(b, mode, shots) {
           };
         });
         if (
+          n.startsWith("finale-") ||
           n.startsWith("extra-") ||
           n.startsWith("relay-") ||
           n.startsWith("kickoff-") ||
@@ -125,7 +127,9 @@ module.exports = async function run(b, mode, shots) {
           visor: true,
           finite: true,
           surfaces:
-            n.startsWith("extra-") || n.startsWith("relay-")
+            n.startsWith("finale-") ||
+            n.startsWith("extra-") ||
+            n.startsWith("relay-")
               ? 7
               : n.startsWith("stands-")
                 ? 7
@@ -159,7 +163,7 @@ module.exports = async function run(b, mode, shots) {
         console.error(e);
         errors.push(e.message);
       });
-      await p.goto(base);
+      await p.goto(base, { timeout: 120000 });
       await p.waitForFunction(() => typeof observe === "function", null, {
         polling: 50,
         timeout: 60000,
@@ -390,6 +394,16 @@ module.exports = async function run(b, mode, shots) {
             };
           }
         }
+        if (typeof seed.relay !== "undefined" && finaleRoute) {
+          seed.relay.active = false;
+          seed.extra = {
+            active: true,
+            step: 6,
+            notes: 0,
+            miss: false,
+            star: true,
+          };
+        }
         await ctx.addInitScript((seed) => {
           const k = "wga.kasi2.orlando-east.v1";
           if (!localStorage.getItem(k))
@@ -397,6 +411,121 @@ module.exports = async function run(b, mode, shots) {
         }, seed);
         await open();
         await click("#pause");
+        if (finaleRoute) {
+          const clean = !!process.env.FINALE_CONTINUOUS;
+          await click("#finale");
+          await snap(4);
+          await shot("finale-start");
+          const check = async (n) => {
+            const v = await snap();
+            assert.equal(v.p.finale.step, n);
+            console.log("checkpoint", n, v.p.finale.notes);
+            if (!clean) await open();
+            assert.deepEqual((await snap()).p.finale, v.p.finale);
+          };
+          const jump = async (x) => {
+            await go(x - 2.6);
+            await leap(x + 2.4);
+          };
+          const slide = async (x) => {
+            await go(x - 2.12);
+            await tap("dash");
+            await until((v) => !v.low);
+          };
+          const pass = async (x) => {
+            await go(x - 1.35);
+            await until((v) => v.giant.phase > 1.61 && v.giant.phase < 1.95);
+            await go(x + 2.4);
+          };
+          const flag = async (x, i) => {
+            await go(x - 0.35);
+            assert.equal((await snap()).action, "Raise");
+            await tap("use");
+            await check(i);
+          };
+          if (!clean) {
+            for (let j = 0; j < 3; j++) {
+              await press("right", true);
+              await until((v) => v.hp === 2 - j, 50);
+              await press("right", false);
+              await snap(2);
+            }
+            await click("#primary");
+          }
+          await jump(6);
+          await slide(13);
+          await go(18.1);
+          await leap(23);
+          await flag(28, 1);
+          await slide(36);
+          await pass(43);
+          await go(48.4);
+          await leap(53);
+          await go(54);
+          await leap(58);
+          await flag(64, 2);
+          await jump(72);
+          await slide(79);
+          await pass(86);
+          await go(90.4);
+          await shot("finale-lifts");
+          await leap(95);
+          await leap(100);
+          await leap(105);
+          await flag(110, 3);
+          await go(121);
+          await shot("finale-giant");
+          for (const [i, seq] of [
+            ["Jump", "Left", "Slide"],
+            ["Right", "Slide", "Left", "Jump"],
+            ["Jump", "Right", "Slide", "Left", "Jump"],
+          ].entries()) {
+            await tap("use");
+            if (i === 1 && !clean) {
+              await until((v) => v.hp === 2);
+              assert.equal((await snap()).p.finale.step, 4);
+              await tap("use");
+            }
+            for (const a of seq) {
+              assert.equal((await snap()).giant.attack, a);
+              if (a === "Left" || a === "Right") {
+                await go(a === "Left" ? 118 : 124);
+                if (i === 2 && a === "Right") await shot("finale-side");
+              } else {
+                await until((v) => v.giant.remaining <= 0.48);
+                await tap(a === "Jump" ? "jump" : "dash");
+              }
+              await until((v) => v.giant.attack !== a);
+            }
+            await go(121);
+            await until((v) => v.action === "Light" && v.ready);
+            await tap("use");
+            await check(i + 4);
+          }
+          const result = (await snap()).p.finale;
+          assert.equal(result.notes, 32767);
+          assert.equal(result.star, clean);
+          assert.equal(result.miss, !clean);
+          if (clean) await open();
+          await shot("finale-win");
+          await click("#pause");
+          await click("#again");
+          assert((await snap()).x < 3);
+          await open();
+          assert((await snap()).x > 115);
+          await click("#pause");
+          await click("#finale");
+          assert((await snap()).p.extra.active);
+          await click("#pause");
+          // Replaying the previous mission must leave an earned finale accessible.
+          await click("#again");
+          await click("#pause");
+          await click("#finale");
+          assert((await snap()).p.finale.active);
+          assert.deepEqual(errors, []);
+          console.log("PASS Boots and Banners", mode, result);
+          return;
+        }
         if (extraRoute) {
           const clean = !!process.env.EXTRA_CONTINUOUS;
           await click("#extra");
