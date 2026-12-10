@@ -1884,3 +1884,139 @@ test("Roller Gate's short first lift stays closed, even when Slide is pressed", 
   g.dash();
   assert(g.committed);
 });
+
+import { Relay } from "../public/games/kasi-quest-2/relay.mjs";
+function tunnelPass() {
+  const p = deskPass();
+  new Stands(p, () => {});
+  p.stands.step = 8;
+  return p;
+}
+const newRelay = () => new Relay(tunnelPass(), () => {});
+test("Floodlight Relay requires the tunnel and rejects conflicting routes or corrupt rewards", () => {
+  assert.throws(() => new Relay(deskPass(), () => {}));
+  const g = newRelay();
+  assert(valid(g.p));
+  assert(!g.p.stands.active);
+  for (const change of [
+    { step: 7 },
+    { step: -1 },
+    { notes: 32768 },
+    { notes: 1.5 },
+    { star: true },
+    { active: 1 },
+    { miss: null },
+  ])
+    assert(!valid({ ...g.p, relay: { ...g.a, ...change } }));
+  g.p.stands.active = true;
+  assert(!valid(g.p));
+});
+test("The light protects an entire crossing, including with slower timing, but a dark entry resets that group", () => {
+  for (const assist of [true, false]) {
+    const g = newRelay();
+    g.assist = assist;
+    g.a.step = 1;
+    g.place();
+    g.x = 38;
+    g.clock = 4.1;
+    g.update(0.01, 0);
+    assert.equal(g.hp, 2);
+    assert.equal(g.x, 26);
+    g.x = 38;
+    g.clock = 1;
+    g.update(0.01, 0);
+    assert(g.crossed);
+    g.clock = 4.1;
+    assert.equal(g.light(1), "lit");
+    assert.equal(g.hp, 2);
+  }
+});
+test("Slide clears a low rail and the rolling case carries its passenger", () => {
+  const g = newRelay();
+  g.a.step = 1;
+  g.place();
+  g.x = 32;
+  g.update(0.01, 0);
+  assert.equal(g.hp, 2);
+  g.x = 31.8;
+  g.dash();
+  g.update(0.01, 1);
+  assert.equal(g.hp, 2);
+  assert(g.a.notes & 16);
+  g.a.step = 4;
+  g.place();
+  g.x = 90.5;
+  g.y = 1.5;
+  g.update(0.01, 0);
+  const x = g.x;
+  g.update(0.03, 0);
+  assert(g.x > x && g.floor === 4);
+});
+test("Kit King requires both raised-arm openings and a clean replay awards the permanent star", () => {
+  const g = newRelay();
+  g.a.step = 4;
+  g.a.miss = true;
+  g.place();
+  g.x = 113;
+  g.y = 9;
+  g.use();
+  assert.equal(g.step, 4);
+  g.x = 99;
+  g.y = 4.5;
+  assert.equal(g.context(), "Wait");
+  g.use();
+  assert.equal(g.step, 4);
+  g.clock = 2;
+  g.use();
+  assert.equal(g.step, 5);
+  g.place();
+  g.x = 113;
+  g.y = 9;
+  g.clock = 1.4;
+  g.use();
+  assert.equal(g.step, 5);
+  g.clock = 2;
+  g.use();
+  assert(g.won && !g.a.star);
+  const r = new Relay(g.p, () => {}, true);
+  assert.equal(r.step, 0);
+  r.a.step = 5;
+  r.x = 113;
+  r.y = 9;
+  r.clock = 2;
+  r.use();
+  assert(g.p.relay.star && valid(g.p));
+});
+test("Stale relay saves preserve both note collections and the highest checkpoint", () => {
+  const g = newRelay(),
+    s = store();
+  assert(save(s, g.p));
+  const old = load(s).p;
+  Object.assign(g.a, { step: 5, notes: 5, miss: true });
+  assert(save(s, g.p));
+  old.relay.notes = 2;
+  assert(save(s, old));
+  assert.deepEqual(load(s).p.relay, {
+    active: true,
+    step: 5,
+    notes: 7,
+    miss: true,
+    star: false,
+  });
+});
+test("Encrypted guest transfer resumes on the high stand and can be undone", async () => {
+  const g = newRelay(),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { step: 5, notes: 16383 });
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Relay(load(b).p, () => {});
+  assert(h.fight && h.x === 99 && h.y === 4.5);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Floodlight Relay/);
+  assert.match(card.detail, /High crown.*14\/15/);
+  undo(b);
+  assert(!load(b).exists);
+});

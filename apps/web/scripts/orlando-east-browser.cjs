@@ -2,7 +2,7 @@ const assert = require("node:assert/strict"),
   fs = require("fs"),
   path = require("path");
 module.exports = async function run(b, mode, shots) {
-  const standsRoute = process.env.STANDS_ONLY;
+  const standsRoute = process.env.RELAY_ONLY || process.env.STANDS_ONLY;
   const voicesRoute =
     process.env.VOICES_ONLY || process.env.KICKOFF_ONLY || standsRoute;
   const mobile = mode !== "desktop",
@@ -50,7 +50,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -92,7 +92,11 @@ module.exports = async function run(b, mode, shots) {
             ).size,
           };
         });
-        if (n.startsWith("kickoff-") || n.startsWith("stands-")) {
+        if (
+          n.startsWith("relay-") ||
+          n.startsWith("kickoff-") ||
+          n.startsWith("stands-")
+        ) {
           const crowd = await p.evaluate(() => {
             const scene = BABYLON.Engine.LastCreatedScene;
             return {
@@ -117,13 +121,15 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("stands-")
+          surfaces: n.startsWith("relay-")
             ? 7
-            : n.startsWith("kickoff-")
-              ? 8
-              : n.startsWith("paint-")
-                ? 9
-                : 8,
+            : n.startsWith("stands-")
+              ? 7
+              : n.startsWith("kickoff-")
+                ? 8
+                : n.startsWith("paint-")
+                  ? 9
+                  : 8,
         });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
@@ -360,6 +366,16 @@ module.exports = async function run(b, mode, shots) {
             star: true,
           };
         }
+        if (process.env.RELAY_ONLY) {
+          seed.mamelodi.active = false;
+          seed.stands = {
+            active: true,
+            step: 8,
+            notes: 0,
+            miss: false,
+            star: true,
+          };
+        }
         await ctx.addInitScript((seed) => {
           const k = "wga.kasi2.orlando-east.v1";
           if (!localStorage.getItem(k))
@@ -367,6 +383,101 @@ module.exports = async function run(b, mode, shots) {
         }, seed);
         await open();
         await click("#pause");
+        if (process.env.RELAY_ONLY) {
+          await click("#relay");
+          await snap(4);
+          await shot("relay-start");
+          const clean = !!process.env.RELAY_CONTINUOUS;
+          async function checkpoint(step, action) {
+            if (action === "Crown")
+              await until((v) => v.action === "Crown", 65);
+            const v = await snap();
+            assert.equal(
+              v.action,
+              action,
+              JSON.stringify([v.x, v.y, v.objective]),
+            );
+            await tap("use");
+            assert.equal((await snap()).p.relay.step, step);
+            if (!clean) await open();
+            assert.equal((await snap()).p.relay.step, step);
+          }
+          async function cross(x, end) {
+            await go(x - 1.25);
+            await until((v) => v.signal === "lit" && v.window > 1, 110);
+            if (end === 22) await shot("relay-arrow");
+            await go(end - 3.2);
+            await leap(end);
+            await shot("relay-stage-" + end);
+            await checkpoint(end === 22 ? 1 : end === 48 ? 2 : 3, "Record");
+          }
+          async function slide(x) {
+            await go(x - 2.12);
+            await tap("dash");
+            assert((await snap()).low);
+            await until((v) => !v.low);
+          }
+          if (!clean) {
+            for (let i = 0; i < 3; i++) {
+              await press("right", true);
+              await until((v) => v.hp === 2 - i, 50);
+              await press("right", false);
+              await snap(2);
+            }
+            await click("#primary");
+            assert((await snap()).p.relay.miss);
+          }
+          await go(3.4);
+          await leap(8.5);
+          await shot("relay-lights");
+          await cross(12, 22);
+          await slide(32);
+          await cross(38, 48);
+          await go(54.4);
+          await leap(59.4);
+          await slide(63);
+          await shot("relay-star");
+          await cross(68, 76);
+          await go(84);
+          await checkpoint(4, "Raise");
+          await go(87.7);
+          await leap(90.5);
+          await leap(94);
+          await shot("relay-king");
+          await leap(99);
+          await checkpoint(5, "Crown");
+          await go(100.6);
+          await leap(104.3);
+          await leap(108);
+          await shot("relay-high");
+          await leap(113);
+          await checkpoint(6, "Crown");
+          const result = (await snap()).p.relay;
+          assert.equal(result.notes, 32767);
+          assert.equal(result.star, clean);
+          assert.equal(result.miss, !clean);
+          if (clean) await open();
+          await shot("relay-win");
+          await click("#pause");
+          await click("#again");
+          assert((await snap()).x < 3);
+          await open();
+          assert((await snap()).x > 110);
+          await click("#pause");
+          await click("#relay");
+          assert((await snap()).p.stands.active);
+          await click("#pause");
+          await click("#relay");
+          assert((await snap()).p.relay.active);
+          assert.deepEqual(errors, []);
+          console.log(
+            "PASS Floodlight Relay",
+            mode,
+            clean ? "continuous clean run" : "retry and every checkpoint",
+            result,
+          );
+          return;
+        }
 
         if (voicesRoute) {
           if (standsRoute) {
