@@ -2898,3 +2898,193 @@ test("The open hall has a continuous floor for the victory dance",()=>{
  const floor=Array.from({length:5},(_,i)=>g.surface(i)).sort((a,b)=>a.l-b.l);
  for(let i=0;i<5;i++){assert.equal(floor[i].y,0);if(i)assert(Math.abs(floor[i-1].r-floor[i].l)<1e-8)}
 });
+import {
+  Mirror,
+  answer as duetAnswer,
+  validMirror,
+  mergeMirror,
+  padX,
+  beat as mirrorBeat,
+  allNotes as mirrorNotes,
+} from "../public/games/kasi-quest-2/mirror.mjs";
+function mirrorRun() {
+  return new Mirror(stageAt(14).p, () => {});
+}
+function landOn(g, n) {
+  g.x = padX(n);
+  g.jump();
+  advanceFinal(g, 1);
+}
+test("Stage Director gates the finale and existing 4.4 saves remain valid", () => {
+  const old = stageAt(13).p;
+  assert(valid(old));
+  assert.throws(() => new Mirror(old, () => {}));
+  const g = mirrorRun();
+  assert(valid(g.p));
+  assert(!g.p.backstage.active);
+  assert.throws(() => new Mirror(g.p, () => {}, true));
+  assert(!valid({ ...g.p, backstage: { ...g.p.backstage, active: true } }));
+  for (const patch of [
+    { step: 1 },
+    { step: -1 },
+    { step: 37 },
+    { step: 2.5 },
+    { notes: 1 },
+    { notes: mirrorNotes + 1 },
+    { star: true },
+    { miss: 0 },
+    { extra: 1 },
+  ]) {
+    assert(!validMirror({ ...g.a, ...patch }));
+  }
+});
+test("Three duets use direct, reversed and reflected calls including a centre pad", () => {
+  assert.deepEqual(
+    Array.from({ length: 12 }, (_, i) => duetAnswer(i)),
+    [
+      [1, 2],
+      [2, 3],
+      [3, 5],
+      [5, 3],
+      [3, 5],
+      [5, 2],
+      [2, 4],
+      [4, 2],
+      [2, 5],
+      [5, 3],
+      [3, 1],
+      [1, 5],
+    ],
+  );
+});
+test("All 36 checkpoints survive a fresh load with the correct next action", () => {
+  const a = store();
+  let g = mirrorRun();
+  for (let i = 1; i <= 36; i++) {
+    if (g.phase === 0) {
+      g.x = padX(g.source);
+      g.use();
+    } else if (g.phase === 1) landOn(g, g.target);
+    else {
+      g.clock = 0;
+      g.use();
+    }
+    assert.equal(g.step, i);
+    assert(save(a, g.p));
+    const before = { ...g.a };
+    g = new Mirror(load(a).p, () => {});
+    assert.deepEqual(g.a, before);
+    assert.equal(
+      g.context(),
+      i === 36 ? "Dance" : ["Echo", "Return", "Sync"][i % 3],
+    );
+    if (g.phase) assert.equal(g.pad, g.phase === 1 ? g.source : g.target);
+  }
+  assert(g.won && g.a.star);
+  assert.equal(g.noteMask, mirrorNotes);
+  g.use();
+  assert.equal(g.pose, 1);
+});
+test("Walking, jumping onto the wrong tile and returning never consume an echo", () => {
+  const g = mirrorRun();
+  g.use();
+  g.x = padX(2);
+  advanceFinal(g, 0.2);
+  assert.equal(g.phase, 1);
+  landOn(g, 3);
+  assert.equal(g.phase, 1);
+  assert.equal(g.hp, 3);
+  g.use();
+  assert.equal(g.pad, 1);
+  assert.equal(g.phase, 1);
+  landOn(g, 2);
+  assert.equal(g.phase, 2);
+  g.jump();
+  g.update(1 / 120, 1);
+  assert.equal(g.pad, 2);
+});
+test("A missed beat is safe, a normal sync advances and assistance keeps gold accessible", () => {
+  const g = mirrorRun();
+  g.use();
+  landOn(g, 2);
+  g.clock = 3 * mirrorBeat;
+  g.use();
+  assert.equal(g.phase, 2);
+  assert.equal(g.hp, 3);
+  g.clock = mirrorBeat * 1.2;
+  g.use();
+  assert.equal(g.step, 3);
+  assert.equal(g.noteMask, 1);
+  g.use();
+  landOn(g, 3);
+  g.assist = true;
+  g.clock = mirrorBeat * 3.8;
+  g.use();
+  assert.equal(g.step, 6);
+  assert.equal(g.noteMask, 13);
+});
+test("Three wrong echo placements allow a retry at the same pair and keep earned notes", () => {
+  const g = mirrorRun();
+  g.use();
+  landOn(g, 2);
+  g.clock = 0;
+  g.use();
+  g.x = padX(4);
+  for (let i = 0; i < 3; i++) g.use();
+  assert(g.failed && g.a.miss);
+  g.spawn();
+  assert.equal(g.hp, 3);
+  assert.equal(g.step, 3);
+  assert.equal(g.noteMask, 3);
+});
+test("A clean replay fills missing notes without erasing a completed story", () => {
+  const g = mirrorRun();
+  g.a.miss = true;
+  while (!g.won) {
+    g.x = padX(g.source);
+    g.use();
+    landOn(g, g.target);
+    g.clock = mirrorBeat * 1.1;
+    g.use();
+  }
+  assert(!g.a.star);
+  assert.notEqual(g.noteMask, mirrorNotes);
+  const h = new Mirror(g.p, () => {}, true);
+  h.assist = true;
+  while (!h.won) {
+    h.x = padX(h.source);
+    h.use();
+    landOn(h, h.target);
+    h.use();
+    assert(valid(g.p));
+    assert.equal(g.a.step, 36);
+  }
+  assert(g.a.star);
+  assert.equal(g.noteMask, mirrorNotes);
+  const m = mergeMirror(g.a, {
+    active: false,
+    step: 0,
+    notes: 0,
+    star: false,
+    miss: false,
+  });
+  assert(validMirror(m) && m.star && !m.active);
+});
+test("Transfer, My Arcade and undo retain the pending dance response", async () => {
+  const g = mirrorRun(),
+    a = store(),
+    b = store();
+  g.use();
+  landOn(g, 2);
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Mirror(load(b).p, () => {});
+  assert.equal(h.phase, 2);
+  assert.equal(h.pad, 2);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /The Mirror Crew/);
+  assert.match(card.detail, /Sync/);
+  undo(b);
+  assert(!load(b).exists);
+});

@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,124 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.MIRROR_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.backstage?.step === 14 && !startingSave.mirror);
+      const prior = startingSave.backstage;
+      await open();
+      await click("#pause");
+      await click("#mirror");
+      await click("#primary");
+      await snap(4);
+      await shot("mirror-copy");
+      await p.waitForFunction(
+        () => document.querySelector("#mirrorSong").currentTime > 0,
+        null,
+        { polling: 100, timeout: 12000 },
+      );
+      // Test the visible rhythm with sound disabled and a reproducible frame clock.
+      await click("#mute");
+      const x = (n) => (n - 3) * 3.2;
+      const reopen = async (step) => {
+        const before = (await snap()).p.mirror;
+        assert.equal(before.step, step);
+        await open();
+        await click("#mute");
+        const after = await snap(2);
+        assert.deepEqual(after.p.mirror, before);
+        assert.deepEqual(after.p.backstage, { ...prior, active: false });
+        console.log("Reopened", step, after.action);
+      };
+      if (!portrait) {
+        await go(x(2));
+        await tap("use");
+        assert.equal((await snap()).hp, 2);
+        await tap("dash");
+        await go(x(1));
+      }
+      // Expected solutions are independent of the game's answer function.
+      const pairs = [
+        [1, 2],
+        [2, 3],
+        [3, 5],
+        [5, 3],
+        [3, 5],
+        [5, 2],
+        [2, 4],
+        [4, 2],
+        [2, 5],
+        [5, 3],
+        [3, 1],
+        [1, 5],
+      ];
+      for (let i = 0; i < 12; i++) {
+        const [a, b] = pairs[i],
+          dir = Math.sign(b - a),
+          k = dir > 0 ? "right" : "left";
+        await go(x(a));
+        await tap("use");
+        assert.equal((await snap()).p.mirror.step, i * 3 + 1);
+        if (i === 3 || i === 7) await shot("mirror-call-" + i);
+        const which = (i + (portrait ? 2 : mobile ? 1 : 0)) % 3;
+        if (which === 0) await reopen(i * 3 + 1);
+        if (i === 0 && !portrait) {
+          await go(x(b));
+          assert.equal((await snap()).p.mirror.step, 1);
+          await tap("jump");
+          await snap(13);
+        } else {
+          const gap = Math.abs(x(b) - x(a));
+          await press(k, true);
+          if (gap > 7) await until((v) => (x(b) - v.x) * dir < 6.7);
+          await tap("jump");
+          if (gap > 4) {
+            await until((v) => (x(b) - v.x) * dir < 3.45);
+            await tap("jump");
+          }
+          await until((v) => (x(b) - v.x) * dir < 0.36);
+          await press(k, false);
+          await snap(15);
+        }
+        assert.equal((await snap()).p.mirror.step, i * 3 + 2, "Landing " + i);
+        if (which === 1) await reopen(i * 3 + 2);
+        if (i === 0) {
+          await until((v) => v.action === "Wait");
+          await tap("use");
+          assert.equal((await snap()).p.mirror.step, 2);
+        }
+        await until((v) => v.objective.startsWith("GOLD!"), 40);
+        if (i === 5 || i === 11) await shot("mirror-sync-" + i);
+        await tap("use");
+        const result = await snap(2);
+        assert.equal(result.p.mirror.step, i * 3 + 3);
+        if (i === 11) {
+          assert.equal(result.mode, "win");
+          assert.match(await p.locator("#description").innerText(), /Lebo.*Solo/);
+          await shot("mirror-win");
+        }
+        if (which === 2 || i === 11) await reopen(i * 3 + 3);
+        console.log("Pair", i + 1, "complete");
+      }
+      const done = (await snap()).p.mirror;
+      assert.equal(done.notes, 16777215);
+      assert.equal(done.star, portrait);
+      await tap("use");
+      await snap(12);
+      await shot("mirror-encore");
+      await click("#pause");
+      await click("#again");
+      assert.equal((await snap(3)).action, "Echo");
+      await click("#pause");
+      await click("#mirror");
+      assert((await snap()).p.backstage.active);
+      await click("#pause");
+      await click("#mirror");
+      await open();
+      assert.deepEqual((await snap()).p.mirror, done);
+      assert.deepEqual(errors, []);
+      console.log("PASS The Mirror Crew", mode, done);
+      return;
     }
     if (process.env.BACKSTAGE_ONLY) {
       startingSave = previousSave(null);

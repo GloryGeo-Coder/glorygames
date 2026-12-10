@@ -1,3 +1,5 @@
+import {Mirror,mirrorDetail,names as mirrorNames} from "./mirror.mjs";
+import {mirrorScene} from "./mirror-scene.mjs";
 import {Backstage,backstageDetail} from "./backstage.mjs";
 import {backstageScene} from "./backstage-scene.mjs";
 import { Spin, spinDetail } from "./spin.mjs";
@@ -49,6 +51,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.mirror)return $("mirrorSong");
   if(g.backstage)return $("backstageSong");
   if (g.spin) return $("spinSong");
   if (g.holdStage) return $("holdSong");
@@ -79,6 +82,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.mirror)return mirrorScene;
   if(g.backstage)return backstageScene;
   if (g.spin) return spinScene;
   if (g.holdStage) return holdScene;
@@ -109,7 +113,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -141,7 +145,7 @@ let g = initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.backstage && !g.spin &&
+  !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -516,7 +520,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -538,11 +542,12 @@ function panel(which) {
   screen = which;
   release();
   const p = g.p;
+  $("hud").classList.toggle("mirror", !!g.mirror);
   overlay.hidden = which === "play";
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -557,7 +562,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror);
+  $("assistMirror").hidden=!g.mirror;
+  $("mirror").hidden=which==="retry"||!(g.mirror||(g.backstage&&p.backstage.step===14));
+  $("mirror").textContent=g.mirror?"Back to Backstage Double · 4.4":"The Mirror Crew · 4.5";
   $("assistBackstage").hidden=!g.backstage;
   $("backstage").hidden=which==="retry"||!(g.backstage||(g.spin&&p.spin.moves.length===15));
   $("backstage").textContent=g.backstage?"Back to The Floor Is Yours · 4.3":"Backstage Double · 4.4";
@@ -599,7 +607,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.backstage || g.spin ||
+    g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -631,6 +639,46 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.mirror) {
+      $("eyebrow").textContent = "THEMBISA FINALE  /  4.5  /  CALL ME BACK";
+      $("title").textContent = g.won
+        ? "Harmony Keeper!"
+        : which === "retry"
+          ? "Try that call again"
+          : g.step
+            ? mirrorNames[g.duet]
+            : "The Mirror Crew";
+      $("description").textContent = g.won
+        ? "Neo lowers the backing track. Both crews can finally hear each other. Lebo steps up to the mixer. “I switched on Solo to make the broadcast easier. I didn’t realise it would silence the other dancers. Let’s bring everyone back in.” You restored the percussion and finished Thembisa!"
+        : g.duet === 0
+          ? "Copy the crew’s two numbers. Stand on the first pad and tap Echo or E. Jump and land on the second pad, then tap Sync. Walk with arrows or A and D. Jump twice with ↑ or Space. Short hops and jumping in place both count. Return brings you back to your echo."
+          : g.duet === 1
+            ? "Read the call backwards. Leave Echo on the second number and jump onto the first. When the crew poses, tap Sync or E. Gold earns an extra note."
+            : "Reflect BOTH numbers across pad 3. Swap 1 with 5 and 2 with 4. Keep 3. Leave Echo on the first reflected pad, land on the other and tap Sync.";
+      $("notice").textContent =
+        warning ||
+        mirrorDetail({ ...g.a, notes: g.noteMask }) +
+          (g.replay
+            ? " · Reopening returns to your win."
+            : g.won
+              ? " · Take the lead with Dance or replay for missed gold notes."
+              : " · Echo, landing and Sync each save. Hint or X shows the answer. Pause for steady gold.");
+      $("again").hidden = !g.won;
+      $("again").textContent = "Replay 4.5";
+      $("primary").hidden = false;
+      $("primary").textContent =
+        which === "retry"
+          ? "Retry"
+          : g.won
+            ? "Dance together"
+            : which === "pause"
+              ? "Resume"
+              : g.step
+                ? "Continue 4.5"
+                : "Play 4.5";
+      $("primary").focus({ preventScroll: true });
+      return;
+    }
     if (g.backstage) {
       $("eyebrow").textContent = "THEMBISA  /  4.4  /  SHADOW PARTNER";
       $("title").textContent = g.won
@@ -641,7 +689,7 @@ function panel(which) {
             ? "Curtain Caller"
             : "Backstage Double";
       $("description").textContent = g.won
-        ? "Your echoes hold the sun and moon. The hall is open! Take a bow or replay for the gold halo and a clean star."
+        ? "The hall is open! Choose The Mirror Crew for the Thembisa finale. Take a bow or replay for the gold halo and a clean star."
         : g.fight
           ? "Cut the three curtain ties. Jump over the moving pink hems. Pin each lift. At the rope, wait for GOLD and tap Pull or Open. Pause for a clear path and a steady gold cue."
           : "Raise the sun and moon for the dancers. Tap Echo or press E on blue. Run to the lift, jump aboard and choose Pin to extend the bridge. Use the gold switch. Each raised set changes the way back. Jump twice with ↑ or Space.";
@@ -1510,6 +1558,15 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("mirror").onclick = () => {
+  if (g.mirror) {
+    g.p.mirror.active = false;
+    swap(new Backstage(g.p, event));
+  } else if (g.backstage && g.p.backstage.step === 14) {
+    swap(new Mirror(g.p, event));
+    panel("intro");
+  }
+};
 $("backstage").onclick = () => {
   if (g.backstage) {
     g.p.backstage.active = false;
@@ -1597,6 +1654,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.mirror&&g.won)return swap(new Mirror(g.p,event,true));
   if(g.backstage&&g.won)return swap(new Backstage(g.p,event,true));
   if (g.spin && g.won) return swap(new Spin(g.p, event, true));
   if (g.holdStage && g.won) return swap(new Hold(g.p, event, true));
@@ -1660,7 +1718,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.backstage && !g.spin &&
+    !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1710,7 +1768,7 @@ function press(k) {
     return;
   }
   if (
-    g.backstage || g.spin ||
+    g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1834,7 +1892,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.backstage || g.spin ||
+      g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1866,6 +1924,47 @@ function ui() {
     label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
+    return;
+  }
+  if (g.mirror) {
+    $("listen").hidden = true;
+    $("dash").hidden = g.won;
+    $("dash").classList.remove("used");
+    $("use").classList.remove("unavailable");
+    $("hud").classList.remove("street");
+    label("dash", "Hint");
+    label("use", g.context());
+    label(
+      "place",
+      g.won
+        ? "HARMONY KEEPER"
+        : "DUET " +
+            (g.duet + 1) +
+            "/3 · " +
+            ["COPY", "REVERSE", "MIRROR"][g.duet],
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      bits(g.noteMask) + "/24 ♫ · " + Math.floor(g.step / 3) + "/12",
+    );
+    label("cue", g.objective());
+    label(
+      "speech",
+      g.t < g.until
+        ? g.msg
+        : g.won
+          ? "Call Me Back · Percussion restored"
+          : g.phase === 2
+            ? "Hold your pose · Gold earns an extra note"
+            : "Crew   " + g.call.join(" → ") + (g.pad ? " · You " + g.pad : ""),
+    );
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Move · Space   Jump twice · E   Echo / Return / Sync · X   Hint",
+    );
     return;
   }
   if (g.backstage) {
@@ -2326,9 +2425,11 @@ function frame(ms) {
       g.update(1 / 120, waitingForRunRelease ? 0 : dir);
       acc -= 1 / 120;
     }
+    // Follow the recording when it advances. Silent and stalled audio retain playable visual cues.
+    if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.backstage ? 118 : g.spin || g.holdStage
+        (g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2364,6 +2465,12 @@ function frame(ms) {
         30,
     );
     if (beat !== lastBeat) {
+      if(g.mirror && !muted && !song.paused){
+        const part=beat%8,volume=Number($("music").value)/100;
+        if(g.duet>=1&&part===3)tone(420,.09,"sine",120,.085*volume);
+        if(g.duet>=2&&part===6)tone(670,.065,"triangle",180,.06*volume);
+        if(g.won&&[0,5].includes(part))tone(160,.23,"sine",51,.13*volume);
+      }
       if (g.relay && !muted && [1, 3, 6].slice(0, g.step).includes(beat % 8)) {
         const f = { 1: 246.94, 3: 369.99, 6: 587.33 }[beat % 8];
         tone(f, 0.38, "triangle", f, (0.08 * Number($("music").value)) / 100);
@@ -2460,7 +2567,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        g.won &&
+        !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

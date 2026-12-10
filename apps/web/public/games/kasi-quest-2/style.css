@@ -534,3 +534,18 @@ input[type="checkbox"] {
 #hud.stands #controls #dash { display: inline-flex; align-items:center; justify-content:center; }
 
 #controls [data-key="jump"].middle-tile { font-size: 0.95rem; }
+
+/* Leave the numbered apron visible between the dance floor and the controls. */
+@media (orientation: landscape) {
+  #hud.mirror #speech {
+    bottom: 8%;
+  }
+}
+@media (orientation: landscape) and (pointer: coarse),
+       (orientation: landscape) and (max-width: 900px) {
+  #hud.mirror #speech {
+    bottom: 2%;
+    left: calc(50% - 30px);
+    max-width: max(28%, calc(100% - 340px));
+  }
+}
