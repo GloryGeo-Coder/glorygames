@@ -1,3 +1,4 @@
+import {validValley,mergeValley} from "./valley.mjs";
 import {validShower,mergeShower} from "./shower.mjs";
 import {validMirror,mergeMirror} from "./mirror.mjs";
 import {validBackstage,mergeBackstage} from "./backstage.mjs";
@@ -139,6 +140,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "valley")) +
         Number(Object.hasOwn(p, "shower")) +
         Number(Object.hasOwn(p, "mirror")) +
         Number(Object.hasOwn(p, "backstage")) +
@@ -168,6 +170,8 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p,"valley") || (p.shower?.step===10 && validValley(p.valley) &&
+      (!p.valley.active || (![p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"shower") || (p.mirror?.step===36 && validShower(p.shower) &&
       (!p.shower.active || (![p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"mirror") || (p.backstage?.step===14 && validMirror(p.mirror) &&
@@ -404,6 +408,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if(prev.valley||p.valley)merged.valley=mergeValley(prev.valley,p.valley);
     if(prev.shower||p.shower)merged.shower=mergeShower(prev.shower,p.shower);
     if(prev.mirror||p.mirror)merged.mirror=mergeMirror(prev.mirror,p.mirror);
     if(prev.backstage||p.backstage)merged.backstage=mergeBackstage(prev.backstage,p.backstage);

@@ -574,6 +574,12 @@ export function studio(scene) {
                   ? 1.74 + 0.13 * s
                   : 0.18 + 0.13 * s),
           );
+          if(mode==="flute"){
+            // Bring the forearms up to the transverse flute and pulse the fingers with the phrase.
+            head.rotation.x=0;head.rotation.y=.055*s;
+            arms[j].rotation.set(1.04,0,j?.58:.82);
+            elbows[j].rotation.set(1.05+.07*s,0,j?.24:.73);
+          }
           if(pose>=0){body.position.y=.85;body.rotation.set(0,0,0);head.rotation.set(0,0,0);
             arms[j].rotation.z=k*[2.48,1.33,1.8][pose];
             elbows[j].rotation.z=k*[.99,-1.62,1.27][pose];

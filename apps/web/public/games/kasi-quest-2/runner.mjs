@@ -531,6 +531,12 @@ export function runner(
           0.33 + 0.83 * pace + 0.23 * k * stride * pace,
           0.67 + 0.21 * k,
         );
+        if(g.gliding){
+          a.rotation.z=i?1.89:2.3;
+          e.rotation.z=.41;
+          l.rotation.z=i?-.86:-.38;
+          f.rotation.z=-.69;
+        }
         if ((g.alley || g.paint) && (g.wall || g.kick > 0)) {
           const push = Math.min(1, g.kick / 0.26);
           l.rotation.z = i ? 1.18 - 0.82 * push : 0.29;
@@ -546,7 +552,7 @@ export function runner(
         }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
         e.rotation.x=0;
-        if((g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower) && g.pose>=0 && g.on && speed<.15){
+        if((g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley) && g.pose>=0 && g.on && speed<.15){
           root.rotation.y=pi/2;
           body.rotation.y=0;
           head.rotation.y=0;

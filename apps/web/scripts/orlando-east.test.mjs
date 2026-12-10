@@ -3231,3 +3231,183 @@ test("Umlazi transfers, appears in Continue Playing and supports undo", async ()
   undo(b);
   assert(!load(b).exists);
 });
+
+import {
+  Valley,
+  validValley,
+  mergeValley,
+  allNotes as valleyNotes,
+  beat as valleyBeat,
+  stops as valleyStops,
+  phrases as valleyTunes,
+} from "../public/games/kasi-quest-2/valley.mjs";
+function flyFrom(step = 0) {
+  const p = showerRun(10).p;
+  const g = new Valley(p, () => {});
+  g.a.step = step;
+  g.spawn();
+  return g;
+}
+function flyTicks(g, n, d, hold) {
+  while (n-- > 0) g.update(1 / 120, d, hold);
+}
+function flyUntil(g, predicate, d, hold, limit = 900) {
+  while (!predicate() && limit-- > 0) g.update(1 / 120, d, hold);
+  assert(predicate(), g.objective());
+}
+function flyLeg(g) {
+  const from = g.step;
+  flyUntil(g, () => g.air.up, 0, false);
+  g.jump();
+  flyUntil(g, () => g.x >= g.target.x - 0.46, 1, true);
+  assert.match(g.objective(), /RELEASE/);
+  flyUntil(g, () => g.step > from, 0, false);
+}
+test("The drying deck unlocks Glide training without requiring suns or a star", () => {
+  const p = showerRun(9).p;
+  assert(valid(p));
+  assert.throws(() => new Valley(p, () => {}));
+  const g = flyFrom();
+  assert(valid(g.p));
+  assert.throws(() => new Valley(g.p, () => {}, true));
+  g.p.shower.active = true;
+  assert(!valid(g.p));
+  g.p.shower.active = false;
+  g.p.shower.step = 9;
+  assert(!valid(g.p));
+});
+test("Reject unvisited note groups, impossible landing medals and malformed valley saves", () => {
+  const g = flyFrom();
+  for (const patch of [
+    { step: -1 },
+    { step: 6 },
+    { step: 1.5 },
+    { notes: 8 },
+    { notes: -1 },
+    { centres: 1 },
+    { star: true },
+    { active: 1 },
+    { extra: 1 },
+  ])
+    assert(!validValley({ ...g.a, ...patch }));
+});
+test("Five physical flights, five distinct flute responses and every saved landing", () => {
+  let g = flyFrom();
+  const a = store(),
+    music = [];
+  for (let i = 0; i < 5; i++) {
+    g.emit = (k) => {
+      if (k === "flute") music.push(valleyTunes[g.step].join(","));
+    };
+    flyLeg(g);
+    assert.equal(g.step, i + 1);
+    assert(valid(g.p));
+    assert(save(a, g.p));
+    g = new Valley(load(a).p, () => {});
+    assert.equal(g.x, valleyStops[i + 1]);
+    assert(g.on);
+  }
+  assert.equal(new Set(music).size, 5);
+  assert(g.won && g.a.star);
+  assert.equal(g.a.notes, valleyNotes);
+  assert.equal(g.a.centres, 31);
+  flyTicks(g, 330, 1, false);
+  assert(g.x > 111);
+});
+test("Release folds the wing, holding again recovers lift, and tapping alone cannot cross", () => {
+  const g = flyFrom();
+  g.jump();
+  flyTicks(g, 80, 1, true);
+  assert(g.gliding && g.lifted);
+  flyTicks(g, 5, 1, false);
+  assert(!g.gliding);
+  flyTicks(g, 8, 1, true);
+  assert(g.gliding);
+  g.dash();
+  g.jump();
+  flyUntil(g, () => g.hp === 2, 1, false);
+  assert.equal(g.step, 0);
+});
+test("Launch commits the fin direction even across a change of wind", () => {
+  const g = flyFrom(3);
+  g.clock = 11 * valleyBeat - 0.02;
+  assert(g.air.up);
+  g.jump();
+  flyTicks(g, 120, 1, true);
+  assert(!g.air.up && g.lifted);
+  flyUntil(g, () => g.near, 1, true);
+  flyUntil(g, () => g.step === 4, 0, false);
+});
+test("Three downwind attempts lead to retry at the flute player. Steady lift opens both perches", () => {
+  const g = flyFrom(2);
+  for (let i = 0; i < 3; i++) {
+    assert(!g.air.up);
+    g.jump();
+    flyUntil(g, () => g.hp === 2 - i, 1, true);
+  }
+  assert(g.failed && g.a.miss);
+  g.spawn();
+  assert.equal(g.x, 37);
+  assert.equal(g.hp, 3);
+  g.assist = true;
+  flyLeg(g);
+  flyLeg(g);
+  const target = g.target;
+  flyTicks(g, 89, 0, false);
+  assert.deepEqual(g.target, target);
+  flyLeg(g);
+  assert(g.won && !g.a.star);
+});
+test("Holding the wing through landing misses. A retry keeps notes and gives a safe start", () => {
+  const g = flyFrom();
+  g.jump();
+  flyUntil(g, () => g.near, 1, true);
+  flyUntil(g, () => g.hp === 2, 0, true);
+  assert.equal(g.a.notes, 7);
+  assert.equal(g.x, 2);
+  flyTicks(g, 120, 1, false);
+  assert.equal(g.x, 2);
+});
+test("A replay can earn clean flight without overwriting the hillside checkpoint", () => {
+  const g = flyFrom(5);
+  g.a.miss = true;
+  const h = new Valley(g.p, () => {}, true);
+  for (let i = 0; i < 5; i++) {
+    flyLeg(h);
+    assert.equal(g.a.step, 5);
+    assert(valid(g.p));
+  }
+  assert(g.a.star);
+  assert.equal(g.a.notes, valleyNotes);
+  assert.deepEqual(mergeValley(g.a, flyFrom(1).a), g.a);
+});
+test("Guest transfer, Continue Playing and undo retain the second perch approach", async () => {
+  const g = flyFrom(3),
+    a = store(),
+    b = store();
+  g.jump();
+  flyTicks(g, 100, 1, true);
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Valley(load(b).p, () => {});
+  assert.equal(h.x, 56);
+  assert.equal(h.a.notes, g.a.notes);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Catch the Valley/);
+  assert.match(card.detail, /East perch/);
+  undo(b);
+  assert(!load(b).exists);
+});
+
+test("The first release cue reaches the Ray across 180 phases of its moving landing", () => {
+  for (let i = 0; i < 180; i++) {
+    const g = flyFrom(4);
+    g.t = i / 20;
+    g.clock = 2.3;
+    g.jump();
+    flyUntil(g, () => g.objective().startsWith("RELEASE"), 1, true);
+    flyUntil(g, () => g.won, 0, false);
+    assert.equal(g.hp, 3);
+  }
+});

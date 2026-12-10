@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("shower-") || n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("valley-") || n.startsWith("shower-") || n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,68 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.VALLEY_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.shower?.step === 10 && !startingSave.valley);
+      await open();
+      await click("#pause");
+      await click("#valley");
+      await click("#primary");
+      await snap(4);
+      await shot("valley-start");
+      await p.waitForFunction(() => document.querySelector("#valleySong").currentTime > 0, null, { polling: 100, timeout: 15000 });
+      const fly = async on => {
+        await press(on ? "right" : "jump",on);
+        await press(on ? "jump" : "right",on);
+      };
+      if (!portrait) {
+        await fly(true);
+        await snap(8);
+        await fly(false);
+        await until(v=>v.hp===2);
+        assert.equal((await snap()).p.valley.step,0);
+      }
+      for (let i=0;i<5;i++) {
+        if(i===2){
+          await shot("valley-fins");
+          if(!portrait){
+            await fly(true);
+            await until(v=>v.hp===2);
+            await fly(false);
+            assert.equal((await snap()).p.valley.step,2);
+          }
+        }
+        await until(v=>v.objective.startsWith("UP"));
+        await fly(true);
+        await snap(11);
+        if(i===0||i===3)await shot("valley-wing-"+i);
+        await until(v=>v.objective.startsWith("RELEASE"));
+        if(i===4)await shot("valley-ray");
+        await snap(i===0?4:3);
+        await fly(false);
+        const result=await until(v=>v.p.valley.step===i+1,25);
+        if(i===4){assert.equal(result.mode,"win");await shot("valley-win")}
+        await open();
+        const v=await snap();
+        assert.deepEqual(v.p.valley,result.p.valley);
+        assert.equal(v.x,[18,37,56,77,98][i]);
+        console.log("Reopened landing",i+1,v.p.valley);
+      }
+      const done=(await snap()).p.valley;
+      assert.equal(done.notes,32767);
+      assert.equal(done.star,portrait);
+      await go(112);await tap("use");await shot("valley-path");
+      await click("#pause");await click("#again");
+      assert.equal((await snap(3)).x,2);
+      await click("#pause");await click("#valley");
+      assert((await snap()).p.shower.active);
+      await click("#pause");await click("#valley");
+      await open();
+      assert.deepEqual((await snap()).p.valley,done);
+      assert.deepEqual(errors,[]);
+      console.log("PASS Catch the Valley",mode,done);
+      return;
     }
     if (process.env.SHOWER_ONLY) {
       startingSave = previousSave(null);

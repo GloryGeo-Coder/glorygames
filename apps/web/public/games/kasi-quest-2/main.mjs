@@ -1,3 +1,5 @@
+import {Valley,valleyDetail,names as valleyNames,phrases as fluteLines} from "./valley.mjs";
+import {valleyScene} from "./valley-scene.mjs";
 import {Shower,showerDetail,stalls,wind} from "./shower.mjs";
 import {showerScene} from "./shower-scene.mjs";
 import {Mirror,mirrorDetail,names as mirrorNames} from "./mirror.mjs";
@@ -53,6 +55,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.valley)return $("valleySong");
   if(g.shower)return $("showerSong");
   if(g.mirror)return $("mirrorSong");
   if(g.backstage)return $("backstageSong");
@@ -85,6 +88,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.valley)return valleyScene;
   if(g.shower)return showerScene;
   if(g.mirror)return mirrorScene;
   if(g.backstage)return backstageScene;
@@ -117,7 +121,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -149,7 +153,7 @@ let g = initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirro
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -314,6 +318,13 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "flute":
+      fluteLines[g.step].forEach((f,i)=>{
+        const delay=i*30/110;
+        tone(f,.48,"sine",f*1.003,.22,delay);
+        tone(f*2,.18,"sine",2*f,.04,delay+.014);
+      });
+      break;
     case "circleWin":
       [311.13, 392, 466.16, 622.26].forEach((f, i) =>
         tone(f, 0.5, "triangle", f, 0.18, i * 0.16),
@@ -524,7 +535,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -551,11 +562,11 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
-  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : "Jump");
+  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.valley ? "Jump and hold to glide" : "Jump");
   if (which === "play") {
     $("view").focus();
     sound();
@@ -566,7 +577,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley);
+  $("assistValley").hidden=!g.valley;
+  $("valley").hidden=which==="retry"||!(g.valley||(g.shower&&p.shower.step===10));
+  $("valley").textContent=g.valley?"Back to After the Shower · 5.1":"Catch the Valley · 5.2";
   $("assistShower").hidden=!g.shower;
   $("shower").hidden=which==="retry"||!(g.shower||(g.mirror&&p.mirror.step===36));
   $("shower").textContent=g.shower?"Back to The Mirror Crew · 4.5":"Travel to Umlazi · 5.1";
@@ -614,7 +628,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.shower || g.mirror || g.backstage || g.spin ||
+    g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -646,10 +660,20 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.valley){
+      $("eyebrow").textContent="UMLAZI  /  5.2  /  FOLD OUT";
+      $("title").textContent=g.won?"Glide unlocked!":which==="retry"?"Take flight again":g.step?valleyNames[g.step]:"Catch the Valley";
+      $("description").textContent=g.won?"The flute player finishes the tune. Thermal Ray carries your last landing home. Walk right along the hillside return path or replay to collect more notes and bullseyes.":g.fight?"Watch Thermal Ray’s fins. Launch on UP. Hold right and Jump through the rising arrows. Release both over the gold centre. Land on both perches, then the Ray’s back. Pause for steady lift.":"Unfold the recorder’s fabric wing. Hold right and Jump together through the rising arrows. Keep holding until you are over the next gold pad, then release both to land. Follow two currents to the flute player.";
+      $("notice").textContent=warning||valleyDetail(g.a)+(g.replay?" · Reopening returns to your win.":g.won?" · Collect 15 notes for a halo. Finish without a fall for a star.":" · Each landing saves. Reset returns to the last pad.");
+      $("again").hidden=!g.won;$("again").textContent="Replay 5.2";
+      $("primary").hidden=false;
+      $("primary").textContent=which==="retry"?"Retry":g.won?"Walk the hillside":which==="pause"?"Resume":g.step?"Continue 5.2":"Play 5.2";
+      $("primary").focus({preventScroll:true});return;
+    }
     if (g.shower) {
       $("eyebrow").textContent="UMLAZI  /  5.1  /  RAIN ON CANVAS";
       $("title").textContent=g.won?"The market is open!":which==="retry"?"Catch the next calm":g.step?stalls[g.lane]:"After the Shower";
-      $("description").textContent=g.won?"Amahle pulls the last line tight. The vendors bring out their goods and the drying deck opens. Your new wind indicator reads the valley breeze.":g.fight?"Gust Gecko guards two sails. Stay by the striped post when its tail lifts. On GO, run right, jump the gap and latch while the sock hangs down. Pause for steady air.":"Help Amahle secure three canopies. Run right and jump at the striped edge. Jump again in midair to reach the shelter post. At each gold ring, press Latch or E when the windsock hangs down.";
+      $("description").textContent=g.won?"Amahle pulls the last line tight. The vendors bring out their goods and the drying deck opens. Your new wind indicator reads the valley breeze. Choose Catch the Valley to learn Glide.":g.fight?"Gust Gecko guards two sails. Stay by the striped post when its tail lifts. On GO, run right, jump the gap and latch while the sock hangs down. Pause for steady air.":"Help Amahle secure three canopies. Run right and jump at the striped edge. Jump again in midair to reach the shelter post. At each gold ring, press Latch or E when the windsock hangs down.";
       $("notice").textContent=warning||showerDetail(g.a)+(g.replay?" · Reopening returns to your win.":g.won?" · Replay without falling or getting blown back for a star.":" · Posts, latches and suns save here. Reset returns to your last flag.");
       $("again").hidden=!g.won;
       $("again").textContent="Replay 5.1";
@@ -1577,6 +1601,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("valley").onclick=()=>{
+  if(g.valley){g.p.valley.active=false;swap(new Shower(g.p,event))}
+  else if(g.shower&&g.p.shower.step===10){swap(new Valley(g.p,event));panel("intro")}
+};
 $("shower").onclick=()=>{
   if(g.shower){g.p.shower.active=false;swap(new Mirror(g.p,event))}
   else if(g.mirror&&g.p.mirror.step===36){swap(new Shower(g.p,event));panel("intro")}
@@ -1677,6 +1705,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.valley&&g.won)return swap(new Valley(g.p,event,true));
   if(g.shower&&g.won)return swap(new Shower(g.p,event,true));
   if(g.mirror&&g.won)return swap(new Mirror(g.p,event,true));
   if(g.backstage&&g.won)return swap(new Backstage(g.p,event,true));
@@ -1742,7 +1771,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1792,7 +1821,7 @@ function press(k) {
     return;
   }
   if (
-    g.shower || g.mirror || g.backstage || g.spin ||
+    g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1916,7 +1945,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.shower || g.mirror || g.backstage || g.spin ||
+      g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1948,6 +1977,17 @@ function ui() {
     label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
+    return;
+  }
+  if(g.valley){
+    $("listen").hidden=true;$("dash").hidden=false;
+    $("dash").classList.remove("used");$("use").classList.remove("unavailable");$("hud").classList.remove("street");
+    label("dash","Reset");label("use",g.context());
+    label("place",g.won?"HILLSIDE OPEN":g.fight?"THERMAL RAY · "+(g.step-1)+"/3":"UMLAZI · "+(g.step+1)+"/2");
+    label("hearts","♥".repeat(g.hp));label("count",bits(g.a.notes)+"/15 ♫ · "+bits(g.a.centres)+"/5 ◎");
+    label("cue",g.objective());label("speech",g.t<g.until?g.msg:valleyNames[g.step]+" · "+(g.won?"Fold Out":g.gliding?"Wing open":"Hold ↑ to glide"));
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Steer · Hold Space   Glide · Release   Land · X   Reset");
     return;
   }
   if(g.shower){
@@ -2463,14 +2503,15 @@ function frame(ms) {
     acc += dt;
     while (acc >= 1 / 120 && screen === "play") {
       const dir = Number(held("right")) - Number(held("left"));
-      g.update(1 / 120, waitingForRunRelease ? 0 : dir);
+      if(g.valley) g.update(1/120,waitingForRunRelease?0:dir,held("jump"));
+      else g.update(1 / 120, waitingForRunRelease ? 0 : dir);
       acc -= 1 / 120;
     }
     // Follow the recording when it advances. Silent and stalled audio retain playable visual cues.
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.valley ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2608,7 +2649,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.shower && !g.mirror && g.won &&
+        !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
