@@ -2496,3 +2496,129 @@ test("Encrypted guest transfer restores the exact dance prefix and Continue Play
   undo(b);
   assert(!load(b).exists);
 });
+
+import {
+  Hold,
+  validHold,
+  mergeHold,
+} from "../public/games/kasi-quest-2/hold.mjs";
+function bridge(step = 0) {
+  const g = new Hold(atDance(4).p, () => {});
+  g.a.step = step;
+  g.spawn();
+  return g;
+}
+test("Only Circle Leader unlocks Hold That Step. Reject conflicting routes and impossible rewards", () => {
+  assert.throws(() => new Hold(atDance(3).p, () => {}));
+  const g = bridge();
+  assert(valid(g.p));
+  for (const patch of [
+    { notes: 32768 },
+    { step: 6 },
+    { step: 1.2 },
+    { star: true },
+    { active: 1 },
+    { left: 10 },
+  ])
+    assert(!validHold({ ...g.a, ...patch }));
+  assert(!valid({ ...g.p, circle: { ...g.p.circle, active: true } }));
+  assert(!valid({ ...g.p, circle: { ...g.p.circle, step: 3 } }));
+  assert.throws(() => new Hold(g.p, () => {}, true));
+});
+test("The opposite pad needs a live echo and grounded feet. Completed links survive a reset", () => {
+  const g = bridge();
+  g.x = g.target;
+  g.use();
+  assert.equal(g.step, 0);
+  g.dash();
+  g.use();
+  advanceFinal(g, 0.45);
+  assert.equal(g.surface(4).y, 0);
+  g.x = g.target;
+  g.on = false;
+  g.use();
+  assert.equal(g.step, 0);
+  g.on = true;
+  g.use();
+  assert.equal(g.step, 1);
+  g.dash();
+  assert.equal(g.x, 17);
+  assert.equal(g.surface(4).y, 0);
+  assert(g.surface(6).y < 0);
+});
+test("Expiry costs a heart, retry keeps the checkpoint, and assist doubles crossing time", () => {
+  const g = bridge(1);
+  g.assist = true;
+  g.use();
+  advanceFinal(g, 10);
+  assert(g.live);
+  advanceFinal(g, 8.2);
+  assert(!g.live && g.hp === 2 && g.a.miss);
+  g.assist = false;
+  for (let i = 0; i < 2; i++) {
+    g.use();
+    advanceFinal(g, 9.2);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.step, 1);
+  assert.equal(g.hp, 3);
+});
+test("Twin Deck reverses direction, drops the indicated half and punishes running through either wave", () => {
+  for (const step of [2, 3, 4]) {
+    const g = bridge(step);
+    g.use();
+    assert.equal(g.dir, step === 3 ? -1 : 1);
+    const side = step === 3 ? 1 : 0;
+    assert(Number.isFinite(g.drop(side)));
+    assert.equal(Number.isFinite(g.drop(1 - side)), step === 4);
+    advanceFinal(g, 1.65);
+    assert(g.surface(8 + side).y < 0);
+    assert.equal(g.surface(9 - side).y, 0);
+    g.x = step === 4 ? 41.55 : 38;
+    g.update(1 / 120, 0);
+    assert(g.a.miss && !g.live);
+    assert.equal(g.step, step);
+  }
+});
+test("A fall resets the copy. A rehearsal can improve a medal without losing the win", () => {
+  const g = bridge(1);
+  g.use();
+  g.x = 24;
+  g.on = false;
+  g.y = -2.59;
+  g.vy = -4;
+  g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert.equal(g.x, 17);
+  assert(!g.live);
+  const p = bridge(5).p,
+    r = new Hold(p, () => {}, true);
+  r.a.step = 4;
+  r.spawn();
+  r.use();
+  r.x = r.target;
+  r.use();
+  assert(p.hold.star && p.hold.step === 5);
+  const m = mergeHold(p.hold, { ...g.a, active: false, notes: 4 });
+  assert(m.star && m.step === 5 && !m.active && m.notes & 4 && validHold(m));
+});
+test("Guest transfer restores the last link and notes without reviving a timer. My Arcade and undo follow the save", async () => {
+  const g = bridge(3),
+    a = store(),
+    b = store();
+  g.a.notes = 143;
+  g.use();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Hold(load(b).p, () => {});
+  assert.equal(h.x, 45);
+  assert(!h.live);
+  assert.equal(h.a.notes, 143);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Hold That Step/);
+  assert.match(card.detail, /Twin Deck/);
+  undo(b);
+  assert(!load(b).exists);
+});

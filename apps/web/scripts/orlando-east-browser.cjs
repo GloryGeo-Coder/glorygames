@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("circle-")
+          surfaces: n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,86 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.HOLD_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.circle?.step === 4 && !startingSave.hold);
+      const prior = startingSave.circle;
+      await open();
+      await click("#pause");
+      await click("#hold");
+      await snap(3);
+      assert.equal((await snap()).action, "Echo");
+      await tap("use");
+      await snap(6);
+      await shot("hold-echo");
+      await p.waitForFunction(
+        () => document.querySelector("#holdSong").currentTime > 0,
+        null,
+        { polling: 100, timeout: 12000 },
+      );
+      await open();
+      assert.equal((await snap()).action, "Echo");
+      if (!portrait) {
+        await tap("use");
+        await snap(130);
+        assert.equal((await snap()).hp, 2);
+        await tap("dash");
+        await snap(2);
+      }
+      for (let step = 0; step < 5; step++) {
+        const dir = step === 3 ? -1 : 1,
+          key = dir === 1 ? "right" : "left",
+          start = [3, 17, 31, 45, 31][step];
+        let v = await snap();
+        assert.equal(v.p.hold.step, step);
+        assert.equal(v.action, "Echo");
+        await tap("use");
+        await press(key, true);
+        if (step) {
+          await until((v) => (v.x - start) * dir > 4.1);
+          await tap("jump");
+          if (step === 2 || step === 3) await shot("hold-boss-" + step);
+          if (step === 4) {
+            await snap(6);
+            await tap("jump");
+            await shot("hold-double");
+          }
+        }
+        await until((v) => (v.x - start) * dir > 13.5, 35);
+        await press(key, false);
+        v = await snap(4);
+        assert.equal(v.action, "Link", JSON.stringify(v));
+        await tap("use");
+        v = await snap(2);
+        assert.equal(v.p.hold.step, step + 1);
+        if (step === 4) {
+          assert.equal(v.mode, "win");
+          await shot("hold-win");
+        }
+        await open();
+        const w = await snap();
+        assert.deepEqual(w.p.hold, v.p.hold);
+        assert.deepEqual(w.p.circle, { ...prior, active: false });
+        console.log("Reopened link", step + 1, w.p.hold);
+      }
+      const done = (await snap()).p.hold;
+      assert.equal(done.notes, 32767);
+      assert.equal(done.star, portrait);
+      await click("#pause");
+      await click("#again");
+      await snap(2);
+      assert.equal((await snap()).action, "Echo");
+      await click("#pause");
+      await click("#hold");
+      assert((await snap()).p.circle.active);
+      await click("#pause");
+      await click("#hold");
+      await open();
+      assert.deepEqual((await snap()).p.hold, done);
+      assert.deepEqual(errors, []);
+      console.log("PASS Hold That Step", mode);
+      return;
     }
     if (process.env.CIRCLE_ONLY) {
       startingSave = previousSave(null);
