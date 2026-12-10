@@ -50,7 +50,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -92,6 +92,26 @@ module.exports = async function run(b, mode, shots) {
             ).size,
           };
         });
+        if (n.startsWith("kickoff-") || n.startsWith("stands-")) {
+          const crowd = await p.evaluate(() => {
+            const scene = BABYLON.Engine.LastCreatedScene;
+            return {
+              fans: scene.meshes
+                .filter((m) => m.name === "Supporter section")
+                .reduce((sum, m) => sum + m.thinInstanceCount, 0),
+              players: scene.transformNodes.filter(
+                (o) => o.name === "Outfield player" && o.isEnabled(),
+              ).length,
+              officials: scene.transformNodes.filter(
+                (o) => o.name === "Touchline official" && o.isEnabled(),
+              ).length,
+            };
+          });
+          assert(
+            crowd.fans > 50 && crowd.players >= 6 && crowd.officials > 0,
+            JSON.stringify(crowd),
+          );
+        }
         assert.deepEqual(rig, {
           shell: true,
           pack: true,
@@ -372,6 +392,8 @@ module.exports = async function run(b, mode, shots) {
               await resume(step);
             }
             await slide(9, 1, "stands-slide");
+            await go(17.5);
+            await leap(22.4);
             await slide(28, 2);
             if (!continuous) {
               for (let i = 0; i < 3; i++) {
@@ -392,6 +414,8 @@ module.exports = async function run(b, mode, shots) {
             await tap("use");
             await shot("stands-west");
             await resume(3);
+            await go(47.5);
+            await leap(53);
             await slide(56, 4);
             await go(63);
             await leap(68);
@@ -407,8 +431,13 @@ module.exports = async function run(b, mode, shots) {
             await tap("use");
             await resume(5);
             await click("#mute");
+            await go(76.5);
+            await shot("stands-kit");
+            await leap(83);
             await slide(86, 6);
             await shot("stands-boss");
+            await go(89.5);
+            await leap(95);
             await slide(98, 7, "stands-final-slide");
             await press("right", true);
             await until((v) => v.x >= 105.5 || v.mode === "win");
@@ -444,36 +473,66 @@ module.exports = async function run(b, mode, shots) {
             await click("#kickoff");
             await snap(4);
             await shot("kickoff-start");
-            await go(11.8);
-            await until((v) => v.hp < 3 && v.x < 3);
-            // Stay in the path of the ball to exercise actual retry controls.
-            await press("right", true);
-            await until((v) => v.mode === "retry", 125);
-            await press("right", false);
-            await click("#primary");
-            assert.equal((await snap()).hp, 3);
-            await open();
-            assert((await snap()).p.mamelodi.miss);
-            await go(9);
-            await leap(14);
-            await go(20.7);
+            const clean = !!process.env.KICKOFF_CONTINUOUS;
+            async function longJump(from, to) {
+              await go(from);
+              await press("right", true);
+              await snap();
+              await tap("jump");
+              await snap(7);
+              await tap("jump");
+              await until((v) => v.x >= to - 0.42, 23);
+              await press("right", false);
+              await until((v) => v.on, 25);
+            }
+            if (clean) await longJump(5.4, 13);
+            else {
+              await go(11.8);
+              await until((v) => v.hp < 3 && v.x < 3);
+              // Stay in the path of the ball to exercise actual retry controls.
+              await press("right", true);
+              await until((v) => v.mode === "retry", 125);
+              await press("right", false);
+              await click("#primary");
+              assert.equal((await snap()).hp, 3);
+              await open();
+              assert((await snap()).p.mamelodi.miss);
+              await go(9);
+              await leap(14);
+            }
+            await go(15.6);
+            await shot("kickoff-hurdle");
+            await leap(20.6);
             await leap(24);
             assert.equal((await snap()).action, "Raise");
             await tap("use");
-            await open();
+            if (!clean) await open();
             assert.equal((await snap()).p.mamelodi.order, "G");
-            await go(39);
+            if (clean) {
+              await go(34.6);
+              await leap(39.6);
+            } else await go(39);
             await until((v) => v.kick.cart < 41);
             await leap(43);
             await until((v) => v.kick.cart > 43);
             await leap(49);
-            await go(51);
-            await leap(54);
+            await press("right", true);
+            await tap("jump");
+            await snap(3);
+            await tap("jump");
+            await until((v) => v.x > 53.6);
+            await press("right", false);
+            await until((v) => v.on);
             await tap("use");
-            await open();
+            if (!clean) await open();
             assert.equal((await snap()).p.mamelodi.order, "GB");
-            await go(70);
-            await leap(75);
+            if (clean) await longJump(65.8, 75);
+            else {
+              await go(70);
+              await leap(75);
+            }
+            await go(76);
+            await leap(81);
             await go(84.6);
             await press("right", true);
             await tap("jump");
@@ -483,7 +542,7 @@ module.exports = async function run(b, mode, shots) {
             await press("right", false);
             await shot("kickoff-wall");
             await tap("use");
-            await open();
+            if (!clean) await open();
             assert.equal((await snap()).p.mamelodi.order, "GBP");
             for (let i = 0; i < 2; i++) {
               await go(i ? 94 : 106);
@@ -493,10 +552,32 @@ module.exports = async function run(b, mode, shots) {
                 assert(!(await snap()).audio);
                 await shot("kickoff-hawk");
               }
-              await go(i ? 106 : 94);
-              await until((v) => v.action === "Raise", 40);
+              const toward = i ? "right" : "left";
+              await press(toward, true);
+              let moving = true,
+                jumped = false;
+              for (let frame = 0; frame < 60; frame++) {
+                const v = await snap();
+                if (moving && (i ? v.x >= 105.6 : v.x <= 94.4)) {
+                  await press(toward, false);
+                  moving = false;
+                }
+                if (
+                  !jumped &&
+                  v.kick.wave !== null &&
+                  Math.abs(v.kick.wave - v.x) < 3.55
+                ) {
+                  await tap("jump");
+                  jumped = true;
+                  assert((await snap()).y > 0, "Jump still works after mute");
+                  await shot("kickoff-ripple-" + i);
+                }
+                if (v.action === "Raise" && v.on) break;
+              }
+              assert(jumped && !moving);
+              assert.equal((await snap()).action, "Raise");
               await tap("use");
-              await open();
+              if (!clean) await open();
               assert.equal((await snap()).p.mamelodi.round, i + 1);
             }
             await go(115);
@@ -504,6 +585,11 @@ module.exports = async function run(b, mode, shots) {
             assert.equal((await snap()).mode, "win");
             await open();
             assert.equal((await snap()).p.mamelodi.notes, 32767);
+            if (clean)
+              assert(
+                (await snap()).p.mamelodi.star,
+                "uninterrupted clean sheet",
+              );
             assert((await snap()).p.mamelodi.desk);
             await shot("kickoff-desk");
             await click("#pause");
@@ -518,7 +604,11 @@ module.exports = async function run(b, mode, shots) {
             await click("#kickoff");
             assert((await snap()).p.mamelodi.desk);
             assert.deepEqual(errors, []);
-            console.log("PASS kickoff", mode);
+            console.log(
+              "PASS kickoff",
+              mode,
+              clean ? "continuous clean sheet" : "retry and every checkpoint",
+            );
             return;
           }
           await click("#voices");

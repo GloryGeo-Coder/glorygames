@@ -1,3 +1,4 @@
+import { matchDay } from "./match-day.mjs";
 import { festivalStage } from "./festival-stage.mjs";
 import { jacarandas } from "./street.mjs";
 import { gates, lamps, notes, ramp } from "./stands.mjs";
@@ -59,27 +60,6 @@ export function standsScene(canvas, existing) {
   for (const z of [9, 23]) b(root, cream, 60, -0.29, z, 155, 0.03, 0.12);
   for (let x = -8; x < 135; x += 20) {
     tree(x, 8, 7.6, 1);
-    const o = block(x + 8, 14),
-      a = actor(o, 0, -0.3, 0, 2, () => "walk"),
-      ball = J(o, 0, 0.1, -0.7);
-    B(ball, cream, 0, 0, 0, 0.8, 0.8, 0.8);
-    for (let i = 0; i < 5; i++)
-      G(
-        ball,
-        navy,
-        0.29 * cos(i * 1.257),
-        0.29 * sin(i * 1.257),
-        -0.2,
-        0.2,
-        0.2,
-        0.24,
-      );
-    moves.push((g, t) => {
-      a.position.x = 3 * sin(t * 1.6);
-      ball.position.x = 3.8 * sin(t * 1.6);
-      ball.rotation.z = -ball.position.x * 2;
-      ball.position.y = 0.12 + 0.32 * Math.abs(sin(t * 4));
-    });
   }
   for (let x = -10; x < 134; x += 10) {
     const o = block(x, 5);
@@ -108,27 +88,6 @@ export function standsScene(canvas, existing) {
     // Painted parapet and bobbing rows of supporters above the open concourse.
     for (let k = 0; k < 3; k++) {
       b(o, k % 2 ? teal : gold, 0, 8 + k * 0.48, k * 1.2 - 3, 10, 0.64, 1.25);
-      const row = J(o, 0, 8.4 + k * 0.48, k * 1.2 - 3);
-      for (let i = 0; i < 12; i++) {
-        const dx = i * 0.82 - 4.5;
-        B(
-          row,
-          [coral, teal, gold, cream][(i + k) % 4],
-          dx,
-          0.32,
-          0,
-          0.58,
-          0.71,
-          0.45,
-        );
-        B(row, i % 2 ? 0x713f2d : 0x4c2f28, dx, 0.83, 0, 0.38, 0.43, 0.38);
-        b(row, gold, dx, 1, 0, 0.44, 0.1, 0.44);
-      }
-      moves.push(
-        (g, t) =>
-          (row.position.y =
-            8.4 + k * 0.48 + 0.16 * Math.max(0, sin(6 * t + k + x))),
-      );
     }
   }
   for (const [l, r] of [
@@ -149,6 +108,28 @@ export function standsScene(canvas, existing) {
       panel(o, "garden.webp", dx, -3.9, -1.73, dw, 2.5);
     }
   }
+  const cart = J(root),
+    wheels = [];
+  shadow(cart, 0, 0.03, 0, 1.7, 1.4);
+  b(cart, navy, 0, 0.52, 0, 1.15, 0.71, 1.19);
+  b(cart, coral, 0, 0.56, 0, 1.19, 0.48, 1.22);
+  for (const dx of [-0.49, 0.49]) {
+    b(cart, gold, dx, 0.56, 0, 0.1, 0.72, 1.24);
+    const wheel = J(cart, dx, 0.16, -0.5);
+    wheels.push(wheel);
+    s.disc(wheel, navy, 0, 0, 0, 0.33, 0.33, 0.19);
+    b(wheel, cream, 0, 0, -0.11, 0.22, 0.048, 0.02);
+  }
+  for (const d of [-1, 1])
+    b(cart, cream, d * 0.12, 0.56, -0.64, 0.38, 0.09, 0.034, -d * 0.72);
+  b(cart, navy, 0, 0.96, 0, 0.49, 0.1, 0.14);
+  moves.push((g) => {
+    cart.setEnabled(g.kitX !== null);
+    if (g.kitX !== null) {
+      cart.position.x = g.kitX;
+      for (const w of wheels) w.rotation.z = -g.kitX / 0.16;
+    }
+  });
   const pad = block(3);
   b(pad, plum, -2.68, 0.23, 0, 0.59, 0.58, 3.28);
   b(pad, plum, 0, 0.14, 0, 6.08, 0.68, 3.36, -Math.atan(1 / 6));
@@ -381,6 +362,7 @@ export function standsScene(canvas, existing) {
     );
   }
   s.flush();
+  const match = matchDay(s, root, true);
   return {
     engine,
     scene,
@@ -415,6 +397,7 @@ export function standsScene(canvas, existing) {
       trail.position.set(g.x, g.y, 0);
       trail.scaling.x = g.face;
       hero.animate(g, g.t);
+      match(cx, width, t, g.won || (!reduced && g.t < g.until));
       scene.render();
     },
   };

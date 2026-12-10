@@ -13,7 +13,7 @@ export const steps = [
   "Stop switch",
   "Pitch tunnel open",
 ];
-const starts = [1, 12, 31, 48, 59, 77, 89, 101, 108];
+const starts = [1, 12, 31, 47.5, 59, 76.5, 89, 101, 108];
 export const gates = [
   { step: 0, x: 9 },
   { step: 1, x: 28 },
@@ -21,6 +21,7 @@ export const gates = [
   { step: 5, x: 86 },
   { step: 6, x: 98 },
 ];
+export const cases = [null, 20, null, 50.2, null, 79.2, 92.1];
 export const lamps = [
   [45, 1.55],
   [74, 2.1],
@@ -33,12 +34,12 @@ export const notes = [
   [28, 0.58],
   [37.5, 2.7],
   [45, 2.55],
-  [51, 1],
+  [50.2, 2.88],
   [56, 0.58],
   [65.5, 2.8],
   [74, 3.1],
   [86, 0.58],
-  [92, 1],
+  [92.1, 2.88],
   [98, 0.58],
   [104, 1],
 ];
@@ -129,6 +130,12 @@ export class Stands {
       Math.abs(this.y - this.bank[1]) < 0.12
     );
   }
+  get kitX() {
+    const x = cases[this.step];
+    return x == null
+      ? null
+      : x + 0.24 * Math.sin(this.clock * (this.fight ? 3 : 2));
+  }
   get exposed() {
     return this.step === 7 && this.clock % 3.2 < 2.1;
   }
@@ -202,9 +209,19 @@ export class Stands {
     if (!q.step || this.committed) return { height: 1.79, open: true };
     const period = [0, 4, 0, 3.65, 0, 3.3, 2.95][q.step],
       u = this.clock % period;
+    // The second drum makes a short partial lift before its narrower full opening.
+    if (q.step === 6 && u < 1.18)
+      return {
+        height: 0.08 + 0.91 * Math.sin((Math.PI * u) / 1.18) ** 2,
+        open: false,
+      };
     const lift = Math.max(
       0,
-      Math.min(1, (u - 0.4) / 0.46, (period - 0.32 - u) / 0.46),
+      Math.min(
+        1,
+        (u - (q.step === 6 ? 1.18 : q.step === 5 ? 0.83 : 0.4)) / 0.46,
+        (period - 0.32 - u) / 0.46,
+      ),
     );
     return { height: 0.08 + 1.72 * lift, open: lift > 0.94 };
   }
@@ -267,6 +284,8 @@ export class Stands {
   objective() {
     if (this.won) return "Tunnel open · The band can reach the pitch!";
     if (this.gate) {
+      if (this.kitX !== null && this.x < this.kitX + 0.85)
+        return "Jump the rolling kit case → Land before the shutter";
       const d = this.gate.x - this.x;
       if (this.committed) return "Stay low!";
       if (d > 4.651)
@@ -277,7 +296,9 @@ export class Stands {
             : "Follow the gold arrows →";
       return this.shutter(this.gate).open
         ? "→ Slide now! Tap Slide or press X"
-        : "Wait on the mat for the arrow";
+        : this.step === 6
+          ? "Ignore the short lift. Wait for the arrow."
+          : "Wait on the mat for the arrow";
     }
     if (this.bank)
       return this.ready
@@ -313,6 +334,12 @@ export class Stands {
     if (!moveRunner.call(this, dt, sliding ? this.face : dir, left, limit))
       return this.hurt("Jump from the edge. Tap Jump twice for reach.");
     if (this.x < 6 && this.on) this.y = ramp(this.x);
+    if (
+      this.kitX !== null &&
+      Math.abs(this.x - this.kitX) < 0.74 &&
+      this.y < 0.86
+    )
+      return this.hurt("Jump over the rolling case. Slide only at the mat.");
     if (q && !this.committed && this.x >= limit - 0.001) {
       if (q.step && (!this.on || sliding))
         return this.hurt("Land on the mat first. Slide on the arrow.");

@@ -1,3 +1,5 @@
+import { hurdles } from "./kickoff.mjs";
+import { matchDay } from "./match-day.mjs";
 import { festivalStage } from "./festival-stage.mjs";
 import { jacarandas } from "./street.mjs";
 import { flags, tokens } from "./kickoff.mjs";
@@ -131,65 +133,11 @@ export function kickoffScene(canvas, existing, game) {
   for (const z of [4, 26]) b(root, white, 60, -0.307, z, 150, 0.018, 0.11);
   for (const x of [0, 30, 60, 90, 120])
     b(root, white, x, -0.306, 15, 0.1, 0.018, 22);
-  for (const x of [3, 35, 65, 109]) {
-    const o = block(x, 12);
-    for (const dx of [-2.5, 2.5]) b(o, white, dx, 1, 0, 0.14, 2.7, 0.14);
-    b(o, white, 0, 2.32, 0, 5.1, 0.14, 0.14);
-    for (let i = -10; i <= 10; i++)
-      b(o, white, i / 4, 1, 0.14, 0.014, 2.65, 0.016);
-    for (let i = 0; i < 10; i++) b(o, white, 0, i / 4, 0.15, 5, 0.014, 0.012);
-    const ball = football(o),
-      runner = person(o, 0, -0.32, -1, 1, "walk");
-    moves.push((g, t) => {
-      runner.position.x = 3 * sin(t * 1.6);
-      ball.position.set(
-        3.8 * sin(t * 1.6),
-        0.12 + 0.45 * Math.abs(cos(t * 4)),
-        -1.8,
-      );
-      ball.rotation.z = -ball.position.x * 2;
-    });
-  }
   for (let x = -9; x < 139; x += 12) {
     const o = block(x, 21);
     for (let j = 0; j < 4; j++) {
       b(o, j % 2 ? 0xef8c23 : gold, 0, j * 0.34 - 0.43, j, 11.95, 0.96, 1);
       b(o, teal, 0, j * 0.34 + 0.08, j, 11.95, 0.09, 0.96);
-    }
-    // Batch each vertical column of supporters into one animated group.
-    const crowd = Array.from({ length: 12 }, (_, i) => {
-      const q = J(o, i - 5.5, 0, 0);
-      moves.push((g, t) => {
-        if (o.isEnabled())
-          q.position.y = 0.23 * Math.max(0, sin(t * 6.07 + (x + i) * 0.31));
-      });
-      return q;
-    });
-    for (let j = 0; j < 48; j++) {
-      const y = Math.floor(j / 12),
-        q = crowd[j % 12],
-        h = y * 0.34 + 0.18;
-      B(
-        q,
-        [gold, teal, white, red, navy][(j + x + 10) % 5],
-        0,
-        h + 0.45,
-        y,
-        0.65,
-        0.83,
-        0.42,
-      );
-      B(
-        q,
-        [0x653828, 0x9a5232, 0x402523][j % 3],
-        0,
-        h + 1,
-        y,
-        0.43,
-        0.48,
-        0.43,
-      );
-      b(q, j % 2 ? gold : teal, 0, h + 1.2, y, 0.51, 0.11, 0.51);
     }
     b(o, navy, 0, 0.13, -0.56, 12, 0.62, 0.12);
     sign(o, "M A M E L O D I", 0, 0.15, -0.64, 4, 0.49);
@@ -275,6 +223,32 @@ export function kickoffScene(canvas, existing, game) {
     });
   }
 
+  for (const x of hurdles) {
+    const o = block(x, 0);
+    s.shadow(o, 0, 0.02, 0, 0.89, 2.36);
+    for (const z of [-0.76, 0.76]) {
+      b(o, navy, 0, 0.43, z, 0.15, 0.86, 0.13);
+      b(o, gold, 0, 0.06, z, 0.73, 0.12, 0.22);
+    }
+    b(o, red, 0, 0.78, 0, 0.32, 0.24, 1.7);
+    for (let j = 0; j < 5; j++)
+      b(o, white, 0, 0.78, j * 0.36 - 0.72, 0.34, 0.245, 0.15);
+    b(o, navy, 0, 0.58, -0.88, 0.72, 0.55, 0.07);
+    for (const d of [-1, 1])
+      b(o, gold, d * 0.118, 0.59, -0.93, 0.39, 0.082, 0.04, -d * 0.71);
+  }
+  const ripple = J(root);
+  for (let j = -6; j <= 6; j++) {
+    const z = j * 0.22;
+    b(ripple, red, 0, 0.08, z, 0.93, 0.11, 0.23);
+    G(ripple, gold, 0, 0.34, z, 0.29, 0.62, 0.26);
+    G(ripple, white, 0, 0.57, z, 0.1, 0.19, 0.12);
+  }
+  moves.push((g) => {
+    const x = g.wave;
+    ripple.setEnabled(x !== null && x > 89 && x < 111);
+    if (x !== null) ripple.position.x = x;
+  });
   const ball = football(root);
   moves.push((g) => {
     ball.setEnabled(g.stage < 3);
@@ -432,6 +406,7 @@ export function kickoffScene(canvas, existing, game) {
   const shadow = J(root);
   s.shadow(shadow, 0, 0, 0, 1.42, 0.67);
   s.flush();
+  const match = matchDay(s, root, false);
   return {
     engine,
     scene,
@@ -463,6 +438,7 @@ export function kickoffScene(canvas, existing, game) {
       shadow.setEnabled(g.on);
       shadow.position.set(g.x, g.y + 0.03, 0);
       hero.animate(g, g.t);
+      match(cx, width, t, g.won || (!reduced && g.t < g.until));
       scene.render();
     },
   };

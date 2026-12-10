@@ -1606,6 +1606,7 @@ test("Both turns and desk award a clean sheet. Replay carries collectibles witho
     g.phase = "turn";
     g.x = g.target;
     g.mark = 200 - g.x;
+    g.timer = 0.4; // The ripple has travelled past the flag.
     g.use();
     assert.equal(g.a.round, i + 1);
   }
@@ -1795,4 +1796,91 @@ test("Encrypted guest transfer, Continue Playing and undo preserve Roller Gate I
   assert.match(card.detail, /Roller Gate II.*Slide.*12\/15/);
   undo(b);
   assert(!load(b).exists);
+});
+
+test("The Hawk ripple blocks a raise, costs at most one heart and resets only that attempt", () => {
+  for (const round of [0, 1]) {
+    const g = new Kickoff(pitchPass(), () => {});
+    Object.assign(g.a, { order: "GBP", round });
+    g.spawn();
+    g.x = g.target;
+    g.mark = 200 - g.x;
+    g.phase = "turn";
+    g.timer = round ? 2.7 : 3.4;
+    assert.equal(g.context(), "Wait");
+    g.use();
+    assert.equal(g.a.round, round);
+    for (let i = 0; i < 210; i++) g.update(1 / 120, 0);
+    assert.equal(g.hp, 2);
+    assert.equal(g.a.round, round);
+    assert(g.a.miss);
+  }
+});
+test("Both travelling ripples can be jumped with normal or slower timing", () => {
+  for (const assist of [true, false])
+    for (const round of [0, 1]) {
+      const g = new Kickoff(pitchPass(), () => {});
+      Object.assign(g.a, { order: "GBP", round });
+      g.spawn();
+      g.assist = assist;
+      g.x = g.target;
+      g.mark = 200 - g.x;
+      g.phase = "turn";
+      g.timer = round ? 2.7 : 3.4;
+      let jumped = false;
+      for (let i = 0; i < 570 && g.context() !== "Raise"; i++) {
+        if (!jumped && g.objective().startsWith("Jump now")) {
+          g.jump();
+          jumped = true;
+        }
+        g.update(1 / 120, 0);
+      }
+      assert(jumped);
+      assert.equal(g.hp, 3);
+      assert.equal(g.context(), "Raise");
+    }
+});
+test("Each raised hurdle punishes running through but clears at jumping height", () => {
+  for (const [i, x] of [18, 50.65, 78.4].entries()) {
+    for (const y of [0, 1.25]) {
+      const g = new Kickoff(pitchPass(), () => {});
+      g.a.order = "GB".slice(0, i);
+      g.spawn();
+      g.x = x;
+      g.y = y;
+      g.update(1 / 120, 0);
+      assert.equal(g.hp, y ? 3 : 2);
+    }
+  }
+});
+test("Rolling cases reset only the current task. A jump clears each case, including after a reload", () => {
+  for (const step of [1, 3, 5, 6]) {
+    const g = new Stands(deskPass(), () => {});
+    g.a.step = step;
+    g.spawn();
+    const start = g.x;
+    g.x = g.kitX;
+    g.update(1 / 120, 0);
+    assert.equal(g.hp, 2);
+    assert.equal(g.step, step);
+    assert.equal(g.x, start);
+    g.x = g.kitX;
+    g.y = 1.4;
+    g.update(1 / 120, 0);
+    assert.equal(g.hp, 2);
+  }
+});
+test("Roller Gate's short first lift stays closed, even when Slide is pressed", () => {
+  const g = new Stands(deskPass(), () => {});
+  g.a.step = 6;
+  g.spawn();
+  g.x = 96;
+  g.clock = 0.59;
+  assert(g.shutter(g.gate).height > 0.8);
+  assert(!g.shutter(g.gate).open);
+  g.dash();
+  assert(!g.committed);
+  g.clock = 1.8;
+  g.dash();
+  assert(g.committed);
 });

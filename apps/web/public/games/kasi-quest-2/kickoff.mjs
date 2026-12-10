@@ -5,20 +5,21 @@ export const flags = [
   [54, 2, "Blue wave", 0x14cbea],
   [80, 4.8, "Pink star", 0xff4380],
 ];
+export const hurdles = [18, 50.65, 78.4];
 export const tokens = [
   [3, 1],
   [9, 2.6],
   [13, 2.1],
-  [18, 1],
+  [18, 2.85],
   [24, 2.5],
   [33, 1],
   [39, 2],
   [44, 2.3],
-  [49, 1],
+  [50.65, 2.85],
   [54, 3],
   [63, 1],
   [70, 2],
-  [76, 1],
+  [78.4, 2.85],
   [84, 2.5],
   [80, 5.8],
 ];
@@ -214,6 +215,19 @@ export class Kickoff {
     }
     if (fall) this.place();
   }
+  get wave() {
+    if (!this.fight || this.phase !== "turn" || !this.behind) return null;
+    const elapsed = (this.a.round ? 2.7 : 3.4) - this.timer;
+    return (
+      this.mark + (this.a.round ? 1 : -1) * elapsed * (this.a.round ? 9.8 : 8)
+    );
+  }
+  get waveAhead() {
+    return (
+      this.wave !== null &&
+      (this.wave - this.x) * (this.a.round ? -1 : 1) > -0.74
+    );
+  }
   get behind() {
     return (this.mark - this.target) * (this.a.round ? -1 : 1) >= 4;
   }
@@ -232,6 +246,7 @@ export class Kickoff {
     if (!this.fight) return Math.abs(this.x - 115) < 2 ? "Light" : "Desk";
     return this.phase === "turn" &&
       this.behind &&
+      !this.waveAhead &&
       Math.abs(this.x - this.target) < 2
       ? "Raise"
       : "Wait";
@@ -240,6 +255,12 @@ export class Kickoff {
     if (this.won) return "Stand lit! Gold sun → Blue wave → Pink star";
     if (this.near)
       return "Raise " + flags[this.stage][2] + " to save and follow Palesa";
+    if (
+      this.stage < 3 &&
+      this.x < hurdles[this.stage] + 0.65 &&
+      this.x > hurdles[this.stage] - 6
+    )
+      return "Jump the striped hurdle → Follow the high note";
     if (this.stage === 0)
       return this.x < 10
         ? "Palesa · Jump the football and gap →"
@@ -267,6 +288,16 @@ export class Kickoff {
         (this.a.round ? "blue" : "gold") +
         " flag"
       );
+    if (this.waveAhead) {
+      // Time the cue to relative motion, including the slower assist wave.
+      const direction = this.a.round ? 1 : -1;
+      const closing =
+        (this.a.round ? 9.8 : 8) * (this.assist ? 0.62 : 1) -
+        direction * this.vx;
+      return Math.abs(this.wave - this.x) < Math.max(1.8, closing * 0.43)
+        ? "Jump now! Clear the ripple"
+        : "Watch the ripple. Jump as it reaches you.";
+    }
     return this.behind
       ? "Raise the " + side + " flag now · " + Math.ceil(this.timer) + "s"
       : "Next dive, lure it further " + bait;
@@ -312,6 +343,16 @@ export class Kickoff {
       this.tagged = true;
       this.damage(false);
     }
+    if (
+      this.wave !== null &&
+      Math.abs(this.x - this.wave) < 0.69 &&
+      this.y < 0.68
+    ) {
+      this.damage(false);
+      this.resetFlight();
+      this.say("Jump over the ripple. Try the same flag again.");
+      return;
+    }
     if (this.timer > 0) return;
     switch (this.phase) {
       case "track":
@@ -325,7 +366,13 @@ export class Kickoff {
         this.emit("wave");
         break;
       case "dive":
+        if (this.tagged) {
+          this.resetFlight();
+          this.say("Dodge the dive before the ripple.");
+          break;
+        }
         this.phase = "turn";
+        this.emit("wave");
         this.timer = this.a.round ? 2.7 : 3.4;
         break;
       default:
@@ -354,6 +401,15 @@ export class Kickoff {
     if (airborne && this.on && this.kicked && this.y > 4)
       this.releaseDirection = true;
     if (this.stage === 2 && this.on && this.y < 1) this.kicked = false;
+    if (
+      this.stage < 3 &&
+      Math.abs(this.x - hurdles[this.stage]) < 0.61 &&
+      this.y < 0.89 &&
+      this.safe <= 0
+    ) {
+      this.damage(false);
+      this.say("Jump the striped hurdle under the high note.");
+    }
     if (this.stage < 3 && Math.abs(this.x - this.ball) < 0.73 && this.y < 0.78)
       this.damage(false);
     if (this.failed) return;

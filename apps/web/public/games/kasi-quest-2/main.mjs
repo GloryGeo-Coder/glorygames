@@ -500,8 +500,8 @@ function panel(which) {
       $("description").textContent = g.won
         ? "The groundskeeper waves the band onto the pitch. You keep Slide and the Tunnel Keeper badge. Find all 15 notes for a halo or replay without a hit or fall for the Clean Run star."
         : g.fight
-          ? "Watch the two shutters. Stop on each gold mat and tap Slide when the arrow appears. After the second shutter, step onto the stop pad when its cover opens. Each crossing saves."
-          : "Help Palesa power the west and east stands. Run with ◀ ▶ or A/D. On each gold mat, wait for the arrow and tap Slide or X. Jump the gaps with ↑ or Space. Tap again for height. Land beside each lamp and press Power or E. Pause to slow the shutters.";
+          ? "Jump each rolling kit case. The last shutter makes a short false lift. Stop on each gold mat and tap Slide when the arrow appears. After the second shutter, step onto the stop pad when its cover opens. Each crossing saves."
+          : "Help Palesa power the west and east stands. Run with ◀ ▶ or A/D. Jump over rolling cases. On each gold mat, wait for the arrow and tap Slide or X. Jump the gaps with ↑ or Space. Tap again for height. Land beside each lamp and press Power or E. Pause to slow the shutters.";
       $("notice").textContent =
         warning ||
         standsDetail(g.a) +
@@ -531,10 +531,10 @@ function panel(which) {
     $("description").textContent = g.won
       ? "Gold sun, blue wave, pink star. Palesa has the flag order for the lighting desk. Replay without taking a hit for the Clean Sheet star, or find all 15 notes for the gold halo."
       : g.fight
-        ? "Draw the striped shadow away from the marked flag. When it locks, run back and raise the flag while the Hawk turns. Gold first, then blue. Each flag saves."
+        ? "Draw the striped shadow away from the marked flag. When it locks, run back, jump the glowing ripple and raise the flag while the Hawk turns. Gold first, then blue. Each flag saves."
         : g.a.round === 2
           ? "Meet Palesa at the lighting desk on the right. Press Light to start the friendly."
-          : "Palesa needs three flags up before the neighbourhood friendly. Jump the football, ride the rolling stand and kick off the striped wall. Move with ◀ ▶ or A/D. Jump twice with ↑ or Space, dash with X and raise flags with E or the action button. Each flag saves.";
+          : "Palesa needs three flags up before the neighbourhood friendly. Jump the football and striped hurdles, ride the rolling stand and kick off the striped wall. Move with ◀ ▶ or A/D. Jump twice with ↑ or Space, dash with X and raise flags with E or the action button. Each flag saves.";
     $("notice").textContent =
       warning ||
       kickoffDetail(g.a) +
@@ -1251,6 +1251,8 @@ $("pause").onclick = () => panel("pause");
 $("mute").onclick = () => {
   muted = !muted;
   sound();
+  // Return Space to Jump after toggling audio during play.
+  if(screen==="play")$("view").focus({preventScroll:true});
 };
 function press(k) {
   if (g.kickoff || g.stands) {
