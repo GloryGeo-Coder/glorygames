@@ -133,10 +133,11 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces:
-            n.startsWith("finale-") ||
-            n.startsWith("extra-") ||
-            n.startsWith("relay-")
+          surfaces: n.startsWith("circle-")
+            ? 3
+            : n.startsWith("finale-") ||
+                n.startsWith("extra-") ||
+                n.startsWith("relay-")
               ? 7
               : n.startsWith("stands-")
                 ? 7
@@ -244,6 +245,129 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    if (process.env.CIRCLE_ONLY) {
+      startingSave = previousSave(null);
+      assert(
+        startingSave?.finale?.step === 6 && !startingSave.circle,
+        "Use an earned first-visit 3.5 save",
+      );
+      const prior = startingSave.finale;
+      const checkpoint = async (step, cursor = 0) => {
+        const v = await snap();
+        assert.equal(v.p.circle.step, step);
+        assert.equal(v.p.circle.cursor, cursor);
+        await open();
+        const w = await snap();
+        assert.deepEqual(w.p.circle, v.p.circle);
+        assert.deepEqual(w.p.finale, { ...prior, active: false });
+        console.log("Reopened", step, cursor);
+      };
+      const ready = () => until((v) => v.action !== "Watch", 180);
+      const dance = async (x) => {
+        await go(x);
+        assert.equal((await snap()).action, "Step");
+        await tap("use");
+      };
+      await open();
+      await click("#pause");
+      await click("#circle");
+      await snap(4);
+      await go(4);
+      await shot("circle-neo");
+      await ready();
+      await tap("dash");
+      assert.equal((await snap()).action, "Watch");
+      await ready();
+      await p.waitForFunction(
+        () =>
+          !document.querySelector("#circleSong").paused &&
+          document.querySelector("#circleSong").currentTime > 0,
+        null,
+        { polling: 100, timeout: 8000 },
+      );
+      if (mobile) await click("#mute");
+      if (mode !== "portrait") {
+        await dance(7);
+        assert((await snap()).p.circle.miss);
+      }
+      await dance(4);
+      await checkpoint(0, 1);
+      await go(7);
+      await tap("jump");
+      await until((v) => v.on);
+      await dance(7);
+      await checkpoint(1);
+      await go(12.3);
+      await leap(16.5);
+      await go(17);
+      await leap(21);
+      await go(25);
+      await ready();
+      await dance(31);
+      await dance(25);
+      await checkpoint(1, 2);
+      await go(28);
+      await tap("jump");
+      await until((v) => v.on);
+      await dance(28);
+      await checkpoint(2);
+      await go(33.3);
+      await leap(37.4);
+      await go(37.65);
+      await press("right", true);
+      await tap("jump");
+      await snap(4);
+      await tap("jump");
+      await until((v) => v.x >= 42.15);
+      await press("right", false);
+      await until((v) => v.on);
+      await go(43.6);
+      await leap(47.2);
+      await go(49);
+      await shot("circle-captain");
+      await ready();
+      await dance(52);
+      await dance(49);
+      await dance(55);
+      await checkpoint(2, 3);
+      await dance(52);
+      assert.equal((await snap()).action, "Hold");
+      if (mode !== "portrait") {
+        await tap("jump");
+        await until((v) => v.on);
+        assert.equal((await snap()).p.circle.cursor, 3);
+        await dance(52);
+      }
+      await until((v) => v.p.circle.step === 3);
+      await checkpoint(3);
+      await tap("dash");
+      await ready();
+      await go(55);
+      await tap("jump");
+      await until((v) => v.on);
+      for (const x of [55, 52, 49, 55, 49]) await dance(x);
+      await shot("circle-freeze");
+      await until((v) => v.mode === "win");
+      await shot("circle-win");
+      await checkpoint(4);
+      const result = (await snap()).p.circle;
+      assert.equal(result.star, mode === "portrait");
+      assert.equal(result.notes, 32767);
+      await click("#pause");
+      await click("#again");
+      assert.equal((await snap()).x, 1);
+      await open();
+      await click("#pause");
+      await click("#circle");
+      assert((await snap()).p.finale.active);
+      await click("#pause");
+      await click("#circle");
+      assert.deepEqual((await snap()).p.circle, result);
+      assert.deepEqual(errors, []);
+      console.log("PASS Three Shapes", mode, result);
+      return;
+    }
+
     async function streets() {
       const drive = require("./orlando-street-driver.cjs");
       for (let leg = 0; leg < 3; leg++) {
@@ -750,7 +874,10 @@ module.exports = async function run(b, mode, shots) {
         if (voicesRoute) {
           if (standsRoute) {
             const previous = (await snap()).p.mamelodi;
-            assert(previous.desk, "The lighting desk must be earned before 3.2");
+            assert(
+              previous.desk,
+              "The lighting desk must be earned before 3.2",
+            );
             await click("#stands");
             await snap(4);
             await shot("stands-start");

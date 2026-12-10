@@ -1,3 +1,5 @@
+import { Circle, circleDetail } from "./circle.mjs";
+import { circleScene } from "./circle-scene.mjs";
 import { Finale, finaleDetail } from "./finale.mjs";
 import { finaleScene } from "./finale-scene.mjs";
 import { Extra, extraDetail } from "./extra.mjs";
@@ -41,6 +43,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.circle) return $("circleSong");
   if (g.finale) return $("finaleSong");
   if (g.extraTime) return $("extraSong");
   if (g.relay) return $("relaySong");
@@ -67,6 +70,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.circle) return circleScene;
   if (g.finale) return finaleScene;
   if (g.extraTime) return extraScene;
   if (g.relay) return relayScene;
@@ -93,32 +97,35 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.finale?.active
-  ? new Finale(initial.p, event)
-  : initial.p.extra?.active
-    ? new Extra(initial.p, event)
-    : initial.p.relay?.active
-      ? new Relay(initial.p, event)
-      : initial.p.stands?.active
-        ? new Stands(initial.p, event)
-        : initial.p.mamelodi?.active
-          ? new Kickoff(initial.p, event)
-          : initial.p.alex?.active
-            ? openAlex(initial.p)
-            : initial.p.runs?.active >= 0
-              ? new StreetRun(initial.p, event, initial.p.runs.active)
-              : !initial.exists
-                ? new StreetRun(initial.p, event, 0)
-                : initial.p.roof?.active
-                  ? new Broadcast(initial.p, event)
-                  : initial.p.market?.active
-                    ? new Market(initial.p, event)
-                    : initial.p.encore?.active
-                      ? new Encore(initial.p, event)
-                      : initial.p.west && initial.p.west.area !== "east"
-                        ? new Crossing(initial.p, event)
-                        : new Level(initial.p, event);
+let g = initial.p.circle?.active
+  ? new Circle(initial.p, event)
+  : initial.p.finale?.active
+    ? new Finale(initial.p, event)
+    : initial.p.extra?.active
+      ? new Extra(initial.p, event)
+      : initial.p.relay?.active
+        ? new Relay(initial.p, event)
+        : initial.p.stands?.active
+          ? new Stands(initial.p, event)
+          : initial.p.mamelodi?.active
+            ? new Kickoff(initial.p, event)
+            : initial.p.alex?.active
+              ? openAlex(initial.p)
+              : initial.p.runs?.active >= 0
+                ? new StreetRun(initial.p, event, initial.p.runs.active)
+                : !initial.exists
+                  ? new StreetRun(initial.p, event, 0)
+                  : initial.p.roof?.active
+                    ? new Broadcast(initial.p, event)
+                    : initial.p.market?.active
+                      ? new Market(initial.p, event)
+                      : initial.p.encore?.active
+                        ? new Encore(initial.p, event)
+                        : initial.p.west && initial.p.west.area !== "east"
+                          ? new Crossing(initial.p, event)
+                          : new Level(initial.p, event);
 if (
+  !g.circle &&
   !g.finale &&
   !g.extraTime &&
   !g.relay &&
@@ -281,6 +288,22 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "circleWin":
+      [311.13, 392, 466.16, 622.26].forEach((f, i) =>
+        tone(f, 0.5, "triangle", f, 0.18, i * 0.16),
+      );
+      break;
+    case "shape0":
+    case "shape1":
+    case "shape2": {
+      const f = [311.13, 392, 466.16][Number(kind.at(-1))];
+      tone(f, 0.38, "sine", f, 0.28);
+      tone(f * 3, 0.095, "triangle", f * 2.9, 0.13);
+      break;
+    }
+    case "wrongShape":
+      tone(185, 0.22, "triangle", 138, 0.13);
+      break;
     case "giantJump":
     case "giantSlide":
     case "giantLeft":
@@ -500,6 +523,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
+  overlay.classList.toggle("circle", !!g.circle);
   if (which === "play") {
     $("view").focus();
     sound();
@@ -510,6 +534,13 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
+  $("assistDefault").hidden = !!g.circle;
+  $("assistCircle").hidden = !g.circle;
+  $("circle").hidden =
+    which === "retry" || !(g.circle || (g.finale && p.finale.step === 6));
+  $("circle").textContent = g.circle
+    ? "Back to Mamelodi · 3.5"
+    : "Step into the Circle · 4.1";
   $("finale").hidden =
     which === "retry" || !(g.finale || (g.extraTime && p.extra.step === 6));
   $("finale").textContent = g.finale
@@ -529,7 +560,7 @@ function panel(which) {
   $("kickoff").textContent = g.kickoff
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
-  if (g.kickoff || g.stands || g.relay || g.extraTime || g.finale) {
+  if (g.circle || g.kickoff || g.stands || g.relay || g.extraTime || g.finale) {
     for (const id of [
       "voices",
       "quiet",
@@ -553,6 +584,42 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.circle) {
+      $("eyebrow").textContent = "THEMBISA  /  4.1  /  THREE SHAPES";
+      $("title").textContent = g.won
+        ? "Circle Leader!"
+        : which === "retry"
+          ? "Back to the last dance"
+          : g.fight
+            ? "Step Captain"
+            : "Step into the Circle";
+      $("description").textContent = g.won
+        ? "Neo and Step Captain join your last pose. Rehearse to collect missed notes or earn a clean star. Your campaign win stays saved."
+        : g.fight
+          ? "Copy the Captain. Stand on each shape and tap Step or E. On the last shape, release both arrows and stay still until the count ends. Show or X repeats the routine."
+          : "Meet Neo on the first dance floor. Watch the shapes. Move with arrows or A/D, stop on each pad and tap Step or E. Show or X repeats the dance. Jump twice with ↑ or Space to cross the moving decks. Pause for a slower demonstration.";
+      $("notice").textContent =
+        warning ||
+        circleDetail(g.a) +
+          (g.replay
+            ? " · Rehearsal. Reload returns to your win."
+            : " · Each correct step saves.");
+      $("again").hidden = !g.won;
+      $("again").textContent = "Rehearse 4.1";
+      $("primary").hidden = false;
+      $("primary").textContent =
+        which === "retry"
+          ? "Retry"
+          : g.won
+            ? "Celebrate"
+            : which === "pause"
+              ? "Resume"
+              : g.a.arrived || g.step
+                ? "Continue 4.1"
+                : "Play 4.1";
+      $("primary").focus({ preventScroll: true });
+      return;
+    }
     if (g.finale) {
       $("eyebrow").textContent = "MAMELODI  /  3.5  /  FLAG LINE";
       $("title").textContent = g.won
@@ -563,7 +630,7 @@ function panel(which) {
             ? "Floodlight Giant"
             : "Boots and Banners";
       $("description").textContent = g.won
-        ? "The final whistle blows under all three banks of lights. You earned Mamelodi Lightkeeper! Collect all 15 notes for a halo or finish a clean run for the star."
+        ? "The final whistle blows under all three banks of lights. You earned Mamelodi Lightkeeper! Choose Step into the Circle to travel to Thembisa. Collect all 15 notes for a halo or finish a clean run for the star."
         : g.fight
           ? "Start on the gold circle. Hold the green side for arrows. For Jump or Slide, wait for NOW. After each sequence return to the circle and tap Light (E). Each bank saves. Pause for slower timing."
           : "The lights went out before the final whistle! Run through three flags to raise them automatically, then face Floodlight Giant. Run with arrows or A/D. Double jump with Space, slide with X and cross light curtains on GO. Each banner saves.";
@@ -1282,6 +1349,12 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("circle").onclick = () => {
+  if (g.circle) {
+    g.p.circle.active = false;
+    swap(new Finale(g.p, event));
+  } else if (g.finale && g.p.finale.step === 6) swap(new Circle(g.p, event));
+};
 $("finale").onclick = () => {
   if (g.finale) {
     g.p.finale.active = false;
@@ -1339,6 +1412,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if (g.circle && g.won) return swap(new Circle(g.p, event, true));
   if (g.finale && g.won) return swap(new Finale(g.p, event, true));
   if (g.extraTime && g.won) return swap(new Extra(g.p, event, true));
   if (g.relay && g.won) return swap(new Relay(g.p, event, true));
@@ -1398,6 +1472,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
+    !g.circle &&
     !g.finale &&
     !g.extraTime &&
     !g.relay &&
@@ -1437,7 +1512,7 @@ $("mute").onclick = () => {
   if (screen === "play") $("view").focus({ preventScroll: true });
 };
 function press(k) {
-  if (g.kickoff || g.stands || g.relay || g.extraTime || g.finale) {
+  if (g.circle || g.kickoff || g.stands || g.relay || g.extraTime || g.finale) {
     if (screen === "play" && ["jump", "dash", "use"].includes(k)) g[k]();
     return;
   }
@@ -1552,8 +1627,33 @@ function label(id, value) {
 function ui() {
   $("hud").classList.toggle(
     "stands",
-    !!(g.stands || g.relay || g.extraTime || g.finale),
+    !!(g.circle || g.stands || g.relay || g.extraTime || g.finale),
   );
+  if (g.circle) {
+    $("listen").hidden = true;
+    $("dash").hidden = g.won || !g.a.arrived;
+    $("dash").classList.remove("used");
+    $("use").classList.remove("unavailable");
+    $("hud").classList.remove("street");
+    label("dash", "Show");
+    label("use", g.context());
+    label(
+      "place",
+      g.won
+        ? "CIRCLE LEADER"
+        : g.fight
+          ? "STEP CAPTAIN · " + (g.step - 1) + "/2"
+          : "THEMBISA · 4.1",
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label("count", bits(g.a.notes) + "/15 ♫ · " + g.step + "/4 dances");
+    label("cue", g.objective());
+    label("speech", g.t < g.until ? g.msg : "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label("keys", "A D   Run · Space   Jump · E   Step · X   Show");
+    return;
+  }
   if (g.finale) {
     $("listen").hidden = true;
     $("dash").hidden = false;
@@ -1936,35 +2036,37 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.finale
-          ? 120
-          : g.extraTime
-            ? 116
-            : g.relay
-              ? 117
-              : g.stands
-                ? 118
-                : g.kickoff
-                  ? 116
-                  : g.alex
-                    ? g.voices
-                      ? 120
-                      : g.quiet
-                        ? 115
-                        : g.alley || g.paint
-                          ? 112
-                          : 109
-                    : g.run
-                      ? [108, 111, 120, 111, 114][g.i]
-                      : g.roof
-                        ? 114
-                        : g.market
-                          ? 111
-                          : g.encore
-                            ? 120
-                            : g.west
-                              ? 111
-                              : 108)) /
+        (g.circle
+          ? 112
+          : g.finale
+            ? 120
+            : g.extraTime
+              ? 116
+              : g.relay
+                ? 117
+                : g.stands
+                  ? 118
+                  : g.kickoff
+                    ? 116
+                    : g.alex
+                      ? g.voices
+                        ? 120
+                        : g.quiet
+                          ? 115
+                          : g.alley || g.paint
+                            ? 112
+                            : 109
+                      : g.run
+                        ? [108, 111, 120, 111, 114][g.i]
+                        : g.roof
+                          ? 114
+                          : g.market
+                            ? 111
+                            : g.encore
+                              ? 120
+                              : g.west
+                                ? 111
+                                : 108)) /
         30,
     );
     if (beat !== lastBeat) {

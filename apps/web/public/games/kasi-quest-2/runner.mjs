@@ -538,6 +538,16 @@ export function runner(
           a.rotation.x -= k * 0.45 * push;
         }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
+        e.rotation.x=0;
+        if(g.circle && g.pose>=0 && g.on && speed<.15){
+          root.rotation.y=pi/2;
+          body.rotation.y=0;
+          head.rotation.y=0;
+          a.rotation.z=e.rotation.z=0;
+          a.rotation.x=-k*[2.35,1.22,1.84][g.pose];
+          e.rotation.x=-k*[.98,-1.52,1.15][g.pose];
+          if(g.pose===2 && i){l.rotation.z=.95;f.rotation.z=-1.3;}
+        }
         if (low > 0.001) {
           for (const [joint, angle] of [
             [l, i ? 1.5 : 0.55],

@@ -503,7 +503,8 @@ export function studio(scene) {
     let last = null;
     return {
       root,
-      animate(t, mode, look = 0) {
+      head,
+      animate(t, mode, look = 0, pose = -1) {
         let a = t * (mode === "dance" ? 5.97 : 2.1) + i * 1.8,
           s = Math.sin(a),
           walk = mode === "walk",
@@ -573,6 +574,13 @@ export function studio(scene) {
                   ? 1.74 + 0.13 * s
                   : 0.18 + 0.13 * s),
           );
+          if(pose>=0){body.position.y=.85;body.rotation.set(0,0,0);head.rotation.set(0,0,0);
+            arms[j].rotation.z=k*[2.48,1.33,1.8][pose];
+            elbows[j].rotation.z=k*[.99,-1.62,1.27][pose];
+            arms[j].rotation.x=.15;
+            knees[j].rotation.x=pose===2&&j?-.98:-.15;
+            legs[j].rotation.x=pose===2&&j?.83:.08;
+          }
         }
       },
     };

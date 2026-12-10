@@ -245,6 +245,9 @@ input[type="checkbox"] {
   place-items: end start;
   padding: 4vw;
 }
+#overlay.intro.circle {
+  background: linear-gradient(90deg, #10091fb8, transparent 80%), linear-gradient(0deg, #10091faa, transparent 65%);
+}
 #overlay.intro section {
   width: min(530px, 100%);
 }

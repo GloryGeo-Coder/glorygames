@@ -2354,3 +2354,145 @@ test("Following the visible jump and slide prompts at running speed reaches flag
   assert.equal(g.hp, 3);
   assert.equal(g.step, 1);
 });
+
+import {
+  Circle,
+  validCircle,
+  mergeCircle,
+  routines,
+} from "../public/games/kasi-quest-2/circle.mjs";
+function firstDance() {
+  return new Circle(finalRun(6).p, () => {});
+}
+function atDance(step = 0) {
+  const g = firstDance();
+  Object.assign(g.a, { step, arrived: true });
+  g.spawn();
+  return g;
+}
+function stepOn(g, n) {
+  g.x = g.centre + 3 * (n - 1);
+  g.on = true;
+  g.floor = -1;
+  g.use();
+}
+test("Only Mamelodi Lightkeeper opens Thembisa. Old saves stay valid and chapters cannot overlap", () => {
+  const old = finalRun(5).p;
+  assert(valid(old));
+  assert.throws(() => new Circle(old, () => {}));
+  const g = firstDance();
+  assert(valid(g.p));
+  assert(!g.p.finale.active);
+  assert(!valid({ ...g.p, finale: { ...g.p.finale, active: true } }));
+  for (const patch of [
+    { step: 5 },
+    { step: 3 },
+    { cursor: 1 },
+    { arrived: true, cursor: 2 },
+    { notes: 32768 },
+    { notes: -1 },
+    { star: true },
+    { active: 1 },
+    { extra: true },
+  ])
+    assert(!validCircle({ ...g.a, ...patch }));
+  assert.throws(() => new Circle(g.p, () => {}, true));
+});
+test("Show repeats the full sequence without credit or loss. Slow demonstrations last longer", () => {
+  const g = atDance();
+  stepOn(g, 0);
+  g.assist = true;
+  g.dash();
+  advanceFinal(g, 2.3);
+  assert(g.showing);
+  stepOn(g, 1);
+  assert.equal(g.a.cursor, 1);
+  g.assist = false;
+  g.dash();
+  advanceFinal(g, 2.3);
+  assert(!g.showing);
+  assert.equal(g.a.cursor, 1);
+  stepOn(g, 2);
+  assert(g.a.miss);
+  assert.equal(g.a.cursor, 1);
+  stepOn(g, 1);
+  assert.equal(g.step, 1);
+});
+test("Falls and retry keep the completed lesson and collected notes", () => {
+  const g = atDance(1);
+  g.a.arrived = false;
+  g.a.notes = 3;
+  for (let i = 0; i < 3; i++) {
+    g.x = 14;
+    g.floor = -1;
+    g.y = -3;
+    g.update(1 / 120, 0);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.hp, 3);
+  assert.equal(g.step, 1);
+  assert.equal(g.a.notes, 3);
+  assert(g.a.miss);
+});
+test("Captain checks the full pause. Walking or jumping breaks it. Reopening requires a fresh hold", () => {
+  const g = atDance(3),
+    s = store();
+  for (const n of routines[3]) stepOn(g, n);
+  advanceFinal(g, 1);
+  assert(g.hold > 0);
+  assert(save(s, g.p));
+  const h = new Circle(load(s).p, () => {});
+  assert.equal(h.hold, 0);
+  assert.equal(h.a.cursor, 4);
+  g.update(1 / 120, 1);
+  assert.equal(g.hold, 0);
+  assert(g.a.miss);
+  stepOn(h, 0);
+  h.jump();
+  h.update(1 / 120, 0);
+  assert.equal(h.hold, 0);
+  advanceFinal(h, 1);
+  stepOn(h, 0);
+  advanceFinal(h, 2.3);
+  assert(h.won && !h.a.star);
+});
+test("Rehearsal can earn a clean star and missing notes without replacing campaign completion", () => {
+  const g = atDance(4);
+  g.a.miss = true;
+  const r = new Circle(g.p, () => {}, true);
+  r.x = 4;
+  r.update(1 / 120, 0);
+  assert(g.a.notes & 1);
+  assert(g.won);
+  Object.assign(r.a, { step: 3, arrived: true, cursor: 4 });
+  r.spawn();
+  stepOn(r, 0);
+  advanceFinal(r, 2.3);
+  assert(r.won && g.a.star && valid(g.p));
+  const earlier = { ...firstDance().a, notes: 2, active: false };
+  const m = mergeCircle(g.a, earlier);
+  assert(
+    m.star &&
+      m.miss &&
+      !m.active &&
+      m.step === 4 &&
+      m.notes === (g.a.notes | earlier.notes),
+  );
+});
+test("Encrypted guest transfer restores the exact dance prefix and Continue Playing card. Undo works", async () => {
+  const g = atDance(2),
+    a = store(),
+    b = store();
+  stepOn(g, 1);
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Circle(load(b).p, () => {});
+  assert.equal(h.a.cursor, 1);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Step into the Circle/);
+  assert.match(card.detail, /Step Captain/);
+  undo(b);
+  assert(!load(b).exists);
+});
