@@ -1,3 +1,4 @@
+import { validExtra, mergeExtra } from "./extra.mjs";
 import { validRelay, mergeRelay } from "./relay.mjs";
 import { validStands, mergeStands } from "./stands.mjs";
 import { validKick, mergeKick } from "./kickoff.mjs";
@@ -131,6 +132,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "extra")) +
         Number(Object.hasOwn(p, "relay")) +
         Number(Object.hasOwn(p, "stands")) +
         Number(Object.hasOwn(p, "mamelodi")) +
@@ -152,6 +154,20 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p, "extra") ||
+      (p.relay?.step === 6 &&
+        validExtra(p.extra) &&
+        (!p.extra.active ||
+          !(
+            p.relay.active ||
+            p.stands?.active ||
+            p.mamelodi?.active ||
+            p.alex?.active ||
+            p.roof?.active ||
+            p.market?.active ||
+            p.encore?.active ||
+            p.runs?.active >= 0
+          )))) &&
     (!Object.hasOwn(p, "relay") ||
       (p.stands?.step === 8 &&
         validRelay(p.relay) &&
@@ -302,6 +318,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if (prev.extra || p.extra) merged.extra = mergeExtra(prev.extra, p.extra);
     if (prev.relay || p.relay) merged.relay = mergeRelay(prev.relay, p.relay);
     if (prev.stands || p.stands)
       merged.stands = mergeStands(prev.stands, p.stands);

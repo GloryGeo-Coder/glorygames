@@ -2,7 +2,9 @@ const assert = require("node:assert/strict"),
   fs = require("fs"),
   path = require("path");
 module.exports = async function run(b, mode, shots) {
-  const standsRoute = process.env.RELAY_ONLY || process.env.STANDS_ONLY;
+  const extraRoute = process.env.EXTRA_ONLY;
+  const standsRoute =
+    extraRoute || process.env.RELAY_ONLY || process.env.STANDS_ONLY;
   const voicesRoute =
     process.env.VOICES_ONLY || process.env.KICKOFF_ONLY || standsRoute;
   const mobile = mode !== "desktop",
@@ -50,7 +52,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -93,6 +95,7 @@ module.exports = async function run(b, mode, shots) {
           };
         });
         if (
+          n.startsWith("extra-") ||
           n.startsWith("relay-") ||
           n.startsWith("kickoff-") ||
           n.startsWith("stands-")
@@ -121,15 +124,16 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("relay-")
-            ? 7
-            : n.startsWith("stands-")
+          surfaces:
+            n.startsWith("extra-") || n.startsWith("relay-")
               ? 7
-              : n.startsWith("kickoff-")
-                ? 8
-                : n.startsWith("paint-")
-                  ? 9
-                  : 8,
+              : n.startsWith("stands-")
+                ? 7
+                : n.startsWith("kickoff-")
+                  ? 8
+                  : n.startsWith("paint-")
+                    ? 9
+                    : 8,
         });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
@@ -366,7 +370,7 @@ module.exports = async function run(b, mode, shots) {
             star: true,
           };
         }
-        if (process.env.RELAY_ONLY) {
+        if (process.env.RELAY_ONLY || extraRoute) {
           seed.mamelodi.active = false;
           seed.stands = {
             active: true,
@@ -375,6 +379,16 @@ module.exports = async function run(b, mode, shots) {
             miss: false,
             star: true,
           };
+          if (extraRoute) {
+            seed.stands.active = false;
+            seed.relay = {
+              active: true,
+              step: 6,
+              notes: 0,
+              miss: false,
+              star: true,
+            };
+          }
         }
         await ctx.addInitScript((seed) => {
           const k = "wga.kasi2.orlando-east.v1";
@@ -383,6 +397,111 @@ module.exports = async function run(b, mode, shots) {
         }, seed);
         await open();
         await click("#pause");
+        if (extraRoute) {
+          const clean = !!process.env.EXTRA_CONTINUOUS;
+          await click("#extra");
+          await snap(4);
+          await shot("extra-start");
+          const check = async (n) => {
+            assert.equal((await snap()).p.extra.step, n);
+            if (!clean) await open();
+            assert.equal((await snap()).p.extra.step, n);
+          };
+          const jump = async (x) => {
+            await go(x - 2.6);
+            await leap(x + 2.4);
+          };
+          const slide = async (x) => {
+            await go(x - 2.12);
+            await tap("dash");
+            assert((await snap()).low);
+            await until((v) => !v.low);
+          };
+          const pass = async (x, i) => {
+            await go(x - 1.4);
+            await until(
+              (v) =>
+                v.trio.gate === "go" && (v.trio.phase + i * 2) % (8 - i) < 3.7,
+              130,
+            );
+            if (!i) await shot("extra-go");
+            await go(x + 2.4);
+          };
+          const punch = async (x, i) => {
+            await go(x - 3.25);
+            await leap(x);
+            assert.equal((await snap()).action, "Punch");
+            await shot("extra-booth" + i);
+            await tap("use");
+            await check(i);
+          };
+          if (!clean) {
+            for (let j = 0; j < 3; j++) {
+              await press("right", true);
+              await until((v) => v.hp === 2 - j, 50);
+              await press("right", false);
+              await snap(2);
+            }
+            await click("#primary");
+            assert((await snap()).p.extra.miss);
+          }
+          await jump(6);
+          await pass(13, 0);
+          await punch(24, 1);
+          await slide(33);
+          await pass(41, 1);
+          await jump(47);
+          await punch(54, 2);
+          await jump(62);
+          await slide(68);
+          await pass(74, 2);
+          await slide(80);
+          await punch(86, 3);
+          await jump(93);
+          await go(101);
+          for (let [j, keys] of [
+            ["jump", "use", "dash"],
+            ["dash", "jump", "dash", "use"],
+            ["use", "jump", "dash", "jump", "use"],
+          ].entries()) {
+            assert.equal((await snap()).action, "Start");
+            await tap("use");
+            assert((await snap()).trio.performing);
+            if (j === 1 && !clean) {
+              await tap("jump");
+              assert.equal((await snap()).hp, 2);
+              await tap("use");
+            }
+            await shot("extra-trio" + (j + 1));
+            for (const key of keys) await tap(key);
+            await check(j + 4);
+          }
+          const result = (await snap()).p.extra;
+          assert.equal(result.notes, 32767);
+          assert.equal(result.star, clean);
+          assert.equal(result.miss, !clean);
+          if (clean) await open();
+          await shot("extra-win");
+          await click("#pause");
+          await click("#again");
+          assert((await snap()).x < 3);
+          await open();
+          assert((await snap()).x > 99);
+          await click("#pause");
+          await click("#extra");
+          assert((await snap()).p.relay.active);
+          await click("#pause");
+          await click("#extra");
+          assert((await snap()).p.extra.active);
+          assert.deepEqual(errors, []);
+          console.log(
+            "PASS Extra Time",
+            mode,
+            clean ? "continuous clean run" : "retry and every checkpoint",
+            result,
+          );
+          return;
+        }
         if (process.env.RELAY_ONLY) {
           await click("#relay");
           await snap(4);

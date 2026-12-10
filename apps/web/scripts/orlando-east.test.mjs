@@ -2020,3 +2020,164 @@ test("Encrypted guest transfer resumes on the high stand and can be undone", asy
   undo(b);
   assert(!load(b).exists);
 });
+
+import { Extra, extraDetail } from "../public/games/kasi-quest-2/extra.mjs";
+function conductorPass() {
+  const g = newRelay();
+  g.a.step = 6;
+  return g.p;
+}
+function extraRun(step = 0) {
+  const g = new Extra(conductorPass(), () => {});
+  g.a.step = step;
+  g.spawn();
+  return g;
+}
+test("Extra Time needs Stand Conductor and rejects invalid progress and simultaneous missions", () => {
+  assert.throws(() => new Extra(newRelay().p, () => {}));
+  const g = extraRun();
+  assert(valid(g.p));
+  assert(!g.p.relay.active);
+  for (const change of [
+    { notes: -1 },
+    { notes: 32768 },
+    { step: 7 },
+    { step: 2.5 },
+    { star: true },
+    { miss: 1 },
+    { active: null },
+  ])
+    assert(!valid({ ...g.p, extra: { ...g.a, ...change } }));
+  g.p.relay.active = true;
+  assert(!valid(g.p));
+  g.p.relay.active = false;
+  g.p.relay.step = 5;
+  assert(!valid(g.p));
+});
+test("A ticket needs a landing at the correct booth. The checkpoint survives a closed turnstile", () => {
+  const g = extraRun();
+  g.x = 24;
+  g.use();
+  assert.equal(g.step, 0);
+  g.y = 1.5;
+  g.on = false;
+  g.use();
+  assert.equal(g.step, 0);
+  g.on = true;
+  g.use();
+  assert.equal(g.step, 1);
+  g.x = 41;
+  g.y = 0;
+  g.clock = (5 * 60) / 116;
+  g.update(0.01, 0);
+  assert.equal(g.x, 27);
+  assert.equal(g.hp, 2);
+  assert.equal(g.step, 1);
+  assert(g.a.miss);
+  g.x = 41;
+  g.clock = 0.1;
+  g.update(0.01, 0);
+  assert(g.crossed);
+  g.clock = (5 * 60) / 116;
+  assert.equal(g.gate(1), "clear");
+  assert.equal(g.hp, 2);
+});
+test("Third gate closes sooner. Slide gets under the rail and collects its low note", () => {
+  const g = extraRun(2);
+  g.x = 68;
+  g.update(0.01, 0);
+  assert.equal(g.hp, 2);
+  g.x = 68;
+  g.dash();
+  g.update(0.01, 0);
+  assert(g.a.notes & 512);
+  assert.equal(g.hp, 2);
+  g.clock = (1.2 * 60) / 116;
+  assert.equal(g.gate(2), "closing");
+  g.clock = (4.2 * 60) / 116;
+  assert.equal(g.gate(2), "go");
+});
+test("Trio waits for the first input. A timeout or wrong answer loses one heart and preserves earlier gates", () => {
+  const g = extraRun(4);
+  g.use();
+  for (let j = 0; j < 1800; j++) g.update(1 / 120, 0);
+  assert(g.performing && g.hp === 3);
+  g.dash();
+  assert.equal(g.cursor, 1);
+  for (let j = 0; j < 800; j++) g.update(1 / 120, 0);
+  assert.equal(g.hp, 2);
+  assert(!g.performing);
+  assert.equal(g.step, 4);
+  g.use();
+  g.jump();
+  assert.equal(g.hp, 1);
+  g.use();
+  g.use();
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.step, 4);
+  assert.equal(g.hp, 3);
+  assert(g.a.miss);
+});
+test("Timing assist extends the response window without skipping the sequence", () => {
+  const g = extraRun(5);
+  g.assist = true;
+  g.use();
+  g.use();
+  for (let j = 0; j < 720; j++) g.update(1 / 120, 0);
+  assert(g.performing);
+  assert.equal(g.cursor, 1);
+  g.jump();
+  g.dash();
+  g.jump();
+  g.use();
+  assert(g.won && g.a.star);
+  assert.match(extraDetail(g.a), /Gate Maestro/);
+  assert(valid(g.p));
+});
+test("Stale saves merge notes and checkpoints. Replay keeps campaign completion and can earn the star", () => {
+  const g = extraRun(1),
+    s = store();
+  g.a.notes = 1;
+  assert(save(s, g.p));
+  const old = load(s).p;
+  Object.assign(g.a, { notes: 5, step: 6, miss: true });
+  assert(save(s, g.p));
+  old.extra.notes = 3;
+  assert(save(s, old));
+  const p = load(s).p;
+  assert.equal(p.extra.step, 6);
+  assert.equal(p.extra.notes, 7);
+  const r = new Extra(p, () => {}, true);
+  assert.equal(r.step, 0);
+  assert(!r.a.miss);
+  r.a.step = 5;
+  r.place();
+  r.use();
+  r.use();
+  r.jump();
+  r.dash();
+  r.jump();
+  r.use();
+  assert(r.won && p.extra.star && p.extra.miss);
+  assert(valid(p));
+});
+test("Guest transfer and My Arcade reopen the next Trio call, never a running timer. Undo restores the destination", async () => {
+  const g = extraRun(5),
+    a = store(),
+    b = store();
+  g.a.notes = 32767;
+  g.use();
+  g.use();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Extra(load(b).p, () => {});
+  assert.equal(h.step, 5);
+  assert(h.ready && !h.performing && !h.remaining);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Extra Time/);
+  assert.match(card.detail, /Round 3.*15\/15.*Gold halo/);
+  undo(b);
+  assert(!load(b).exists);
+});
