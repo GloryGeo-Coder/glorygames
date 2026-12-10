@@ -1,3 +1,4 @@
+import { avenue } from "./trees.mjs";
 import { festivalStage } from "./festival-stage.mjs";
 import { centres, decks, notes, beat } from "./circle.mjs";
 const ink = 0x211632,
@@ -75,64 +76,34 @@ export function circleScene(canvas, existing) {
     if (flat) p.rotation.x = PI / 2;
     return p;
   }
+  const plant = avenue(s, scene);
   function tree(o, x, z, seed) {
-    const tr = J(o, x, 0, z);
-    T(tr, 0x482b3d, 0, 2, 0, 0.52, 4, 0.55);
-    for (let i = 0; i < 6; i++) {
-      const a = i * 2.4 + seed,
-        dx = cos(a) * 2.1,
-        dz = sin(a) * 1.2,
-        h = 4.6 + 0.8 * sin(i * 5);
-      b(
-        tr,
-        0x503345,
-        dx / 2,
-        (h + 2) / 2,
-        dz / 2,
-        0.25,
-        Math.hypot(dx, h - 2),
-        0.34,
-        -Math.atan2(dx, h - 2),
-        Math.atan2(dz, h - 2),
+    // Raised street beds anchor the roots above the timber dance floor.
+    T(o, 0x57374a, x, 0.14, z, 1.87, 0.28, 1.87);
+    T(o, 0xda8b57, x, 0.29, z, 1.95, 0.07, 1.95);
+    T(o, 0x362032, x, 0.33, z, 1.77, 0.03, 1.77);
+    s.shadow(o, x, 0.018, z, 2.5, 1.17);
+    const sway = plant(o, x, z, 6.28 + 0.16 * sin(seed * 4), seed, true, 0.34);
+    moves.push((g, t) => sway(t));
+    // Fallen blossoms gather at the edge of the bed, away from the playable pads.
+    for (let j = 0; j < 66; j++) {
+      const a = j * 2.4 + seed,
+        r = 0.97 + 0.9 * (((j * 31) % 67) / 67) ** 2;
+      G(
+        o,
+        [0x9851b8, 0xe1a2f8, 0xad6bd3][j % 3],
+        x + r * cos(a),
+        0.022,
+        z + 0.73 * r * sin(a),
+        0.071,
+        0.012,
+        0.042,
+        a * 0.002,
       );
-      const crown = J(tr, dx, h, dz);
-      for (let j = 0; j < 105; j++) {
-        const v = j * 2.4,
-          r = Math.sqrt(j / 105),
-          h = sin(j * 35.1);
-        G(
-          crown,
-          [0xf1a4ff, 0xba56fa, 0x8a3fe3, 0xd685ff][j % 4],
-          1.87 * r * cos(v),
-          0.5 * h + 0.17,
-          1.45 * r * sin(v) - 0.39,
-          0.19,
-          0.18,
-          0.21,
-        );
-      }
-      for (let j = 0; j < 34; j++) {
-        const u = j * 2.4,
-          r = Math.sqrt(j / 34),
-          v = sin(j * 15 + seed);
-        G(
-          crown,
-          [0x552588, 0x8038bc, 0xbc54ef, 0xec83fe][
-            Math.min(3, Math.floor((v + 1) * 1.99))
-          ],
-          1.6 * r * cos(u),
-          v * 0.47 + 0.25,
-          1.3 * r * sin(u),
-          1.05,
-          0.86,
-          1,
-        );
-      }
-      moves.push((g, t) => (crown.rotation.z = 0.044 * sin(t + i)));
     }
   }
   function shop(o, x, side, k) {
-    const a = J(o, x, 0, 7);
+    const a = J(o, x, 0, 8.32);
     a.rotation.y = side * 0.24;
     b(a, 0x453046, 0, -3, 0, 6, 6, 4);
     b(a, ink, 0, 1.83, 0, 6, 3.7, 4);
@@ -165,11 +136,11 @@ export function circleScene(canvas, existing) {
         "THEMBISA",
         "NIGHT MIX",
       ][k],
-      0,
-      3.31,
-      -2.13,
-      4.7,
-      0.72,
+      -side * 0.98,
+      2.51,
+      -3.56,
+      3.15,
+      0.58,
     );
     for (let i = 0; i < 12; i++) {
       const c =
@@ -185,6 +156,11 @@ export function circleScene(canvas, existing) {
       B(a, gold, i * 0.5 - 2.75, 2.31, -3.44, 0.09, 0.11, 0.09);
     }
   }
+  const boards = new D.StandardMaterial("Stained festival timber", scene);
+  boards.diffuseTexture = new D.Texture("wood.webp", scene);
+  boards.diffuseColor = new D.Color3(0.31, 0.41, 0.85);
+  boards.emissiveColor = new D.Color3(0.081, 0.047, 0.14);
+  boards.specularColor = new D.Color3(0.07, 0.04, 0.09);
   decks.forEach(([l, r, y, amp], i) => {
     const o = group((l + r) / 2),
       w = r - l;
@@ -239,17 +215,20 @@ export function circleScene(canvas, existing) {
         );
       }
     }
-    for (let j = 0; j < Math.ceil(w * 3); j++)
-      b(
-        o,
-        j % 2 ? 0x88526b : 0x765377,
-        -w / 2 + ((j + 0.5) * w) / Math.ceil(w * 3),
-        -0.045,
-        0,
-        w / Math.ceil(w * 3) - 0.012,
-        0.09,
-        amp ? 2.5 : 6,
-      );
+    const floor = D.MeshBuilder.CreateGround(
+      "Timber deck",
+      {
+        width: w,
+        height: amp ? 2.5 : 6,
+      },
+      scene,
+    );
+    floor.parent = o;
+    floor.material = boards;
+    floor.isPickable = false;
+    const uv = floor.getVerticesData(D.VertexBuffer.UVKind);
+    for (let j = 0; j < uv.length; j += 2) uv[j] *= w / 3.4;
+    floor.setVerticesData(D.VertexBuffer.UVKind, uv);
     b(o, amp ? cyan : gold, 0, -0.08, amp ? -1.26 : -3.04, w, 0.08, 0.06);
     if (amp) {
       sign(o, "JUMP  >", 0, -0.35, -1.27, 2, 0.42);
@@ -280,10 +259,10 @@ export function circleScene(canvas, existing) {
           glow(o, gold, u, 0.22, 1.65, 0.7, 0.55);
         }
       }
-    shop(o, -7, -1, k * 2);
-    shop(o, 7, 1, k * 2 + 1);
-    tree(o, -6, 4, k);
-    tree(o, 6, 6, k + 2);
+    shop(o, -5.8, -1, k * 2);
+    shop(o, 5.8, 1, k * 2 + 1);
+    tree(o, -6.67, 3.65, k);
+    tree(o, 6.67, 3.65, k + 2);
     for (let j = -12; j <= 12; j++) {
       const y = 5.25 + 0.011 * j * j;
       b(o, ink, j * 0.55, y, 5, 0.57, 0.032, 0.04, j * 0.04);

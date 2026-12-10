@@ -128,13 +128,28 @@ module.exports = async function run(b, mode, shots) {
             JSON.stringify(crowd),
           );
         }
+        if (n.startsWith("circle-")) {
+          const trees = await p.evaluate(() => {
+            const scene = BABYLON.Engine.LastCreatedScene;
+            const crowns = scene.meshes.filter(m => m.name === "Layered canopy");
+            return {
+              trunks: scene.meshes.filter(m => m.name === "Root flare and trunk").length,
+              crowns: crowns.length,
+              foliage: crowns.every(m => m.material.diffuseTexture.isReady() &&
+                m.material.diffuseTexture.hasAlpha && m.material.useAlphaFromDiffuseTexture &&
+                m.material.opacityTexture === m.material.diffuseTexture && m.material.needAlphaTesting() &&
+                m.getTotalVertices() > 0 && !m.isPickable),
+            };
+          });
+          assert.deepEqual(trees, { trunks: 6, crowns: 12, foliage: true });
+        }
         assert.deepEqual(rig, {
           shell: true,
           pack: true,
           visor: true,
           finite: true,
           surfaces: n.startsWith("circle-")
-            ? 3
+            ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
                 n.startsWith("relay-")
@@ -144,8 +159,8 @@ module.exports = async function run(b, mode, shots) {
                 : n.startsWith("kickoff-")
                   ? 8
                   : n.startsWith("paint-")
-                    ? 9
-                    : 8,
+                    ? 10
+                    : 9,
         });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
