@@ -397,6 +397,12 @@ export function runner(
     D(sleeve, 0xff7415, 0, -0.018, k * 0.145, 0.145, 0.145, 0.019);
   }
   // The crew's woven patch stays on both sides of the cassette pack.
+  const splitSoles=legs.map(([, ,boot],i)=>{
+ const sole=J(boot);sole.name="Floor Captain sole";
+ Q(sole,i?0xff428e:0x29efff,.056,-.102,0,.405,.063,.304);
+ Q(sole,i?0x29efff:0xff428e,.16,-.102,0,.204,.064,.31);
+ return sole;
+ });
   const muralPatch = J(pack);
   for (const side of [-1, 1]) {
     D(muralPatch, yellow, 0, -0.031, side * 0.285, 0.194, 0.194, 0.018);
@@ -425,6 +431,7 @@ export function runner(
   return {
     root,
     animate(g, t) {
+      for(const sole of splitSoles)sole.setEnabled(g.p?.spin?.moves?.length===15);
       muralPatch.setEnabled(!!g.p?.alex?.paint?.patch);
       for (const part of accents) part.setEnabled(g.p?.market?.locks === 3);
       const dt = last === null ? 0 : Math.max(0, Math.min(0.1, t - last)),
@@ -539,7 +546,7 @@ export function runner(
         }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
         e.rotation.x=0;
-        if((g.circle || g.holdStage) && g.pose>=0 && g.on && speed<.15){
+        if((g.circle || g.holdStage || g.spin) && g.pose>=0 && g.on && speed<.15){
           root.rotation.y=pi/2;
           body.rotation.y=0;
           head.rotation.y=0;

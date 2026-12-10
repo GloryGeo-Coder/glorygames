@@ -532,3 +532,5 @@ input[type="checkbox"] {
 }
 
 #hud.stands #controls #dash { display: inline-flex; align-items:center; justify-content:center; }
+
+#controls [data-key="jump"].middle-tile { font-size: 0.95rem; }

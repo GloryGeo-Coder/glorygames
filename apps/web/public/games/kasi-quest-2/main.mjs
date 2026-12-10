@@ -1,3 +1,5 @@
+import { Spin, spinDetail } from "./spin.mjs";
+import { spinScene } from "./spin-scene.mjs";
 import { Hold, holdDetail } from "./hold.mjs";
 import { holdScene } from "./hold-scene.mjs";
 import { Circle, circleDetail } from "./circle.mjs";
@@ -45,6 +47,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.spin) return $("spinSong");
   if (g.holdStage) return $("holdSong");
   if (g.circle) return $("circleSong");
   if (g.finale) return $("finaleSong");
@@ -73,6 +76,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.spin) return spinScene;
   if (g.holdStage) return holdScene;
   if (g.circle) return circleScene;
   if (g.finale) return finaleScene;
@@ -101,36 +105,39 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.hold?.active
-  ? new Hold(initial.p, event)
-  : initial.p.circle?.active
-    ? new Circle(initial.p, event)
-    : initial.p.finale?.active
-      ? new Finale(initial.p, event)
-      : initial.p.extra?.active
-        ? new Extra(initial.p, event)
-        : initial.p.relay?.active
-          ? new Relay(initial.p, event)
-          : initial.p.stands?.active
-            ? new Stands(initial.p, event)
-            : initial.p.mamelodi?.active
-              ? new Kickoff(initial.p, event)
-              : initial.p.alex?.active
-                ? openAlex(initial.p)
-                : initial.p.runs?.active >= 0
-                  ? new StreetRun(initial.p, event, initial.p.runs.active)
-                  : !initial.exists
-                    ? new StreetRun(initial.p, event, 0)
-                    : initial.p.roof?.active
-                      ? new Broadcast(initial.p, event)
-                      : initial.p.market?.active
-                        ? new Market(initial.p, event)
-                        : initial.p.encore?.active
-                          ? new Encore(initial.p, event)
-                          : initial.p.west && initial.p.west.area !== "east"
-                            ? new Crossing(initial.p, event)
-                            : new Level(initial.p, event);
+let g = initial.p.spin?.active
+  ? new Spin(initial.p, event)
+  : initial.p.hold?.active
+    ? new Hold(initial.p, event)
+    : initial.p.circle?.active
+      ? new Circle(initial.p, event)
+      : initial.p.finale?.active
+        ? new Finale(initial.p, event)
+        : initial.p.extra?.active
+          ? new Extra(initial.p, event)
+          : initial.p.relay?.active
+            ? new Relay(initial.p, event)
+            : initial.p.stands?.active
+              ? new Stands(initial.p, event)
+              : initial.p.mamelodi?.active
+                ? new Kickoff(initial.p, event)
+                : initial.p.alex?.active
+                  ? openAlex(initial.p)
+                  : initial.p.runs?.active >= 0
+                    ? new StreetRun(initial.p, event, initial.p.runs.active)
+                    : !initial.exists
+                      ? new StreetRun(initial.p, event, 0)
+                      : initial.p.roof?.active
+                        ? new Broadcast(initial.p, event)
+                        : initial.p.market?.active
+                          ? new Market(initial.p, event)
+                          : initial.p.encore?.active
+                            ? new Encore(initial.p, event)
+                            : initial.p.west && initial.p.west.area !== "east"
+                              ? new Crossing(initial.p, event)
+                              : new Level(initial.p, event);
 if (
+  !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -505,7 +512,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -531,7 +538,11 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin));
+  const middle = document.querySelector('[data-key="jump"]');
+  middle.classList.toggle("middle-tile", !!g.spin);
+  middle.textContent = g.spin ? "Mid" : "↑";
+  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : "Jump");
   if (which === "play") {
     $("view").focus();
     sound();
@@ -542,7 +553,13 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin);
+  $("assistSpin").hidden = !g.spin;
+  $("spin").hidden =
+    which === "retry" || !(g.spin || (g.holdStage && p.hold.step === 5));
+  $("spin").textContent = g.spin
+    ? "Back to Hold That Step · 4.2"
+    : "The Floor Is Yours · 4.3";
   $("assistHold").hidden = !g.holdStage;
   $("hold").hidden =
     which === "retry" || !(g.holdStage || (g.circle && p.circle.step === 4));
@@ -575,6 +592,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
+    g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -606,6 +624,44 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.spin) {
+      $("eyebrow").textContent = "THEMBISA  /  4.3  /  HEEL TO TOE";
+      $("title").textContent = g.won
+        ? "Floor Captain!"
+        : which === "retry"
+          ? "Try that step again"
+          : g.fight
+            ? "Spin Master"
+            : "The Floor Is Yours";
+      $("description").textContent = g.won
+        ? "You earned split-colour soles. Watch the crowd repeat your moves, then tap Dance to lead, or replay for missing notes and the clean star."
+        : g.fight
+          ? "Match the shape on your partner’s floor when following. When leading, choose a different shape. Remember your final two leads and repeat them backwards. Hint reveals the next tile. Pause for untimed turns and hints."
+          : "You dance on the left. Follow by matching Neo’s shape. Lead by choosing a different shape for Neo to copy. Tap a tile or move one place with ◀ ▶ or A/D. Mid or Space selects the middle. Confirm with Step, Lead or E. Watch where the shapes move after each turn.";
+      $("notice").textContent =
+        warning ||
+        spinDetail({ ...g.a, notes: g.noteMask }) +
+          (g.replay
+            ? " · Reopening returns to your win."
+            : g.won
+              ? ""
+              : " · Every correct step saves. Answer before the eight gold lights fade to earn a note.");
+      $("again").hidden = !g.won;
+      $("again").textContent = "Replay 4.3";
+      $("primary").hidden = false;
+      $("primary").textContent =
+        which === "retry"
+          ? "Retry"
+          : g.won
+            ? "Practice circle"
+            : which === "pause"
+              ? "Resume"
+              : g.step
+                ? "Continue 4.3"
+                : "Play 4.3";
+      $("primary").focus({ preventScroll: true });
+      return;
+    }
     if (g.holdStage) {
       $("eyebrow").textContent = "THEMBISA  /  4.2  /  A LITTLE LONGER";
       $("title").textContent = g.won
@@ -626,7 +682,7 @@ function panel(which) {
           (g.replay
             ? " · Practice. Reopening returns to your win."
             : g.won
-              ? " · Campaign complete through 4.2."
+              ? " · Choose The Floor Is Yours for 4.3."
               : " · Each link saves. Reopening restarts the current crossing.");
       $("again").hidden = !g.won;
       $("again").textContent = "Replay 4.2";
@@ -1409,6 +1465,15 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("spin").onclick = () => {
+  if (g.spin) {
+    g.p.spin.active = false;
+    swap(new Hold(g.p, event));
+  } else if (g.holdStage && g.p.hold.step === 5) {
+    swap(new Spin(g.p, event));
+    panel("intro");
+  }
+};
 $("hold").onclick = () => {
   if (g.holdStage) {
     g.p.hold.active = false;
@@ -1478,6 +1543,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if (g.spin && g.won) return swap(new Spin(g.p, event, true));
   if (g.holdStage && g.won) return swap(new Hold(g.p, event, true));
   if (g.circle && g.won) return swap(new Circle(g.p, event, true));
   if (g.finale && g.won) return swap(new Finale(g.p, event, true));
@@ -1539,6 +1605,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
+    !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1579,8 +1646,16 @@ $("mute").onclick = () => {
   // Return Space to Jump after toggling audio during play.
   if (screen === "play") $("view").focus({ preventScroll: true });
 };
+$("view").addEventListener("pointerdown", (e) => {
+  if (screen === "play" && g.spin) view.pick(g, e.clientX, e.clientY);
+});
 function press(k) {
+  if (g.spin && screen === "play" && (k === "left" || k === "right")) {
+    g.move(k === "left" ? -1 : 1);
+    return;
+  }
   if (
+    g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1704,6 +1779,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
+      g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1712,6 +1788,31 @@ function ui() {
       g.finale
     ),
   );
+  if (g.spin) {
+    $("listen").hidden = true;
+    $("dash").hidden = false;
+    $("dash").classList.remove("used");
+    $("use").classList.remove("unavailable");
+    $("hud").classList.remove("street");
+    label("dash", "Hint");
+    label("use", g.context());
+    label(
+      "place",
+      g.won
+        ? "FLOOR CAPTAIN"
+        : g.fight
+          ? "SPIN MASTER · " + (g.round - 1) + "/3"
+          : "THEMBISA · 4.3",
+    );
+    label("hearts", "♥".repeat(g.hp));
+    label("count", bits(g.noteMask) + "/15 ♫ · " + g.step + "/15 steps");
+    label("cue", g.objective());
+    label("speech", g.t < g.until ? g.msg : "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
+    return;
+  }
   if (g.holdStage) {
     $("listen").hidden = true;
     $("dash").hidden = g.won;
@@ -2144,7 +2245,7 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.holdStage
+        (g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112

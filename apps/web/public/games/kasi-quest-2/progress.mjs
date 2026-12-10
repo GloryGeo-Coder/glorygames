@@ -1,3 +1,4 @@
+import { validSpin, mergeSpin } from "./spin.mjs";
 import { validHold, mergeHold } from "./hold.mjs";
 import { validCircle, mergeCircle } from "./circle.mjs";
 import { validFinale, mergeFinale } from "./finale.mjs";
@@ -135,6 +136,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "spin")) +
         Number(Object.hasOwn(p, "hold")) +
         Number(Object.hasOwn(p, "circle")) +
         Number(Object.hasOwn(p, "finale")) +
@@ -160,6 +162,24 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p, "spin") ||
+      (p.hold?.step === 5 &&
+        validSpin(p.spin) &&
+        (!p.spin.active ||
+          (![
+            p.hold,
+            p.circle,
+            p.finale,
+            p.extra,
+            p.relay,
+            p.stands,
+            p.mamelodi,
+            p.alex,
+            p.roof,
+            p.market,
+            p.encore,
+          ].some((v) => v?.active) &&
+            !(p.runs?.active >= 0))))) &&
     (!Object.hasOwn(p, "hold") ||
       (p.circle?.step === 4 &&
         validHold(p.hold) &&
@@ -372,6 +392,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if (prev.spin || p.spin) merged.spin = mergeSpin(prev.spin, p.spin);
     if (prev.hold || p.hold) merged.hold = mergeHold(prev.hold, p.hold);
     if (prev.circle || p.circle)
       merged.circle = mergeCircle(prev.circle, p.circle);

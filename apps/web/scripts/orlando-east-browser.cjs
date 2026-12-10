@@ -60,7 +60,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({spinState:g.spin?{step:g.step,turning:g.turning,slots:[0,1,2].map(i=>g.tile(i)),selected:g.selected,last:g.last,lead:g.lead,target:g.target}:null,giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,117 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.SPIN_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.hold?.step === 5 && !startingSave.spin);
+      const prior = startingSave.hold;
+      await open();
+      await click("#pause");
+      await click("#spin");
+      await click("#primary");
+      await snap(3);
+      await shot("spin-neo");
+      await p.waitForFunction(
+        () => document.querySelector("#spinSong").currentTime > 0,
+        null,
+        { polling: 100, timeout: 15000 },
+      );
+      const get = async () => (await snap(0)).spinState;
+      async function choose(tile) {
+        const s = await get(),
+          to = s.slots.indexOf(tile),
+          from = s.slots.indexOf(s.selected);
+        if (to === 1) await tap("jump");
+        else
+          for (let i = 0; i < Math.abs(to - from); i++)
+            await tap(to < from ? "left" : "right");
+        assert.equal((await get()).selected, tile);
+      }
+      if (!portrait) {
+        await tap("use");
+        assert.equal((await snap()).hp, 2);
+        await tap("dash");
+      }
+      for (let n = 0; n < 15; n++) {
+        await until((v) => !v.spinState.turning);
+        if (n === 4 && !portrait) {
+          await snap(128);
+          assert.equal((await snap()).hp, 2);
+          await tap("dash");
+        }
+        const s = await get();
+        assert.equal(s.step, n);
+        const tile = s.lead ? (s.last + (n % 2 ? 1 : 2)) % 3 : s.target;
+        if (n === 2 || n === 7 || n === 13) await shot("spin-step-" + n);
+        if (n === 0) {
+          // Tap the visible triangle in the left rear corner of the player's floor.
+          const pt = await p.evaluate(() => {
+            const B = BABYLON,
+              scene = B.Engine.LastCreatedScene,
+              r = document.querySelector("canvas").getBoundingClientRect();
+            scene.render();
+            const v = B.Vector3.Project(
+              new B.Vector3(-3.47 - (1.87 * Math.sqrt(3)) / 2, 0.08, 0.935),
+              B.Matrix.Identity(),
+              scene.getTransformMatrix(),
+              new B.Viewport(0, 0, r.width, r.height),
+            );
+            return [r.left + v.x, r.top + v.y];
+          });
+          if (mobile) await p.touchscreen.tap(...pt);
+          else await p.mouse.click(...pt);
+          assert.equal((await get()).selected, 0, "direct tile selection");
+        }
+        await choose(tile);
+        await tap("use");
+        let v = await snap(1);
+        assert.equal(v.p.spin.moves.length, n + 1);
+        if (n === 5) {
+          await snap(7);
+          await shot("spin-turn");
+        }
+        if (n === 14) {
+          assert.equal(v.mode, "win");
+          await shot("spin-win");
+        }
+        if ([0, 3, 6, 10, 12, 14].includes(n)) {
+          await open();
+          const w = await snap();
+          assert.deepEqual(w.p.spin, v.p.spin);
+          assert.deepEqual(w.p.hold, { ...prior, active: false });
+          console.log("Reopened", n + 1);
+        }
+      }
+      const done = (await snap()).p.spin;
+      assert.equal(done.notes, 32767);
+      assert.equal(done.star, portrait);
+      await choose(2);
+      await tap("use");
+      await shot("spin-practice");
+      const soles = () =>
+        p.evaluate(
+          () =>
+            BABYLON.Engine.LastCreatedScene.transformNodes.filter(
+              (n) => n.name === "Floor Captain sole" && n.isEnabled(),
+            ).length,
+        );
+      assert.equal(await soles(), 2, "both split soles earned");
+      await click("#pause");
+      await click("#again");
+      await snap(3);
+      assert.equal((await get()).step, 0);
+      await click("#pause");
+      await click("#spin");
+      assert((await snap()).p.hold.active);
+      assert.equal(await soles(), 2, "reward carries back to 4.2");
+      await click("#pause");
+      await click("#spin");
+      await open();
+      assert.deepEqual((await snap()).p.spin, done);
+      assert.deepEqual(errors, []);
+      console.log("PASS The Floor Is Yours", mode, done);
+      return;
     }
     if (process.env.HOLD_ONLY) {
       startingSave = previousSave(null);

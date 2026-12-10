@@ -2622,3 +2622,135 @@ test("Guest transfer restores the last link and notes without reviving a timer. 
   undo(b);
   assert(!load(b).exists);
 });
+
+import {
+  Spin,
+  validSpin,
+  mergeSpin,
+  allowed,
+  targetFor,
+} from "../public/games/kasi-quest-2/spin.mjs";
+function spinRun(count = 0, choice = 1) {
+  const g = new Spin(bridge(5).p, () => {});
+  for (let n = 0; n < count; n++) {
+    g.selected = g.lead ? (g.last + choice) % 3 : g.target;
+    g.use();
+    advanceFinal(g, 1.5);
+  }
+  return g;
+}
+test("Echo Keeper gates the rotating floor and old saves remain valid", () => {
+  assert.throws(() => new Spin(bridge(4).p, () => {}));
+  const g = spinRun();
+  assert(valid(g.p));
+  assert(!valid({ ...g.p, hold: { ...g.p.hold, active: true } }));
+  assert(!valid({ ...g.p, hold: { ...g.p.hold, step: 4 } }));
+  assert.throws(() => new Spin(g.p, () => {}, true));
+  for (const patch of [
+    { moves: [2] },
+    { moves: [0, 2, 2] },
+    { moves: [0, 2, 5] },
+    { moves: "0" },
+    { moves: Array(16).fill(0) },
+    { notes: 1 },
+    { star: true },
+    { timer: 5 },
+  ])
+    assert(!validSpin({ ...g.a, ...patch }));
+});
+test("The floor carries the chosen tile, locks confirmation in motion and reverses the partner ring", () => {
+  const g = spinRun(3);
+  g.selected = (g.last + 1) % 3;
+  g.use();
+  assert(g.turning);
+  const before = g.angle(),
+    other = g.angle(true);
+  g.move(1);
+  g.use();
+  assert.equal(g.step, 4);
+  advanceFinal(g, 1.5);
+  assert.equal(g.angle(), before + 1);
+  assert.equal(g.angle(true), other - 1);
+  for (let i = 0; i < 3; i++) assert.equal(g.tile(g.slot(i)), i);
+  g.jump();
+  assert.equal(g.slot(g.selected), 1);
+  g.move(-1);
+  assert.equal(g.slot(g.selected), 0);
+});
+test("Both lead choices work. Spin Master recalls the player's actual moves after reopening", () => {
+  for (const choice of [1, 2]) {
+    const g = spinRun(13, choice),
+      a = store();
+    assert(g.memory);
+    assert(save(a, g.p));
+    const h = new Spin(load(a).p, () => {});
+    assert(h.memory);
+    assert.equal(h.target, h.a.moves[12]);
+    h.dash();
+    assert(!h.memory);
+    h.selected = h.target;
+    h.use();
+    advanceFinal(h, 1.5);
+    assert.equal(h.target, h.a.moves[11]);
+    assert(!allowed(h.a.moves, h.last));
+    h.selected = h.target;
+    h.use();
+    assert(h.won && h.a.star && valid(h.p));
+  }
+});
+test("A missed step or timeout keeps the sequence. Assist removes the deadline but preserves the bonus window", () => {
+  const g = spinRun(4);
+  advanceFinal(g, 10.2);
+  assert.equal(g.hp, 2);
+  assert(g.a.miss);
+  g.selected = (g.target + 1) % 3;
+  g.use();
+  g.use();
+  assert(g.failed);
+  assert.equal(g.step, 4);
+  g.spawn();
+  g.assist = true;
+  advanceFinal(g, 35);
+  assert.equal(g.hp, 3);
+  assert(!g.quick);
+  g.selected = g.target;
+  g.use();
+  assert.equal(g.step, 5);
+  assert.equal(g.a.notes, 15);
+});
+test("Practice can recover a missing note and clean star without losing the completed route", () => {
+  const p = spinRun(15).p;
+  p.spin.notes = 0;
+  p.spin.star = false;
+  p.spin.miss = true;
+  const original = [...p.spin.moves],
+    r = new Spin(p, () => {}, true);
+  while (!r.won) {
+    r.selected = r.lead ? (r.last + 2) % 3 : r.target;
+    r.use();
+    advanceFinal(r, 1.5);
+  }
+  assert.deepEqual(p.spin.moves, original);
+  assert.equal(p.spin.notes, 32767);
+  assert(p.spin.star && valid(p));
+  assert.equal(targetFor(original), -1);
+  const merged = mergeSpin(p.spin, { ...spinRun(6, 2).a, active: false });
+  assert(!merged.active && merged.star && validSpin(merged));
+  assert.deepEqual(merged.moves, original);
+});
+test("Guest transfer and undo keep the player-authored sequence and My Arcade resume card", async () => {
+  const g = spinRun(14, 2),
+    a = store(),
+    b = store();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Spin(load(b).p, () => {});
+  assert.deepEqual(h.a, g.a);
+  assert.equal(h.target, g.target);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /The Floor Is Yours/);
+  assert.match(card.detail, /14\/15 steps/);
+  undo(b);
+  assert(!load(b).exists);
+});
