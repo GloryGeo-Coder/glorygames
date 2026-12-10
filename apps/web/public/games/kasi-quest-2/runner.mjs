@@ -546,7 +546,7 @@ export function runner(
         }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
         e.rotation.x=0;
-        if((g.circle || g.holdStage || g.spin || g.backstage || g.mirror) && g.pose>=0 && g.on && speed<.15){
+        if((g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower) && g.pose>=0 && g.on && speed<.15){
           root.rotation.y=pi/2;
           body.rotation.y=0;
           head.rotation.y=0;

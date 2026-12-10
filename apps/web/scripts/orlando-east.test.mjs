@@ -3088,3 +3088,146 @@ test("Transfer, My Arcade and undo retain the pending dance response", async () 
   undo(b);
   assert(!load(b).exists);
 });
+
+import {
+  Shower,
+  validShower,
+  mergeShower,
+  allSuns,
+  wind as valleyWind,
+  beat as rainBeat,
+  latch as marketLatch,
+} from "../public/games/kasi-quest-2/shower.mjs";
+function showerRun(step = 0) {
+  const p = mirrorRun().p;
+  Object.assign(p.mirror, { step: 36, notes: 0x555555 });
+  const g = new Shower(p, () => {});
+  g.a.step = step;
+  g.spawn();
+  return g;
+}
+test("Umlazi requires all three duets, with no optional notes or star required", () => {
+  const p = mirrorRun().p;
+  assert.throws(() => new Shower(p, () => {}));
+  const g = showerRun();
+  assert(valid(g.p));
+  assert.throws(() => new Shower(g.p, () => {}, true));
+  g.p.mirror.active = true;
+  assert(!valid(g.p));
+  g.p.mirror.active = false;
+  g.p.mirror.step = 35;
+  assert(!valid(g.p));
+});
+test("Reject corrupt market checkpoints, sun masks and early stars", () => {
+  const g = showerRun();
+  for (const change of [
+    { step: 11 },
+    { step: 1.5 },
+    { suns: -1 },
+    { suns: allSuns + 1 },
+    { star: true },
+    { active: 1 },
+    { extra: 0 },
+  ])
+    assert(!validShower({ ...g.a, ...change }));
+});
+test("Gecko telegraphs both blasts and the final opening is shorter", () => {
+  for (let i = 3; i < 5; i++) {
+    const end = (9 - i) * rainBeat;
+    assert.equal(valleyWind(i, end - 0.01).state, "calm");
+    assert.equal(valleyWind(i, end + 0.01).state, "warning");
+    assert.equal(valleyWind(i, end + 2 * rainBeat + 0.01).state, "gust");
+    assert.equal(valleyWind(i, end + 6 * rainBeat + 0.01).state, "calm");
+  }
+});
+test("No latch from the air, at a distance or in strong wind. Steady air lets the player fasten it", () => {
+  const g = showerRun(1);
+  g.use();
+  assert.equal(g.step, 1);
+  g.x = marketLatch(0);
+  g.clock = 12 * rainBeat;
+  g.use();
+  assert.equal(g.step, 1);
+  g.assist = true;
+  g.on = false;
+  g.use();
+  assert.equal(g.step, 1);
+  g.on = true;
+  g.use();
+  assert.equal(g.step, 2);
+  g.use();
+  assert.equal(g.step, 2);
+});
+test("Shelter survives a full cycle. Three gust hits allow retry from that post", () => {
+  const g = showerRun(7);
+  advanceFinal(g, 10);
+  assert.equal(g.hp, 3);
+  for (let i = 0; i < 3; i++) {
+    g.x = g.checkpoint + 3;
+    g.clock = 9 * rainBeat;
+    g.update(1 / 60, 0);
+    assert.equal(g.x, g.checkpoint);
+  }
+  assert(g.failed && g.a.miss);
+  g.spawn();
+  assert.equal(g.hp, 3);
+  assert.equal(g.x, 75);
+  assert(!g.failed);
+});
+test("Every market checkpoint reopens at a safe position and keeps its collection", () => {
+  const a = store(),
+    g = showerRun();
+  for (let i = 0; i <= 10; i++) {
+    g.a.step = i;
+    g.a.suns = (1 << (i * 2)) - 1;
+    assert(save(a, g.p));
+    const h = new Shower(load(a).p, () => {});
+    assert.equal(h.x, 3 + 20 * Math.floor(i / 2) + 12 * (i % 2));
+    advanceFinal(h, 5);
+    assert.equal(h.hp, 3);
+    assert.equal(h.step, i);
+    assert.equal(h.a.suns & g.a.suns, g.a.suns);
+  }
+});
+test("Winning replay restores the star. Falling after victory preserves it", () => {
+  const g = showerRun(10);
+  g.a.suns = allSuns;
+  g.a.miss = true;
+  const h = new Shower(g.p, () => {}, true);
+  h.assist = true;
+  for (let i = 0; i < 5; i++) {
+    h.x = marketLatch(i) - 8;
+    h.update(1 / 60, 0);
+    h.x = marketLatch(i);
+    h.use();
+    assert.equal(g.a.step, 10);
+  }
+  assert(h.won && g.a.star);
+  h.miss("fall");
+  assert.equal(h.hp, 3);
+  assert.deepEqual(
+    mergeShower(g.a, {
+      active: false,
+      step: 0,
+      suns: 0,
+      miss: false,
+      star: false,
+    }),
+    { ...g.a, active: false },
+  );
+});
+test("Umlazi transfers, appears in Continue Playing and supports undo", async () => {
+  const g = showerRun(9),
+    a = store(),
+    b = store();
+  assert(save(a, g.p));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Shower(load(b).p, () => {});
+  assert.equal(h.x, 95);
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /After the Shower/);
+  assert.match(card.detail, /Final sail · Shelter post/);
+  undo(b);
+  assert(!load(b).exists);
+});

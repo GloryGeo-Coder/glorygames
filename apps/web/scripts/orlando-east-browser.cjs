@@ -148,7 +148,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("shower-") || n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -259,6 +259,91 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.SHOWER_ONLY) {
+      startingSave = previousSave(null);
+      assert(startingSave?.mirror?.step === 36 && !startingSave.shower);
+      await open();
+      await click("#pause");
+      await click("#shower");
+      await click("#primary");
+      await snap(4);
+      await shot("shower-start");
+      await p.waitForFunction(() => document.querySelector("#showerSong").currentTime > 0, null, { polling: 100, timeout: 12000 });
+      if (!portrait) {
+        await press("right", true);
+        await snap(22);
+        await press("right", false);
+        assert.equal((await snap()).hp, 2);
+      }
+      async function reopen(step, x) {
+        const before = (await snap()).p.shower;
+        assert.equal(before.step, step);
+        await open();
+        const v = await snap();
+        assert.deepEqual(v.p.shower, before);
+        assert.equal(v.x, x);
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = 3 + 20 * i;
+        await press("right", true);
+        await until(v => v.x > x + 3.35);
+        await tap("jump");
+        await until(v => v.x > x + 6.65);
+        await tap("jump");
+        await until(v => v.x > x + 11.55);
+        await press("right", false);
+        await snap(14);
+        await reopen(2*i+1, x+12);
+        if (!i) await shot("shower-post");
+        if (i === 3) {
+          await shot("shower-gecko");
+          if (!portrait) {
+            await press("right", true);
+            await snap(2);
+            await tap("jump");
+            await until(v => v.hp === 2);
+            await press("right", false);
+            assert.equal((await snap()).x, x + 12);
+          }
+        }
+        await until(v => v.objective.startsWith("GO"));
+        await press("right", true);
+        if (i) {
+          await until(v => v.x > x + 13);
+          await tap("jump");
+        }
+        await until(v => v.x > x + 19.4);
+        await press("right", false);
+        await until(v => v.action === "Latch");
+        if (i === 4) await shot("shower-sail");
+        await tap("use");
+        if (i === 4) {
+          assert.equal((await snap()).mode, "win");
+          await shot("shower-win");
+        }
+        await reopen(2*i+2,x+20);
+        console.log("Saved crossing", i+1);
+      }
+      const done=(await snap()).p.shower;
+      assert.equal(done.suns, 1048575);
+      assert.equal(done.star, portrait);
+      await tap("use");
+      await snap(14);
+      await shot("shower-deck");
+      await click("#pause");
+      await click("#again");
+      assert.equal((await snap(3)).x,3);
+      await click("#pause");
+      await click("#shower");
+      assert((await snap()).p.mirror.active);
+      await click("#pause");
+      await click("#shower");
+      await open();
+      assert.deepEqual((await snap()).p.shower,done);
+      assert.deepEqual(errors,[]);
+      console.log("PASS After the Shower", mode, done);
+      return;
     }
     if (process.env.MIRROR_ONLY) {
       startingSave = previousSave(null);

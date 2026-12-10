@@ -1,3 +1,5 @@
+import {Shower,showerDetail,stalls,wind} from "./shower.mjs";
+import {showerScene} from "./shower-scene.mjs";
 import {Mirror,mirrorDetail,names as mirrorNames} from "./mirror.mjs";
 import {mirrorScene} from "./mirror-scene.mjs";
 import {Backstage,backstageDetail} from "./backstage.mjs";
@@ -51,6 +53,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.shower)return $("showerSong");
   if(g.mirror)return $("mirrorSong");
   if(g.backstage)return $("backstageSong");
   if (g.spin) return $("spinSong");
@@ -82,6 +85,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.shower)return showerScene;
   if(g.mirror)return mirrorScene;
   if(g.backstage)return backstageScene;
   if (g.spin) return spinScene;
@@ -113,7 +117,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -145,7 +149,7 @@ let g = initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backs
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.mirror && !g.backstage && !g.spin &&
+  !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -520,7 +524,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -547,7 +551,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -562,7 +566,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower);
+  $("assistShower").hidden=!g.shower;
+  $("shower").hidden=which==="retry"||!(g.shower||(g.mirror&&p.mirror.step===36));
+  $("shower").textContent=g.shower?"Back to The Mirror Crew · 4.5":"Travel to Umlazi · 5.1";
   $("assistMirror").hidden=!g.mirror;
   $("mirror").hidden=which==="retry"||!(g.mirror||(g.backstage&&p.backstage.step===14));
   $("mirror").textContent=g.mirror?"Back to Backstage Double · 4.4":"The Mirror Crew · 4.5";
@@ -607,7 +614,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.mirror || g.backstage || g.spin ||
+    g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -639,6 +646,18 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.shower) {
+      $("eyebrow").textContent="UMLAZI  /  5.1  /  RAIN ON CANVAS";
+      $("title").textContent=g.won?"The market is open!":which==="retry"?"Catch the next calm":g.step?stalls[g.lane]:"After the Shower";
+      $("description").textContent=g.won?"Amahle pulls the last line tight. The vendors bring out their goods and the drying deck opens. Your new wind indicator reads the valley breeze.":g.fight?"Gust Gecko guards two sails. Stay by the striped post when its tail lifts. On GO, run right, jump the gap and latch while the sock hangs down. Pause for steady air.":"Help Amahle secure three canopies. Run right and jump at the striped edge. Jump again in midair to reach the shelter post. At each gold ring, press Latch or E when the windsock hangs down.";
+      $("notice").textContent=warning||showerDetail(g.a)+(g.replay?" · Reopening returns to your win.":g.won?" · Replay without falling or getting blown back for a star.":" · Posts, latches and suns save here. Reset returns to your last flag.");
+      $("again").hidden=!g.won;
+      $("again").textContent="Replay 5.1";
+      $("primary").hidden=false;
+      $("primary").textContent=which==="retry"?"Retry":g.won?"Visit drying deck":which==="pause"?"Resume":g.step?"Continue 5.1":"Play 5.1";
+      $("primary").focus({preventScroll:true});
+      return;
+    }
     if (g.mirror) {
       $("eyebrow").textContent = "THEMBISA FINALE  /  4.5  /  CALL ME BACK";
       $("title").textContent = g.won
@@ -649,7 +668,7 @@ function panel(which) {
             ? mirrorNames[g.duet]
             : "The Mirror Crew";
       $("description").textContent = g.won
-        ? "Neo lowers the backing track. Both crews can finally hear each other. Lebo steps up to the mixer. “I switched on Solo to make the broadcast easier. I didn’t realise it would silence the other dancers. Let’s bring everyone back in.” You restored the percussion and finished Thembisa!"
+        ? "Neo lowers the backing track. Both crews can finally hear each other. Lebo steps up to the mixer. “I switched on Solo to make the broadcast easier. I didn’t realise it would silence the other dancers. Let’s bring everyone back in.” You restored the percussion and finished Thembisa! Travel to Umlazi to help Amahle reopen the market."
         : g.duet === 0
           ? "Copy the crew’s two numbers. Stand on the first pad and tap Echo or E. Jump and land on the second pad, then tap Sync. Walk with arrows or A and D. Jump twice with ↑ or Space. Short hops and jumping in place both count. Return brings you back to your echo."
           : g.duet === 1
@@ -1558,6 +1577,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("shower").onclick=()=>{
+  if(g.shower){g.p.shower.active=false;swap(new Mirror(g.p,event))}
+  else if(g.mirror&&g.p.mirror.step===36){swap(new Shower(g.p,event));panel("intro")}
+};
 $("mirror").onclick = () => {
   if (g.mirror) {
     g.p.mirror.active = false;
@@ -1654,6 +1677,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.shower&&g.won)return swap(new Shower(g.p,event,true));
   if(g.mirror&&g.won)return swap(new Mirror(g.p,event,true));
   if(g.backstage&&g.won)return swap(new Backstage(g.p,event,true));
   if (g.spin && g.won) return swap(new Spin(g.p, event, true));
@@ -1718,7 +1742,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.mirror && !g.backstage && !g.spin &&
+    !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1768,7 +1792,7 @@ function press(k) {
     return;
   }
   if (
-    g.mirror || g.backstage || g.spin ||
+    g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1892,7 +1916,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.mirror || g.backstage || g.spin ||
+      g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1924,6 +1948,23 @@ function ui() {
     label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
+    return;
+  }
+  if(g.shower){
+    $("listen").hidden=true;
+    $("dash").hidden=g.won;
+    $("dash").classList.remove("used");
+    $("use").classList.remove("unavailable");
+    $("hud").classList.remove("street");
+    label("dash","Reset");label("use",g.context());
+    label("place",g.won?"UMLAZI · DRYING DECK":g.fight?"GUST GECKO · "+(g.lane-2)+"/2":"UMLAZI · "+(g.lane+1)+"/3");
+    label("hearts","♥".repeat(g.hp));
+    label("count",bits(g.a.suns)+"/20 ☀ · "+Math.floor(g.step/2)+"/5");
+    label("cue",g.objective());
+    label("speech",g.t<g.until?g.msg:g.won?"Wind indicator · "+wind(4,g.clock).state:stalls[g.lane]+" · "+({calm:"Sock down",warning:"Wind rising",gust:"Strong gust ←"})[g.weather.state]);
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));
+    $("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Run · Space   Jump twice · E   Latch · X   Reset");
     return;
   }
   if (g.mirror) {
@@ -2429,7 +2470,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2567,7 +2608,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.mirror && g.won &&
+        !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
