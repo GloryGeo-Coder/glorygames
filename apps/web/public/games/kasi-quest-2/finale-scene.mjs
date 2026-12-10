@@ -146,7 +146,7 @@ export function finaleScene(canvas, existing) {
       fan = s.person(o, 2.6, 0, 0, i + 3);
     T(o, steel, 0, 2.8, 0, 0.13, 5.6, 0.13);
     B(o, gold, 0, 5.68, 0, 0.29, 0.29, 0.29);
-    sign(o, "BANNER 0" + (i + 1), 0, -0.47, -2.95, 3, 0.55);
+    sign(o, "FLAG " + (i + 1) + "   >>>", 0, -0.47, -2.95, 3, 0.55);
     for (let j = 0; j < 10; j++) {
       const strip = J(cloth, 0.14 + j * 0.24);
       b(strip, c, 0, 0, 0, 0.26, 1.47, 0.04);

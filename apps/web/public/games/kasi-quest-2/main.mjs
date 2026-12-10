@@ -83,6 +83,16 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
+// Both the first trip from Orlando (no Alex save yet) and a resumed trip
+// use the same chapter selection.
+function openAlex(p) {
+  const chapter = p.alex;
+  if (chapter?.voices?.active) return new Voices(p, event);
+  if (chapter?.quiet?.active) return new Quiet(p, event);
+  if (chapter?.paint?.active) return new Paint(p, event);
+  if (chapter?.alley?.active) return new Alley(p, event);
+  return new Alex(p, event);
+}
 let g = initial.p.finale?.active
   ? new Finale(initial.p, event)
   : initial.p.extra?.active
@@ -94,15 +104,7 @@ let g = initial.p.finale?.active
         : initial.p.mamelodi?.active
           ? new Kickoff(initial.p, event)
           : initial.p.alex?.active
-            ? initial.p.alex.voices?.active
-              ? new Voices(initial.p, event)
-              : initial.p.alex.quiet?.active
-                ? new Quiet(initial.p, event)
-                : initial.p.alex.paint?.active
-                  ? new Paint(initial.p, event)
-                  : initial.p.alex.alley?.active
-                    ? new Alley(initial.p, event)
-                    : new Alex(initial.p, event)
+            ? openAlex(initial.p)
             : initial.p.runs?.active >= 0
               ? new StreetRun(initial.p, event, initial.p.runs.active)
               : !initial.exists
@@ -313,7 +315,7 @@ function event(kind) {
         tone(165, 0.34, "sine", 75, 0.09, delay);
       break;
     case "railHit":
-      release();
+      stopAtCheckpoint();
       break;
     case "rail":
       tone(180, 0.33, "triangle", 52, 0.09);
@@ -391,7 +393,7 @@ function event(kind) {
       break;
     case "stage":
       // A held run button must not carry the player into the first ripple.
-      release();
+      stopAtCheckpoint();
       break;
     case "market":
       travel("market");
@@ -477,7 +479,14 @@ function event(kind) {
       break;
   }
 }
+// Keep tracking the physical input so a player knows why running has stopped.
+let waitingForRunRelease = false;
+function stopAtCheckpoint() {
+  waitingForRunRelease = held("left") || held("right");
+  g.buffer = 0;
+}
 function release() {
+  waitingForRunRelease = false;
   keys.clear();
   pointers.clear();
   g.buffer = 0;
@@ -557,7 +566,7 @@ function panel(which) {
         ? "The final whistle blows under all three banks of lights. You earned Mamelodi Lightkeeper! Collect all 15 notes for a halo or finish a clean run for the star."
         : g.fight
           ? "Start on the gold circle. Hold the green side for arrows. For Jump or Slide, wait for NOW. After each sequence return to the circle and tap Light (E). Each bank saves. Pause for slower timing."
-          : "The lights went out before the final whistle! Raise three banners with E or Raise, then face Floodlight Giant. Run with arrows or A/D. Double jump with Space, slide with X and cross light curtains on GO. Each banner saves.";
+          : "The lights went out before the final whistle! Run through three flags to raise them automatically, then face Floodlight Giant. Run with arrows or A/D. Double jump with Space, slide with X and cross light curtains on GO. Each banner saves.";
       $("notice").textContent =
         warning ||
         finaleDetail(g.a) +
@@ -1327,18 +1336,7 @@ $("alley").onclick = () => {
 };
 $("alex").onclick = () => {
   if (g.alex) return travel("roof", true);
-  if (g.p.roof?.live)
-    swap(
-      g.p.alex.voices?.active
-        ? new Voices(g.p, event)
-        : g.p.alex.quiet?.active
-          ? new Quiet(g.p, event)
-          : g.p.alex.paint?.active
-            ? new Paint(g.p, event)
-            : g.p.alex.alley?.active
-              ? new Alley(g.p, event)
-              : new Alex(g.p, event),
-    );
+  if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
   if (g.finale && g.won) return swap(new Finale(g.p, event, true));
@@ -1498,7 +1496,16 @@ addEventListener("keydown", (e) => {
   keys.add(e.code);
   if (!e.repeat) press(k);
 });
-addEventListener("keyup", (e) => keys.delete(e.code));
+// A quick release and re-press can happen between simulation ticks on a busy phone.
+function releaseCheckpointHold() {
+  if (held("left") || held("right")) return;
+  waitingForRunRelease = false;
+  if (g.releaseDirection) g.releaseDirection = false;
+}
+addEventListener("keyup", (e) => {
+  keys.delete(e.code);
+  releaseCheckpointHold();
+});
 function held(k) {
   return (
     [...keys].some((code) => bindings[code] === k) ||
@@ -1518,6 +1525,7 @@ document.querySelectorAll("[data-key]").forEach((b) => {
     b.onpointerup =
       (e) => {
         pointers.delete(e.pointerId);
+        releaseCheckpointHold();
         if (!held(b.dataset.key)) b.classList.remove("down");
       };
   b.onclick = (e) => {
@@ -1533,6 +1541,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) suspend();
 });
 function label(id, value) {
+  if (
+    id === "speech" &&
+    (waitingForRunRelease || g.releaseDirection) &&
+    (held("left") || held("right"))
+  )
+    value = "Release the arrow, then press again to run";
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
@@ -1570,10 +1584,7 @@ function ui() {
     label("speech", g.t < g.until ? g.msg : "");
     label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
     $("saved").classList.toggle("bad", !!warning);
-    label(
-      "keys",
-      "A D   Run · Space   Jump · X   Slide · E   Raise / Start / Light",
-    );
+    label("keys", "A D   Run · Space   Jump · X   Slide · E   Start / Light");
     label("use", g.context());
     return;
   }
@@ -1920,7 +1931,7 @@ function frame(ms) {
     acc += dt;
     while (acc >= 1 / 120 && screen === "play") {
       const dir = Number(held("right")) - Number(held("left"));
-      g.update(1 / 120, dir);
+      g.update(1 / 120, waitingForRunRelease ? 0 : dir);
       acc -= 1 / 120;
     }
     let beat = Math.floor(

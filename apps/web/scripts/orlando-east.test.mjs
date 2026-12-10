@@ -2305,3 +2305,52 @@ test("Transferred finale resumes at the saved bank with no active countdown. Und
   undo(b);
   assert(!load(b).exists);
 });
+test("All three finale flags save on contact, keep momentum and cannot count twice", () => {
+  for (const [i, x] of [28, 64, 110].entries()) {
+    const g = finalRun(i),
+      s = store();
+    g.emit = (event) => {
+      if (event === "save") assert(save(s, g.p));
+    };
+    g.x = x - 2;
+    g.crossed = true;
+    if (i === 1) g.jump();
+    if (i === 2) g.dash();
+    for (let j = 0; j < 75; j++) g.update(1 / 120, 1);
+    assert(g.x > x && g.vx > 0);
+    assert.equal(g.step, i + 1);
+    const resumed = new Finale(load(s).p, () => {});
+    assert.equal(resumed.step, i + 1);
+    assert(resumed.x > x && !resumed.engaged);
+    for (const dir of [-1, 1])
+      for (let j = 0; j < 75; j++) g.update(1 / 120, dir);
+    assert.equal(g.step, i + 1);
+    assert(!g.engaged);
+  }
+});
+test("A stopped player may still raise a flag manually. A missed gap earns nothing", () => {
+  const g = finalRun();
+  g.x = 20;
+  advanceFinal(g, 1);
+  assert.equal(g.step, 0);
+  assert.equal(g.hp, 2);
+  g.x = 27;
+  g.use();
+  assert.equal(g.step, 1);
+});
+test("Following the visible jump and slide prompts at running speed reaches flag one", () => {
+  const g = finalRun();
+  const acted = new Set();
+  for (let j = 0; j < 720 && !g.step; j++) {
+    const cue = g.objective();
+    if (!acted.has(cue) && /^(Jump|Slide) now/.test(cue)) {
+      acted.add(cue);
+      if (cue.startsWith("Jump")) g.jump();
+      else g.dash();
+    }
+    g.update(1 / 120, 1);
+  }
+  assert.equal(acted.size, 3);
+  assert.equal(g.hp, 3);
+  assert.equal(g.step, 1);
+});

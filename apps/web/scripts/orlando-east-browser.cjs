@@ -26,6 +26,13 @@ module.exports = async function run(b, mode, shots) {
     cdp,
     held = {},
     serial = 0;
+  // Campaign audits can carry the exact earned save across separate browser runs.
+  const previousSave = (fixture) =>
+    process.env.ORLANDO_INPUT_SAVE
+      ? JSON.parse(fs.readFileSync(process.env.ORLANDO_INPUT_SAVE, "utf8"))
+      : fixture;
+  let startingSave;
+  let outputSave = process.env.ORLANDO_OUTPUT_SAVE;
   try {
     await ctx.addInitScript(() => {
       let queue = [],
@@ -158,6 +165,16 @@ module.exports = async function run(b, mode, shots) {
     async function open() {
       if (p) await p.close();
       p = await ctx.newPage();
+      // Seed the first tab only. Every reopen must use the actual browser save.
+      if (startingSave) {
+        await p.addInitScript((record) => {
+          localStorage.setItem(
+            "wga.kasi2.orlando-east.v1",
+            JSON.stringify(record),
+          );
+        }, startingSave);
+        startingSave = undefined;
+      }
       cdp = await ctx.newCDPSession(p);
       p.on("pageerror", (e) => {
         console.error(e);
@@ -404,11 +421,7 @@ module.exports = async function run(b, mode, shots) {
             star: true,
           };
         }
-        await ctx.addInitScript((seed) => {
-          const k = "wga.kasi2.orlando-east.v1";
-          if (!localStorage.getItem(k))
-            localStorage.setItem(k, JSON.stringify(seed));
-        }, seed);
+        startingSave = previousSave(seed);
         await open();
         await click("#pause");
         if (finaleRoute) {
@@ -438,17 +451,24 @@ module.exports = async function run(b, mode, shots) {
             await go(x + 2.4);
           };
           const flag = async (x, i) => {
-            await go(x - 0.35);
-            assert.equal((await snap()).action, "Raise");
-            await tap("use");
+            // Cross without touching the action button, including after a reload.
+            await go(x + 1.5);
+            const v = await snap();
+            assert(v.x > x && v.p.finale.step === i);
+            if (i === 1) await shot("finale-flag");
             await check(i);
           };
           if (!clean) {
             for (let j = 0; j < 3; j++) {
               await press("right", true);
               await until((v) => v.hp === 2 - j, 50);
+              if (j < 2)
+                assert.match(
+                  await p.locator("#speech").textContent(),
+                  /Release the arrow/,
+                );
               await press("right", false);
-              await snap(2);
+              // Re-press before the next frame to exercise short touch releases.
             }
             await click("#primary");
           }
@@ -729,6 +749,8 @@ module.exports = async function run(b, mode, shots) {
 
         if (voicesRoute) {
           if (standsRoute) {
+            const previous = (await snap()).p.mamelodi;
+            assert(previous.desk, "The lighting desk must be earned before 3.2");
             await click("#stands");
             await snap(4);
             await shot("stands-start");
@@ -737,9 +759,8 @@ module.exports = async function run(b, mode, shots) {
               if (!continuous || step === 8) await open();
               const v = await snap();
               assert.equal(v.under.step, step);
-              assert(
-                v.p.mamelodi.desk && v.p.mamelodi.star && !v.p.mamelodi.active,
-              );
+              // A retry run legitimately has no clean star. Preserve every earned field.
+              assert.deepEqual(v.p.mamelodi, { ...previous, active: false });
             }
             async function slide(x, step, photo) {
               await go(x - 3);
@@ -1141,11 +1162,7 @@ module.exports = async function run(b, mode, shots) {
             star: true,
           },
         };
-        await ctx.addInitScript((seed) => {
-          let k = "wga.kasi2.orlando-east.v1";
-          if (!localStorage.getItem(k))
-            localStorage.setItem(k, JSON.stringify(seed));
-        }, seed);
+        startingSave = previousSave(seed);
         await open();
         await click("#pause");
         await click("#paint");
@@ -1251,11 +1268,7 @@ module.exports = async function run(b, mode, shots) {
           round: 2,
           live: true,
         };
-        await ctx.addInitScript((seed) => {
-          const k = "wga.kasi2.orlando-east.v1";
-          if (!localStorage.getItem(k))
-            localStorage.setItem(k, JSON.stringify(seed));
-        }, seed);
+        startingSave = previousSave(seed);
         await open();
         await click("#pause");
         await click("#alley");
@@ -1332,15 +1345,25 @@ module.exports = async function run(b, mode, shots) {
         console.log("PASS alley", mode);
         return;
       }
-      await ctx.addInitScript((seed) => {
-        const k = "wga.kasi2.orlando-east.v1";
-        if (!localStorage.getItem(k))
-          localStorage.setItem(k, JSON.stringify(seed));
-      }, seed);
+      startingSave = previousSave(seed);
       await open();
       await click("#pause");
+      const beforeAlex = (await snap()).p;
+      assert(
+        beforeAlex.roof.live && !beforeAlex.alex,
+        "First visit must work without an Alexandra save",
+      );
       await click("#alex");
-      await snap(4);
+      assert(
+        (await snap()).p.alex?.active,
+        "Orlando must open Alexandra on the first visit",
+      );
+      await open();
+      const arrival = await snap(4);
+      assert(
+        arrival.alex && arrival.p.roof.live,
+        "Reopen in Alexandra with Orlando still complete",
+      );
       await shot("alex-arrival");
       let dir = 0;
       async function steer(d) {
@@ -1946,7 +1969,21 @@ module.exports = async function run(b, mode, shots) {
     assert.deepEqual(errors, []);
     await broadcast();
     console.log("PASS five Orlando missions", mode);
+  } catch (error) {
+    // Never hand a partial run to the next mission as a successful result.
+    outputSave = undefined;
+    throw error;
   } finally {
-    await ctx.close();
+    try {
+      if (outputSave && p && !p.isClosed()) {
+        const record = await p.evaluate(() =>
+          localStorage.getItem("wga.kasi2.orlando-east.v1"),
+        );
+        assert(record, "The campaign did not persist a save");
+        fs.writeFileSync(outputSave, record);
+      }
+    } finally {
+      await ctx.close();
+    }
   }
 };

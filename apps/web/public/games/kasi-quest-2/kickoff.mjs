@@ -254,7 +254,7 @@ export class Kickoff {
   objective() {
     if (this.won) return "Stand lit! Gold sun → Blue wave → Pink star";
     if (this.near)
-      return "Raise " + flags[this.stage][2] + " to save and follow Palesa";
+      return flags[this.stage][2] + " · Tap Raise or press E to save";
     if (
       this.stage < 3 &&
       this.x < hurdles[this.stage] + 0.65 &&

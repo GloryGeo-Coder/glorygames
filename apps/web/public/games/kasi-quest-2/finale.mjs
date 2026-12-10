@@ -77,7 +77,7 @@ export function finaleDetail(a) {
     (a.step === 6
       ? "Mamelodi Lightkeeper"
       : a.step < 3
-        ? "Raise banner " + (a.step + 1)
+        ? "Reach banner " + (a.step + 1)
         : "Floodlight Giant · Bank " + (a.step - 2)) +
     " · " +
     Math.min(a.step, 3) +
@@ -260,30 +260,44 @@ export class Finale {
     if (this.ready)
       return this.fight
         ? "Start the next light bank · Start or E"
-        : "Raise the banner · Raise or E";
+        : "Keep running through the flag →";
     if (this.fight)
       return this.x > centre
         ? "← Return to the gold circle"
         : "Stand on the gold circle to face the Giant →";
     const x = this.x;
     const obstacle = hurdles.find(([v]) => v > x - 0.8 && v < flags[this.step]);
-    if (obstacle)
-      return obstacle[1]
-        ? "Slide under the striped rail · X"
-        : "Jump the striped hurdle";
+    if (obstacle) {
+      const [at, rail] = obstacle;
+      if (rail && this.sliding) return "Keep moving under the rail →";
+      if (rail)
+        return at - x > 3.25
+          ? "Low rail ahead · Run closer →"
+          : "Slide now · Slide or X →";
+      if (!this.on) return "Keep moving over the hurdle →";
+      return at - x > 3.65
+        ? "Hurdle ahead · Run closer →"
+        : "Jump now · ↑ or Space →";
+    }
+    if (this.step && !this.crossed && x < beams[this.step - 1] - 3)
+      return "Approach the stripe → Cross on GO";
     if (this.step && !this.crossed)
       return this.gate(this.step - 1) === "go"
         ? "GO → Cross the light curtain"
         : "Wait behind the stripe for GO";
     if (this.step === 0 && x < 22)
-      return "Jump from the edge · Tap Jump again in the air for reach";
+      return !this.on && x > 16
+        ? "Hold right · Jump again in the air"
+        : x < 16.7
+          ? "Gap ahead · Run to the edge →"
+          : "Jump now → Hold right";
     if ((this.step === 1 && x < 57) || (this.step === 2 && x < 104))
       return (
         "Jump via the moving lift" +
         (this.step === 2 ? "s" : "") +
         " · Double jump for reach"
       );
-    return "Run to the banner pole →";
+    return "Run through the flag to save →";
   }
   jump() {
     if (this.failed || this.sliding) return;
@@ -340,7 +354,7 @@ export class Finale {
           ? "All banners up! Find the Giant →"
           : this.fight
             ? "Bank lit! Start the next round."
-            : "Banner raised! Checkpoint saved.",
+            : "Banner " + this.step + " up! Keep running →",
     );
     this.emit("save");
     this.emit(this.won ? "duet" : "bell");
@@ -362,7 +376,7 @@ export class Finale {
       dt,
       low ? (this.engaged ? 0 : this.face) : dir,
       this.engaged ? centre - 5.2 : [0, 27, 63, 109, 116, 116, 116][this.step],
-      this.engaged ? centre + 4.9 : (flags[this.step] ?? 128),
+      this.engaged ? centre + 4.9 : 128,
     );
     this.slideTime = Math.max(0, this.slideTime - dt);
     if (!alive)
@@ -396,6 +410,10 @@ export class Finale {
         this.emit("save");
       }
     });
+    // Touching the pole banks the checkpoint even during a jump or slide.
+    // The next step targets a different pole, so backtracking cannot bank twice.
+    if (this.step < flags.length && this.x >= flags[this.step] - 0.4)
+      this.advance();
     if (!this.engaged) return;
     this.remaining -= time;
     // Match the visible dodge window to real jump and slide durations, even in assist mode.
