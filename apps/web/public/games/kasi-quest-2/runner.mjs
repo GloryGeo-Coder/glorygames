@@ -419,6 +419,7 @@ export function runner(
     pace = 0,
     flight = 0,
     land = 0,
+    low = 0,
     grounded = true;
   root.rotation.y = 0.39;
   return {
@@ -464,6 +465,13 @@ export function runner(
         0.024 * breath + 0.11 * pace + 0.14 * flight * rise + 0.13 * land;
       pack.rotation.z = 0.055 * pace * Math.sin(phase * 4 * pi) + 0.12 * land;
       pack.position.y = 0.111 + 0.018 * breath + 0.038 * pace * (1 - dip);
+      // Feet first, one knee folded, helmet upright and the free arm balancing.
+      low += (Number(!!g.sliding) - low) * (1 - Math.exp(-dt * 32));
+      if (low > 0.001) {
+        body.position.y += (0.27 - body.position.y) * low;
+        body.rotation.z += (0.95 - body.rotation.z) * low;
+        head.rotation.z += (-0.63 - head.rotation.z) * low;
+      }
       for (let i = 0; i < 2; i++) {
         const k = i ? 1 : -1,
           [l, f, b] = legs[i],
@@ -530,6 +538,16 @@ export function runner(
           a.rotation.x -= k * 0.45 * push;
         }
         h.rotation.z = 0.09 * breath + 0.13 * pace * k * stride;
+        if (low > 0.001) {
+          for (const [joint, angle] of [
+            [l, i ? 1.5 : 0.55],
+            [f, i ? -1.86 : -0.14],
+            [b, 0.54],
+            [a, i ? -0.98 : 0.55],
+            [e, i ? 0.28 : 0.41],
+          ])
+            joint.rotation.z += (angle - joint.rotation.z) * low;
+        }
       }
     },
   };

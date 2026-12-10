@@ -2,7 +2,9 @@ const assert = require("node:assert/strict"),
   fs = require("fs"),
   path = require("path");
 module.exports = async function run(b, mode, shots) {
-  const voicesRoute = process.env.VOICES_ONLY || process.env.KICKOFF_ONLY;
+  const standsRoute = process.env.STANDS_ONLY;
+  const voicesRoute =
+    process.env.VOICES_ONLY || process.env.KICKOFF_ONLY || standsRoute;
   const mobile = mode !== "desktop",
     portrait = mode === "portrait",
     width = portrait ? 390 : mobile ? 844 : 1200,
@@ -48,7 +50,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({kick:g.kickoff?{timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -95,11 +97,13 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("kickoff-")
-            ? 8
-            : n.startsWith("paint-")
-              ? 9
-              : 8,
+          surfaces: n.startsWith("stands-")
+            ? 7
+            : n.startsWith("kickoff-")
+              ? 8
+              : n.startsWith("paint-")
+                ? 9
+                : 8,
         });
         await p.screenshot({
           path: path.resolve(shots, "orlando-" + mode + "-" + n + ".jpg"),
@@ -312,7 +316,7 @@ module.exports = async function run(b, mode, shots) {
             star: true,
           };
         }
-        if (process.env.KICKOFF_ONLY) {
+        if (process.env.KICKOFF_ONLY || standsRoute) {
           seed.alex.quiet.active = false;
           seed.alex.voices = {
             active: true,
@@ -321,6 +325,18 @@ module.exports = async function run(b, mode, shots) {
             notes: 0,
             miss: false,
             live: true,
+            star: true,
+          };
+        }
+        if (standsRoute) {
+          seed.alex.active = false;
+          seed.mamelodi = {
+            active: true,
+            order: "GBP",
+            round: 2,
+            desk: true,
+            notes: 0,
+            miss: false,
             star: true,
           };
         }
@@ -333,6 +349,97 @@ module.exports = async function run(b, mode, shots) {
         await click("#pause");
 
         if (voicesRoute) {
+          if (standsRoute) {
+            await click("#stands");
+            await snap(4);
+            await shot("stands-start");
+            const continuous = !!process.env.STANDS_CONTINUOUS;
+            async function resume(step) {
+              if (!continuous || step === 8) await open();
+              const v = await snap();
+              assert.equal(v.under.step, step);
+              assert(
+                v.p.mamelodi.desk && v.p.mamelodi.star && !v.p.mamelodi.active,
+              );
+            }
+            async function slide(x, step, photo) {
+              await go(x - 3);
+              await until((v) => v.under.open);
+              await tap("dash");
+              await until((v) => v.under.slide && v.x > x - 0.46, 10);
+              if (photo) await shot(photo);
+              await until((v) => v.under.step === step, 14);
+              await resume(step);
+            }
+            await slide(9, 1, "stands-slide");
+            await slide(28, 2);
+            if (!continuous) {
+              for (let i = 0; i < 3; i++) {
+                await press("right", true);
+                await until((v) => v.hp === 2 - i, 60);
+                await press("right", false);
+                await snap(2);
+              }
+              assert.equal((await snap()).mode, "retry");
+              await click("#primary");
+              assert.equal((await snap()).under.step, 2);
+            }
+            await go(35);
+            await leap(40);
+            await go(42);
+            await leap(45);
+            assert.equal((await snap()).action, "Power");
+            await tap("use");
+            await shot("stands-west");
+            await resume(3);
+            await slide(56, 4);
+            await go(63);
+            await leap(68);
+            await go(71);
+            await press("right", true);
+            await tap("jump");
+            await snap(3);
+            await tap("jump");
+            await until((v) => v.x >= 73.7);
+            await press("right", false);
+            await until((v) => v.on);
+            assert.equal((await snap()).action, "Power");
+            await tap("use");
+            await resume(5);
+            await click("#mute");
+            await slide(86, 6);
+            await shot("stands-boss");
+            await slide(98, 7, "stands-final-slide");
+            await press("right", true);
+            await until((v) => v.x >= 105.5 || v.mode === "win");
+            await press("right", false);
+            await until((v) => v.mode === "win");
+            await resume(8);
+            const end = await snap();
+            assert.equal(end.p.stands.notes, 32767);
+            assert.equal(end.p.stands.miss, !continuous);
+            assert.equal(end.p.stands.star, continuous);
+            await shot("stands-win");
+            await click("#pause");
+            await click("#again");
+            assert.equal((await snap()).under.step, 0);
+            await resume(8);
+            await click("#pause");
+            await click("#stands");
+            assert((await snap()).p.mamelodi.active);
+            await click("#pause");
+            await click("#stands");
+            assert.equal((await snap()).under.step, 8);
+            assert.deepEqual(errors, []);
+            console.log(
+              "PASS Under the Stands",
+              mode,
+              continuous
+                ? "continuous clean run"
+                : "retry and every checkpoint",
+            );
+            return;
+          }
           if (process.env.KICKOFF_ONLY) {
             await click("#kickoff");
             await snap(4);

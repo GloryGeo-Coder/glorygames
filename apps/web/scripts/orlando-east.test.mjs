@@ -1650,3 +1650,149 @@ test("Before Kickoff encrypted transfer, Continue Playing and undo preserve the 
   undo(b);
   assert(!load(b).exists);
 });
+
+import {
+  Stands,
+  validStands,
+  gates,
+} from "../public/games/kasi-quest-2/stands.mjs";
+function deskPass() {
+  const p = pitchPass(),
+    g = new Kickoff(p, () => {});
+  Object.assign(g.a, { order: "GBP", round: 2, desk: true, star: true });
+  return p;
+}
+test("The saved desk unlocks 3.2. Older campaigns stay valid and chapter selection is exclusive", () => {
+  const p = pitchPass();
+  assert.throws(() => new Stands(p, () => {}));
+  const d = deskPass();
+  assert(valid(d));
+  new Stands(d, () => {});
+  assert(valid(d));
+  assert.throws(() => new Stands(d, () => {}, true));
+  for (const patch of [
+    { step: -1 },
+    { step: 9 },
+    { step: 1.5 },
+    { notes: 32768 },
+    { star: true },
+    { active: 1 },
+    { other: 1 },
+  ])
+    assert(!validStands({ ...d.stands, ...patch }));
+  d.mamelodi.active = true;
+  assert(!valid(d));
+  d.mamelodi.active = false;
+  d.mamelodi.desk = false;
+  d.mamelodi.star = false;
+  assert(!valid(d));
+});
+test("All five approaches accept the last green frame from either edge, including assist", () => {
+  for (const q of gates)
+    for (const distance of [1.12, 4.65])
+      for (const assist of [false, true]) {
+        const g = new Stands(deskPass(), () => {});
+        g.a.step = q.step;
+        g.spawn();
+        g.assist = assist;
+        g.x = q.x - distance;
+        g.y = 0;
+        if (q.step) {
+          while (!g.shutter(q).open) g.clock += 0.01;
+          while (g.shutter(q).open) g.clock += 0.01;
+          g.clock -= 0.01;
+        }
+        g.dash();
+        assert(g.sliding);
+        g.jump();
+        for (let i = 0; i < 105; i++) g.update(1 / 120, 0);
+        assert.equal(g.step, q.step + 1);
+        assert.equal(g.hp, 3);
+      }
+});
+test("Closed shutters refuse Slide. A runner can wait on the mat. Jumping cannot bypass the gate", () => {
+  const g = new Stands(deskPass(), () => {});
+  g.a.step = 5;
+  g.spawn();
+  g.x = 83;
+  g.dash();
+  assert(!g.sliding);
+  for (let i = 0; i < 200; i++) g.update(1 / 120, 1);
+  assert.equal(g.step, 5);
+  assert.equal(g.hp, 3);
+  g.jump();
+  g.update(1 / 120, 1);
+  assert.equal(g.hp, 2);
+  assert.equal(g.step, 5);
+});
+test("Light switches need a landing. A covered stop plate waits for the next opening", () => {
+  const g = new Stands(deskPass(), () => {});
+  g.a.step = 2;
+  g.x = 45;
+  g.y = 1.55;
+  g.on = false;
+  g.use();
+  assert.equal(g.step, 2);
+  g.on = true;
+  g.use();
+  assert.equal(g.step, 3);
+  g.a.step = 7;
+  g.spawn();
+  g.x = 106;
+  g.clock = 2.4;
+  g.update(1 / 120, 0);
+  assert(!g.won);
+  for (let i = 0; i < 120; i++) g.update(1 / 120, 0);
+  assert(g.won && g.a.star);
+  assert(valid(g.p));
+});
+test("Retry keeps Slide and the first boss crossing. Replay collects notes without losing the clear", () => {
+  const g = new Stands(deskPass(), () => {});
+  g.a.step = 6;
+  g.spawn();
+  for (let i = 0; i < 3; i++) g.hurt("miss");
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.x, 89);
+  assert.equal(g.step, 6);
+  g.advance();
+  g.advance();
+  assert(g.won && !g.a.star);
+  const r = new Stands(g.p, () => {}, true);
+  r.x = 3;
+  r.update(1 / 120, 0);
+  assert.equal(g.p.stands.notes, 1);
+  assert.equal(g.p.stands.step, 8);
+});
+test("Stale saves combine notes and preserve the furthest tunnel checkpoint", () => {
+  const d = deskPass(),
+    g = new Stands(d, () => {}),
+    s = store();
+  g.a.step = 1;
+  g.a.notes = 1;
+  assert(save(s, d));
+  const stale = load(s).p;
+  Object.assign(g.a, { step: 6, notes: 5, miss: true });
+  assert(save(s, d));
+  stale.stands.notes = 3;
+  assert(save(s, stale));
+  const a = load(s).p.stands;
+  assert(a.step === 6 && a.notes === 7 && a.miss);
+});
+test("Encrypted guest transfer, Continue Playing and undo preserve Roller Gate II and the flag order", async () => {
+  const d = deskPass(),
+    g = new Stands(d, () => {}),
+    a = store(),
+    b = store();
+  Object.assign(g.a, { step: 6, notes: 4095 });
+  assert(save(a, d));
+  const { file, code } = await seal(capture(a).values);
+  apply(b, {}, await openFile(file, code), ["kasi-quest-2"]);
+  const h = new Stands(load(b).p, () => {});
+  assert(h.fight && h.gate.x === 98 && h.p.mamelodi.order === "GBP");
+  const card = readResumeCards(b)[0];
+  assert.match(card.title, /Under the Stands/);
+  assert.match(card.detail, /Roller Gate II.*Slide.*12\/15/);
+  undo(b);
+  assert(!load(b).exists);
+});

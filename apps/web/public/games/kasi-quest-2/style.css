@@ -527,3 +527,5 @@ input[type="checkbox"] {
     padding: 8px;
   }
 }
+
+#hud.stands #controls #dash { display: inline-flex; align-items:center; justify-content:center; }

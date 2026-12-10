@@ -1,3 +1,5 @@
+import { Stands, standsDetail } from "./stands.mjs";
+import { standsScene } from "./stands-scene.mjs";
 import { Kickoff, kickoffDetail } from "./kickoff.mjs";
 import { kickoffScene } from "./kickoff-scene.mjs";
 import { phrases, bandNotes, Voices, voicesDetail } from "./voices.mjs";
@@ -33,6 +35,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if (g.stands) return $("standsSong");
   if (g.kickoff) return $("kickoffSong");
   if (g.voices) return $("voicesSong");
   if (g.quiet) return $("quietSong");
@@ -55,6 +58,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if (g.stands) return standsScene;
   if (g.kickoff) return kickoffScene;
   if (g.alex) return alexScene;
   if (g.run) return streetScene;
@@ -67,32 +71,35 @@ function renderer(g) {
         ? westScene
         : createScene;
 }
-let g = initial.p.mamelodi?.active
-  ? new Kickoff(initial.p, event)
-  : initial.p.alex?.active
-    ? initial.p.alex.voices?.active
-      ? new Voices(initial.p, event)
-      : initial.p.alex.quiet?.active
-        ? new Quiet(initial.p, event)
-        : initial.p.alex.paint?.active
-          ? new Paint(initial.p, event)
-          : initial.p.alex.alley?.active
-            ? new Alley(initial.p, event)
-            : new Alex(initial.p, event)
-    : initial.p.runs?.active >= 0
-      ? new StreetRun(initial.p, event, initial.p.runs.active)
-      : !initial.exists
-        ? new StreetRun(initial.p, event, 0)
-        : initial.p.roof?.active
-          ? new Broadcast(initial.p, event)
-          : initial.p.market?.active
-            ? new Market(initial.p, event)
-            : initial.p.encore?.active
-              ? new Encore(initial.p, event)
-              : initial.p.west && initial.p.west.area !== "east"
-                ? new Crossing(initial.p, event)
-                : new Level(initial.p, event);
+let g = initial.p.stands?.active
+  ? new Stands(initial.p, event)
+  : initial.p.mamelodi?.active
+    ? new Kickoff(initial.p, event)
+    : initial.p.alex?.active
+      ? initial.p.alex.voices?.active
+        ? new Voices(initial.p, event)
+        : initial.p.alex.quiet?.active
+          ? new Quiet(initial.p, event)
+          : initial.p.alex.paint?.active
+            ? new Paint(initial.p, event)
+            : initial.p.alex.alley?.active
+              ? new Alley(initial.p, event)
+              : new Alex(initial.p, event)
+      : initial.p.runs?.active >= 0
+        ? new StreetRun(initial.p, event, initial.p.runs.active)
+        : !initial.exists
+          ? new StreetRun(initial.p, event, 0)
+          : initial.p.roof?.active
+            ? new Broadcast(initial.p, event)
+            : initial.p.market?.active
+              ? new Market(initial.p, event)
+              : initial.p.encore?.active
+                ? new Encore(initial.p, event)
+                : initial.p.west && initial.p.west.area !== "east"
+                  ? new Crossing(initial.p, event)
+                  : new Level(initial.p, event);
 if (
+  !g.stands &&
   !g.kickoff &&
   !g.alex &&
   !g.run &&
@@ -261,6 +268,13 @@ function event(kind) {
     case "solo2":
       for (const delay of [0, 0.32, 0.49])
         tone(165, 0.34, "sine", 75, 0.09, delay);
+      break;
+    case "railHit":
+      release();
+      break;
+    case "rail":
+      tone(180, 0.33, "triangle", 52, 0.09);
+      tone(790, 0.15, "sine", 325, 0.038);
       break;
     case "bell":
       tone(880, 0.81, "sine", 880, 0.19);
@@ -442,12 +456,17 @@ function panel(which) {
   song.pause();
   if (which !== "win") ctx?.suspend().catch(() => {});
 
+  $("stands").hidden =
+    which === "retry" || !(g.stands || (g.kickoff && p.mamelodi.desk));
+  $("stands").textContent = g.stands
+    ? "Return to Before Kickoff · 3.1"
+    : "Under the Stands · 3.2";
   $("kickoff").hidden =
     which === "retry" || !(g.kickoff || (g.voices && p.alex.voices.live));
   $("kickoff").textContent = g.kickoff
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
-  if (g.kickoff) {
+  if (g.kickoff || g.stands) {
     for (const id of [
       "voices",
       "quiet",
@@ -471,6 +490,38 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if (g.stands) {
+      $("eyebrow").textContent = "MAMELODI   /   3.2   /   LOW RAIL SHUFFLE";
+      $("title").textContent = g.won
+        ? "The tunnel is open!"
+        : g.fight
+          ? "Roller Gate"
+          : "Under the Stands";
+      $("description").textContent = g.won
+        ? "The groundskeeper waves the band onto the pitch. You keep Slide and the Tunnel Keeper badge. Find all 15 notes for a halo or replay without a hit or fall for the Clean Run star."
+        : g.fight
+          ? "Watch the two shutters. Stop on each gold mat and tap Slide when the arrow appears. After the second shutter, step onto the stop pad when its cover opens. Each crossing saves."
+          : "Help Palesa power the west and east stands. Run with ◀ ▶ or A/D. On each gold mat, wait for the arrow and tap Slide or X. Jump the gaps with ↑ or Space. Tap again for height. Land beside each lamp and press Power or E. Pause to slow the shutters.";
+      $("notice").textContent =
+        warning ||
+        standsDetail(g.a) +
+          (g.replay
+            ? " · Reopening returns to your completed run. Rewards carry over."
+            : "");
+      $("again").hidden = !g.won;
+      $("again").textContent = "Replay 3.2";
+      $("primary").hidden = false;
+      $("primary").textContent =
+        which === "retry"
+          ? "Retry checkpoint"
+          : g.won
+            ? "Join the band"
+            : which === "pause"
+              ? "Resume"
+              : "Play 3.2";
+      $("primary").focus({ preventScroll: true });
+      return;
+    }
     $("eyebrow").textContent = "MAMELODI   /   3.1   /   OPEN STAND";
     $("title").textContent = g.won
       ? "The stand lights up!"
@@ -1068,6 +1119,12 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("stands").onclick = () => {
+  if (g.stands) {
+    g.p.stands.active = false;
+    swap(new Kickoff(g.p, event));
+  } else if (g.kickoff && g.p.mamelodi.desk) swap(new Stands(g.p, event));
+};
 $("kickoff").onclick = () => {
   if (g.kickoff) {
     g.p.mamelodi.active = false;
@@ -1112,6 +1169,7 @@ $("alex").onclick = () => {
     );
 };
 $("again").onclick = () => {
+  if (g.stands && g.won) return swap(new Stands(g.p, event, true));
   if (g.kickoff && g.won) return swap(new Kickoff(g.p, event, true));
   if (g.alex && g.won)
     swap(
@@ -1165,7 +1223,7 @@ $("primary").onclick = () => {
   if (old === "retry") g.spawn();
   if (g.voices && g.won) event("duet");
   panel("play");
-  if (old === "win" && !g.kickoff && !g.encore && !g.alex) {
+  if (old === "win" && !g.stands && !g.kickoff && !g.encore && !g.alex) {
     if (!g.roof && !g.market && !g.west)
       g.say("The courtyard remembers. Walk left to visit the neighbours.", 3);
     [294, 349, 440, 587].forEach((f, i) =>
@@ -1195,7 +1253,7 @@ $("mute").onclick = () => {
   sound();
 };
 function press(k) {
-  if (g.kickoff) {
+  if (g.kickoff || g.stands) {
     if (screen === "play" && ["jump", "dash", "use"].includes(k)) g[k]();
     return;
   }
@@ -1292,6 +1350,37 @@ function label(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
 function ui() {
+  $("hud").classList.toggle("stands", !!g.stands);
+  if (g.stands) {
+    $("listen").hidden = true;
+    $("dash").hidden = false;
+    label("dash", "Slide");
+    $("dash").classList.toggle("used", !g.on || g.sliding);
+    $("hud").classList.remove("street");
+    label("place", g.fight ? "ROLLER GATE" : "MAMELODI · 3.2");
+    label("hearts", "♥".repeat(g.hp));
+    label(
+      "count",
+      bits(g.a.notes) +
+        "/15 ♫ · " +
+        (g.won
+          ? "Tunnel Keeper"
+          : g.fight
+            ? g.step - 5 + "/2 gates"
+            : (g.step >= 3 ? 1 : 0) + "/2 lights"),
+    );
+    label("cue", g.objective());
+    label("speech", g.t < g.until ? g.msg : "");
+    label("saved", warning || (g.t < savedUntil ? "✓ Saved here" : ""));
+    $("saved").classList.toggle("bad", !!warning);
+    label(
+      "keys",
+      "A D   Run · Space   Jump twice · X   Slide · E   Power / Hint",
+    );
+    label("use", g.context());
+    $("use").classList.toggle("unavailable", g.context() === "Lamp");
+    return;
+  }
   if (g.kickoff) {
     $("listen").hidden = true;
     $("dash").hidden = false;
@@ -1563,30 +1652,45 @@ function frame(ms) {
     }
     let beat = Math.floor(
       (song.currentTime *
-        (g.kickoff
-          ? 116
-          : g.alex
-            ? g.voices
-              ? 120
-              : g.quiet
-                ? 115
-                : g.alley || g.paint
-                  ? 112
-                  : 109
-            : g.run
-              ? [108, 111, 120, 111, 114][g.i]
-              : g.roof
-                ? 114
-                : g.market
-                  ? 111
-                  : g.encore
-                    ? 120
-                    : g.west
-                      ? 111
-                      : 108)) /
+        (g.stands
+          ? 118
+          : g.kickoff
+            ? 116
+            : g.alex
+              ? g.voices
+                ? 120
+                : g.quiet
+                  ? 115
+                  : g.alley || g.paint
+                    ? 112
+                    : 109
+              : g.run
+                ? [108, 111, 120, 111, 114][g.i]
+                : g.roof
+                  ? 114
+                  : g.market
+                    ? 111
+                    : g.encore
+                      ? 120
+                      : g.west
+                        ? 111
+                        : 108)) /
         30,
     );
     if (beat !== lastBeat) {
+      if (g.stands && !muted && g.step >= 3) {
+        const part = beat % 8;
+        if (part === 3 || (g.step >= 5 && part === 6)) {
+          const f = part === 3 ? 329.63 : 493.88;
+          tone(
+            f,
+            0.29,
+            "triangle",
+            f,
+            (0.075 * Number($("music").value)) / 100,
+          );
+        }
+      }
       if (
         g.kickoff &&
         !muted &&

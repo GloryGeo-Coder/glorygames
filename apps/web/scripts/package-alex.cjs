@@ -8,23 +8,26 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const kickoff = process.argv.includes("--kickoff");
+const stands = process.argv.includes("--stands");
+const kickoff = stands || process.argv.includes("--kickoff");
 const voices = kickoff || process.argv.includes("--voices");
 const quiet = voices || process.argv.includes("--quiet");
 const paint = quiet || process.argv.includes("--paint");
 const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = kickoff
-    ? "practice.kasi2.kickoff.31.v1"
-    : voices
-      ? "practice.kasi2.voices.25.v1"
-      : quiet
-        ? "practice.kasi2.quiet.24.v1"
-        : paint
-          ? "practice.kasi2.paint.23.v1"
-          : alley
-            ? "practice.kasi2.alley.22.v1"
-            : "practice.kasi2.alex.21.v1";
+  practice = stands
+    ? "practice.kasi2.stands.32.v1"
+    : kickoff
+      ? "practice.kasi2.kickoff.31.v1"
+      : voices
+        ? "practice.kasi2.voices.25.v1"
+        : quiet
+          ? "practice.kasi2.quiet.24.v1"
+          : paint
+            ? "practice.kasi2.paint.23.v1"
+            : alley
+              ? "practice.kasi2.alley.22.v1"
+              : "practice.kasi2.alex.21.v1";
 const seed = {
   v: 1,
   met: true,
@@ -142,6 +145,15 @@ if (kickoff) {
     star: false,
   };
 }
+if (stands) {
+  Object.assign(seed.mamelodi, {
+    active: false,
+    order: "GBP",
+    round: 2,
+    desk: true,
+  });
+  seed.stands = { active: true, step: 0, notes: 0, miss: false, star: false };
+}
 const town = kickoff ? "Mamelodi" : "Alexandra";
 assert.equal(src.split(key).length, 2);
 const html = src
@@ -156,17 +168,19 @@ assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    kickoff
-      ? "Kasi-Quest-2-Kickoff-Practice.html"
-      : voices
-        ? "Kasi-Quest-2-Voices-Practice.html"
-        : quiet
-          ? "Kasi-Quest-2-Quiet-Practice.html"
-          : paint
-            ? "Kasi-Quest-2-Paint-Practice.html"
-            : alley
-              ? "Kasi-Quest-2-Alley-Practice.html"
-              : "Kasi-Quest-2-Alexandra-Practice.html",
+    stands
+      ? "Kasi-Quest-2-Stands-Practice.html"
+      : kickoff
+        ? "Kasi-Quest-2-Kickoff-Practice.html"
+        : voices
+          ? "Kasi-Quest-2-Voices-Practice.html"
+          : quiet
+            ? "Kasi-Quest-2-Quiet-Practice.html"
+            : paint
+              ? "Kasi-Quest-2-Paint-Practice.html"
+              : alley
+                ? "Kasi-Quest-2-Alley-Practice.html"
+                : "Kasi-Quest-2-Alexandra-Practice.html",
   ),
   html,
 );

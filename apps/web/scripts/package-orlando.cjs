@@ -42,7 +42,8 @@ const html = read("index.html")
       ) +
       "</style>",
   )
-  .replace("kickoff.mp3",()=>asset("kickoff.mp3","audio/mpeg"))
+  .replace("stands.mp3",()=>asset("stands.mp3","audio/mpeg"))
+.replace("kickoff.mp3",()=>asset("kickoff.mp3","audio/mpeg"))
 .replace("voices.mp3", () => asset("voices.mp3", "audio/mpeg"))
   .replace("quiet.mp3", () => asset("quiet.mp3", "audio/mpeg"))
   .replace("paint.mp3", () => asset("paint.mp3", "audio/mpeg"))
@@ -70,7 +71,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="(?:kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="(?:stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )
