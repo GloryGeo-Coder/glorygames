@@ -143,7 +143,7 @@ module.exports = async function run(b, mode, shots) {
           });
           assert.deepEqual(trees, { trunks: 6, crowns: 12, foliage: true });
         }
-        if(n==="delivery-start"||n==="valley-start"||n==="shower-start"){
+        if(n==="ridge-start"||n==="delivery-start"||n==="valley-start"||n==="shower-start"){
           const street=await p.evaluate(()=>{
             const scene=BABYLON.Engine.LastCreatedScene;
             const homes=scene.meshes.filter(m=>m.name.startsWith("Street homes ·"));
@@ -164,7 +164,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("ridge-") || n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -275,6 +275,63 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.RIDGE_ONLY) {
+      startingSave=previousSave(null);assert.equal(startingSave.delivery.step,4);
+      await open();await click("#pause");await click("#ridge");await click("#primary");
+      await shot("ridge-start");
+      await p.waitForFunction(()=>document.querySelector("#ridgeSong").currentTime>0,null,{polling:100,timeout:20000});
+      const reopenStep=async step=>{
+        const old=(await snap()).p.ridge;assert.equal(old.step,step);
+        await open();assert.deepEqual((await snap()).p.ridge,old);
+      };
+      const wing=async on=>{
+        await press(on?"right":"jump",on);await press(on?"jump":"right",on);
+      };
+      for(let deck=0;deck<3;deck++){
+        const start=2*deck;
+        await tap("use");await reopenStep(start+1);
+        if(!portrait && deck===1){
+          await until(v=>v.objective.startsWith("WAIT"));
+          await wing(true);await until(v=>v.hp===2);await wing(false);
+          assert.equal((await snap()).p.ridge.step,3);
+        }
+        await until(v=>v.objective.startsWith("LIFT"));
+        await wing(true);await snap(13);
+        if(deck===1)await shot("ridge-fans");
+        const target=[15,30,47][deck];
+        await until(v=>v.x>=target-.34);
+        await wing(false);await until(v=>v.p.ridge.step===start+2);
+        assert.equal((await snap()).p.ridge.rims,(1<<(deck+1))-1);
+        await reopenStep(start+2);
+      }
+      for(let valve=0;valve<3;valve++){
+        const x=[48.5,53,57.5][valve];
+        await go(x-1.55);
+        if(!valve && !portrait){
+          await until(v=>v.objective.includes("SPRAY"));
+          await press("right",true);await until(v=>v.hp===2);await press("right",false);
+          assert.equal((await snap()).p.ridge.step,6);
+          await go(x-1.55);
+        }
+        await until(v=>v.objective.includes("SPRAY"));
+        await until(v=>v.objective.includes("GAP"));
+        await go(x);
+        assert.match((await snap()).objective,/CLOSE NOW/);
+        if(valve===1)await shot("ridge-wheel");
+        await tap("use");
+        await until(v=>v.p.ridge.step===7+valve);
+        if(valve===2)await shot("ridge-win");
+        await reopenStep(7+valve);
+      }
+      await go(59.2);await tap("use");await shot("ridge-organ");
+      const win=(await snap()).p.ridge;assert.equal(win.rims,7);
+      await click("#pause");await click("#again");assert.equal((await snap()).x,2);
+      await open();assert.deepEqual((await snap()).p.ridge,win);
+      await click("#pause");await click("#ridge");assert((await snap()).p.delivery.active);
+      await click("#pause");await click("#ridge");await click("#primary");
+      await open();assert.deepEqual((await snap()).p.ridge,win);
+      assert.deepEqual(errors,[]);console.log("PASS Rainbreak Ridge",mode,win);return;
     }
     if (process.env.DELIVERY_ONLY) {
       startingSave=previousSave(null);

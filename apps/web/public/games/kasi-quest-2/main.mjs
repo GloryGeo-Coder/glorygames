@@ -1,3 +1,5 @@
+import {Ridge,ridgeDetail} from "./ridge.mjs";
+import {ridgeScene} from "./ridge-scene.mjs";
 import {Delivery,deliveryDetail} from "./delivery.mjs";
 import {deliveryScene} from "./delivery-scene.mjs";
 import {Valley,valleyDetail,names as valleyNames,phrases as fluteLines} from "./valley.mjs";
@@ -57,6 +59,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.ridge)return $("ridgeSong");
   if(g.delivery)return $("deliverySong");
   if(g.valley)return $("valleySong");
   if(g.shower)return $("showerSong");
@@ -91,6 +94,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.ridge)return ridgeScene;
   if(g.delivery)return deliveryScene;
   if(g.valley)return valleyScene;
   if(g.shower)return showerScene;
@@ -125,7 +129,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -157,7 +161,7 @@ let g = initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.v
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -322,6 +326,9 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "organ":
+      [293.66,369.99,440,587.33].forEach((f,i)=>tone(f,.64,"sine",f,.17,i*30/113));
+      break;
     case "flute":
       fluteLines[g.step].forEach((f,i)=>{
         const delay=i*30/110;
@@ -539,7 +546,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -566,11 +573,11 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
-  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
+  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.ridge || g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
   if (which === "play") {
     $("view").focus();
     sound();
@@ -581,7 +588,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge);
+  $("assistRidge").hidden=!g.ridge;
+  $("ridge").hidden=which==="retry" || !(g.ridge || (g.delivery && g.won));
+  $("ridge").textContent=g.ridge?"Back to Market Delivery · 5.3":"Rainbreak Ridge · 5.4";
   $("assistDelivery").hidden=!g.delivery;
   $("delivery").hidden=which==="retry" || !(g.delivery || (g.valley && g.won));
   $("delivery").textContent=g.delivery?"Back to Catch the Valley · 5.2":"Market Delivery · 5.3";
@@ -635,7 +645,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -667,10 +677,19 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.ridge){
+      $("eyebrow").textContent="UMLAZI  /  5.4  /  SUN THROUGH RAIN";
+      $("title").textContent=g.won?"The ridge organ is singing":which==="retry"?"Return to the last rim":g.fight?"Wheel of Rain":"Rainbreak Ridge";
+      $("description").textContent=g.won?"Three valves are sealed. Follow the brass pipes to the organ and play it, or replay to land on every gold rim.":g.fight?"The wheel sprays the numbered valves. Stand just outside the red patch until the water stops, move in on GAP, then press E or tap Valve. Each sealed valve saves.":"Open the brass gutter beside each fan with E or Gutter. On LIFT, hold right and Jump together. Fold the wing over the next deck by releasing Jump. Land in the gold centre to collect its rim.";
+      $("notice").textContent=warning||ridgeDetail(g.a)+(g.replay?" · Reopening returns to the finished ridge.":" · Every gutter, landing and valve saves.");
+      $("again").hidden=!g.won;$("again").textContent="Replay 5.4";
+      $("primary").hidden=false;$("primary").textContent=which==="retry"?"Retry":g.won?"Visit the organ":which==="pause"?"Resume":g.step?"Continue 5.4":"Play 5.4";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.delivery){
       $("eyebrow").textContent="UMLAZI  /  5.3  /  BASKET SWING";
       $("title").textContent=g.won?"Lower market open!":which==="retry"?"Back to the hillside":"Market Delivery";
-      $("description").textContent=g.won?"Both deliveries are in. The vendors unpack the lower market and stitch a woven trim onto your glider. Replay to catch both on the first swing.":"Basket Baron is lowering produce, then flowers. Hold right and Jump to glide through the rising arrows. Release Jump above the next deck. Steer left or right to tow its net under the striped line before the basket lands.";
+      $("description").textContent=g.won?"Both deliveries are in. The vendors unpack the lower market and stitch a woven trim onto your glider. Choose Rainbreak Ridge to follow the water uphill, or replay for a first-swing star.":"Basket Baron is lowering produce, then flowers. Hold right and Jump to glide through the rising arrows. Release Jump above the next deck. Steer left or right to tow its net under the striped line before the basket lands.";
       $("notice").textContent=warning || deliveryDetail(g.a)+(g.replay?" · Reopening returns to your completed market.":g.won?"":" · Each landing and catch saves. Pause for longer swings.");
       $("again").hidden=!g.won;$("again").textContent="Replay 5.3";
       $("primary").hidden=false;$("primary").textContent=which==="retry"?"Retry":g.won?"Visit the market":which==="pause"?"Resume":g.step?"Continue 5.3":"Play 5.3";
@@ -1617,6 +1636,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("ridge").onclick=()=>{
+  if(g.ridge){g.p.ridge.active=false;swap(new Delivery(g.p,event))}
+  else if(g.delivery && g.won){swap(new Ridge(g.p,event));panel("intro")}
+};
 $("delivery").onclick=()=>{
   if(g.delivery){g.p.delivery.active=false;swap(new Valley(g.p,event))}
   else if(g.valley && g.won){swap(new Delivery(g.p,event));panel("intro")}
@@ -1725,6 +1748,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.ridge&&g.won)return swap(new Ridge(g.p,event,true));
   if(g.delivery&&g.won)return swap(new Delivery(g.p,event,true));
   if(g.valley&&g.won)return swap(new Valley(g.p,event,true));
   if(g.shower&&g.won)return swap(new Shower(g.p,event,true));
@@ -1792,7 +1816,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1842,7 +1866,7 @@ function press(k) {
     return;
   }
   if (
-    g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1966,7 +1990,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -1999,6 +2023,16 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
     return;
+  }
+  if(g.ridge){
+    $("listen").hidden=true;$("dash").hidden=g.won||g.fight;
+    $("dash").classList.remove("used");$("use").classList.remove("unavailable");$("hud").classList.remove("street");
+    label("dash","Reset");label("use",g.context());
+    label("place",g.won?"RIDGE ORGAN":g.fight?"WHEEL OF RAIN":"RAINBREAK RIDGE");
+    label("count",g.gates+"/3 gutters · "+bits(g.a.rims)+"/3 rims");label("hearts","♥".repeat(g.hp));
+    label("cue",g.objective());label("speech",g.t<g.until?g.msg:g.won?"Sun Through Rain":g.fight?(g.step-6)+"/3 valves sealed":"Fan "+(g.deck+1)+" · "+(g.climb?"Powered":"Open the gutter"));
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Hold Space   Glide · E   Gutter / valve · X   Reset");return;
   }
   if(g.delivery){
     $("listen").hidden=true;$("dash").hidden=g.catching||g.won;
@@ -2534,7 +2568,7 @@ function frame(ms) {
     acc += dt;
     while (acc >= 1 / 120 && screen === "play") {
       const dir = Number(held("right")) - Number(held("left"));
-      if(g.valley||g.delivery) g.update(1/120,waitingForRunRelease?0:dir,held("jump"));
+      if(g.ridge||g.valley||g.delivery) g.update(1/120,waitingForRunRelease?0:dir,held("jump"));
       else g.update(1 / 120, waitingForRunRelease ? 0 : dir);
       acc -= 1 / 120;
     }
@@ -2542,7 +2576,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2680,7 +2714,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

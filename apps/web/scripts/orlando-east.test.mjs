@@ -3472,3 +3472,84 @@ test("Three failed launches allow a retry from the last completed delivery", () 
   assert.equal(g.hp, 3);
   assert.equal(g.step, 2);
 });
+
+import {Ridge, validRidge, valveX, rimX} from "../public/games/kasi-quest-2/ridge.mjs";
+function startRidge() {
+  const p = flyFrom(5).p;
+  const delivery = new Delivery(p, () => {});
+  delivery.a.step = 4;
+  return new Ridge(p, () => {});
+}
+test("Rainbreak Ridge requires both deliveries and validates every rim against its earned landing", () => {
+  const g = startRidge();
+  assert(valid(g.p)); assert.equal(g.p.delivery.active, false);
+  assert.throws(() => new Ridge(flyFrom(5).p, () => {}));
+  assert.throws(() => new Ridge(g.p, () => {}, true));
+  assert(!validRidge({...g.a, rims:1}));
+  assert(!validRidge({...g.a, step:7, rims:8}));
+  assert(!valid({...g.p, delivery:{...g.p.delivery,active:true}}));
+});
+test("The three gutter feeds drive three distinct fan cycles and marked landings", () => {
+  const g = startRidge(), periods=[];
+  for(let i=0;i<3;i++){
+    g.use();assert(g.climb);assert.equal(g.gates,i+1);
+    flyUntil(g,()=>!g.gust,0,false);periods.push(g.clock);
+    flyUntil(g,()=>g.gust,0,false);
+    g.jump();flyUntil(g,()=>g.x>=rimX[i+1]-.4,1,true);
+    flyUntil(g,()=>!g.climb,0,false);
+    assert(valid(g.p));assert.equal(g.a.rims,(1<<(i+1))-1);
+  }
+  assert(periods[0]>periods[1] && periods[1]>periods[2]);assert(g.fight);
+});
+test("A missed lift can be retried from its powered gutter and assist gives steady lift", () => {
+  const g=startRidge();g.use();
+  for(let hp=2;hp>=0;hp--){
+    flyUntil(g,()=>!g.gust,0,false);g.jump();
+    flyUntil(g,()=>g.hp===hp,1,true);
+    assert.equal(g.step,1);
+  }
+  assert(g.failed);g.spawn();g.assist=true;
+  for(let i=0;i<900;i++){g.update(1/120,0,false);assert(g.gust)}
+});
+test("Boss bursts knock the player back and only the dry gap seals each numbered valve", async ()=>{
+  const g=startRidge(), a=store(), b=store();g.a.step=6;g.a.rims=5;g.spawn();
+  g.use();assert.equal(g.step,6);
+  for(let i=0;i<3;i++){
+    g.x=valveX[i];g.use();assert.equal(g.step,6+i);
+    g.update(1/120,0,false);assert.equal(g.hp,2);
+    flyUntil(g,()=>g.spray==="gap",0,false);g.x=valveX[i];g.use();
+    assert.equal(g.step,7+i);assert(valid(g.p));assert(save(a,g.p));
+    if(i===0){
+      const {file,code}=await seal(capture(a).values);
+      apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+      const reopened=new Ridge(load(b).p,()=>{});
+      assert.equal(reopened.x,valveX[0]);assert.match(readResumeCards(b)[0].detail,/1\/3 valves/);
+    }
+  }
+  assert(g.won);assert.match(readResumeCards(a)[0].detail,/Ridge organ powered/);
+  const replay=new Ridge(load(a).p,()=>{},true);
+  assert.equal(replay.step,0);assert.equal(replay.p.ridge.step,9);
+});
+
+test("The organ plays at its pipes and replay can fill a missed rim on a completed save", () => {
+  const p = startRidge().p;
+  p.ridge.step = 9;
+  p.ridge.rims = 6;
+  const notes = [];
+  const cleared = new Ridge(p, kind => notes.push(kind));
+  cleared.x = 48;
+  cleared.use();
+  assert(!notes.includes("organ"));
+  cleared.x = 59.15;
+  cleared.use();
+  assert(notes.includes("organ"));
+
+  const run = new Ridge(p, () => {}, true);
+  run.use();
+  run.jump();
+  flyUntil(run, () => run.x >= rimX[1] - .3, 1, true);
+  flyUntil(run, () => run.step === 2, 0, false);
+  assert.equal(p.ridge.step, 9);
+  assert.equal(p.ridge.rims, 7);
+  assert(valid(p));
+});
