@@ -3411,3 +3411,64 @@ test("The first release cue reaches the Ray across 180 phases of its moving land
     assert.equal(g.hp, 3);
   }
 });
+
+import {Delivery,validDelivery} from "../public/games/kasi-quest-2/delivery.mjs";
+test("Market Delivery unlocks on the hillside and rejects invalid or premature rewards",()=>{
+  assert.throws(()=>new Delivery(flyFrom(4).p,()=>{}));
+  const g=new Delivery(flyFrom(5).p,()=>{});
+  assert(valid(g.p));assert.equal(g.p.valley.active,false);
+  assert(!validDelivery({...g.a,star:true}));assert(!validDelivery({...g.a,step:5}));
+  assert(!valid({...g.p,valley:{...g.p.valley,active:true}}));
+});
+test("Delivery checkpoints survive transfer, retry and replay, including a later first-swing star",async()=>{
+  const a=store(),b=store();
+  let g=new Delivery(flyFrom(5).p,()=>{});
+  function land(){
+    const start=g.step;
+    g.jump();flyUntil(g,()=>Math.abs(g.x-(start===0?19:39))<=.2,1,true);
+    flyUntil(g,()=>g.step===start+1,0,false);
+  }
+  function catchBasket(){
+    const start=g.step,dir=Math.sign(g.mark-g.x);
+    flyUntil(g,()=>g.aligned,dir,false);
+    flyUntil(g,()=>g.step===start+1,0,false);
+  }
+  land();flyUntil(g,()=>g.a.missed,0,false);assert(save(a,g.p));
+  const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  assert.match(readResumeCards(b)[0].detail,/Produce net/);
+  g=new Delivery(load(b).p,()=>{});assert.equal(g.a.missed,true);
+  catchBasket();land();catchBasket();assert(g.won);assert(!g.a.star);
+  assert(save(b,g.p));
+  g=new Delivery(load(b).p,()=>{},true);
+  land();catchBasket();assert.equal(g.p.delivery.step,4);
+  land();catchBasket();assert(g.p.delivery.star);assert(save(b,g.p));
+  assert.match(readResumeCards(b)[0].detail,/Woven wing trim.*First swing/);
+});
+
+test("Glide can tow both nets into position before touchdown", () => {
+  const g = new Delivery(flyFrom(5).p, () => {});
+  for (const mark of [17, 41]) {
+    g.jump();
+    flyUntil(g, () => g.x >= mark, 1, true);
+    assert(g.gliding && g.aligned);
+    flyUntil(g, () => g.catching, 0, false);
+    flyUntil(g, () => !g.catching, 0, false);
+  }
+  assert(g.won && g.a.star);
+});
+
+test("Three failed launches allow a retry from the last completed delivery", () => {
+  const g = new Delivery(flyFrom(5).p, () => {});
+  g.a.step = 2;
+  g.spawn();
+  for (let hp = 2; hp >= 0; hp--) {
+    g.jump();
+    flyUntil(g, () => g.hp === hp, 1, false);
+  }
+  assert(g.failed);
+  g.spawn();
+  assert.equal(g.x, 19);
+  assert.equal(g.hp, 3);
+  assert.equal(g.step, 2);
+});

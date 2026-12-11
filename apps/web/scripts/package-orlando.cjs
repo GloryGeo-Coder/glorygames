@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("delivery.mp3",()=>asset("delivery.mp3","audio/mpeg"))
   .replace("valley.mp3",()=>asset("valley.mp3","audio/mpeg"))
   .replace("shower.mp3",()=>asset("shower.mp3","audio/mpeg"))
   .replace("mirror.mp3",()=>asset("mirror.mp3","audio/mpeg"))
@@ -81,7 +82,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="(?:valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="(?:delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )

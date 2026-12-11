@@ -143,7 +143,7 @@ module.exports = async function run(b, mode, shots) {
           });
           assert.deepEqual(trees, { trunks: 6, crowns: 12, foliage: true });
         }
-        if(n==="valley-start"||n==="shower-start"){
+        if(n==="delivery-start"||n==="valley-start"||n==="shower-start"){
           const street=await p.evaluate(()=>{
             const scene=BABYLON.Engine.LastCreatedScene;
             const homes=scene.meshes.filter(m=>m.name.startsWith("Street homes ·"));
@@ -164,7 +164,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -275,6 +275,45 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.DELIVERY_ONLY) {
+      startingSave=previousSave(null);
+      assert.equal(startingSave.valley.step,5);
+      await open(); await click("#pause"); await click("#delivery"); await click("#primary");
+      await shot("delivery-start");
+      await p.waitForFunction(()=>document.querySelector("#deliverySong").currentTime>0,null,{polling:100,timeout:15000});
+      const steerWing=async on=>{
+        await press(on?"right":"jump",on);await press(on?"jump":"right",on);
+      };
+      for(let i=0;i<2;i++){
+        await steerWing(true);
+        await snap(14);
+        if(!i) await shot("delivery-glide");
+        await until(v=>v.objective.startsWith("FOLD"));
+        await snap(5);await steerWing(false);
+        const landing=await until(v=>v.p.delivery.step===2*i+1,40);
+        await open();assert.deepEqual((await snap()).p.delivery,landing.p.delivery);
+        if(!i && !portrait){
+          await until(v=>v.p.delivery.missed);
+          await open();assert.equal((await snap()).p.delivery.missed,true);
+        }
+        await go(i===0?17:41);assert.match((await snap()).objective,/NET ALIGNED/);
+        await shot("delivery-net-"+(i+1));
+        const caught=await until(v=>v.p.delivery.step===2*i+2);
+        assert.equal(caught.p.delivery.star,portrait && i===1);
+        if(i===1){assert.equal(caught.mode,"win");await shot("delivery-win")}
+        await open();assert.deepEqual((await snap()).p.delivery,caught.p.delivery);
+      }
+      const earned=(await snap()).p.delivery;
+      await shot("delivery-market");
+      await click("#pause");await click("#again");
+      await steerWing(true);await snap(14);await shot("delivery-trim");await steerWing(false);
+      await open();assert.deepEqual((await snap()).p.delivery,earned);
+      await click("#pause");await click("#delivery");assert((await snap()).p.valley.active);
+      await click("#pause");await click("#delivery");await click("#primary");
+      await open();assert.deepEqual((await snap()).p.delivery,earned);
+      assert.deepEqual(errors,[]);
+      console.log("PASS Market Delivery",mode,earned);return;
     }
     if (process.env.VALLEY_ONLY) {
       startingSave = previousSave(null);
