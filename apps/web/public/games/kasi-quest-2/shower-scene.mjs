@@ -1,3 +1,4 @@
+import { streetGardens } from "./umlazi-street.mjs";
 import { festivalStage } from "./festival-stage.mjs";
 import { avenue } from "./trees.mjs";
 import { beat, decks, suns, allSuns, latch, post, wind } from "./shower.mjs";
@@ -31,50 +32,17 @@ export function showerScene(canvas, existing) {
   };
   const stripe = [teal, plum, orange, 0x205db5, 0xcb214f];
 
+  const gardens=streetGardens(D,scene,root);
   // Deep storm channels separate the foreground walkways from the hillside street.
   b(root, 0x102939, 55, -13, 11, 142, 24.9, 14);
   for (let j = 0; j < 26; j++) {
     const x = j * 5.4 - 13;
-    const h = 1.55 + 0.63 * (1 + sin(j * 4)),
-      o = J(root, x, -0.46, 14.1 + sin(j * 3));
-    const wall = [0xeebc74, 0x55afa9, 0xf29c86, 0xeee2ac, 0x7c91ca][j % 5];
-    b(o, wall, 0, h / 2, 0, 4.24, h, 2.4);
-    b(o, 0x683947, 0, 0.18, -1.21, 4.24, 0.36, 0.035);
-    b(o, ink, -1.03, 0.82, -1.23, 0.81, 1.64, 0.06);
-    b(o, stripe[j % 5], -1.03, 0.79, -1.28, 0.69, 1.55, 0.04);
-    b(o, cream, 0.78, 1, -1.23, 1.45, 0.94, 0.05);
-    for (const side of [-1, 1])
-      b(o, 0x315376, 0.78 + side * 0.34, 1, -1.28, 0.61, 0.81, 0.05);
-    b(o, ink, 0, h, 0, 4.59, 0.16, 2.89, 0, 0.075);
-    for (let k = 0; k < 22; k++)
-      b(
-        o,
-        j % 2 ? 0x944632 : 0x466178,
-        k * 0.205 - 2.15,
-        h + 0.09,
-        0,
-        0.2,
-        0.06,
-        2.9,
-        0,
-        0.075,
-      );
-    b(o, 0x783835, 1.6, h + 0.24, 0, 0.3, 0.68, 0.35);
+    gardens.house(x,-.44,13.12+.43*sin(j*3),j,5.4,false);
     // Paving joints, grass and fallen jacaranda petals break up the wet terrace.
     panel(root, "brick.webp", x, -0.451, 6.3, 5.4, 5.55, PI / 2);
     for (let k = 0; k < 32; k++) {
-      const px = x + 2.6 * sin(k * 9),
-        z = 9.55 + 0.53 * cos(k);
-      G(
-        root,
-        k % 2 ? 0x49773c : 0x6f9a39,
-        px,
-        -0.2,
-        z,
-        0.54,
-        0.5 + 0.38 * sin(j + k),
-        0.44,
-      );
+      const px = x + 2.6 * sin(k * 9);
+
       B(
         root,
         k % 3 ? 0xcb74da : gold,
@@ -119,19 +87,10 @@ export function showerScene(canvas, existing) {
     motion.push((g, t) => sway(t));
     const o = J(root, x + 2, -0.46, 4.7);
     b(o, 0x853d28, 0, 0.19, 0, 2, 0.38, 0.8);
-    for (let j = 0; j < 17; j++)
-      G(
-        o,
-        [teal, lime, 0x237849][j % 3],
-        sin(j) * 0.83,
-        0.59,
-        cos(j) * 0.24,
-        0.26,
-        0.9 + 0.37 * sin(j * 5),
-        0.17,
-        sin(j),
-      );
+    gardens.blades(x+2,-.08,4.7,1.82,.64,48,970+i,.52,true);
   }
+  const swayGrass=gardens.finish();
+  motion.push((g,t,w)=>swayGrass(t,w.force));
   const platforms = decks.map(({ l, r, ferry }, i) => {
     const o = J(root, (l + r) / 2, 0, 0),
       w = r - l;

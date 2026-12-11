@@ -143,12 +143,28 @@ module.exports = async function run(b, mode, shots) {
           });
           assert.deepEqual(trees, { trunks: 6, crowns: 12, foliage: true });
         }
+        if(n==="valley-start"||n==="shower-start"){
+          const street=await p.evaluate(()=>{
+            const scene=BABYLON.Engine.LastCreatedScene;
+            const homes=scene.meshes.filter(m=>m.name.startsWith("Street homes ·"));
+            const grass=scene.meshes.filter(m=>m.name.startsWith("Living grass ·"));
+            const atlas=homes[0]?.material.diffuseTexture;
+            const flex=grass[0]?.getVerticesData("flex")??[];
+            return {
+              grouped:homes.length>0&&homes.length<=10&&grass.length>0&&grass.length<=10,
+              textured:atlas?.isReady()&&atlas.url.endsWith("umlazi-street.webp"),
+              grass:grass.every(m=>m.material.isReady(m))&&flex.includes(0)&&flex.some(f=>f>.3),
+              decorative:[...homes,...grass].every(m=>!m.isPickable&&!m.checkCollisions)
+            }
+          });
+          assert.deepEqual(street,{grouped:true,textured:true,grass:true,decorative:true});
+        }
         assert.deepEqual(rig, {
           shell: true,
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("valley-") || n.startsWith("shower-") || n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||

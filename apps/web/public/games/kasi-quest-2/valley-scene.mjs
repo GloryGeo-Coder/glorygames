@@ -1,3 +1,4 @@
+import { streetGardens } from "./umlazi-street.mjs";
 import { festivalStage } from "./festival-stage.mjs";
 import { avenue } from "./trees.mjs";
 import { beat, stops, half, notes, allNotes } from "./valley.mjs";
@@ -109,85 +110,20 @@ export function valleyScene(canvas, existing) {
     sign(n, txt, 0, 0, 0, w, w / 4, c);
     return n;
   }
+  const gardens=streetGardens(D,scene,root);
   // The view opens as the route climbs above the roofs.
   for (let i = 0; i < 32; i++) {
     const x = i * 4.7 - 15,
       y = -4.5 + 0.054 * x + 1.4 * sin(i * 0.57),
-      z = 14 + 2 * sin(i);
-    const o = J(root, x, y, z);
-
-    // Each house stands on a continuous terrace down to the valley floor.
-    b(o, 0x365043, 0, -15, 0, 4.73, 30, 8.4);
-    b(o, 0x779841, 0, -0.08, 0, 4.74, 0.16, 8.44);
-    b(o, 0x94624b, 0, -0.69, -4.23, 4.72, 1.26, 0.09);
-    panel(o, "brick.webp", 0, -0.78, -4.29, 4.7, 1.39);
-    b(o, 0x293c44, 0, -4, -4.21, 4.71, 4.98, 0.04);
-    for (let j = 0; j < 12; j++) {
-      const dx = j * 0.4 - 2.19,
-        h = 0.29 + 0.16 * sin(i + j * 3);
-      B(
-        o,
-        j % 2 ? 0x386637 : 0x5c9234,
-        dx,
-        0.08,
-        -4.16,
-        0.68,
-        h * 2 + 0.3,
-        0.62,
-      );
-      G(
-        o,
-        j % 3 ? 0x4b7435 : 0x90b139,
-        dx,
-        -0.27,
-        -4.52,
-        0.38,
-        0.9 + 0.44 * cos(j + i),
-        0.25,
-      );
-      B(o, j % 3 ? ivory : pink, dx, h, -4.41, 0.13, 0.12, 0.12);
-      if (j % 2 === 0) b(o, 0xc8a478, dx, -0.015, -2.58, 0.39, 0.043, 0.94);
-    }
-    for (const side of [-1, 1])
-      b(o, ivory, side * 1.94, 1, -1.42, 0.063, 2, 0.07);
-    b(o, 0x75422e, 1.34, 2.5, 0, 0.28, 0.61, 0.34);
-    b(o, ink, 1.34, 2.82, 0, 0.38, 0.07, 0.42);
-    b(o, 0x614944, 0, 0.09, -1.41, 3.91, 0.18, 0.08);
-
-    b(
-      o,
-      [0xefa95a, 0x7ce1ce, 0xf98878, 0xffdb91][i % 4],
-      0,
-      1,
-      0,
-      3.92,
-      2.2,
-      2.8,
-    );
-    b(o, ink, 0, 2.19, 0, 4.29, 0.14, 3.14, 0, 0.1);
-    for (let k = 0; k < 20; k++)
-      b(
-        o,
-        i % 2 ? 0x984435 : 0x356181,
-        k * 0.215 - 2.04,
-        2.28,
-        0,
-        0.2,
-        0.08,
-        3.14,
-        0,
-        0.1,
-      );
-    b(o, ink, -0.96, 0.78, -1.44, 0.84, 1.61, 0.07);
-    b(o, dyes[i % 6], -0.94, 0.77, -1.49, 0.71, 1.49, 0.04);
-    b(o, ivory, 0.75, 1.16, -1.43, 1.49, 0.94, 0.04);
-    for (const side of [-1, 1])
-      b(o, blue, 0.75 + side * 0.35, 1.16, -1.47, 0.62, 0.82, 0.04);
+      z = 10.8 + 1.2 * sin(i);
+    gardens.house(x,y,z,i,4.7,true);
     if (i % 2 === 0) {
       const sway = plant(root, x + 2, z - 2, 6.3 + sin(i), i, i % 4 === 0, y);
       motion.push((g, t) => sway(t));
     }
   }
+  const swayGrass=gardens.finish();
+  motion.push((g,t)=>swayGrass(t,g.gliding?.82:.38));
   for (let i = 0; i < 10; i++) {
     const bird = J(root),
       wings = [];
