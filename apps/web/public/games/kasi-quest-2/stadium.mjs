@@ -1,5 +1,5 @@
 import { jacarandas } from "./street.mjs";
-export function stadium(s, root, block, sign, ticks) {
+export function stadium(s, root, block, sign, ticks, treePositions = [-5, 14, 29, 47, 59, 76, 88, 113, 123]) {
   const { box: b, ball: B, tube: T, panel } = s,
     tree = jacarandas(s, root, ticks),
     navy = 0x142641,
@@ -42,5 +42,5 @@ export function stadium(s, root, block, sign, ticks) {
         );
     }
   }
-  for (const x of [-5, 14, 29, 47, 59, 76, 88, 113, 123]) tree(x, 5.4, 8, 1);
+  for (const x of treePositions) tree(x, 5.4, 8, 1);
 }

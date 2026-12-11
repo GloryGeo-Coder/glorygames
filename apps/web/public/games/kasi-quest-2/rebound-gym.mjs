@@ -1,6 +1,6 @@
 // The play lane stays clear. All training equipment sits behind the bell stands.
 export function reboundGym(s, root, sign) {
-  const {box, ball, tube, joint, panel, round, glow, shadow} = s;
+  const {box, tube, joint, panel, round, glow, shadow} = s;
   const timber = 0x69432d, iron = 0x394248, cream = 0xe0c8a2;
   const red = 0xad4244, blue = 0x395f79, ochre = 0xd9a747;
   const fans = [], bags = [];
@@ -16,26 +16,22 @@ export function reboundGym(s, root, sign) {
     box(root,timber,(x1+x2)/2,(y1+y2)/2,z,Math.hypot(x2-x1,y2-y1),width,.21,Math.atan2(y2-y1,x2-x1));
   }
 
-  // Across the open doors: a sloping neighbourhood, corrugated roofs and flowering trees.
-  box(root,0x8b926e,17,-1.6,16,128,2.6,34);
-  for(let i=0;i<12;i++){
-    const x=-36+i*9;
-    ball(root,i%2?0x75876e:0x879780,x,1.2+Math.sin(i),27,21,8,8);
-    const y=.2+Math.max(0,Math.sin(i*.85))*.9;
-    box(root,[0xd2ad83,0xbab6a3,0xbb907b][i%3],x,y+.72,15,3.3,1.9,2.4);
-    for(const side of [-1,1])
-      box(root,i%2?0x788993:0xb57156,x+side*.89,y+1.88,15,1.98,.13,2.7,-side*.22);
-    for(const dx of [-.9,.9])box(root,blue,x+dx,y+.86,13.78,.52,.55,.07);
-    tube(root,timber,x+3.2,1.47,12,.23,3.4,.23);
-    for(const side of [-1,0,1])ball(root,[0x8a758f,0x9d87a6,0x757f68][(i+side+1)%3],
-      x+3.2+side*.72,3.1+.54*(1-Math.abs(side)),12,1.95,1.68,1.8);
+  // One authored wall spans all five stops. The ring, people and apparatus
+  // occupy nearer depth planes, so they move against the painting as the camera tracks.
+  const wall=panel(root,"mdantsane-training-hall.webp",16,4.18,6.1,45,11);
+  wall.material.diffuseColor=new BABYLON.Color3(.88,.88,.88);
+  wall.material.emissiveColor=new BABYLON.Color3(.14,.13,.12);
+  for(const x of [-17,49]){
+    panel(root,"wood.webp",x,4.18,6.2,21.1,11);
+    box(root,blue,x,1.1,6.04,21.2,2.2,.18);
+    box(root,cream,x,2.19,5.89,21.2,.09,.12);
   }
-
   // Continuous roof, rear lintel and below-floor masonry close the portrait camera envelope.
   box(root,0x55423c,16,7.7,-2,83,.38,18);
   box(root,iron,16,8.25,5.9,83,3.2,.42);
   box(root,0x795e51,16,-5.15,1.1,83,10.3,8.2);
   for(let x=-20;x<=52;x+=6){
+    panel(root,"wood.webp",x,7.49,-2,6.01,18,-Math.PI/2);
     panel(root,"brick.webp",x,-4,-3.02,6.01,8);
     box(root,blue,x,-.56,-3.06,6,.75,.13);
     box(root,ochre,x,-.2,-3.15,6,.075,.08);
@@ -49,37 +45,12 @@ export function reboundGym(s, root, sign) {
     box(root,timber,x,7.08,1.6,.22,.29,9);
     box(root,iron,x,6.88,1.75,.32,.09,.54);
   }
-  // Back wall alternates between solid boxing bays and actual floor-to-lintel openings.
-  for(let i=0;i<11;i++){
-    const x=-12+i*6,door=i===3||i===5||i===7;
-    if(door){
-      box(root,blue,x-2.5,2.65,5.3,.78,5.3,.31);
-      box(root,blue,x+2.5,2.65,5.3,.78,5.3,.31);
-      for(const side of [-1,1])box(root,cream,x+side*2.5,2.8,5.09,.58,.075,.08);
-      box(root,iron,x,5.66,5.35,5.8,.25,.28);
-      box(root,cream,x,.015,6.6,4.4,.08,3.6);
-      painting(x,3.45,9.9,11.2,5.1,842,114,1117,247);
-    }else{
-      box(root,cream,x,2.7,5.58,6.02,5.4,.28);
-      panel(root,"brick.webp",x,1.03,5.4,5.95,2.08);
-      box(root,blue,x,.39,5.29,5.96,.76,.12);
-      box(root,timber,x,2.03,5.29,6,.14,.16);
-      // A painted roundel above the sparring pads.
-      ball(root,blue,x,3.79,5.35,1.94,1.94,.16);
-      for(const side of [-1,1]){
-        box(root,ochre,x+side*.25,3.67,5.22,.23,.55,.11,-side*.28);
-        ball(root,ochre,x+side*.33,4.0,5.19,.47,.43,.12);
-      }
-      if(i%3!==0){
-        painting(x,3.7,5.08,4.55,2.72,8,45,259,216);
-        box(root,timber,x,2.31,5.02,4.62,.13,.15);
-      }
-    }
-    for(let j=0;j<3;j++){
-      // High windows remain open between the steel mullions.
-      box(root,iron,x-2+j*2,5.83,5.55,.08,.97,.12);
-    }
-    box(root,iron,x,6.0,5.55,5.98,.065,.12);
+  // Pendant shades pick out the three distinct parts of the hall.
+  for(const x of [1,13,26]){
+    tube(root,iron,x,6.57,3.68,.045,1.05,.045);
+    s.piece("taper",root,iron,x,5.98,3.68,.65,.32,.65);
+    tube(root,ochre,x,5.81,3.68,.62,.035,.62);
+    glow(root,0xffdd9c,x,5.77,3.62,.68,.31);
   }
   // A little practice ring at the heart of the club.
   box(root,blue,15,.30,3.46,7.4,.59,2.2);
@@ -110,7 +81,7 @@ export function reboundGym(s, root, sign) {
       box(blade,0x847868,.52,.01,0,.91,.055,.21);
     }
     fans.push(hub);
-    glow(root,0xffdbaa,x+2,5.86,3.5,.49,.35);
+    glow(root,0xffdbaa,x,6.03,2,.25,.12);
   }
   return t=>{
     fans.forEach((fan,i)=>fan.rotation.y=t*1.65+i);

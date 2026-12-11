@@ -292,9 +292,19 @@ module.exports = async function run(b, mode, shots) {
             for(let frame=0;frame<40;frame++){
               const v=await snap();
               if(v.ready){
-                if(!terrace && i===3){
+                if((!terrace && [0,3].includes(i)) || (terrace && i===1)){
+                  await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
+                  const art=await p.evaluate(()=>{
+                    const scene=BABYLON.Engine.LastCreatedScene;
+                    return {
+                      hall:scene.meshes.some(m=>m.material?.diffuseTexture?.url?.endsWith("mdantsane-training-hall.webp")),
+                      players:scene.transformNodes.some(n=>n.name==="Outfield player" && n.isEnabled())
+                    };
+                  });
+                  assert.deepEqual(art,{hall:!terrace,players:terrace});
                   await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
-                  await p.screenshot({path:path.join(shots,mode+"-spring-jack.jpg")});
+                  const view=terrace?"upper-terrace":i===0?"training-hall":"spring-jack";
+                  await p.screenshot({path:path.join(shots,mode+"-"+view+".jpg")});
                 }
                 await tap("use");done=true;break;
               }

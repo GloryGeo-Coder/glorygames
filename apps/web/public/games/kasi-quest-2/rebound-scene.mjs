@@ -1,5 +1,7 @@
 import {festivalStage} from "./festival-stage.mjs";
 import {reboundGym} from "./rebound-gym.mjs";
+import {stadium} from "./stadium.mjs";
+import {matchDay} from "./match-day.mjs";
 
 const ink=0x203443, teal=0x166962, brass=0xeeb750, ivory=0xffe6bc, cherry=0xbc454a, mint=0x8bffdb;
 export function reboundScene(canvas,existing,game){
@@ -7,6 +9,12 @@ export function reboundScene(canvas,existing,game){
   const {engine,scene,sky,cam,s,sign,root,hero}=festivalStage(canvas,existing,true,outside?"mamelodi-vista.webp":"sky.webp");
   const {joint,box,tube,ball,panel}=s;
   const animateGym=outside?null:reboundGym(s,root,sign);
+  const terraceMotion=[];
+  let match;
+  if(outside){
+    stadium(s,root,(x,z)=>joint(root,x,0,z),sign,terraceMotion,[-7,25,40]);
+    match=matchDay(s,root,false);
+  }
   if(!outside){
     sky.isEnabled=false;
     scene.clearColor=new BABYLON.Color4(.65,.79,.81,1);
@@ -14,23 +22,20 @@ export function reboundScene(canvas,existing,game){
     scene.lights[0].diffuse=new BABYLON.Color3(.94,.94,.98);
     scene.lights[2].intensity=.72;
   }
-  const apron=outside?0:15;
+  const apron=15;
   for(let x=-apron;x<=game.course.at(-1).x+5+apron;x+=5){
     box(root,ink,x,-1.32,0,5.02,2.62,5.2);
     panel(root,"wood.webp",x,.003,0,5.01,5.18,Math.PI/2);
     box(root,teal,x,-.3,-2.62,5,.46,.08);
     panel(root,"brick.webp",x,-3.12,-2.5,5.02,5.3);
     if(outside){
-      for(let tier=0;tier<3;tier++){
-        box(root,tier%2?brass:teal,x,.55+tier*.65,3+tier,5,.28,1.1);
-      }
-      box(root,ink,x,2.25,5.4,.12,4.5,.12);
-      box(root,brass,x+.52,4.35,5.4,1.04,.53,.08);
+      box(root,ink,x,.5,3.1,.075,1.04,.075);
+      box(root,ivory,x,.99,3.1,5.01,.07,.07);
     }
   }
-  sign(root,outside?"MAMELODI":"SPRING STEP",4,4.55,3.9,4.9,.78);
-  if(!outside)sign(root,"SPRING JACK",28,4.75,3.9,4.7,.72);
-  const crew=[2,9,16,...(outside?[]:[22,30])].map((x,i)=>s.person(root,x,outside?1.32:0,outside?4.05:2.15,i%4));
+  sign(root,outside?"MAMELODI":"SPRING STEP",2.15,5.38,4.24,3.85,.58);
+  if(!outside)sign(root,"SPRING JACK",28.8,5.36,4.24,4.15,.58);
+  const crew=[2,9,16,...(outside?[]:[22,30])].map((x,i)=>s.person(root,x,0,outside?2.38:2.15,i%4));
   const stations=game.course.map(({x,height},i)=>{
     const base=outside?i*1.55:0;
     const pad=joint(root,x,base,0);
@@ -88,9 +93,16 @@ export function reboundScene(canvas,existing,game){
     cx=cx==null||reduced||Math.abs(cx-target)>6?target:cx+(target-cx)*(1-Math.exp(-10*dt));
     const floor=g.floorHeight();
     cam.position.set(cx,4.85+floor,-13);cam.setTarget(new BABYLON.Vector3(cx,2.65+floor,0));
-    cam.fov=2*Math.atan(Math.max(14,9.8*w/h)/26);sky.texture.uOffset=.12+cx*.002;
+    const width=Math.max(14,9.8*w/h);
+    cam.fov=2*Math.atan(width/26);
     const t=reduced?0:g.t;
     if(animateGym)animateGym(t);
+    if(outside){
+      sky.texture.uScale=Math.min(.98,w/h/3);
+      sky.texture.uOffset=(1-sky.texture.uScale)*(.25+.45*cx/22);
+      for(const tick of terraceMotion)tick(t);
+      match(cx,width,t,g.won);
+    }
     crew.forEach((a,i)=>a.animate(t+i*.33,g.won?"dance":"point",i%2?-1:1));
     jack.setEnabled(!outside);if(g.fight)jack.position.x=g.target.x+1.18;
     body.position.y=1.01+.28*Math.sin(t*3);body.rotation.z=.12*Math.sin(t*3);
