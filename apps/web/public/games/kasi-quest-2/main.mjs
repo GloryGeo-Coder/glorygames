@@ -1,3 +1,5 @@
+import {FootworkClub,clubDetail} from "./footwork.mjs";
+import {footworkScene} from "./footwork-scene.mjs";
 import {WindOrgan,windDetail,pipes as windPipes} from "./wind-organ.mjs";
 import {windOrganScene} from "./wind-organ-scene.mjs";
 import {Ridge,ridgeDetail} from "./ridge.mjs";
@@ -61,6 +63,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.club)return $("clubSong");
   if(g.windOrgan)return $("windSong");
   if(g.ridge)return $("ridgeSong");
   if(g.delivery)return $("deliverySong");
@@ -97,6 +100,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.club)return footworkScene;
   if(g.windOrgan)return windOrganScene;
   if(g.ridge)return ridgeScene;
   if(g.delivery)return deliveryScene;
@@ -133,7 +137,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -165,7 +169,7 @@ let g = initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridg
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -330,6 +334,11 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "clubBell":
+      horn(2);break;
+    case "clubPlayback":
+      g.record.forEach((time,i)=>horn(i%3,.45+time-g.record[0]));
+      break;
     case "windBeat":
       tone([293.66,369.99,440][g.lane],.19,"triangle",undefined,.10*Number($("music").value)/100);
       break;
@@ -559,7 +568,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -586,11 +595,11 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
-  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.windOrgan || g.ridge || g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
+  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.club ? "Jump" : g.windOrgan || g.ridge || g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
   if (which === "play") {
     $("view").focus();
     sound();
@@ -601,7 +610,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club);
+  $("assistClub").hidden=!g.club;
+  $("club").hidden=which==="retry" || !(g.club || (g.windOrgan && g.won));
+  $("club").textContent=g.club?"Return to Wind Organ · 5.5":"Travel to Mdantsane · 6.1";
   $("assistWind").hidden=!g.windOrgan;
   $("wind").hidden=which==="retry" || !(g.windOrgan || (g.ridge && g.won));
   $("wind").textContent=g.windOrgan?"Back to Rainbreak Ridge · 5.4":"Wind Organ · 5.5";
@@ -661,7 +673,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -693,6 +705,15 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.club){
+      $("eyebrow").textContent="MDANTSANE  /  6.1  /  ROPE COUNT";
+      $("title").textContent=g.won?"The corner bells answer":"Footwork Club";
+      $("description").textContent=g.won?"The gym shortcut is open. Use either corner bell to cross the gym. Away from the gates, tap four beats to record and hear your own bell rhythm.":"Follow Luvo to each pair of footprints. Jump the three low sweeps, slide under the practice bag, then ring the corner bell. Rope Rocket runs a return relay through both ends of the ring.";
+      $("notice").textContent=warning||clubDetail(g.a)+(g.replay?" · Replay keeps your earned rewards.":" · Each cleared mark saves. Pause for slower sweeps.");
+      $("again").hidden=!g.won;$("again").textContent="Replay 6.1";
+      $("primary").hidden=false;$("primary").textContent=g.won?"Enter the open gym":which==="pause"?"Resume":g.step?"Continue 6.1":"Play 6.1";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.windOrgan){
       $("eyebrow").textContent="UMLAZI  /  5.5  /  THREE OPEN PIPES";
       $("title").textContent=g.won?"The flute takes the lead":"Wind Organ";
@@ -1661,6 +1682,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("club").onclick=()=>{
+  if(g.club){g.p.club.active=false;swap(new WindOrgan(g.p,event));panel("intro")}
+  else if(g.windOrgan && g.won){swap(new FootworkClub(g.p,event));panel("intro")}
+};
 $("wind").onclick=()=>{
   if(g.windOrgan){g.p.wind.active=false;swap(new Ridge(g.p,event))}
   else if(g.ridge && g.won){swap(new WindOrgan(g.p,event));panel("intro")}
@@ -1777,6 +1802,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.club&&g.won)return swap(new FootworkClub(g.p,event,true));
   if(g.windOrgan&&g.won)return swap(new WindOrgan(g.p,event,true));
   if(g.ridge&&g.won)return swap(new Ridge(g.p,event,true));
   if(g.delivery&&g.won)return swap(new Delivery(g.p,event,true));
@@ -1846,7 +1872,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1896,7 +1922,7 @@ function press(k) {
     return;
   }
   if (
-    g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2020,7 +2046,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2053,6 +2079,16 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
     return;
+  }
+  if(g.club){
+    $("listen").hidden=true;$("dash").hidden=g.won;
+    $("dash").classList.remove("used");$("use").classList.remove("unavailable");$("hud").classList.remove("street");
+    label("dash","Slide");label("use",g.context());
+    label("place",g.won?"OPEN GYM":g.fight?"ROPE ROCKET":"FOOTWORK CLUB");
+    label("count",g.step+"/11 marks");label("hearts","");label("cue",g.objective());
+    label("speech",g.t<g.until?g.msg:g.won?"Luvo · Your turn":g.fight?"Ring both corner bells":"Luvo · Follow the footprints");
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Space   Jump · X   Slide · E   Ring");return;
   }
   if(g.windOrgan){
     $("listen").hidden=true;$("dash").hidden=g.won||(g.on && g.rail<0);
@@ -2620,7 +2656,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2758,7 +2794,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

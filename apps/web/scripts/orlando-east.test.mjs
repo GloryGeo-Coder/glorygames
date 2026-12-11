@@ -3630,3 +3630,42 @@ test("Assist expands the rest, keeps alternating air and the Wind Organ gives it
   flyUntil(g,()=>g.rest,0,false);g.use();g.dash();g.clock=0;
   assert(g.suction);g.clock=1.1*beatLength;assert(!g.suction);
 });
+
+import {FootworkClub,validClub,mergeClub} from "../public/games/kasi-quest-2/footwork.mjs";
+function clubFixture(){
+  const {p}=startOrgan();Object.assign(p.wind,{reached:7,tuned:7,anchor:2});
+  return new FootworkClub(p,()=>{});
+}
+test("Footwork Club unlocks after the flute and preserves earlier saves",()=>{
+  const old=startOrgan().p;assert(valid(old));
+  assert.throws(()=>new FootworkClub(old,()=>{}));
+  const g=clubFixture();assert(valid(g.p));assert(!g.p.wind.active);
+  assert(!valid({...g.p,wind:{...g.p.wind,active:true}}));
+  assert(!validClub({active:true,step:12}));
+  assert.deepEqual(mergeClub({active:true,step:8},{active:false,step:3}),{active:false,step:8});
+});
+test("Footwork needs the matching pose at the mark, bells within reach and both relay legs",()=>{
+  const g=clubFixture(),dt=1/120;
+  for(let i=0;i<11;i++){
+    const {x,move}=g.target;
+    g.use();assert.equal(g.step,i);
+    while(Math.abs(g.x-x)>.2)g.update(dt,Math.sign(x-g.x));
+    if(move==="bell")g.use();
+    else{
+      for(let k=0;k<400&&!g.coaching;k++)g.update(dt,0);
+      assert(g.coaching);assert.equal(g.step,i);
+      while(!g.ready)g.update(dt,0);
+      if(move==="jump")g.jump();else g.dash();
+      for(let k=0;k<100&&g.step===i;k++)g.update(dt,0);
+    }
+    assert.equal(g.step,i+1);assert(valid(g.p));
+  }
+  assert(g.won);g.use();assert.equal(g.x,40);g.use();assert.equal(g.x,25);
+  const replay=new FootworkClub(g.p,()=>{},true);assert.equal(replay.step,0);assert.equal(replay.p.club.step,11);
+});
+test("Club checkpoints transfer, resume at the previous mark and show in My Arcade",async()=>{
+  const g=clubFixture(),a=store(),b=store();g.a.step=6;assert(save(a,g.p));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new FootworkClub(load(b).p,()=>{});assert.equal(next.x,30);assert.equal(next.step,6);
+  assert.match(readResumeCards(b)[0].detail,/padded arm/);
+});

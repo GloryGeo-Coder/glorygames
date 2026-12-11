@@ -60,7 +60,7 @@ module.exports = async function run(b, mode, shots) {
             (process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({spinState:g.spin?{step:g.step,turning:g.turning,slots:[0,1,2].map(i=>g.tile(i)),selected:g.selected,last:g.last,lead:g.lead,target:g.target}:null,giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            "\nwindow.observe=()=>({spinState:g.spin?{step:g.step,turning:g.turning,slots:[0,1,2].map(i=>g.tile(i)),selected:g.selected,last:g.last,lead:g.lead,target:g.target}:null,giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,msg:g.msg,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
         });
       return r.fulfill({
         path: f,
@@ -164,7 +164,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("wind-") || n.startsWith("ridge-") || n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("club-") ? 5 : n.startsWith("wind-") || n.startsWith("ridge-") || n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -275,6 +275,31 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.CLUB_ONLY) {
+      startingSave=previousSave(null);assert.equal(startingSave.wind.tuned,7);
+      await open();await click("#pause");await click("#club");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#clubSong").currentTime>0,null,{polling:100,timeout:25000});
+      const actions=["jump","jump","jump","dash","use","jump","dash","use","jump","dash","use"];
+      for(const [step,action] of actions.entries()){
+        const dir=step<8?"right":"left";
+        await press(dir,true);await until(v=>!v.objective.startsWith("→")&&!v.objective.startsWith("←"));await press(dir,false);
+        if(!step){await until(v=>v.msg.includes("slows"));assert.equal((await snap()).p.club.step,0);await shot("club-warmup")}
+        if(step===5)await shot("club-rocket");
+        if(action!=="use")await until(v=>v.objective.startsWith(action==="jump"?"JUMP NOW":"SLIDE NOW"));
+        await tap(action);await until(v=>v.p.club.step===step+1);
+        await open();assert.equal((await snap()).p.club.step,step+1);
+      }
+      await shot("club-finish");
+      await tap("use");assert(Math.abs((await snap()).x-40)<.01);
+      await press("left",true);await until(v=>v.x<37);await press("left",false);
+      for(let i=0;i<4;i++){await tap("use");await snap(2)}
+      assert.match((await snap()).msg,/playing your rhythm/);
+      await click("#pause");await click("#again");assert.equal((await snap()).x,2);
+      await open();assert.equal((await snap()).p.club.step,11);
+      await click("#pause");await click("#club");await click("#primary");assert((await snap()).p.wind.active);
+      await click("#pause");await click("#club");await click("#primary");assert((await snap()).p.club.active);
+      assert.deepEqual(errors,[]);console.log("PASS Footwork Club",mode,"11 checkpoints, miss recovery, both bells, shortcut, recorder, replay and travel");return;
     }
     if (process.env.WIND_ONLY) {
       startingSave=previousSave(null);assert.equal(startingSave.ridge.step,9);
