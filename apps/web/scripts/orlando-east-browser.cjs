@@ -318,6 +318,43 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.METRONOME_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.echoBells.step,6);
+      await open();await click("#pause");await click("#metronome");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#roundsSong").currentTime>0,null,{polling:100,timeout:30000});
+      const course=[[4,"lock"],[9,"lane"],[14,"bell"],[21,"lock"],[16,"jump"],[10,"bell"],[18,"lock"],[23,"lane"],[27,"jump"],[32,"bell"]];
+      for(const [i,[x,action]] of course.entries()){
+        await go(x);
+        if(action==="lock"){
+          if(i===0){await until(v=>v.objective.startsWith("WATCH"));await tap("use");assert.equal((await snap()).p.metronome.step,0)}
+          await until(v=>v.objective.startsWith("STRIKE NOW"));await tap("use");
+        }
+        if(action==="lane"){
+          assert.match((await snap()).objective,/SWITCH/);await tap("dash");
+        }
+        if(action==="bell"){
+          await tap("use");assert.equal((await snap()).p.metronome.step,i);
+          await tap("jump");await until(v=>v.objective.startsWith("REBOUND"));await tap("jump");
+          await until(v=>v.ready);await tap("use");
+        }else if(action==="jump"){
+          await until(v=>v.objective.startsWith("JUMP NOW"));await tap("jump");
+        }
+        if(i===0 || i===6 || i===9){
+          await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+          await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+          await p.screenshot({path:path.join(shots,mode+"-corner-"+(i+1)+".jpg")});
+        }
+        await until(v=>v.p.metronome.step===i+1);
+        await open();assert.equal((await snap()).p.metronome.step,i+1);
+      }
+      assert((await snap()).p.metronome.miss);assert(!(await snap()).p.metronome.clean);await tap("use");
+      await click("#pause");await click("#again");assert.equal((await snap()).x,1);
+      await open();assert.equal((await snap()).p.metronome.step,10);
+      await click("#pause");await click("#metronome");await click("#primary");assert((await snap()).p.echoBells.active);
+      await click("#pause");await click("#metronome");await click("#primary");assert((await snap()).p.metronome.active);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));
+      assert.deepEqual(errors,[]);console.log("PASS The Metronome",mode,"10 checkpoint reopens, 3 timed locks, 2 lanes, 2 low sweeps, 3 rebound bells, miss recovery, reward, replay, return travel and music");return;
+    }
     if(process.env.ROUNDS_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.rebound.step,5);
       await open();await click("#pause");await click("#rounds");await click("#primary");

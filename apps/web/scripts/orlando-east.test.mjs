@@ -3772,3 +3772,38 @@ test("Assisted rebounds keep the recording and a clean replay can earn the star"
   play(g);assert(!g.a.star);const replay=new TrainEcho(g.p,()=>{},true);play(replay);
   assert(replay.a.star && g.p.echoBells.star && valid(g.p));
 });
+
+import {Metronome, exhibitionCourse, validMetronome} from "../public/games/kasi-quest-2/metronome.mjs";
+function exhibitionFixture(){
+  const {p}=echoFixture();p.echoBells.step=6;return new Metronome(p,()=>{});
+}
+test("Exhibition admission, unlocks and current corner survive guest transfer",async()=>{
+  assert.throws(()=>new Metronome(echoFixture().p,()=>{}));
+  const g=exhibitionFixture();assert(valid(g.p));
+  assert(!validMetronome({...g.a,clean:true}));
+  assert(!valid({...g.p,echoBells:{...g.p.echoBells,active:true}}));
+  g.a.step=6;const a=store(),b=store();assert(save(a,g.p));
+  const stale=structuredClone(g.p);stale.metronome.step=2;assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const player=new Metronome(load(b).p,()=>{});assert.equal(player.step,6);assert.equal(player.x,10);
+  assert.match(readResumeCards(b)[0].detail,/Brass downbeat/);
+});
+test("The Metronome needs a grounded centre strike and retains perfect-time replay rewards",()=>{
+  const g=exhibitionFixture();g.x=4;g.use();assert(g.a.miss && g.step===0);
+  g.clock=g.period/2;g.jump();g.use();assert.equal(g.step,0);
+  g.a.step=exhibitionCourse.length;const replay=new Metronome(g.p,()=>{},true);
+  const wait=pred=>{for(let i=0;i<600&&!pred();i++)replay.update(1/120,0);assert(pred())};
+  for(const [i,station] of exhibitionCourse.entries()){
+    wait(()=>replay.on);replay.x=station.x;
+    if(station.type==="lock"){wait(()=>replay.centered);replay.use()}
+    if(station.type==="lane" && replay.lane!==station.lane)replay.dash();
+    if(station.type==="rope"){wait(()=>replay.cue);replay.jump()}
+    if(station.type==="bell"){
+      replay.jump();wait(()=>replay.glow>0);replay.jump();wait(()=>replay.ready);replay.use();
+    }
+    wait(()=>replay.step===i+1);
+  }
+  assert(replay.won && replay.a.clean && g.p.metronome.clean && valid(g.p));
+  const reopened=new Metronome(g.p,()=>{});
+  for(const note of [0,1,2,0]){replay.use();reopened.use();assert.equal(replay.lastSound,note);assert.equal(reopened.lastSound,note)}
+});

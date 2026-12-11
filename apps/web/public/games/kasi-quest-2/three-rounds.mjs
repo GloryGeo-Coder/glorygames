@@ -25,19 +25,19 @@ export function roundsDetail(a){
   return a.step===end?"Corner Bell earned"+(a.clean?" · Clean circuit":""):roundsCourse[a.step].name+" · "+a.step+"/"+end+" marks";
 }
 export class ThreeRounds {
-  constructor(p,emit,replay=false){
-    if(p.rebound?.step!==5 || (replay && p.rounds?.step!==end))throw Error("Earn Rebound first");
-    this.rounds=true;this.p=p;this.emit=emit;this.replay=replay;
-    p.rebound.active=false;p.rounds??=fresh();p.rounds.active=true;
-    this.a=replay?fresh():p.rounds;
-    this.x=this.step?roundsCourse[this.step-1].x:1;
-    this.lane=roundsCourse.slice(0,this.step).filter(s=>s.lane!==undefined).at(-1)?.lane??0;
+  constructor(p,emit,replay=false,course=roundsCourse,key="rounds",prior="rebound",required=5){
+    if(p[prior]?.step!==required || (replay && p[key]?.step!==course.length))throw Error(key==="rounds" ? "Earn Rebound first" : "Open the exhibition ring first");
+    this.course=course;this.key=key;this[key]=true;this.p=p;this.emit=emit;this.replay=replay;
+    p[prior].active=false;p[key]??=fresh();p[key].active=true;
+    this.a=replay?fresh():p[key];
+    this.x=this.step?course[this.step-1].x:1;
+    this.lane=course.slice(0,this.step).filter(s=>s.lane!==undefined).at(-1)?.lane??0;
     this.t=this.y=this.vy=this.vx=this.glow=this.clock=this.until=0;
     this.face=this.step>=3&&this.step<6?-1:1;this.on=true;this.boost=false;this.assist=false;this.coach=false;this.msg="";
   }
   get step(){return this.a.step}
-  get won(){return this.step===end}
-  get target(){return roundsCourse[this.step]}
+  get won(){return this.step===this.course.length}
+  get target(){return this.course[this.step]}
   get near(){return !!this.target && Math.abs(this.x-this.target.x)<1.1}
   get period(){return (this.target?.beats??3)*(60/cornerBpm)*(this.assist||this.coach?1.5:1)}
   get cue(){return this.clock/this.period>0 && this.period-this.clock<(this.assist ? .43 : .34)}
@@ -62,7 +62,7 @@ export class ThreeRounds {
   }
   advance(){
     this.a.step++;this.coach=false;this.clock=this.until=this.glow=0;this.boost=false;
-    if(this.won && !this.a.miss){this.a.clean=true;this.p.rounds.clean=true}
+    if(this.won && !this.a.miss){this.a.clean=true;this.p[this.key].clean=true}
     this.emit("note");this.emit("save");if(this.won)this.emit("win");
   }
   objective(){
@@ -91,6 +91,7 @@ export class ThreeRounds {
     this.clock+=dt;if(this.clock<this.period)return;
     this.clock=0;
     const s=this.target;
+    if(s.type==="lock")return;
     if((s.lane===undefined||s.lane===this.lane) && (s.type==="lane" || this.y>.32)){this.advance();return}
     this.coach=true;this.a.miss=true;this.emit("warn");this.emit("save");
     this.say("Luvo slows the turn. Try the same mark again.");
