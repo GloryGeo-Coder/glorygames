@@ -3736,3 +3736,39 @@ test("Three Rounds resumes on the course and preserves older and transferred rew
   const next=new ThreeRounds(load(b).p,()=>{});assert.equal(next.step,9);assert.equal(next.x,23);
   assert.match(readResumeCards(b)[0].detail,/inside turn/);assert.equal(next.p.rebound.step,5);
 });
+
+import { TrainEcho, echoPairs, validEchoBells } from "../public/games/kasi-quest-2/train-echo.mjs";
+function echoFixture(){
+  const {p}=roundsFixture();p.rounds.step=11;return new TrainEcho(p,()=>{});
+}
+test("Echo recordings need an earned invitation and survive transfer between bells",async()=>{
+  assert.throws(()=>new TrainEcho(roundsFixture().p,()=>{}));
+  const g=echoFixture();assert(valid(g.p));
+  g.use();assert.equal(g.step,0);g.x=g.pair.low;g.use();assert.equal(g.step,1);
+  assert(!valid({...g.p,rounds:{...g.p.rounds,active:true}}));assert(!validEchoBells({...g.a,star:true}));
+  const a=store(),b=store();assert(save(a,g.p));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new TrainEcho(load(b).p,()=>{});assert(next.recorded);assert.equal(next.x,4);
+  assert.match(readResumeCards(b)[0].detail,/echo recorded/);
+});
+test("The Keeper rejects a wrong pitch, a lowered hood and an ordinary jump",()=>{
+  const g=echoFixture();g.x=g.pair.low;g.use();g.x=g.pair.upper[g.pair.match];g.y=3.2;
+  g.clock=g.period*.6;g.use();assert.equal(g.step,1);
+  g.boost=true;g.x=g.pair.upper[1-g.pair.match];g.use();assert.equal(g.step,1);
+  g.x=g.pair.upper[g.pair.match];g.clock=0;g.use();assert.equal(g.step,1);assert.match(g.msg,/Muffled/);
+  g.clock=g.period*.6;g.use();assert.equal(g.step,2);
+});
+test("Assisted rebounds keep the recording and a clean replay can earn the star",()=>{
+  const g=echoFixture();g.dash();assert(g.a.hinted);
+  function play(game){
+    for(const p of echoPairs){
+      game.x=p.low;game.on=true;game.y=0;game.use();assert(game.recorded);
+      game.x=p.upper[p.match];game.assist=true;game.jump();
+      for(let f=0;f<360 && !game.ready;f++)game.update(1/120,0);
+      assert(game.ready);game.use();
+    }
+    assert(game.won);
+  }
+  play(g);assert(!g.a.star);const replay=new TrainEcho(g.p,()=>{},true);play(replay);
+  assert(replay.a.star && g.p.echoBells.star && valid(g.p));
+});

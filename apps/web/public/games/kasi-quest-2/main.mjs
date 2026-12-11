@@ -1,3 +1,5 @@
+import {TrainEcho,echoBellDetail,bellNames} from "./train-echo.mjs";
+import {trainEchoScene} from "./train-echo-scene.mjs";
 import {ThreeRounds,roundsDetail} from "./three-rounds.mjs";
 import {threeRoundsScene} from "./three-rounds-scene.mjs";
 import {Rebound,reboundDetail} from "./rebound.mjs";
@@ -67,6 +69,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.echoBells)return $("echoBellsSong");
   if(g.rounds)return $("roundsSong");
   if(g.rebound)return $("reboundSong");
   if(g.club)return $("clubSong");
@@ -106,6 +109,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.echoBells)return trainEchoScene;
   if(g.rounds)return threeRoundsScene;
   if(g.rebound)return reboundScene;
   if(g.club)return footworkScene;
@@ -145,7 +149,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -177,7 +181,7 @@ let g = initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -342,6 +346,11 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "echoChime":{
+      const pitch=[293.66,369.99,440][g.lastSound];
+      tone(pitch,.46,"sine",pitch,.17);tone(pitch*2.72,.23,"sine",pitch*2.72,.05);
+      break;
+    }
     case "clubBell":
       horn(2);break;
     case "clubPlayback":
@@ -576,7 +585,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -603,7 +612,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -618,7 +627,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells);
+  $("assistEchoBells").hidden=!g.echoBells;
+  $("echoBells").hidden=which==="retry" || !(g.echoBells || (g.rounds && g.won && !g.replay));
+  $("echoBells").textContent=g.echoBells?"Back to Three Rounds · 6.3":"Train the Echo · 6.4";
   $("assistRounds").hidden=!g.rounds;
   $("rounds").hidden=which==="retry" || !(g.rounds || (g.rebound && !g.replay && p.rebound.step===5));
   $("rounds").textContent=g.rounds?"Back to On the Rebound · 6.2":"Three Rounds · 6.3";
@@ -689,7 +701,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -721,6 +733,15 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.echoBells){
+      $("eyebrow").textContent="MDANTSANE  /  6.4  /  SECONDS OUT";
+      $("title").textContent=g.won?"The exhibition ring opens":"Train the Echo";
+      $("description").textContent=g.won?"The Bell Keeper lifts the curtain. Play the three saved notes, or replay to earn the unaided match star.":"Stand at the low bell and tap Echo (E) to leave your copy holding its note. Find the high bell with the same number of bars. Land on its mat, jump again when it lights up, and tap Ring (E) while the felt hood is raised.";
+      $("notice").textContent=warning||echoBellDetail(g.a)+(g.replay?" · Replay keeps the earned finish.":" · Each recording and match saves. Using Hint gives up this run’s star.");
+      $("again").hidden=!g.won;$("again").textContent="Replay 6.4";$("primary").hidden=false;
+      $("primary").textContent=which==="pause"?"Resume":g.won?"Enter the ring":g.step?"Continue 6.4":"Play 6.4";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.rounds){
       $("eyebrow").textContent="MDANTSANE  /  6.3  /  CORNER BELL";
       $("title").textContent=g.won?"The crew invites you in":"Three Rounds";
@@ -1717,6 +1738,11 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("echoBells").onclick=()=>{
+  if(g.echoBells){g.p.echoBells.active=false;swap(new ThreeRounds(g.p,event))}
+  else if(g.rounds && g.won && !g.replay)swap(new TrainEcho(g.p,event));
+  panel("intro");
+};
 $("rounds").onclick=()=>{
   if(g.rounds){g.p.rounds.active=false;g.p.rebound.terrace=false;swap(new Rebound(g.p,event))}
   else if(g.rebound && !g.replay && g.p.rebound.step===5)swap(new ThreeRounds(g.p,event));
@@ -1856,6 +1882,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.echoBells&&g.won)return swap(new TrainEcho(g.p,event,true));
   if(g.rounds&&g.won)return swap(new ThreeRounds(g.p,event,true));
   if(g.rebound&&g.won&&!g.a.terrace)return swap(new Rebound(g.p,event,true));
   if(g.club&&g.won)return swap(new FootworkClub(g.p,event,true));
@@ -1928,7 +1955,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1978,7 +2005,7 @@ function press(k) {
     return;
   }
   if (
-    g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2102,7 +2129,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2135,6 +2162,14 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
     return;
+  }
+  if(g.echoBells){
+    $("listen").hidden=true;$("dash").hidden=g.won;$("hud").classList.remove("street");$("use").classList.remove("unavailable");$("dash").classList.remove("used");
+    label("use",g.context());label("dash","Hint");label("place",g.won?"EXHIBITION RING":"BELL KEEPER");
+    label("count",Math.floor(g.step/2)+"/3 pairs");label("hearts","");label("cue",g.objective());
+    label("speech",g.t<g.until?g.msg:g.won?"Luvo · Your ring":(g.recorded?"Echo holds ":"Low bell ")+bellNames[g.note]);
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Space   Jump / rebound · E   Echo / ring · X   Hint");return;
   }
   if(g.rounds){
     $("listen").hidden=true;$("dash").hidden=g.won;$("hud").classList.remove("street");$("use").classList.remove("unavailable");$("dash").classList.remove("used");
@@ -2727,7 +2762,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.echoBells ? 117 : g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2865,7 +2900,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

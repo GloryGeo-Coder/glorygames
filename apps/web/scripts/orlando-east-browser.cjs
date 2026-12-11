@@ -276,6 +276,48 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    if(process.env.ECHO_BELLS_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.rounds.step,11);
+      await open();await click("#pause");await click("#echoBells");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#echoBellsSong").currentTime>0,null,{polling:100,timeout:30000});
+      const points=[[4,9,14],[19,16,24],[23,34,29]];
+      async function capture(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function rebound(){
+        await until(v=>v.on);await tap("jump");await until(v=>v.objective.startsWith("REBOUND"));
+        await tap("jump");await until(v=>v.action==="Ring");
+      }
+      for(const [i,[low,match,wrong]] of points.entries()){
+        await go(low);await tap("use");await until(v=>v.p.echoBells.step===2*i+1);
+        await open();const recorded=await snap();assert.equal(recorded.p.echoBells.step,2*i+1);
+        assert(Math.abs(recorded.x-low)<.1);if(i===0)await capture("held-note");
+        if(i===1){
+          await go(wrong);await rebound();await tap("use");
+          const unchanged=await snap();assert.match(unchanged.msg,/Different bell/);assert.equal(unchanged.p.echoBells.step,3);
+        }
+        await go(match);await tap("use");assert.equal((await snap()).p.echoBells.step,2*i+1);
+        let joined=false;
+        for(let tryIndex=0;tryIndex<4&&!joined;tryIndex++){
+          await rebound();
+          for(let f=0;f<24;f++){
+            const v=await snap();
+            if(v.ready){if(i===2)await capture("keeper");await tap("use");joined=true;break}
+            if(v.on)break;
+          }
+        }
+        assert(joined,"match "+i);await open();
+        assert.equal((await snap()).p.echoBells.step,2*i+2);
+      }
+      assert((await snap()).p.echoBells.star);await tap("use");await capture("exhibition");
+      await click("#pause");await click("#again");assert.equal((await snap()).x,1);
+      await tap("dash");await open();assert((await snap()).p.echoBells.star);
+      await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.rounds.active);
+      await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
+      assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
+    }
     if(process.env.ROUNDS_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.rebound.step,5);
       await open();await click("#pause");await click("#rounds");await click("#primary");
