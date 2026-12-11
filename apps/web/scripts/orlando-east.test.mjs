@@ -3553,3 +3553,80 @@ test("The organ plays at its pipes and replay can fill a missed rim on a complet
   assert.equal(p.ridge.rims, 7);
   assert(valid(p));
 });
+
+import {WindOrgan, pipes as organPipes, beatLength, validWind, mergeWind} from "../public/games/kasi-quest-2/wind-organ.mjs";
+function startOrgan() {
+  const p=startRidge().p;
+  p.ridge.step=9;
+  return new WindOrgan(p,()=>{});
+}
+function walkOrgan(g,x) {
+  const dir=Math.sign(x-g.x);
+  if(dir)flyUntil(g,()=>dir*(g.x-x)>=-.04,dir,false,1500);
+}
+function rideOrgan(g,i) {
+  const p=organPipes[i];
+  walkOrgan(g,p.mouth);
+  flyUntil(g,()=>g.objective().startsWith("LIFT"),0,false);
+  g.jump();
+  flyUntil(g,()=>g.y>=p.height+1.47,0,true);
+  flyUntil(g,()=>g.x>=p.valve-.25,1,true);
+  flyUntil(g,()=>g.rail===i,0,false);
+}
+test("Wind Organ opens from the powered ridge, preserves old saves and rejects impossible valve masks",()=>{
+  const p=startRidge().p;
+  assert(valid(p));assert.throws(()=>new WindOrgan(p,()=>{}));
+  const g=startOrgan();assert(valid(g.p));assert(!g.p.ridge.active);
+  assert.throws(()=>new WindOrgan(g.p,()=>{},true));
+  for(const patch of [{reached:8},{tuned:1},{anchor:2},{anchor:6},{tuned:-1}])assert(!validWind({...g.a,...patch}));
+  assert(!valid({...g.p,ridge:{...g.p.ridge,active:true}}));
+});
+test("All six valve orders are completable and early pulses leave the valve singing",()=>{
+  for(const a of [0,1,2])for(const b of [0,1,2].filter(i=>i!==a)){
+    const g=startOrgan();let mask=0;
+    for(const i of [a,b,3-a-b]){
+      rideOrgan(g,i);assert.equal(g.a.anchor,i);assert(valid(g.p));
+      assert(!g.rest);g.use();assert.equal(g.a.tuned,mask);
+      flyUntil(g,()=>g.rest,0,false);g.use();mask|=1<<i;
+      assert.equal(g.a.tuned,mask);assert(valid(g.p));
+      if(!g.won){g.dash();assert.equal(g.a.anchor,3+i)}
+    }
+    assert(g.won);
+  }
+});
+test("Bellows pulls a premature launch back to the street and reverses to lift",()=>{
+  const g=startOrgan();walkOrgan(g,organPipes[2].mouth);
+  flyUntil(g,()=>!g.suction,0,false);flyUntil(g,()=>g.suction,0,false);
+  g.jump();flyUntil(g,()=>g.on,0,true);
+  assert.equal(g.y,0);assert.equal(g.a.reached,0);
+  flyUntil(g,()=>!g.suction,0,false);g.jump();
+  flyUntil(g,()=>g.y>5.5,0,true);
+  flyUntil(g,()=>g.suction && g.vy<0,0,true);
+  assert(g.y>0);assert(g.y<8);
+});
+test("Partial and completed organ saves round-trip through guest transfer and replay",async()=>{
+  const g=startOrgan(), a=store(), b=store();rideOrgan(g,1);
+  assert(save(a,g.p));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const h=new WindOrgan(load(b).p,()=>{});assert.equal(h.rail,1);
+  assert.match(readResumeCards(b)[0].detail,/Crosswind valve balcony/);
+  for(const i of [1,2,0]){
+    if(i!==1)rideOrgan(h,i);
+    flyUntil(h,()=>h.rest,0,false);h.use();
+    if(!h.won)h.dash();
+  }
+  assert(save(b,h.p));assert.match(readResumeCards(b)[0].detail,/Flute earned/);
+  const replay=new WindOrgan(load(b).p,()=>{},true);
+  assert(!replay.won);rideOrgan(replay,2);
+  assert(save(b,replay.p));assert.equal(load(b).p.wind.tuned,7);
+  assert.deepEqual(mergeWind({active:true,reached:2,tuned:2,anchor:1},{active:true,reached:4,tuned:0,anchor:2}),
+    {active:true,reached:6,tuned:2,anchor:2});
+});
+test("Assist expands the rest, keeps alternating air and the Wind Organ gives its own beat cues",()=>{
+  const g=startOrgan();rideOrgan(g,2);g.clock=7.7*beatLength;
+  assert(!g.rest);g.assist=true;assert(g.rest);
+  const events=[];g.emit=k=>events.push(k);g.clock=0;
+  flyTicks(g,110,0,false);assert(events.includes("windBeat"));
+  flyUntil(g,()=>g.rest,0,false);g.use();g.dash();g.clock=0;
+  assert(g.suction);g.clock=1.1*beatLength;assert(!g.suction);
+});

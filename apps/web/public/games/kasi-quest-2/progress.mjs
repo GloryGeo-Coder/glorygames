@@ -1,3 +1,4 @@
+import {validWind,mergeWind} from "./wind-organ.mjs";
 import {validRidge,mergeRidge} from "./ridge.mjs";
 import {validDelivery,mergeDelivery} from "./delivery.mjs";
 import {validValley,mergeValley} from "./valley.mjs";
@@ -142,6 +143,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
+        Number(Object.hasOwn(p, "wind")) +
         Number(Object.hasOwn(p, "ridge")) +
         Number(Object.hasOwn(p, "delivery")) +
         Number(Object.hasOwn(p, "valley")) +
@@ -174,6 +176,8 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p,"wind") || (p.ridge?.step===9 && validWind(p.wind) &&
+      (!p.wind.active || (![p.ridge,p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"ridge") || (p.delivery?.step===4 && validRidge(p.ridge) &&
       (!p.ridge.active || (![p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"delivery") || (p.valley?.step===5 && validDelivery(p.delivery) &&
@@ -416,6 +420,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if(prev.wind||p.wind)merged.wind=mergeWind(prev.wind,p.wind);
     if(prev.ridge||p.ridge)merged.ridge=mergeRidge(prev.ridge,p.ridge);
     if(prev.delivery||p.delivery)merged.delivery=mergeDelivery(prev.delivery,p.delivery);
     if(prev.valley||p.valley)merged.valley=mergeValley(prev.valley,p.valley);

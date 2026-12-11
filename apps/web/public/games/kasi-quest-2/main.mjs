@@ -1,3 +1,5 @@
+import {WindOrgan,windDetail,pipes as windPipes} from "./wind-organ.mjs";
+import {windOrganScene} from "./wind-organ-scene.mjs";
 import {Ridge,ridgeDetail} from "./ridge.mjs";
 import {ridgeScene} from "./ridge-scene.mjs";
 import {Delivery,deliveryDetail} from "./delivery.mjs";
@@ -59,6 +61,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.windOrgan)return $("windSong");
   if(g.ridge)return $("ridgeSong");
   if(g.delivery)return $("deliverySong");
   if(g.valley)return $("valleySong");
@@ -94,6 +97,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.windOrgan)return windOrganScene;
   if(g.ridge)return ridgeScene;
   if(g.delivery)return deliveryScene;
   if(g.valley)return valleyScene;
@@ -129,7 +133,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -161,7 +165,7 @@ let g = initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.deliver
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -326,6 +330,15 @@ function horn(k, d = 0) {
 }
 function event(kind) {
   switch (kind) {
+    case "windBeat":
+      tone([293.66,369.99,440][g.lane],.19,"triangle",undefined,.10*Number($("music").value)/100);
+      break;
+    case "windChord":
+      [293.66,369.99,440].slice(0,g.count).forEach((f,i)=>tone(f,.46,"sine",f,.14,i*.06));
+      break;
+    case "windFlute":
+      [587.33,739.99,880,739.99,587.33].forEach((f,i)=>tone(f,.31,"sine",f*1.004,.18,i*30/114));
+      break;
     case "organ":
       [293.66,369.99,440,587.33].forEach((f,i)=>tone(f,.64,"sine",f,.17,i*30/113));
       break;
@@ -546,7 +559,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -573,11 +586,11 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
-  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.ridge || g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
+  middle.setAttribute("aria-label", g.spin ? "Select middle tile" : g.windOrgan || g.ridge || g.valley || g.delivery ? "Jump and hold to glide" : "Jump");
   if (which === "play") {
     $("view").focus();
     sound();
@@ -588,7 +601,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan);
+  $("assistWind").hidden=!g.windOrgan;
+  $("wind").hidden=which==="retry" || !(g.windOrgan || (g.ridge && g.won));
+  $("wind").textContent=g.windOrgan?"Back to Rainbreak Ridge · 5.4":"Wind Organ · 5.5";
   $("assistRidge").hidden=!g.ridge;
   $("ridge").hidden=which==="retry" || !(g.ridge || (g.delivery && g.won));
   $("ridge").textContent=g.ridge?"Back to Market Delivery · 5.3":"Rainbreak Ridge · 5.4";
@@ -645,7 +661,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -677,10 +693,19 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.windOrgan){
+      $("eyebrow").textContent="UMLAZI  /  5.5  /  THREE OPEN PIPES";
+      $("title").textContent=g.won?"The flute takes the lead":"Wind Organ";
+      $("description").textContent=g.won?"The fans quiet down. Amahle brings in the flute player. Switching Solo off also disconnects the relay. Play the flute with the band, or replay the three pipes in a different order.":"Choose any launch arch. Hold Jump to rise straight up. On GLIDE RIGHT, steer onto the valve balcony and release Jump. Tap Pulse or press E during REST, then Drop to walk to another pipe. Watch for suction at the Bellows.";
+      $("notice").textContent=warning||windDetail(g.a)+(g.replay?" · Reopening returns to the completed finale.":" · Landings and tuned valves save. Pause for longer rests.");
+      $("again").hidden=!g.won;$("again").textContent="Replay 5.5";
+      $("primary").hidden=false;$("primary").textContent=g.won?"Play the flute":which==="pause"?"Resume":g.a.reached?"Continue 5.5":"Play 5.5";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.ridge){
       $("eyebrow").textContent="UMLAZI  /  5.4  /  SUN THROUGH RAIN";
       $("title").textContent=g.won?"The ridge organ is singing":which==="retry"?"Return to the last rim":g.fight?"Wheel of Rain":"Rainbreak Ridge";
-      $("description").textContent=g.won?"Three valves are sealed. Follow the brass pipes to the organ and play it, or replay to land on every gold rim.":g.fight?"The wheel sprays the numbered valves. Stand just outside the red patch until the water stops, move in on GAP, then press E or tap Valve. Each sealed valve saves.":"Open the brass gutter beside each fan with E or Gutter. On LIFT, hold right and Jump together. Fold the wing over the next deck by releasing Jump. Land in the gold centre to collect its rim.";
+      $("description").textContent=g.won?"Three valves are sealed. Choose Wind Organ to tune the three pipes, or follow the brass pipes to play the ridge organ.":g.fight?"The wheel sprays the numbered valves. Stand just outside the red patch until the water stops, move in on GAP, then press E or tap Valve. Each sealed valve saves.":"Open the brass gutter beside each fan with E or Gutter. On LIFT, hold right and Jump together. Fold the wing over the next deck by releasing Jump. Land in the gold centre to collect its rim.";
       $("notice").textContent=warning||ridgeDetail(g.a)+(g.replay?" · Reopening returns to the finished ridge.":" · Every gutter, landing and valve saves.");
       $("again").hidden=!g.won;$("again").textContent="Replay 5.4";
       $("primary").hidden=false;$("primary").textContent=which==="retry"?"Retry":g.won?"Visit the organ":which==="pause"?"Resume":g.step?"Continue 5.4":"Play 5.4";
@@ -1636,6 +1661,10 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("wind").onclick=()=>{
+  if(g.windOrgan){g.p.wind.active=false;swap(new Ridge(g.p,event))}
+  else if(g.ridge && g.won){swap(new WindOrgan(g.p,event));panel("intro")}
+};
 $("ridge").onclick=()=>{
   if(g.ridge){g.p.ridge.active=false;swap(new Delivery(g.p,event))}
   else if(g.delivery && g.won){swap(new Ridge(g.p,event));panel("intro")}
@@ -1748,6 +1777,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.windOrgan&&g.won)return swap(new WindOrgan(g.p,event,true));
   if(g.ridge&&g.won)return swap(new Ridge(g.p,event,true));
   if(g.delivery&&g.won)return swap(new Delivery(g.p,event,true));
   if(g.valley&&g.won)return swap(new Valley(g.p,event,true));
@@ -1816,7 +1846,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1866,7 +1896,7 @@ function press(k) {
     return;
   }
   if (
-    g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -1990,7 +2020,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2023,6 +2053,15 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
     return;
+  }
+  if(g.windOrgan){
+    $("listen").hidden=true;$("dash").hidden=g.won||(g.on && g.rail<0);
+    $("dash").classList.remove("used");$("use").classList.remove("unavailable");$("hud").classList.remove("street");
+    label("dash",g.rail>=0?"Drop":"Return");label("use",g.context());
+    label("place",g.won?"UMLAZI FINALE":"WIND ORGAN");label("count",g.count+"/3 tuned");label("hearts","");
+    label("cue",g.objective());label("speech",g.t<g.until?g.msg:g.won?"Flute earned":windPipes[g.lane].name+" · "+(g.rail>=0?"Valve balcony":"Launch arch"));
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Steer · Hold Space   Ride · E   Pulse · X   Drop");return;
   }
   if(g.ridge){
     $("listen").hidden=true;$("dash").hidden=g.won||g.fight;
@@ -2568,15 +2607,20 @@ function frame(ms) {
     acc += dt;
     while (acc >= 1 / 120 && screen === "play") {
       const dir = Number(held("right")) - Number(held("left"));
-      if(g.ridge||g.valley||g.delivery) g.update(1/120,waitingForRunRelease?0:dir,held("jump"));
+      if(g.windOrgan||g.ridge||g.valley||g.delivery) g.update(1/120,waitingForRunRelease?0:dir,held("jump"));
       else g.update(1 / 120, waitingForRunRelease ? 0 : dir);
       acc -= 1 / 120;
+    }
+    if(g.windOrgan){
+      const phrasing=g.rail>=0 && !g.tunedHere;
+      const gain=phrasing?(g.rest?0:.48):.82;
+      song.volume=Number($("music").value)/100*gain;
     }
     // Follow the recording when it advances. Silent and stalled audio retain playable visual cues.
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2714,7 +2758,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

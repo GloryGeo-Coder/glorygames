@@ -143,7 +143,7 @@ module.exports = async function run(b, mode, shots) {
           });
           assert.deepEqual(trees, { trunks: 6, crowns: 12, foliage: true });
         }
-        if(n==="ridge-start"||n==="delivery-start"||n==="valley-start"||n==="shower-start"){
+        if(n==="wind-start"||n==="ridge-start"||n==="delivery-start"||n==="valley-start"||n==="shower-start"){
           const street=await p.evaluate(()=>{
             const scene=BABYLON.Engine.LastCreatedScene;
             const homes=scene.meshes.filter(m=>m.name.startsWith("Street homes ·"));
@@ -164,7 +164,7 @@ module.exports = async function run(b, mode, shots) {
           pack: true,
           visor: true,
           finite: true,
-          surfaces: n.startsWith("ridge-") || n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
+          surfaces: n.startsWith("wind-") || n.startsWith("ridge-") || n.startsWith("delivery-") || n.startsWith("valley-") || n.startsWith("shower-") ? 7 : n.startsWith("mirror-") || n.startsWith("backstage-") || n.startsWith("spin-") || n.startsWith("hold-") || n.startsWith("circle-")
             ? 6
             : n.startsWith("finale-") ||
                 n.startsWith("extra-") ||
@@ -275,6 +275,58 @@ module.exports = async function run(b, mode, shots) {
       await until((v) => v.x >= x - 0.42, 20);
       await press("right", false);
       await until((v) => v.on, 20);
+    }
+    if (process.env.WIND_ONLY) {
+      startingSave=previousSave(null);assert.equal(startingSave.ridge.step,9);
+      await open();await click("#pause");await click("#wind");await click("#primary");
+      await shot("wind-start");
+      await p.waitForFunction(()=>document.querySelector("#windSong").currentTime>0,null,{polling:100,timeout:20000});
+      const reopen=async()=>{
+        const before=(await snap()).p.wind;
+        await open();assert.deepEqual((await snap()).p.wind,before);
+      };
+      const walk=async target=>{
+        const v=await snap();if(Math.abs(v.x-target)<.35)return;
+        const key=v.x<target?"right":"left",sign=key==="right"?1:-1;
+        await press(key,true);await until(v=>sign*(v.x-target)>-.35,150);await press(key,false);
+      };
+      const order=portrait?[2,0,1]:mobile?[1,2,0]:[0,1,2];
+      let mask=0;
+      for(const i of order){
+        await walk([3,20,38][i]);
+        if(i===2){
+          await until(v=>v.objective.startsWith("SUCTION"));
+          await until(v=>v.objective.startsWith("LIFT"));
+          await until(v=>v.objective.startsWith("SUCTION"));
+          await press("jump",true);await until(v=>v.on);await press("jump",false);
+          assert.equal((await snap()).p.wind.tuned,mask);
+        }
+        await until(v=>v.objective.startsWith("LIFT"));
+        await press("jump",true);await until(v=>v.objective.startsWith("GLIDE RIGHT"));
+        if(i===2)await shot("wind-bellows");
+        await press("right",true);
+        await until(v=>v.x>=[9,27.2,45][i]-.36);
+        await press("right",false);await press("jump",false);
+        await until(v=>v.p.wind.anchor===i);
+        await reopen();
+        assert(Math.abs((await snap()).x-[9,27.2,45][i])<.05);
+        await until(v=>v.objective.startsWith("LISTEN"));await tap("use");
+        assert.equal((await snap()).p.wind.tuned,mask);
+        await until(v=>v.objective.startsWith("REST"));
+        if(i===1)await shot("wind-rest");
+        await tap("use");mask|=1<<i;
+        assert.equal((await snap()).p.wind.tuned,mask);
+        await reopen();
+        if(mask!==7){await tap("dash");assert.equal((await snap()).p.wind.anchor,i+3);await reopen()}
+      }
+      await tap("use");await shot("wind-finale");
+      const earned=(await snap()).p.wind;
+      await click("#pause");await click("#again");
+      assert.equal((await snap()).x,3);await open();assert.deepEqual((await snap()).p.wind,earned);
+      await click("#pause");await click("#wind");assert((await snap()).p.ridge.active);
+      await click("#pause");await click("#wind");await click("#primary");await open();
+      assert.deepEqual((await snap()).p.wind,earned);
+      assert.deepEqual(errors,[]);console.log("PASS Wind Organ",mode,order,earned);return;
     }
     if (process.env.RIDGE_ONLY) {
       startingSave=previousSave(null);assert.equal(startingSave.delivery.step,4);
