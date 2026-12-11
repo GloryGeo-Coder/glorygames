@@ -1,11 +1,21 @@
 import {festivalStage} from "./festival-stage.mjs";
+import {reboundGym} from "./rebound-gym.mjs";
 
 const ink=0x203443, teal=0x166962, brass=0xeeb750, ivory=0xffe6bc, cherry=0xbc454a, mint=0x8bffdb;
 export function reboundScene(canvas,existing,game){
   const outside=game.a.terrace;
   const {engine,scene,sky,cam,s,sign,root,hero}=festivalStage(canvas,existing,true,outside?"mamelodi-vista.webp":"sky.webp");
   const {joint,box,tube,ball,panel}=s;
-  for(let x=0;x<=game.course.at(-1).x+5;x+=5){
+  const animateGym=outside?null:reboundGym(s,root,sign);
+  if(!outside){
+    sky.isEnabled=false;
+    scene.clearColor=new BABYLON.Color4(.65,.79,.81,1);
+    scene.fogColor=new BABYLON.Color3(.70,.74,.72);
+    scene.lights[0].diffuse=new BABYLON.Color3(.94,.94,.98);
+    scene.lights[2].intensity=.72;
+  }
+  const apron=outside?0:15;
+  for(let x=-apron;x<=game.course.at(-1).x+5+apron;x+=5){
     box(root,ink,x,-1.32,0,5.02,2.62,5.2);
     panel(root,"wood.webp",x,.003,0,5.01,5.18,Math.PI/2);
     box(root,teal,x,-.3,-2.62,5,.46,.08);
@@ -16,14 +26,8 @@ export function reboundScene(canvas,existing,game){
       }
       box(root,ink,x,2.25,5.4,.12,4.5,.12);
       box(root,brass,x+.52,4.35,5.4,1.04,.53,.08);
-    }else{
-      panel(root,"brick.webp",x,2.12,4.65,5.02,4.25);
-      box(root,teal,x-2.45,3.15,4.45,.17,6.3,.21);
-      box(root,ink,x,5.96,3.8,5.02,.14,1.9);
-      box(root,ivory,x,5.83,3.55,1.65,.09,.24);
     }
   }
-  if(!outside)panel(root,"club-mural.webp",12,3.45,4.39,8.9,4.05);
   sign(root,outside?"MAMELODI":"SPRING STEP",4,4.55,3.9,4.9,.78);
   if(!outside)sign(root,"SPRING JACK",28,4.75,3.9,4.7,.72);
   const crew=[2,9,16,...(outside?[]:[22,30])].map((x,i)=>s.person(root,x,outside?1.32:0,outside?4.05:2.15,i%4));
@@ -86,6 +90,7 @@ export function reboundScene(canvas,existing,game){
     cam.position.set(cx,4.85+floor,-13);cam.setTarget(new BABYLON.Vector3(cx,2.65+floor,0));
     cam.fov=2*Math.atan(Math.max(14,9.8*w/h)/26);sky.texture.uOffset=.12+cx*.002;
     const t=reduced?0:g.t;
+    if(animateGym)animateGym(t);
     crew.forEach((a,i)=>a.animate(t+i*.33,g.won?"dance":"point",i%2?-1:1));
     jack.setEnabled(!outside);if(g.fight)jack.position.x=g.target.x+1.18;
     body.position.y=1.01+.28*Math.sin(t*3);body.rotation.z=.12*Math.sin(t*3);
