@@ -1,3 +1,4 @@
+import {validRebound,mergeRebound} from "./rebound.mjs";
 import {validClub,mergeClub} from "./footwork.mjs";
 import {validWind,mergeWind} from "./wind-organ.mjs";
 import {validRidge,mergeRidge} from "./ridge.mjs";
@@ -144,7 +145,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
-        Number(Object.hasOwn(p, "club")) + Number(Object.hasOwn(p, "wind")) +
+        Number(Object.hasOwn(p, "rebound")) + Number(Object.hasOwn(p, "club")) + Number(Object.hasOwn(p, "wind")) +
         Number(Object.hasOwn(p, "ridge")) +
         Number(Object.hasOwn(p, "delivery")) +
         Number(Object.hasOwn(p, "valley")) +
@@ -177,6 +178,8 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p,"rebound") || (p.club?.step===11 && validRebound(p.rebound) &&
+      (!p.rebound.active || (![p.club,p.wind,p.ridge,p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"club") || (p.wind?.tuned===7 && validClub(p.club) &&
       (!p.club.active || (![p.wind,p.ridge,p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
     (!Object.hasOwn(p,"wind") || (p.ridge?.step===9 && validWind(p.wind) &&
@@ -423,6 +426,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if(prev.rebound||p.rebound)merged.rebound=mergeRebound(prev.rebound,p.rebound);
     if(prev.club||p.club)merged.club=mergeClub(prev.club,p.club);
     if(prev.wind||p.wind)merged.wind=mergeWind(prev.wind,p.wind);
     if(prev.ridge||p.ridge)merged.ridge=mergeRidge(prev.ridge,p.ridge);

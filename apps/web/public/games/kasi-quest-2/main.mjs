@@ -1,3 +1,5 @@
+import {Rebound,reboundDetail} from "./rebound.mjs";
+import {reboundScene} from "./rebound-scene.mjs";
 import {FootworkClub,clubDetail} from "./footwork.mjs";
 import {footworkScene} from "./footwork-scene.mjs";
 import {WindOrgan,windDetail,pipes as windPipes} from "./wind-organ.mjs";
@@ -63,6 +65,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.rebound)return $("reboundSong");
   if(g.club)return $("clubSong");
   if(g.windOrgan)return $("windSong");
   if(g.ridge)return $("ridgeSong");
@@ -100,6 +103,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.rebound)return reboundScene;
   if(g.club)return footworkScene;
   if(g.windOrgan)return windOrganScene;
   if(g.ridge)return ridgeScene;
@@ -137,7 +141,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -169,7 +173,7 @@ let g = initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.w
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -568,7 +572,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -595,7 +599,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -610,7 +614,12 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound);
+  $("assistRebound").hidden=!g.rebound;
+  $("rebound").hidden=which==="retry" || !(g.rebound || (g.club && g.won));
+  $("rebound").textContent=g.rebound?"Return to Footwork Club · 6.1":"On the Rebound · 6.2";
+  $("upper").hidden=which==="retry" || g.replay || p.rebound?.step!==5 || !(g.relay || (g.rebound && !g.replay));
+  $("upper").textContent=g.rebound && g.a.terrace?"Visit Floodlight Relay · 3.3":"Travel to Mamelodi upper terrace";
   $("assistClub").hidden=!g.club;
   $("club").hidden=which==="retry" || !(g.club || (g.windOrgan && g.won));
   $("club").textContent=g.club?"Return to Wind Organ · 5.5":"Travel to Mdantsane · 6.1";
@@ -673,7 +682,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -705,6 +714,16 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.rebound){
+      const terrace=g.a.terrace;
+      $("eyebrow").textContent=terrace?"MAMELODI  /  UPPER TERRACE":"MDANTSANE  /  6.2  /  SPRING STEP";
+      $("title").textContent=terrace?"The upper terrace":g.won?"Spring Jack bows":"On the Rebound";
+      $("description").textContent=g.won?(terrace?"Both chimes answered. Visit the pitch from here.":"Luvo sends two spring mats to the Mamelodi stands. Take the upper route to try them."):"Walk to the striped mat. Jump once to land on it. When it glows, tap Jump again to rebound. Press E or tap Ring near the bell at the top of your arc. Watch for Spring Jack tilting the mat and closing the ring.";
+      $("notice").textContent=warning||reboundDetail(g.a)+" · Each bell saves. Pause for automatic rebounds.";
+      $("again").hidden=terrace||!g.won;$("again").textContent="Replay 6.2";
+      $("primary").hidden=false;$("primary").textContent=which==="pause"?"Resume":g.won?"Explore":g.step?"Continue":"Start";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.club){
       $("eyebrow").textContent="MDANTSANE  /  6.1  /  ROPE COUNT";
       $("title").textContent=g.won?"The corner bells answer":"Footwork Club";
@@ -1682,6 +1701,20 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("rebound").onclick=()=>{
+  if(g.rebound){g.p.rebound.active=false;g.p.rebound.terrace=false;swap(new FootworkClub(g.p,event))}
+  else if(g.club && g.won)swap(new Rebound(g.p,event));
+  panel("intro");
+};
+$("upper").onclick=()=>{
+  if(g.p.rebound?.step!==5 || g.replay)return;
+  if(g.rebound && g.a.terrace){g.a.terrace=false;g.a.active=false;swap(new Relay(g.p,event))}
+  else if(g.rebound || g.relay){
+    if(g.relay)g.p.relay.active=false;
+    g.p.rebound.terrace=true;swap(new Rebound(g.p,event));
+  }
+  panel("intro");
+};
 $("club").onclick=()=>{
   if(g.club){g.p.club.active=false;swap(new WindOrgan(g.p,event));panel("intro")}
   else if(g.windOrgan && g.won){swap(new FootworkClub(g.p,event));panel("intro")}
@@ -1802,6 +1835,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.rebound&&g.won&&!g.a.terrace)return swap(new Rebound(g.p,event,true));
   if(g.club&&g.won)return swap(new FootworkClub(g.p,event,true));
   if(g.windOrgan&&g.won)return swap(new WindOrgan(g.p,event,true));
   if(g.ridge&&g.won)return swap(new Ridge(g.p,event,true));
@@ -1872,7 +1906,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -1922,7 +1956,7 @@ function press(k) {
     return;
   }
   if (
-    g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2046,7 +2080,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2079,6 +2113,14 @@ function ui() {
     $("saved").classList.toggle("bad", !!warning);
     label("keys", "A D   Move · Space   Middle · E   Confirm · X   Hint");
     return;
+  }
+  if(g.rebound){
+    $("listen").hidden=$("dash").hidden=true;$("hud").classList.remove("street");$("use").classList.remove("unavailable");
+    label("use",g.context());label("place",g.a.terrace?"MAMELODI TERRACE":g.fight?"SPRING JACK":"SPRING STEP");
+    label("count",g.step+"/"+g.course.length+" bells");label("hearts","");
+    label("cue",g.objective());label("speech",g.t<g.until?g.msg:g.target?.name??"Luvo · Nicely landed");
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Space   Jump / rebound · E   Ring");return;
   }
   if(g.club){
     $("listen").hidden=true;$("dash").hidden=g.won;
@@ -2656,7 +2698,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -2794,7 +2836,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

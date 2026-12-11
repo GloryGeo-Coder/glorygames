@@ -276,6 +276,44 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    if (process.env.REBOUND_ONLY) {
+      startingSave=previousSave(null);assert.equal(startingSave.club.step,11);
+      await open();await click("#pause");await click("#rebound");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#reboundSong").currentTime>0,null,{polling:100,timeout:30000});
+      async function bells(points,terrace){
+        for(const [i,x] of points.entries()){
+          await go(x);await tap("use");
+          const key=terrace?"upper":"step";
+          assert.equal((await snap()).p.rebound[key],i);
+          let done=false;
+          for(let attempt=0;attempt<4&&!done;attempt++){
+            await until(v=>v.on);await tap("jump");
+            await until(v=>v.objective.startsWith("REBOUND"));await tap("jump");
+            for(let frame=0;frame<40;frame++){
+              const v=await snap();
+              if(v.ready){
+                if(!terrace && i===3){
+                  await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+                  await p.screenshot({path:path.join(shots,mode+"-spring-jack.jpg")});
+                }
+                await tap("use");done=true;break;
+              }
+              if(v.on)break;
+            }
+          }
+          assert(done,"Reach "+x);await open();assert.equal((await snap()).p.rebound[key],i+1);
+        }
+      }
+      await bells([5,11,18,26,32],false);
+      await click("#pause");await click("#again");assert.equal((await snap()).x,1);
+      await open();assert.equal((await snap()).p.rebound.step,5);
+      await click("#pause");await click("#upper");await click("#primary");
+      await bells([6,15],true);
+      assert.equal((await snap()).y,3.1);
+      await click("#pause");await click("#upper");await click("#primary");assert((await snap()).p.relay.active);
+      await click("#pause");await click("#upper");await click("#primary");assert((await snap()).p.rebound.terrace);
+      assert.deepEqual(errors,[]);console.log("PASS Spring Step",mode,"five gym bells, replay, both elevated Mamelodi chimes, seven checkpoint reopens, pitch return and music");return;
+    }
     if (process.env.CLUB_ONLY) {
       startingSave=previousSave(null);assert.equal(startingSave.wind.tuned,7);
       await open();await click("#pause");await click("#club");await click("#primary");

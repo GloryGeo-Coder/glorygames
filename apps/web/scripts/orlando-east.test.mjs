@@ -3669,3 +3669,30 @@ test("Club checkpoints transfer, resume at the previous mark and show in My Arca
   const next=new FootworkClub(load(b).p,()=>{});assert.equal(next.x,30);assert.equal(next.step,6);
   assert.match(readResumeCards(b)[0].detail,/padded arm/);
 });
+
+import { Rebound, validRebound, mergeRebound } from "../public/games/kasi-quest-2/rebound.mjs";
+function reboundFixture(){
+  const {p}=clubFixture();p.club.step=11;
+  return new Rebound(p,()=>{});
+}
+test("Spring Step requires the relay and a charged landing; assist spends the same charge",()=>{
+  assert.throws(()=>new Rebound(clubFixture().p,()=>{}));
+  const g=reboundFixture(), dt=1/120;
+  g.x=g.target.x;g.assist=true;g.jump();assert(!g.boost);
+  for(let i=0;i<180&&!g.boost;i++){g.update(dt,0);g.use();assert.equal(g.step,0)}
+  assert(g.boost);
+  for(let i=0;i<180&&!g.ready;i++)g.update(dt,0);
+  assert(g.ready);g.use();assert.equal(g.step,1);assert(valid(g.p));
+});
+test("Spring Jack gates both rings, and guest transfer retains the earned terrace and its resume card",async()=>{
+  const g=reboundFixture();g.a.step=3;g.x=g.target.x;g.y=4;g.boost=true;g.clock=1.8;
+  assert(!g.ready);g.use();assert.equal(g.step,3);
+  g.clock=0;g.use();assert.equal(g.step,4);assert(!g.ready);
+  assert(!validRebound({...g.a,terrace:true}));assert(!valid({...g.p,club:{active:true,step:11}}));
+  Object.assign(g.a,{step:5,upper:1,terrace:true});
+  const a=store(),b=store();assert(save(a,g.p));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new Rebound(load(b).p,()=>{});assert.equal(next.y,1.55);assert.equal(next.step,1);
+  assert.match(readResumeCards(b)[0].detail,/Roof chime/);
+  assert.equal(mergeRebound(g.a,{...g.a,upper:0}).upper,1);
+});
