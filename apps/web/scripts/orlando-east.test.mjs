@@ -3696,3 +3696,43 @@ test("Spring Jack gates both rings, and guest transfer retains the earned terrac
   assert.match(readResumeCards(b)[0].detail,/Roof chime/);
   assert.equal(mergeRebound(g.a,{...g.a,upper:0}).upper,1);
 });
+
+import {ThreeRounds,roundsCourse,validRounds} from "../public/games/kasi-quest-2/three-rounds.mjs";
+function roundsFixture(){
+  const g=reboundFixture();g.a.step=5;return new ThreeRounds(g.p,()=>{});
+}
+test("Three Rounds requires an earned Rebound and exposes only one active destination",()=>{
+  assert.throws(()=>new ThreeRounds(reboundFixture().p,()=>{}));
+  const g=roundsFixture();assert(valid(g.p));assert(!g.p.rebound.active);
+  assert(!valid({...g.p,rebound:{...g.p.rebound,active:true}}));
+  assert(!validRounds({...g.a,clean:true}));assert(!validRounds({...g.a,step:12}));
+});
+test("A clean assisted course still needs deliberate switches, airborne clears and three rings",()=>{
+  const g=roundsFixture();g.assist=true;const dt=1/120;
+  for(const [i,s] of roundsCourse.entries()){
+    const until=predicate=>{
+      for(let tick=0;tick<800 && !predicate();tick++)g.update(dt,0);
+      assert(predicate(),s.name);
+    };
+    until(()=>g.on);g.x=s.x;g.use();assert.equal(g.step,i);
+    if(s.lane!==undefined && s.lane!==g.lane){
+      if(s.type==="duo"){
+        for(let k=0;k<300;k++)g.update(dt,0);
+        assert.equal(g.step,i);assert.equal(g.clock,0);
+      }
+      g.dash();
+    }
+    if(s.type==="bell"){g.jump();until(()=>g.ready);g.use()}
+    else if(s.type!=="lane"){until(()=>g.cue);g.jump()}
+    until(()=>g.step===i+1);
+  }
+  assert(g.won && g.a.clean && !g.a.miss);assert(valid(g.p));
+  const replay=new ThreeRounds(g.p,()=>{},true);assert.equal(replay.step,0);assert(replay.p.rounds.clean);
+});
+test("Three Rounds resumes on the course and preserves older and transferred rewards",async()=>{
+  const g=roundsFixture();g.a.step=9;const a=store(),b=store();assert(save(a,g.p));
+  const stale=structuredClone(g.p);stale.rounds.step=4;assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new ThreeRounds(load(b).p,()=>{});assert.equal(next.step,9);assert.equal(next.x,23);
+  assert.match(readResumeCards(b)[0].detail,/inside turn/);assert.equal(next.p.rebound.step,5);
+});

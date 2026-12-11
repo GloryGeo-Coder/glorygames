@@ -276,6 +276,39 @@ module.exports = async function run(b, mode, shots) {
       await press("right", false);
       await until((v) => v.on, 20);
     }
+    if(process.env.ROUNDS_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.rebound.step,5);
+      await open();await click("#pause");await click("#rounds");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#roundsSong").currentTime>0,null,{polling:100,timeout:30000});
+      const course=[[6,"jump"],[11,"lane"],[17,"bell"],[13,"jump"],[9,"lane"],[4,"bell"],[10,"jump"],[17,"lane"],[23,"bell"],[28,"duo"],[28,"duo"]];
+      for(const [i,[x,action]] of course.entries()){
+        await go(x);
+        if(i===0){await until(v=>v.msg.includes("slows"));assert.equal((await snap()).p.rounds.step,0)}
+        if(action==="duo" || action==="lane"){
+          assert.match((await snap()).objective,/SWITCH/);await tap("dash");
+        }
+        if(action==="bell"){
+          await tap("use");assert.equal((await snap()).p.rounds.step,i);
+          await tap("jump");await until(v=>v.objective.startsWith("REBOUND"));await tap("jump");
+          await until(v=>v.ready);await tap("use");
+        }else if(action!=="lane"){
+          await until(v=>v.objective.startsWith("JUMP NOW"));await tap("jump");
+        }
+        if(i===0 || i===5 || i===9){
+          await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+          await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+          await p.screenshot({path:path.join(shots,mode+"-round-"+(i+1)+".jpg")});
+        }
+        await until(v=>v.p.rounds.step===i+1);
+        await open();assert.equal((await snap()).p.rounds.step,i+1);
+      }
+      assert((await snap()).p.rounds.miss);assert(!(await snap()).p.rounds.clean);await tap("use");
+      await click("#pause");await click("#again");assert.equal((await snap()).x,1);
+      await open();assert.equal((await snap()).p.rounds.step,11);
+      await click("#pause");await click("#rounds");await click("#primary");assert((await snap()).p.rebound.active);
+      await click("#pause");await click("#rounds");await click("#primary");assert((await snap()).p.rounds.active);
+      assert.deepEqual(errors,[]);console.log("PASS Three Rounds",mode,"11 checkpoint reopens, both rope lanes, missed turn recovery, three rebound bells, reward replay, return journey and music");return;
+    }
     if (process.env.REBOUND_ONLY) {
       startingSave=previousSave(null);assert.equal(startingSave.club.step,11);
       await open();await click("#pause");await click("#rebound");await click("#primary");

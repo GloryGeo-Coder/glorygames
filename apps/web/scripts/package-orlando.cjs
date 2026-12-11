@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("corner-bell.mp3",()=>asset("corner-bell.mp3","audio/mpeg"))
   .replace("spring-step.wav",()=>asset("spring-step.wav","audio/wav"))
   .replace("footwork.mp3",()=>asset("footwork.mp3","audio/mpeg"))
   .replace("wind-organ.mp3",()=>asset("wind-organ.mp3","audio/mpeg"))
@@ -86,7 +87,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:corner-bell|footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )

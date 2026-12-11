@@ -504,7 +504,7 @@ export function studio(scene) {
     return {
       root,
       head,
-      animate(t, mode, look = 0, pose = -1) {
+      animate(t, mode, look = 0, pose = -1, ropePhase = 0) {
         let a = t * (mode === "dance" ? 5.97 : 2.1) + i * 1.8,
           s = Math.sin(a),
           walk = mode === "walk",
@@ -574,6 +574,12 @@ export function studio(scene) {
                   ? 1.74 + 0.13 * s
                   : 0.18 + 0.13 * s),
           );
+          if(mode==="turnRope"){
+            const phase=ropePhase+(j?0:Math.PI);
+            body.position.y=.87+.028*Math.cos(phase*2);
+            arms[j].rotation.set(.84+.30*Math.cos(phase),0,k*(.97+.12*Math.sin(phase)));
+            elbows[j].rotation.set(.65+.34*Math.sin(phase),0,k*.19);
+          }
           if(mode==="flute"){
             // Bring the forearms up to the transverse flute and pulse the fingers with the phrase.
             head.rotation.x=0;head.rotation.y=.055*s;

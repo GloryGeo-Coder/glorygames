@@ -8,7 +8,8 @@ const src = fs.readFileSync(
   path.join(dir, "Kasi-Quest-2-Orlando-East.html"),
   "utf8",
 );
-const rebound=process.argv.includes("--rebound");
+const rounds=process.argv.includes("--rounds");
+const rebound=rounds||process.argv.includes("--rebound");
 const club=rebound||process.argv.includes("--club");
 const wind=club||process.argv.includes("--wind");
 const ridge=wind||process.argv.includes("--ridge");
@@ -23,7 +24,7 @@ const quiet = voices || process.argv.includes("--quiet");
 const paint = quiet || process.argv.includes("--paint");
 const alley = paint || process.argv.includes("--alley");
 const key = "wga.kasi2.orlando-east.v1",
-  practice = rebound?"practice.kasi2.rebound.62.v1":club?"practice.kasi2.club.61.v1":wind?"practice.kasi2.wind.55.v1":ridge?"practice.kasi2.ridge.54.v1":delivery?"practice.kasi2.delivery.53.v1":valley?"practice.kasi2.valley.52.v1":shower?"practice.kasi2.shower.51.v1":mirror?"practice.kasi2.mirror.45.v1":backstage?"practice.kasi2.backstage.44.v1":spin?"practice.kasi2.spin.43.v1":hold?"practice.kasi2.hold.42.v1":circle?"practice.kasi2.circle.41.v1":finale?"practice.kasi2.finale.35.v1":extra?"practice.kasi2.extra.34.v1":relay ? "practice.kasi2.relay.33.v1" : stands
+  practice = rounds?"practice.kasi2.rounds.63.v1":rebound?"practice.kasi2.rebound.62.v1":club?"practice.kasi2.club.61.v1":wind?"practice.kasi2.wind.55.v1":ridge?"practice.kasi2.ridge.54.v1":delivery?"practice.kasi2.delivery.53.v1":valley?"practice.kasi2.valley.52.v1":shower?"practice.kasi2.shower.51.v1":mirror?"practice.kasi2.mirror.45.v1":backstage?"practice.kasi2.backstage.44.v1":spin?"practice.kasi2.spin.43.v1":hold?"practice.kasi2.hold.42.v1":circle?"practice.kasi2.circle.41.v1":finale?"practice.kasi2.finale.35.v1":extra?"practice.kasi2.extra.34.v1":relay ? "practice.kasi2.relay.33.v1" : stands
     ? "practice.kasi2.stands.32.v1"
     : kickoff
       ? "practice.kasi2.kickoff.31.v1"
@@ -201,6 +202,7 @@ if(club){
  seed.club={active:true,step:0};
 }
 if(rebound){seed.club={active:false,step:11};seed.rebound={active:true,step:0,upper:0,terrace:false}}
+if(rounds){Object.assign(seed.rebound,{active:false,step:5});seed.rounds={active:true,step:0,miss:false,clean:false}}
 const town = club?"Mdantsane":shower?"Umlazi":circle?"Thembisa":kickoff ? "Mamelodi" : "Alexandra";
 assert.equal(src.split(key).length, 2);
 const html = src
@@ -215,7 +217,7 @@ assert(!html.includes(key));
 fs.writeFileSync(
   path.join(
     dir,
-    rebound?"Kasi-Quest-2-Rebound-Practice.html":club?"Kasi-Quest-2-Footwork-Practice.html":wind?"Kasi-Quest-2-Wind-Practice.html":ridge?"Kasi-Quest-2-Ridge-Practice.html":delivery?"Kasi-Quest-2-Delivery-Practice.html":valley?"Kasi-Quest-2-Valley-Practice.html":shower?"Kasi-Quest-2-Shower-Practice.html":mirror?"Kasi-Quest-2-Mirror-Practice.html":backstage?"Kasi-Quest-2-Backstage-Practice.html":spin?"Kasi-Quest-2-Spin-Practice.html":hold?"Kasi-Quest-2-Hold-Practice.html":circle?"Kasi-Quest-2-Circle-Practice.html":finale?"Kasi-Quest-2-Finale-Practice.html":extra?"Kasi-Quest-2-Extra-Practice.html":relay ? "Kasi-Quest-2-Relay-Practice.html" : stands
+    rounds?"Kasi-Quest-2-Three-Rounds-Practice.html":rebound?"Kasi-Quest-2-Rebound-Practice.html":club?"Kasi-Quest-2-Footwork-Practice.html":wind?"Kasi-Quest-2-Wind-Practice.html":ridge?"Kasi-Quest-2-Ridge-Practice.html":delivery?"Kasi-Quest-2-Delivery-Practice.html":valley?"Kasi-Quest-2-Valley-Practice.html":shower?"Kasi-Quest-2-Shower-Practice.html":mirror?"Kasi-Quest-2-Mirror-Practice.html":backstage?"Kasi-Quest-2-Backstage-Practice.html":spin?"Kasi-Quest-2-Spin-Practice.html":hold?"Kasi-Quest-2-Hold-Practice.html":circle?"Kasi-Quest-2-Circle-Practice.html":finale?"Kasi-Quest-2-Finale-Practice.html":extra?"Kasi-Quest-2-Extra-Practice.html":relay ? "Kasi-Quest-2-Relay-Practice.html" : stands
       ? "Kasi-Quest-2-Stands-Practice.html"
       : kickoff
         ? "Kasi-Quest-2-Kickoff-Practice.html"
