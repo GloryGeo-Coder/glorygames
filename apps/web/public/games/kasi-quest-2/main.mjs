@@ -1,7 +1,8 @@
+import {LastRehearsal,rehearsalDetail} from "./last-rehearsal.mjs";
 import {CourtyardLight,lightDetail} from "./light-courtyard.mjs";
 import {PassLead,leadDetail,desks as mixDesks} from "./pass-lead.mjs";
 import {Soundcheck,soundcheckDetail} from "./soundcheck.mjs";
-import {soundcheckScene,passLeadScene,courtyardScene} from "./soundcheck-scene.mjs";
+import {soundcheckScene,passLeadScene,courtyardScene,rehearsalScene} from "./soundcheck-scene.mjs";
 import {KiteChoir,choirDetail} from "./kite-choir.mjs";
 import {SignalClouds,signalDetail} from "./signal-clouds.mjs";
 import {Tailwind,workshopDetail} from "./tailwind.mjs";
@@ -81,6 +82,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.rehearsal)return $("rehearsalSong");
   if(g.lightCourt)return $("lightCourtSong");
   if(g.passLead)return $("passLeadSong");
   if(g.soundcheck)return $("soundcheckSong");
@@ -130,6 +132,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.rehearsal)return rehearsalScene;
   if(g.lightCourt)return courtyardScene;
   if(g.passLead)return passLeadScene;
   if(g.soundcheck)return soundcheckScene;
@@ -179,7 +182,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.lightCourt?.active ? new CourtyardLight(initial.p,event) : initial.p.passLead?.active ? new PassLead(initial.p,event) : initial.p.soundcheck?.active ? new Soundcheck(initial.p,event) : initial.p.kiteChoir?.active ? new KiteChoir(initial.p,event) : initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.rehearsal?.active ? new LastRehearsal(initial.p,event) : initial.p.lightCourt?.active ? new CourtyardLight(initial.p,event) : initial.p.passLead?.active ? new PassLead(initial.p,event) : initial.p.soundcheck?.active ? new Soundcheck(initial.p,event) : initial.p.kiteChoir?.active ? new KiteChoir(initial.p,event) : initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -211,7 +214,7 @@ let g = initial.p.lightCourt?.active ? new CourtyardLight(initial.p,event) : ini
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.rehearsal && !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -646,7 +649,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.rehearsal || g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -673,7 +676,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead || g.lightCourt));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead || g.lightCourt || g.rehearsal));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -688,7 +691,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead || g.lightCourt);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead || g.lightCourt || g.rehearsal);
+  $("assistRehearsal").hidden=!g.rehearsal;
+  $("rehearsal").hidden=which==="retry"||!(g.rehearsal||g.lightCourt&&g.won&&!g.replay);
+  $("rehearsal").textContent=g.rehearsal?"Back to Light the Courtyard · 8.3":"The Last Rehearsal · 8.4";
   $("assistCourt").hidden=!g.lightCourt;
   $("lightCourt").hidden=which==="retry"||!(g.lightCourt||g.passLead&&g.won&&!g.replay);
   $("lightCourt").textContent=g.lightCourt?"Back to Pass the Lead · 8.2":"Light the Courtyard · 8.3";
@@ -788,7 +794,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.rehearsal || g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -820,6 +826,14 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.rehearsal){
+      $("eyebrow").textContent="LANGA  /  8.4  /  HANDS ACROSS THE STAGE";
+      $("title").textContent=g.won?"The finale pass is yours":"The Last Rehearsal";
+      $("description").textContent=g.won?"All four channels are ready for the finale. Visit the ensemble or replay for a Clean Duet star.":"Count in at Master. Leave an Echo Hold at the named instrument, cross to its partner, then answer with Downbeat (E) or Offbeat (X). After two warm-ups the Relay Twins cross the channels. Watch the named baton and answer on its raised cue. A missed answer keeps your call.";
+      $("notice").textContent=warning||rehearsalDetail(g.a);$("again").hidden=!g.won;$("again").textContent="Replay 8.4";
+      $("primary").hidden=false;$("primary").textContent=which==="pause"?"Resume":g.won?"Visit the ensemble":g.step?"Continue 8.4":"Play 8.4";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.lightCourt){
       $("eyebrow").textContent="LANGA  /  8.3  /  CERAMIC GLOW";
       $("title").textContent=g.won?"The courtyard is lit":"Light the Courtyard";
@@ -1905,6 +1919,11 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("rehearsal").onclick=()=>{
+  if(g.rehearsal){g.p.rehearsal.active=false;swap(new CourtyardLight(g.p,event))}
+  else if(g.lightCourt&&g.won&&!g.replay)swap(new LastRehearsal(g.p,event));
+  panel("intro");
+};
 $("lightCourt").onclick=()=>{
   if(g.lightCourt){g.p.lightCourt.active=false;swap(new PassLead(g.p,event))}
   else if(g.passLead&&g.won&&!g.replay)swap(new CourtyardLight(g.p,event));
@@ -2094,6 +2113,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.rehearsal&&g.won)return swap(new LastRehearsal(g.p,event,true));
   if(g.lightCourt&&g.won)return swap(new CourtyardLight(g.p,event,true));
   if(g.passLead&&g.won)return swap(new PassLead(g.p,event,true));
   if(g.soundcheck&&g.won)return swap(new Soundcheck(g.p,event,true));
@@ -2176,7 +2196,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.rehearsal && !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -2226,7 +2246,7 @@ function press(k) {
     return;
   }
   if (
-    g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.rehearsal || g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2350,7 +2370,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.rehearsal || g.lightCourt || g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2391,6 +2411,15 @@ function ui() {
     label("speech",g.t<g.until?g.msg:g.won?"Luvo · Your ring":(g.recorded?"Echo holds ":"Low bell ")+bellNames[g.note]);
     label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
     label("keys","A D   Move · Space   Jump / rebound · E   Echo / ring · X   Hint");return;
+  }
+  if(g.rehearsal){
+    $("listen").hidden=true;$("dash").hidden=!g.carrying;$("hud").classList.remove("street");
+    $("use").classList.toggle("unavailable",!g.ready);$("dash").classList.remove("used");
+    label("use",g.context());label("dash","Offbeat");label("place",g.boss?"RELAY TWINS":"THE LAST REHEARSAL");
+    label("count",Math.min(4,Math.max(0,Math.floor((g.step-1)/2)))+"/4 pairs");label("hearts","");
+    label("cue",g.objective());label("speech",g.t<g.until?g.msg:rehearsalDetail(g.a));
+    label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Space   Jump · E   Echo / Downbeat · X   Offbeat");return;
   }
   if(g.lightCourt){
     $("listen").hidden=true;$("dash").hidden=!g.aligning;$("hud").classList.remove("street");$("use").classList.toggle("unavailable",!g.ready);
@@ -3040,7 +3069,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.passLead || g.lightCourt ? 115 : g.soundcheck ? 111 : g.kiteChoir ? 116 : g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.rehearsal ? 118 : g.passLead || g.lightCourt ? 115 : g.soundcheck ? 111 : g.kiteChoir ? 116 : g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -3178,7 +3207,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.rehearsal && !g.lightCourt && !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

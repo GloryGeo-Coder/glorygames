@@ -4060,3 +4060,48 @@ test("Prism Keeper requires each open shutter and awards a clean three-turn repl
   assert(g.won&&g.a.star);const replay=new CourtyardLight(g.p,()=>{},true);
   assert.equal(replay.step,0);assert(g.p.lightCourt.star);
 });
+
+import {LastRehearsal,validRehearsal,duets} from "../public/games/kasi-quest-2/last-rehearsal.mjs";
+function rehearsalFixture(){
+  const p=courtyardFixture().p;
+  Object.assign(p.lightCourt,{step:7,poses:[1,3,1],moves:3,star:true});
+  return new LastRehearsal(p,()=>{});
+}
+test("Final rehearsal requires a lit courtyard and four channels with alternating source desks",()=>{
+  assert.throws(()=>new LastRehearsal(courtyardFixture().p,()=>{}));
+  assert.equal(new Set(duets.map(q=>q.send)).size,4);
+  assert.equal(new Set(duets.map(q=>q.returnTo)).size,4);
+  assert(!validRehearsal({step:2,active:true,misses:0,star:true}));
+  assert(!validRehearsal({step:1,active:true,misses:1,star:false}));
+  const g=rehearsalFixture();g.use();g.x=g.receiver.x;g.use();assert.equal(g.step,1);
+  g.x=g.source.x;g.use();assert.equal(g.step,2);
+  assert(!valid({...g.p,lightCourt:{...g.p.lightCourt,active:true}}));
+});
+test("A held channel survives guest transfer with its partner and My Arcade title",async()=>{
+  const g=rehearsalFixture();g.use();g.x=g.source.x;g.use();
+  const a=store(),b=store();assert(save(a,g.p));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);const gg=new LastRehearsal(load(b).p,()=>{});
+  assert.equal(gg.x,gg.source.x);assert(gg.carrying);
+  assert.equal(readResumeCards(b)[0].title,"Langa · The Last Rehearsal");
+  assert.match(readResumeCards(b)[0].detail,/Drum → Keys · echo held/);
+});
+test("Relay Twins reject wrong answers without dropping the echo; clean replay banks the star",()=>{
+  const g=rehearsalFixture();
+  function finish(run,miss){
+    run.x=master.x;run.use();
+    for(const [i,pair] of duets.entries()){
+      run.x=run.source.x;run.use();run.x=run.receiver.x;
+      if(i===2&&miss){
+        while(run.windowOpen)run.update(.035,0);
+        run.answer(pair.twin);assert(run.carrying);assert.equal(run.a.misses,1);
+        run.answer(1-pair.twin);assert(run.carrying);
+      }
+      while(!run.windowOpen)run.update(.035,0);
+      run.answer(pair.twin);assert(valid(run.p));
+    }
+    run.x=master.x;run.use();assert(run.won);
+  }
+  finish(g,true);assert(!g.a.star);
+  const replay=new LastRehearsal(g.p,()=>{},true);finish(replay,false);
+  assert(g.p.rehearsal.star);assert.equal(g.p.rehearsal.step,10);assert(g.p.lightCourt.star);
+});

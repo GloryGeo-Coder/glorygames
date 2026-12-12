@@ -318,6 +318,39 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.REHEARSAL_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.lightCourt.step,7);
+      await open();await click("#pause");await click("#rehearsal");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#rehearsalSong").currentTime>0,null,{polling:100,timeout:30000});
+      async function capture(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        const state=(await snap()).p.rehearsal;assert.equal(state.step,step);
+        await open();assert.deepEqual((await snap()).p.rehearsal,state);
+      }
+      await tap("use");await reopen(1);
+      for(const [i,[from,to,response]] of [[6.7,14.7,"use"],[10.7,20.5,"dash"],[14.7,10.7,"dash"],[20.5,6.7,"use"]].entries()){
+        await go(from);await tap("use");await reopen(2+i*2);await go(to);
+        if(i===0&&mode==="desktop"){await tap("dash");assert.equal((await snap()).p.rehearsal.misses,1)}
+        if(i>=2){
+          await until(v=>!v.ready);
+          if(i===2&&mode==="desktop"){await tap(response);assert.equal((await snap()).p.rehearsal.step,6)}
+          await until(v=>v.ready);
+        }
+        if(i===2)await capture("relay-twins");
+        await tap(response);await reopen(3+i*2);
+      }
+      await go(3.4);await tap("use");await reopen(10);await tap("use");
+      assert.match((await snap()).msg,/ensemble|four channels/i);
+      assert.equal((await snap()).p.rehearsal.star,mode!=="desktop");await capture("rehearsal-complete");
+      await click("#pause");await click("#rehearsal");await click("#primary");assert((await snap()).p.lightCourt.active);
+      await click("#pause");await click("#rehearsal");await click("#primary");assert.equal((await snap()).p.rehearsal.step,10);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS The Last Rehearsal",mode,"four routed pairs, boss windows, ten saved checkpoints, finale pass and return from courtyard");return;
+    }
     if(process.env.COURTYARD_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.passLead.step,10);
       await open();await click("#pause");await click("#lightCourt");await click("#primary");

@@ -1,3 +1,4 @@
+import {rehearsalStage} from "./rehearsal-stage.mjs";
 import {prismStage} from "./prism-stage.mjs";
 import {leadStage} from "./lead-stage.mjs";
 import {festivalStage} from "./festival-stage.mjs";
@@ -6,6 +7,7 @@ import {plugs,rig} from "./soundcheck.mjs";
 
 const ink=0x27263d,steel=0x526079,clay=0xc97653,cream=0xffdeb3,amber=0xffbd50,aqua=0x34cfc4,pink=0xe95385;
 export function soundcheckScene(canvas,existing){return langaCourtyard(canvas,existing,false)}
+export function rehearsalScene(canvas,existing){return langaCourtyard(canvas,existing,"rehearsal")}
 export function courtyardScene(canvas,existing){return langaCourtyard(canvas,existing,"light")}
 export function passLeadScene(canvas,existing){return langaCourtyard(canvas,existing,true)}
 function langaCourtyard(canvas,existing,relay){
@@ -118,7 +120,7 @@ function langaCourtyard(canvas,existing,relay){
   for(const dx of [-.33,.33])ball(reel,aqua,dx,1.38,-.62,.15,.14,.12);
   const sockets=plugs.map(({stripe,x},i)=>{
     const n=joint(root,x,0,.27);box(n,ink,0,.58,0,.70,1.16,.52);disc(n,cream,0,.85,-.30,.37,.37,.08);
-    if(relay==="light")n.setEnabled(false);
+    if(relay==="light"||relay==="rehearsal")n.setEnabled(false);
     sign(n,["I","II","III"][i],0,.39,-.32,.5,.3);
     const cable=joint(root,stripe,.2,0);for(let j=-3;j<=3;j++)box(cable,j%2?amber:ink,0,.10,j*.33,.24,.18,.32);
     const plug=joint(n,0,.85,-.38);disc(plug,aqua,0,0,0,.30,.30,.12);return {cable,plug};
@@ -132,10 +134,10 @@ function langaCourtyard(canvas,existing,relay){
   const glider=joint(root);
   for(const side of [-1,1])gem(glider,side===1?amber:aqua,side*.55,0,0,1.38,.15,.92,side*.14);
   const shadow=joint(root);s.shadow(shadow,0,.028,0,1.12,.61);
-  if(relay==="light"){
+  if(relay==="light"||relay==="rehearsal"){
     low.setEnabled(false);hoist.forEach(w=>w.setEnabled(false));spectrum.setEnabled(false);cradle.setEnabled(false);
   }
-  const relayRender=relay==="light"?prismStage(s,root,sign):relay?leadStage(s,root,sign):null;
+  const relayRender=relay==="rehearsal"?rehearsalStage(s,root,sign):relay==="light"?prismStage(s,root,sign):relay?leadStage(s,root,sign):null;
   s.flush();let cx;
   return {engine,scene,render(g,dt,reduced){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
