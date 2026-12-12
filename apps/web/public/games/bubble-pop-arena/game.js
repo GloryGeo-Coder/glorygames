@@ -16,6 +16,13 @@
   }
   let best=storedBest();
   const images={bg:[],bubble:{}};
+  const jewels = [
+    {sprite:'normal', label:'Sapphire', ink:'#5bd0ff'},
+    {sprite:'emerald', label:'Emerald', ink:'#61f49b'},
+    {sprite:'amethyst', label:'Amethyst', ink:'#dd93ff'},
+  ];
+  let jewelIndex = 0, lastPulse = null;
+  function jewel(b) { return jewels[b.tint ?? 0]; }
   let running=false,paused=false,gameOver=false,ready=false;
   let score=0,combo=0,timeLeft=45,comboWindow=0,freezeTimer=0,feverMeter=0,feverTimer=0;
   let pops=0,elapsed=0,wave=1,sceneIndex=0,previousScene=0,transition=1,toastTimer=0,visualTime=0;
@@ -37,7 +44,11 @@
   }
   function loadImageSafe(src){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
   async function loadAssets(){
-    images.bg[0]=await loadImageSafe('./assets/backgrounds/'+scenes[0].file);
+    images.bg[0]=await loadImageSafe('./assets/backgrounds/'+scenes[0].file)
+      || await loadImageSafe('./assets/backgrounds/bg-underwater.png');
+    await Promise.all(jewels.slice(1).map(async ({sprite}) => {
+      images.bubble[sprite] = await loadImageSafe('./assets/bubbles/'+sprite+'.webp');
+    }));
     for(const type of ['normal','time','bomb','freeze','bonus'])images.bubble[type]=await loadImageSafe('./assets/bubbles/'+type+'.png');
   }
   async function preloadScenes(){for(let i=1;i<scenes.length;i++)images.bg[i]=await loadImageSafe('./assets/backgrounds/'+scenes[i].file);}
@@ -71,7 +82,7 @@
   function visible(b){return b.y>=0&&b.y<=height&&b.x>=0&&b.x<=width;}
   function target(b){
     selected=b;
-    const names={normal:'Blue',time:'Gold clock',bonus:'Bonus star',freeze:'Ice',bomb:'Bomb, costs 30 points'};
+    const names={normal:b?.type === 'normal' ? jewel(b).label+' safe bubble' : 'Safe bubble',time:'Gold clock',bonus:'Bonus star',freeze:'Ice',bomb:'Bomb, costs 30 points'};
     $('targetHint').textContent=b?names[b.type]+'. Enter to pop.':'Use an arrow or N to select a bubble.';
   }
   function choose(key){
@@ -123,6 +134,7 @@
     if(score>previous)safeWrite(BEST_KEY,String(score));
   }
   function startGame(){if(!ready)return;rememberBest();audio.pause();resetInput();
+    jewelIndex=0;lastPulse=null;
     bestChain=previousGoals=0;target(null);
     running=true;paused=false;gameOver=false;score=0;combo=0;timeLeft=45;comboWindow=0;freezeTimer=0;feverMeter=0;feverTimer=0;
     pops=0;elapsed=0;wave=1;sceneIndex=0;previousScene=0;transition=1;toastTimer=0;spawnT=0;hudT=0;warningSecond=-1;
@@ -141,6 +153,7 @@
     let type=roll<.08?'bomb':roll<.18?'time':roll<.25?'freeze':roll<.33?'bonus':'normal';
     if(seedStart&&bubbles.length<3)type='normal';
     const b={x,y,r,vx,vy,type,ttl:(y+r+45)/speed+1,pulse:rnd(0,Math.PI*2),spin:rnd(-1,1)};
+    if (type === 'normal') { b.tint = jewelIndex; jewelIndex = (jewelIndex + 1) % jewels.length; }
     // Space the opening targets; later waves can form readable clusters.
     if(seedStart)for(let attempt=0;attempt<12;attempt++){if(!bubbles.some(o=>Math.hypot(o.x-b.x,o.y-b.y)<o.r+b.r+6))break;b.x=rnd(r+8,width-r-8);b.y=rnd(r+10,Math.max(r+11,height-r-10));b.ttl=(b.y+r+45)/speed+1;}
     bubbles.push(b);return b;
@@ -150,10 +163,12 @@
   function popParticles(x,y,color,count=14,radius=0){for(let i=0;i<(reducedMotion?Math.min(5,count):count);i++){const ang=rnd(0,Math.PI*2),sp=rnd(45,150)+radius*.5;particles.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-40,t:rnd(.3,.65),r:rnd(2,4.5),color});}if(particles.length>240)particles.splice(0,particles.length-240);}
   function triggerFever(){feverTimer=5.5;feverMeter=1;addFloatingText(width*.5,height*.28,'FEVER!','#ffd5ff',28);audio.effect('fever');}
   function onPop(b){
+    const ink = b.type === 'normal' ? jewel(b).ink : bubbleColor(b.type);
+    if (!reducedMotion) lastPulse = {x:b.x/width, y:b.y/height, time:visualTime, ink};
     if(b.type==='bomb'){combo=0;comboWindow=0;feverMeter=Math.max(0,feverMeter-.35);score=Math.max(0,score-30);addFloatingText(b.x,b.y,'−30','#ff7b93',20);popParticles(b.x,b.y,bubbleColor('bomb'),24,b.r);audio.effect('bomb');return;}
     pops++;combo++;bestChain=Math.max(bestChain,combo); if (pops >= 5) globalThis.WgaPassport?.award("bubble-pop-arena"); comboWindow=1.2;feverMeter=clamp(feverMeter+.08,0,1);if(feverMeter>=1&&feverTimer<=0)triggerFever();
     let base=Math.round(10+b.r*.48);if(b.type==='time')base+=6;if(b.type==='freeze')base+=8;if(b.type==='bonus')base+=18;
-    const gained=Math.round(base*multiplierForCombo(combo));score+=gained;popParticles(b.x,b.y,bubbleColor(b.type),b.type==='bonus'?22:14,b.r);addFloatingText(b.x,b.y,`+${gained}`,bubbleColor(b.type));
+    const gained=Math.round(base*multiplierForCombo(combo));score+=gained;popParticles(b.x,b.y,ink,b.type==='bonus'?22:14,b.r);addFloatingText(b.x,b.y,`+${gained}`,ink);
     if(b.type==='time'){timeLeft+=2.4;addFloatingText(b.x,b.y-22,'+2.4s','#ffe486');}
     else if(b.type==='freeze'){freezeTimer=Math.min(8,freezeTimer+3.5);addFloatingText(b.x,b.y-22,'FREEZE','#9ff7ff');}
     else if(b.type==='bonus'){score+=20;addFloatingText(b.x,b.y-22,'BONUS!','#ffb0ff');}
@@ -199,8 +214,37 @@
     const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'rgba(3,12,30,.14)');grad.addColorStop(1,'rgba(3,12,30,.32)');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
     if(!reducedMotion)for(const b of ambientBubbles){const x=b.x*w+Math.sin(visualTime*.6+b.phase)*6,y=h-((b.y*h+visualTime*b.speed)%(h+40));ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#c5f7ff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,b.size,0,Math.PI*2);ctx.stroke();ctx.restore();}
   }
+  function drawEmitter() {
+    // The lens sits below the board. Its brief beam acknowledges a pop
+    // without adding a projectile or changing where a touch lands.
+    const x = width / 2, y = height + 7, radius = Math.min(40, width * .068, height * .1);
+    const age = lastPulse ? visualTime - lastPulse.time : 1;
+    ctx.save();
+    ctx.translate(x, y);
+    if (lastPulse && age >= 0 && age < .2) {
+      const dx = lastPulse.x * width - x, dy = lastPulse.y * height - y;
+      const beam = ctx.createLinearGradient(0, 0, dx, dy);
+      beam.addColorStop(0, '#80faff'); beam.addColorStop(1, lastPulse.ink);
+      ctx.globalAlpha = (1 - age / .2) * .65;
+      ctx.strokeStyle = beam; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, -radius); ctx.lineTo(dx, dy); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    const shell = ctx.createLinearGradient(-radius, 0, radius, 0);
+    shell.addColorStop(0, '#542a52'); shell.addColorStop(.13, '#ffb735');
+    shell.addColorStop(.25, '#364b72'); shell.addColorStop(.52, '#101f45');
+    shell.addColorStop(.8, '#687fa6'); shell.addColorStop(.94, '#f7ac42'); shell.addColorStop(1, '#643459');
+    ctx.fillStyle = shell;
+    ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 1.25, 0, Math.PI, 2*Math.PI); ctx.fill();
+    const lens = ctx.createRadialGradient(-radius*.13,-radius*.76,0,0,-radius*.56,radius*.52);
+    lens.addColorStop(0,'#e6ffff'); lens.addColorStop(.25,'#61eaff'); lens.addColorStop(.68,'#136fd3'); lens.addColorStop(1,'#142541');
+    ctx.fillStyle = lens; ctx.strokeStyle='#92c8dd'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,-radius*.56,radius*.46,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
   function fallbackBubble(b) {
-    const col = bubbleColor(b.type);
+    const col = b.type === 'normal' ? jewel(b).ink : bubbleColor(b.type);
     ctx.save();
     ctx.shadowColor = col;
     ctx.shadowBlur = 22;
@@ -222,7 +266,9 @@
   }
 
   function drawBubble(b) {
-    const sprite = images.bubble[b.type];
+    const sprite = b.type === 'normal'
+      ? images.bubble[jewel(b).sprite] || images.bubble.normal
+      : images.bubble[b.type];
     const bob = Math.sin(b.pulse) * b.r * 0.04;
     const rr = b.r * (1 + (b.type === 'bonus' ? 0.06 * Math.sin(b.pulse * 2.1) : 0));
     if (sprite) {
@@ -293,7 +339,7 @@
   }
 
 
-  function draw(){drawBackground();for(const b of bubbles)drawBubble(b);drawTarget();drawParticles();drawFloatingTexts();drawComboBanner();}
+  function draw(){drawBackground();drawEmitter();for(const b of bubbles)drawBubble(b);drawTarget();drawParticles();drawFloatingTexts();drawComboBanner();}
   function loop(t){const dt=Math.max(0,Math.min(.1,(t-lastT)/1000));lastT=t;if(running&&!paused){accumulator+=dt;while(accumulator>=1/120){update(1/120);accumulator-=1/120;if(!running)break;}}else accumulator=0;draw();requestAnimationFrame(loop);}
   async function boot(){
     syncAudioSettings();resize();for(let i=0;i<12;i++)ambientBubbles.push({x:Math.random(),y:Math.random(),size:rnd(3,9),speed:rnd(6,14),phase:rnd(0,6.28)});

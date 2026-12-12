@@ -227,7 +227,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Special and hazardous bubbles",
-        "body": "Time bubbles, freeze effects and bomb hazards add decisions beyond simple tapping. The best target is not always the nearest one."
+        "body": "Plain sapphire, emerald and violet bubbles can share a chain. Look for symbols before crossing to the next group: the gold clock adds time, the snowflake slows the field and the red bomb costs 30 points."
       }
     ],
     "progression": [

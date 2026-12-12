@@ -39,7 +39,7 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
       "Keep the pointer or finger down as you draw through the group. Lift before the path reaches a red bomb.",
       "When the timer runs out, compare the result with your personal best. A retry opens a fresh first wave.",
     ],
-    caption: "Gaps between bubble clusters give you a place to lift and start a new stroke.",
+    caption: "The neon rails frame the Coral Kingdom arena. Plain coloured bubbles are safe to chain together.",
   },
   "city-quest-rise-of-the-guardian": {
     heading: "Open the Rooftop Dawn exit",

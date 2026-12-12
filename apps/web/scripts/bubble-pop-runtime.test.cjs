@@ -90,3 +90,20 @@ test('round goals remember an early chain, require safe pops, continue after fou
  r.probe.startGame();assert.equal(label('goalCount'),'0/5');
  assert.equal(label('goalNumber'),'Goal 1/4');
 });
+
+test('first three safe bubbles have distinct named jewel sprites and all give ordinary pop credit',async()=>{
+ const r=await boot();
+ r.probe.startGame();
+ const initial=r.probe.bubbles.slice(0,3);
+ assert.deepEqual(Array.from(initial,b=>b.tint),[0,1,2]);
+ assert.equal(r.probe.images.bg[0].naturalWidth,1440);
+ for(const [index, name] of ['Sapphire','Emerald','Amethyst'].entries()){
+   fill(r,[initial[index]]);
+   r.win.emit('keydown',{key:'n',target:r.canvas});
+   assert.equal(r.elements.get('targetHint').textContent,name+' safe bubble. Enter to pop.');
+   r.win.emit('keydown',{key:'Enter',target:r.canvas});
+   assert.equal(r.probe.state.pops,index+1);
+ }
+ assert.equal(r.probe.images.bubble.emerald.naturalWidth,152);
+ assert.equal(r.probe.images.bubble.amethyst.naturalWidth,152);
+});
