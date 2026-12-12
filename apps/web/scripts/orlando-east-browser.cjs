@@ -318,6 +318,39 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.SOUNDCHECK_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.kiteChoir.step,12);
+      await open();await click("#pause");await click("#soundcheck");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#soundcheckSong").currentTime>0,null,{polling:100});
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        const a=(await snap()).p.soundcheck;assert.equal(a.step,step);await open();assert.deepEqual((await snap()).p.soundcheck,a);
+      }
+      await go(3.4);await tap("use");await go(8);await photo("clay-studio");await tap("use");await reopen(2);
+      await press("right",true);await snap(10);assert((await snap()).x<=11.21);
+      await tap("dash");await until(v=>v.p.soundcheck.step===3);await press("right",false);await go(17);
+      if(mode==="desktop"){await tap("use");assert((await snap()).p.soundcheck.miss)}
+      await tap("dash");await reopen(3);assert.equal((await snap()).p.soundcheck.dial,1);
+      await tap("dash");await tap("use");await reopen(4);
+      await go(23.4);await tap("jump");await until(v=>v.objective.startsWith("KICK"));await tap("jump");
+      await press("right",true);await until(v=>v.x>=26.1);await press("right",false);await until(v=>v.on);
+      await tap("use");await reopen(5);await go(17);await until(v=>v.p.soundcheck.step===6);await photo("cradle");
+      await tap("use");await reopen(7);await until(v=>v.ready);await tap("use");await reopen(8);
+      await tap("use");await reopen(9);
+      for(const [i,x] of [14.5,10.5,5.7].entries()){
+        await tap("dash");await go(x);await until(v=>v.ready);
+        if(i===1)await photo("cable-crawler");await tap("use");await reopen(10+i);
+      }
+      await go(3.4);await tap("use");await reopen(13);await tap("use");assert.match((await snap()).msg,/Eight channels/);await photo("backstage");
+      await click("#pause");await click("#soundcheck");await click("#primary");assert((await snap()).p.kiteChoir.active);
+      await click("#pause");await click("#soundcheck");await click("#primary");
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Soundcheck Together",mode,"clay shell, low set slide, tuned bass, rig wall-kick, glide delivery, staged assembly, three reel sockets, channel eight, eleven reopens and return travel");return;
+    }
     if(process.env.CHOIR_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.signalClouds.step,10);
       await open();await click("#pause");await click("#choir");await click("#primary");

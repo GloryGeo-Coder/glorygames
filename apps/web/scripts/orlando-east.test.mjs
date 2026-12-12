@@ -3962,3 +3962,37 @@ test("The choir needs an airborne answer at each lead kite; a clean replay can e
   replay.a.step=11;replay.x=4;replay.use();assert(g.p.kiteChoir.star&&valid(g.p));
   assert(mergeChoir(g.p.kiteChoir,undefined).star);
 });
+
+import {Soundcheck,validSoundcheck,mergeSoundcheck} from "../public/games/kasi-quest-2/soundcheck.mjs";
+function soundcheckFixture(){
+  const p=choirFixture().p;p.kiteChoir.step=12;return new Soundcheck(p,()=>{});
+}
+test("Langa requires the pass, a grounded slide and a correctly tuned voice",()=>{
+  assert.throws(()=>new Soundcheck(choirFixture().p,()=>{}));const g=soundcheckFixture();assert(valid(g.p));
+  g.a.step=2;g.x=10.95;for(let i=0;i<55;i++)g.update(1/120,1);
+  assert.equal(g.step,2);assert(g.x<11.2);g.dash();for(let i=0;i<54;i++)g.update(1/120,1);
+  assert.equal(g.step,3);g.x=17;g.use();assert(g.a.miss);g.dash();g.dash();g.use();assert.equal(g.step,4);
+  assert(!validSoundcheck({...g.a,dial:2}));assert(!validSoundcheck({...g.a,star:true}));
+});
+test("Missing the landing mat keeps the borrowed patch lead and resets the player on the working rig",()=>{
+  const g=soundcheckFixture();g.a.step=5;g.place();g.x=19.9;g.y=.005;g.on=false;g.vy=-1;
+  g.update(1/120,0);assert.equal(g.step,5);assert(g.on&&g.y>3);
+  g.x=17;g.y=.005;g.on=false;g.vy=-1;g.update(1/120,0);assert.equal(g.step,6);
+});
+test("Guest transfer restores a partially assembled log drum and preserves progress against stale tabs",async()=>{
+  const g=soundcheckFixture();g.a.step=7;g.place();assert(g.ready);g.use();assert.equal(g.step,8);
+  const a=store(),b=store();assert(save(a,g.p));const stale=structuredClone(g.p);stale.soundcheck.step=6;
+  assert(save(a,stale));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);const next=new Soundcheck(load(b).p,()=>{});
+  assert.equal(next.step,8);assert.match(readResumeCards(b)[0].title,/Langa · Soundcheck Together/);
+  assert.match(readResumeCards(b)[0].detail,/Crimp the lead/);assert(!valid({...next.p,kiteChoir:{...next.p.kiteChoir,active:true}}));
+});
+test("Cable Crawler needs a slide for each socket and only the last connection enables channel eight",()=>{
+  const g=soundcheckFixture();g.a.step=9;g.assist=true;
+  for(let i=0;i<3;i++){
+    const {stripe,x}=g.plug;g.x=x;g.use();assert.equal(g.step,9+i);
+    g.x=stripe+.01;g.dash();g.update(.02,-1);assert(g.passed);g.x=x;g.use();assert.equal(g.step,10+i);assert(!g.passed);
+  }
+  g.x=3.4;g.use();assert(g.won&&g.a.star&&valid(g.p));const replay=new Soundcheck(g.p,()=>{},true);
+  assert.equal(replay.step,0);assert(mergeSoundcheck(g.p.soundcheck,undefined).star);
+});
