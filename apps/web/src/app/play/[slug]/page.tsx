@@ -246,7 +246,7 @@ export default async function PlayPage({
         }}
       />
 
-      <PlayClient slug={game.slug} title={title} />
+      <PlayClient slug={game.slug} title={title} opening={editorial?.opening} />
 
       <div className="container">
         <nav aria-label="Breadcrumb" style={{ marginTop: 16, marginBottom: 10 }}>
@@ -255,7 +255,7 @@ export default async function PlayPage({
           {hasCategoryHub ? <><Link href={categoryHref}>{category}</Link>{" / "}</> : null}
           <span aria-current="page">{title}</span>
         </nav>
-        <GameEditorial slug={game.slug} title={title} />
+        <GameEditorial slug={game.slug} title={title} openingAtLaunch />
         {["recycle-rush", "science-lab-dash"].includes(game.slug) && <Link className="pill" href="/game-saves">How to resume this game</Link>}
 
         {relatedGames.length ? (

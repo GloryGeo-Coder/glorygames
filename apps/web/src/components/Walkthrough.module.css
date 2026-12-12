@@ -1,0 +1,7 @@
+.guide { margin: 2rem 0; padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid #427068; border-radius: 1rem; background: #092e2a; color: #f6f8ed; scroll-margin-top: 6rem; }
+.guide h3 { margin: 1.5rem 0 .45rem; }
+.guide p, .guide li, .guide figcaption { max-width: 68ch; line-height: 1.65; }
+.guide li + li { margin-top: .65rem; }
+.guide figure { margin: 1rem 0; }
+.guide img { display: block; width: 100%; max-width: 55rem; height: auto; border-radius: .65rem; }
+.guide figcaption { margin-top: .4rem; font-size: .9rem; color: #d2e2dc; }

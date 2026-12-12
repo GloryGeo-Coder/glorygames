@@ -6,16 +6,16 @@ import InfoPage from "@/components/InfoPage";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Submit a Game | WebGameArena",
+  title: "Developer guidelines | WebGameArena",
   description:
-    "Submit a mobile-friendly HTML5 browser game for future consideration on WebGameArena.",
+    "Technical, control and safety guidelines for browser games on WebGameArena. Public game submissions are closed.",
   alternates: {
     canonical: "/submit-game",
   },
   openGraph: {
-    title: "Submit a Game | WebGameArena",
+    title: "Developer guidelines | WebGameArena",
     description:
-      "Developers and creators can prepare mobile-friendly HTML5 games for future submission to WebGameArena.",
+      "Read the browser, mobile and player safety guidelines for WebGameArena games.",
     url: "https://WebGameArena.com/submit-game",
     siteName: "WebGameArena",
     type: "website",
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
 export default function SubmitGamePage() {
   return (
     <InfoPage
-      eyebrow="Submit a Game"
-      title="Build for players. Submit for the browser."
-      description="WebGameArena is preparing a game submission pathway for creators who build mobile-friendly browser games that are fun, safe and easy to play."
+      eyebrow="For developers"
+      title="Developer guidelines"
+      description="Public game submissions are closed. These guidelines describe the controls, file structure and player safety checks for games on WebGameArena."
       cta={{
         label: "Browse Current Games",
         href: "/games",
@@ -81,8 +81,8 @@ export default function SubmitGamePage() {
           ],
         },
         {
-          title: "Submission process",
-          body: "A public submission form will be added as the platform matures. For now, developers should prepare games using the structure above so they are easy to review, test and publish later.",
+          title: "Game credits and corrections",
+          body: "For a correction to a published game or a question about asset credits, send the game title and page address to games@webgamearena.com.",
         },
       ]}
     />

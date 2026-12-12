@@ -35,7 +35,7 @@ const footerGroups = [
     links: [
       { label: "About WebGameArena", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Game submissions", href: "/submit-game" },
+      { label: "Developer guidelines", href: "/submit-game" },
       { label: "Advertise", href: "/advertise" },
     ],
   },
