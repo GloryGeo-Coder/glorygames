@@ -9,14 +9,14 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title: "Contact WebGameArena | Support, Feedback & Partnerships",
   description:
-    "Contact WebGameArena for player support, privacy enquiries, game submissions, advertising and partnership opportunities.",
+    "Contact WebGameArena for help with a game, credits or permissions, privacy, advertising and partnerships.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
     title: "Contact WebGameArena",
     description:
-      "Get in touch with WebGameArena for support, feedback, privacy enquiries, partnerships and game submissions.",
+      "Report a game issue, ask about credits or privacy, or contact WebGameArena about a partnership.",
     url: "https://webgamearena.com/contact",
     siteName: "WebGameArena",
     type: "website",
@@ -36,7 +36,7 @@ export default function ContactPage() {
       <InfoPage
         eyebrow="Contact"
         title="Need help, have feedback, or want to work with WebGameArena?"
-        description="We are building WebGameArena into a player-friendly browser gaming platform. Reach out for support, suggestions, privacy enquiries, partnerships, game submissions or advertising enquiries."
+        description="Tell us which game you played and where you got stuck. For questions about credits, privacy or partnerships, use the contact listed below."
         cta={{
           label: "Browse Games",
           href: "/games",
