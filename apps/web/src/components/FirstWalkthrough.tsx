@@ -22,6 +22,7 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
   if (slug === "science-lab-dash") return <article className="game-walkthrough" id="walkthrough">
     <h2>The mixed-up storeroom · Read the shape scanner</h2>
     <p>In the Grade 4 adventure, walk up to the first bench and press E or tap Inspect. The scanner asks which sample keeps its shape when it moves between two containers.</p>
+    <Capture file="science-core-bench" alt="The player beside the violet crystal at bench 1 with the Shape scanner prompt visible" caption="Stop at bench 1 when the Shape scanner prompt appears. Applying its discovery turns the crystal green and lights the first of the three indicators." />
     <ol><li>Record your prediction. Select Water and choose Run test. Read the observation in the comparison table: the water takes the shape of each container.</li>
       <li>Keep the containers the same. Select Wood block and run the test again. The block keeps its shape in both containers.</li>
       <li>Choose the explanation that fits both trials: a solid keeps its own shape. Select Apply the discovery to enter the result in your notebook.</li></ol>
