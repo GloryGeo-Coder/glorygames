@@ -1,3 +1,4 @@
+const catalogueSize = Object.keys(require("../src/lib/gameCatalog.ts").GAME_CATALOG).length;
 const assert = require("node:assert/strict");
 
 module.exports = async function discovery(browser, base, mobile, live = false) {
@@ -63,7 +64,7 @@ module.exports = async function discovery(browser, base, mobile, live = false) {
     await dice.waitFor();
     const decline = button("Continue without analytics");
     if (await decline.isVisible()) await hit(decline);
-    await count(24);
+    await count(catalogueSize);
     await fit();
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p
@@ -112,7 +113,7 @@ module.exports = async function discovery(browser, base, mobile, live = false) {
     await count(0);
     assert.ok(await dice.isDisabled());
     await hit(p.getByRole("link", { name: "Reset filters", exact: true }));
-    await count(24);
+    await count(catalogueSize);
     await choose("save", "stages");
     await choose("difficulty", "medium");
     await p.locator("input[name=q]:visible").fill("brick");
@@ -168,7 +169,7 @@ module.exports = async function discovery(browser, base, mobile, live = false) {
     await hit(button("Close suggestion"));
     await hit(p.getByRole("link", { name: "Reset filters", exact: true }));
     await personal.selectOption("recent");
-    await count(23);
+    await count(catalogueSize - 1);
     assert.equal(await cards.locator('a[href*="sky-temple"]').count(), 0);
     await fit();
     assert.deepEqual(ads, []);

@@ -1,3 +1,4 @@
+const catalogueSize = Object.keys(require("../src/lib/gameCatalog.ts").GAME_CATALOG).length;
 const assert = require("node:assert/strict");
 module.exports = (browser, base) =>
   require("./helpers/learning-browser.cjs")(
@@ -171,7 +172,7 @@ module.exports = (browser, base) =>
         .getByRole("combobox", { name: "My Arcade filter" })
         .selectOption("saved");
       await p
-        .getByText(/2 of 24 games/)
+        .getByText(`2 of ${catalogueSize} games`, { exact: false })
         .first()
         .waitFor();
       await visit(p, "/");
