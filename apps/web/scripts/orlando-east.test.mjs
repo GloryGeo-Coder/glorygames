@@ -4105,3 +4105,37 @@ test("Relay Twins reject wrong answers without dropping the echo; clean replay b
   const replay=new LastRehearsal(g.p,()=>{},true);finish(replay,false);
   assert(g.p.rehearsal.star);assert.equal(g.p.rehearsal.step,10);assert(g.p.lightCourt.star);
 });
+
+import {EightStages,validLive,mergeLive} from "../public/games/kasi-quest-2/eight-stages.mjs";
+function festivalFixture(){
+  const {p}=rehearsalFixture();p.rehearsal.step=10;return new EightStages(p,()=>{});
+}
+test("Festival stage gates, airborne manoeuvres and replay protect career progress",()=>{
+  assert.throws(()=>new EightStages(rehearsalFixture().p,()=>{}));
+  const g=festivalFixture();g.use();g.x=g.station.x;g.use();assert.equal(g.step,1);
+  g.t=.98;g.update(.05,0);assert(g.x<g.station.x);assert.equal(g.step,1);
+  g.a.step=4;g.jump();g.dash();assert(!g.gliding);
+  g.x=g.launchX;g.dash();assert(g.gliding);g.x=g.station.x;g.update(.09,0);g.use();
+  assert.equal(g.step,5);assert(!g.gliding);assert(valid(g.p));
+  Object.assign(g.a,{step:10,lead:6});const replay=new EightStages(g.p,()=>{},true);
+  replay.use();assert.equal(replay.step,1);assert.equal(g.p.eightLive.step,10);
+  assert.equal(mergeLive(g.p.eightLive,replay.a).lead,6);
+  assert(!validLive({active:true,step:8,lead:2}));assert(!validLive({active:true,step:10,lead:8}));
+});
+test("A held finale echo survives transfer with the correct My Arcade card",async()=>{
+  const g=festivalFixture();g.a.step=7;g.x=g.station.x;g.use();
+  const a=store(),b=store();assert(save(a,g.p));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);const restored=new EightStages(load(b).p,()=>{});
+  assert.equal(restored.step,8);assert.equal(restored.lit,6);
+  assert.equal(readResumeCards(b)[0].title,"Langa · Eight Stages Live");
+  assert.match(readResumeCards(b)[0].detail,/Answer the echo/);
+  restored.use();assert.equal(restored.lit,8);
+});
+
+test("Each encore answers in the selected order even if the next lead changes mid-song",()=>{
+  const g=festivalFixture(),voices=[];Object.assign(g.a,{step:10,lead:6});g.x=3.4;
+  g.emit=kind=>{if(kind==="liveVoice")voices.push(g.voice)};
+  g.conduct();g.dash();for(let i=0;i<90;i++)g.update(.05,0);
+  assert.deepEqual(voices,[6,7,0,1,2,3,4,5]);assert.match(g.msg,/Orlando answers/);
+  g.conduct();assert.equal(g.voice,7);
+});

@@ -318,6 +318,41 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.EIGHT_LIVE_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.rehearsal.step,10);
+      await open();await click("#pause");await click("#eightLive");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#eightSong").currentTime>0,null,{polling:100,timeout:30000});
+      async function capture(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        const state=(await snap()).p.eightLive;assert.equal(state.step,step);
+        await open();assert.deepEqual((await snap()).p.eightLive,state);
+      }
+      await tap("use");await reopen(1);
+      for(const [i,x] of [6,11,16].entries()){
+        await go(x);await tap("use");assert.equal((await snap()).p.eightLive.step,i+1);
+        await until(v=>v.phase>.18&&v.phase<.36);await tap("jump");await until(v=>v.ready);
+        if(i===0)await capture("solo-engine");
+        await tap("use");await reopen(i+2);
+      }
+      for(const [i,x] of [21,13.5,7.9].entries()){
+        await go(x-2.7);await tap("jump");await tap("dash");await go(x);
+        assert((await snap()).ready);if(i===1)await capture("glide");await tap("use");await reopen(i+5);
+      }
+      await go(10);await tap("use");await reopen(8);await go(18.5);await tap("use");await reopen(9);
+      await go(3.4);await tap("dash");await open();assert.equal((await snap()).p.eightLive.lead,1);
+      await tap("use");await reopen(10);assert.match((await snap()).objective,/ON AIR/);
+      await until(v=>v.msg.includes("Orlando answers"));await capture("champion");
+      for(const [i,id] of [[0,"roof"],[1,"alex"],[2,"finale"],[3,"mirror"],[4,"wind"],[5,"metronome"],[6,"kiteChoir"],[7,"eightLive"]]){
+        await click("#pause");await p.locator("#tourTown").selectOption({index:i});await click("#tourVisit");await click("#primary");
+        assert((await snap()).p[id].active);await open();assert((await snap()).p[id].active);assert.equal((await snap()).p.eightLive.step,10);
+      }
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Eight Stages Live",mode,"wave jumps, three glides, held pair, 10 checkpoints, encore lead and eight return visits");return;
+    }
     if(process.env.REHEARSAL_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.lightCourt.step,7);
       await open();await click("#pause");await click("#rehearsal");await click("#primary");
