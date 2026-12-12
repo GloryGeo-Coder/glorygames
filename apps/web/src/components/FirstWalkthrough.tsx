@@ -28,5 +28,21 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
     <p>This is the first of three investigations in the room. The relay opens after all three. Closing an unfinished bench preserves your selected sample and recorded trials in this browser.</p>
     <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>
   </article>;
+  if (slug === "map-master-africa") return <article className="game-walkthrough" id="walkthrough">
+    <h2>The Missing Map Key · Find the school</h2>
+    <p>Open the Grade 4 expedition. The first question asks what the cross in C2 represents. Open Map key, match the cross to the clinic and choose Clinic.</p>
+    <p>The next question asks you to select the school on the map itself. Find the open book in the key, then look down column B to row 3 and select that square.</p>
+    <figure><img src="/images/editorial/map-school.jpg" alt="Town plan with an open book in B3, a red cross in C2 and a north arrow pointing up" loading="lazy" /><figcaption>Read the letter across the top and the number down the left. The school and clinic occupy different squares.</figcaption></figure>
+    <p>Finish the six tasks to unlock the next mission. When you return to an unfinished expedition in the same browser, the briefing shows the task you reached.</p>
+    <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>
+  </article>;
+  if (slug === "physics-force-lab") return <article className="game-walkthrough" id="walkthrough">
+    <h2>Deliver the medical supplies · Stop the trolley in the bay</h2>
+    <p>At the first repair bench, predict how a stronger push will change the stopping distance. The delivery bay spans 4.5 to 5.5 metres. Keep the trolley and track the same so the push is the only thing you change.</p>
+    <p>Choose a push setting and select Run experiment. Read the distance before adjusting the slider. If the trolley stops short, try a stronger push. In our run, setting 3 sent it five metres.</p>
+    <figure><img src="/images/editorial/trolley-trial.jpg" alt="Trial history shows push setting 3 and a travel distance of 5 m, with Apply the repair available below the explanation" loading="lazy" /><figcaption>The trolley reached the bay. To bank the repair, explain where its energy came from and select Apply the repair.</figcaption></figure>
+    <p>If you leave before applying, reopen the bench in the same browser to see your trial and explanation. Changing the push requires a fresh experiment before you can apply the repair.</p>
+    <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>
+  </article>;
   return null;
 }
