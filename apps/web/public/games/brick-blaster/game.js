@@ -922,16 +922,20 @@
       const r = Math.min(5, b.h * .24);
       ctx.save();
       face(b, r);
-      if (b.hp > 1 && b.h >= 14 && b.w >= 30) {
+      const numbered = b.hp > 1 && b.h >= 14 && b.w >= 30;
+      if (numbered) {
+        const x = b.x + b.w - 10, y = b.y + b.h / 2;
         ctx.fillStyle = "rgba(0,0,0,.52)";
-        ctx.beginPath(); ctx.roundRect(b.x + b.w - 22, b.y + 4, 16, 12, 6); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(x - 7, y - 6, 14, 12, 6); ctx.fill();
         ctx.fillStyle = "rgba(255,255,255,.9)";
         ctx.font = "900 10px system-ui";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(String(b.hp), b.x + b.w - 14, b.y + 10.5);
+        ctx.fillText(String(b.hp), x, y + .5);
+      } else if (b.hp > 1) {
+        ctx.fillStyle = "#fff";
+        for (let i = 0; i < Math.min(5, b.hp); i++) ctx.fillRect(b.x + b.w - 5 - i * 4, b.y + b.h / 2 - 1, 2, 2);
       }
-      if (b.hp > 1 && b.h < 14) { ctx.fillStyle = "#fff"; for (let i = 0; i < Math.min(5, b.hp); i++) ctx.fillRect(b.x + 3 + i * 4, b.y + b.h / 2 - 1, 2, 2); }
       if ((b.type === "explode" || b.type === "bonus") && b.h >= 7) {
         const charge = b.type === "explode", points = charge ? 4 : 5;
         const radius = Math.min(9, b.h * .42, b.w * .24);
@@ -952,7 +956,10 @@
       if (["relay", "pod", "core", "generator"].includes(b.type)) {
         ctx.strokeStyle = b.active ? "#86efac" : b.color; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.roundRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2, r); ctx.stroke();
-        const cx = b.x + b.w / 2, cy = b.y + b.h / 2, size = Math.max(2, b.h * .28);
+        // Reserve the hit badge's lane, including on narrow portrait boards.
+        const space = b.w - (numbered ? 18 : b.hp > 1 ? 11 : 0);
+        const cx = b.x + space / 2, cy = b.y + b.h / 2;
+        const size = Math.min(b.h * .28, space / (b.type === "pod" ? 4.5 : 3));
         ctx.fillStyle = "#f8fafc"; ctx.strokeStyle = "#f8fafc";
         if (b.type === "relay" && !b.active) { ctx.beginPath(); ctx.arc(cx, cy, size, 0, Math.PI * 2); ctx.stroke(); }
         else if (b.type === "relay") { ctx.beginPath(); ctx.moveTo(cx - size, cy); ctx.lineTo(cx, cy + size * .6); ctx.lineTo(cx + size, cy - size); ctx.stroke(); }
