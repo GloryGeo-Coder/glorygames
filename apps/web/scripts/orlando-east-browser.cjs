@@ -318,6 +318,40 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.COURTYARD_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.passLead.step,10);
+      await open();await click("#pause");await click("#lightCourt");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#lightCourtSong").currentTime>0,null,{polling:100});
+      async function reopen(step){
+        const state=(await snap()).p.lightCourt;assert.equal(state.step,step);
+        await open();assert.deepEqual((await snap()).p.lightCourt,state);
+      }
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      await go(3.4);await tap("use");await reopen(1);
+      await go(7);
+      if(mode==="desktop"){
+        await tap("use");assert.equal((await snap()).p.lightCourt.poses[0],3);await reopen(1);
+        await tap("dash");assert.equal((await snap()).p.lightCourt.poses[0],0);
+      }
+      await tap("dash");await reopen(2);
+      await go(12.4);await tap("use");await photo("chevron");await reopen(3);
+      await go(17.6);await tap("dash");await reopen(4);
+      for(const [i,x] of [17.6,12.4,7].entries()){
+        await go(x);await until(v=>!v.ready);if(i===0)await photo("prism-keeper");
+        await tap("use");assert.equal((await snap()).p.lightCourt.step,4+i);
+        await until(v=>v.ready);await tap("use");await reopen(5+i);
+      }
+      assert.equal((await snap()).p.lightCourt.star,mode!=="desktop");await go(21.8);await tap("use");
+      assert.match((await snap()).msg,/Festival lights/);await photo("festival");
+      await click("#pause");await click("#lightCourt");await click("#primary");assert((await snap()).p.passLead.active);
+      await click("#pause");await click("#lightCourt");await click("#primary");assert.equal((await snap()).p.lightCourt.step,7);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Light the Courtyard",mode,"panel controls and checkpoints, closed/open facets, festival encore and campaign return");return;
+    }
     if(process.env.PASS_LEAD_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.soundcheck.step,13);
       await open();await click("#pause");await click("#passLead");await click("#primary");

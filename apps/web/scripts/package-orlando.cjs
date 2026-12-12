@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("ceramic-glow.mp3",()=>asset("ceramic-glow.mp3","audio/mpeg"))
   .replace("no-solo.mp3",()=>asset("no-solo.mp3","audio/mpeg"))
   .replace("last-cable.mp3",()=>asset("last-cable.mp3","audio/mpeg"))
   .replace("sky-in-harmony.mp3",()=>asset("sky-in-harmony.mp3","audio/mpeg"))
@@ -95,7 +96,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:no-solo|last-cable|sky-in-harmony|ribbon-route|patchwork-sky|second-breath|long-horizon|seconds-out|corner-bell|footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:ceramic-glow|no-solo|last-cable|sky-in-harmony|ribbon-route|patchwork-sky|second-breath|long-horizon|seconds-out|corner-bell|footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )

@@ -1,3 +1,4 @@
+import {prismStage} from "./prism-stage.mjs";
 import {leadStage} from "./lead-stage.mjs";
 import {festivalStage} from "./festival-stage.mjs";
 import {avenue} from "./trees.mjs";
@@ -5,6 +6,7 @@ import {plugs,rig} from "./soundcheck.mjs";
 
 const ink=0x27263d,steel=0x526079,clay=0xc97653,cream=0xffdeb3,amber=0xffbd50,aqua=0x34cfc4,pink=0xe95385;
 export function soundcheckScene(canvas,existing){return langaCourtyard(canvas,existing,false)}
+export function courtyardScene(canvas,existing){return langaCourtyard(canvas,existing,"light")}
 export function passLeadScene(canvas,existing){return langaCourtyard(canvas,existing,true)}
 function langaCourtyard(canvas,existing,relay){
   const {engine,scene,sky,cam,s,sign,root,hero}=festivalStage(canvas,existing,true,"khayelitsha-vista.webp");
@@ -116,6 +118,7 @@ function langaCourtyard(canvas,existing,relay){
   for(const dx of [-.33,.33])ball(reel,aqua,dx,1.38,-.62,.15,.14,.12);
   const sockets=plugs.map(({stripe,x},i)=>{
     const n=joint(root,x,0,.27);box(n,ink,0,.58,0,.70,1.16,.52);disc(n,cream,0,.85,-.30,.37,.37,.08);
+    if(relay==="light")n.setEnabled(false);
     sign(n,["I","II","III"][i],0,.39,-.32,.5,.3);
     const cable=joint(root,stripe,.2,0);for(let j=-3;j<=3;j++)box(cable,j%2?amber:ink,0,.10,j*.33,.24,.18,.32);
     const plug=joint(n,0,.85,-.38);disc(plug,aqua,0,0,0,.30,.30,.12);return {cable,plug};
@@ -124,12 +127,15 @@ function langaCourtyard(canvas,existing,relay){
   const meters=Array.from({length:8},(_,i)=>{
     const p=joint(mix,-1.09+i*.31,.58,-.58);box(p,i===7?amber:aqua,0,.22,0,.15,.46,.08);return p;
   });
-  sign(mix,relay?"MASTER":"CHANNEL 8",0,1.57,0,2.05,.39);
+  sign(mix,relay==="light"?"LIGHT DESK":relay?"MASTER":"CHANNEL 8",0,1.57,0,2.05,.39);
   const crew=[-2,1,5,10,14,19.4,21.5,29].map((x,i)=>s.person(root,x,0,2.69,i));
   const glider=joint(root);
   for(const side of [-1,1])gem(glider,side===1?amber:aqua,side*.55,0,0,1.38,.15,.92,side*.14);
   const shadow=joint(root);s.shadow(shadow,0,.028,0,1.12,.61);
-  const relayRender=relay?leadStage(s,root,sign):null;
+  if(relay==="light"){
+    low.setEnabled(false);hoist.forEach(w=>w.setEnabled(false));spectrum.setEnabled(false);cradle.setEnabled(false);
+  }
+  const relayRender=relay==="light"?prismStage(s,root,sign):relay?leadStage(s,root,sign):null;
   s.flush();let cx;
   return {engine,scene,render(g,dt,reduced){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -153,7 +159,7 @@ function langaCourtyard(canvas,existing,relay){
     lead.setEnabled(buildStep<=4);meters.forEach((p,i)=>{p.setEnabled(relay||i<7||g.won);p.scaling.y=.71+.46*Math.sin(t*3+i)});
     glider.setEnabled(g.gliding);glider.position.set(g.x,g.y+2.08,0);
     shadow.position.set(g.x,g.x>=rig.wall?rig.height:0,0);
-    if(relayRender)relayRender(g,t);
+    if(relayRender)relayRender(g,t,dt,reduced);
     hero.animate(g,g.t);scene.render();
   }};
 }

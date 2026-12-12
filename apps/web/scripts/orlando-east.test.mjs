@@ -4029,3 +4029,34 @@ test("Eight uninterrupted handoffs bank both sequences, reject early passes and 
   const replay=new PassLead(g.p,()=>{},true);assert.equal(replay.step,0);assert.equal(g.p.passLead.opening,1);
   assert(mergeLead(g.p.passLead,undefined).star);
 });
+
+import {CourtyardLight,traceLight,panels,heart,validLight} from "../public/games/kasi-quest-2/light-courtyard.mjs";
+function courtyardFixture(){
+  const p=leadFixture().p;p.passLead.step=10;return new CourtyardLight(p,()=>{});
+}
+test("Three ceramic mirrors can reach the heart in precisely one configuration",()=>{
+  let hits=0;
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++){
+    const poses=[a,b,c];if(traceLight(poses).at(-1)===heart){hits++;assert.deepEqual(poses,[1,3,1])}
+  }
+  assert.equal(hits,1);assert.throws(()=>new CourtyardLight(leadFixture().p,()=>{}));
+});
+test("Guest transfer restores a missed angle, active panel and resume card",async()=>{
+  const g=courtyardFixture();g.x=3.4;g.use();g.x=7;g.use();
+  const a=store(),b=store();assert(save(a,g.p));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);const next=new CourtyardLight(load(b).p,()=>{});
+  assert.equal(next.x,7);assert.deepEqual(next.a.poses,[3,0,0]);assert.match(readResumeCards(b)[0].detail,/Sunburst panel · stop 4/);
+  assert.match(readResumeCards(b)[0].title,/Light the Courtyard/);
+  assert(!validLight({...next.a,step:2}));assert(!valid({...next.p,passLead:{...next.p.passLead,active:true}}));
+});
+test("Prism Keeper requires each open shutter and awards a clean three-turn replay",()=>{
+  const g=courtyardFixture();g.x=3.4;g.use();
+  for(const p of panels){g.x=p.x;p.target===1?g.dash():g.use();assert(valid(g.p))}
+  assert.equal(g.step,4);
+  for(const i of [2,1,0]){
+    g.x=panels[i].x;while(g.openFacet)g.update(.03,0);g.use();assert.equal(g.step,6-i);
+    while(!g.openFacet)g.update(.03,0);g.use();assert(valid(g.p));
+  }
+  assert(g.won&&g.a.star);const replay=new CourtyardLight(g.p,()=>{},true);
+  assert.equal(replay.step,0);assert(g.p.lightCourt.star);
+});

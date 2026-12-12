@@ -1,3 +1,4 @@
+import {validLight,mergeLight} from "./light-courtyard.mjs";
 import {validLead,mergeLead} from "./pass-lead.mjs";
 import {validSoundcheck,mergeSoundcheck} from "./soundcheck.mjs";
 import {validChoir,mergeChoir} from "./kite-choir.mjs";
@@ -155,7 +156,7 @@ export function valid(p) {
     !Array.isArray(p) &&
     Object.keys(p).length ===
       8 +
-        Number(Object.hasOwn(p, "passLead")) + Number(Object.hasOwn(p, "soundcheck")) + Number(Object.hasOwn(p, "kiteChoir")) + Number(Object.hasOwn(p, "signalClouds")) + Number(Object.hasOwn(p, "workshop")) + Number(Object.hasOwn(p, "crosswind")) + Number(Object.hasOwn(p, "roofs")) + Number(Object.hasOwn(p, "metronome")) + Number(Object.hasOwn(p, "echoBells")) + Number(Object.hasOwn(p, "rounds")) + Number(Object.hasOwn(p, "rebound")) + Number(Object.hasOwn(p, "club")) + Number(Object.hasOwn(p, "wind")) +
+        Number(Object.hasOwn(p, "lightCourt")) + Number(Object.hasOwn(p, "passLead")) + Number(Object.hasOwn(p, "soundcheck")) + Number(Object.hasOwn(p, "kiteChoir")) + Number(Object.hasOwn(p, "signalClouds")) + Number(Object.hasOwn(p, "workshop")) + Number(Object.hasOwn(p, "crosswind")) + Number(Object.hasOwn(p, "roofs")) + Number(Object.hasOwn(p, "metronome")) + Number(Object.hasOwn(p, "echoBells")) + Number(Object.hasOwn(p, "rounds")) + Number(Object.hasOwn(p, "rebound")) + Number(Object.hasOwn(p, "club")) + Number(Object.hasOwn(p, "wind")) +
         Number(Object.hasOwn(p, "ridge")) +
         Number(Object.hasOwn(p, "delivery")) +
         Number(Object.hasOwn(p, "valley")) +
@@ -188,6 +189,9 @@ export function valid(p) {
       (p.west?.stage === 4 && validEncore(p.encore))) &&
     (!Object.hasOwn(p, "west") || (p.round === 3 && validWest(p.west))) &&
     (!Object.hasOwn(p, "runs") || validRuns(p)) &&
+    (!Object.hasOwn(p,"lightCourt") || (p.passLead?.step===10 && validLight(p.lightCourt) &&
+      (!p.lightCourt.active || (![p.passLead,p.soundcheck,p.kiteChoir,p.signalClouds,p.workshop,p.crosswind,p.roofs,p.metronome,p.echoBells,p.rounds,p.rebound,p.club,p.wind,p.ridge,p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
+
     (!Object.hasOwn(p,"passLead") || (p.soundcheck?.step===13 && validLead(p.passLead) &&
       (!p.passLead.active || (![p.soundcheck,p.kiteChoir,p.signalClouds,p.workshop,p.crosswind,p.roofs,p.metronome,p.echoBells,p.rounds,p.rebound,p.club,p.wind,p.ridge,p.delivery,p.valley,p.shower,p.mirror,p.backstage,p.spin,p.hold,p.circle,p.finale,p.extra,p.relay,p.stands,p.mamelodi,p.alex,p.roof,p.market,p.encore].some(v=>v?.active) && !(p.runs?.active>=0))))) &&
 
@@ -461,6 +465,7 @@ export function save(store, p) {
     if (prev.alex || p.alex) merged.alex = mergeAlex(prev.alex, p.alex);
     if (prev.mamelodi || p.mamelodi)
       merged.mamelodi = mergeKick(prev.mamelodi, p.mamelodi);
+    if(prev.lightCourt||p.lightCourt)merged.lightCourt=mergeLight(prev.lightCourt,p.lightCourt);
     if(prev.passLead||p.passLead)merged.passLead=mergeLead(prev.passLead,p.passLead);
     if(prev.soundcheck||p.soundcheck)merged.soundcheck=mergeSoundcheck(prev.soundcheck,p.soundcheck);
     if(prev.kiteChoir||p.kiteChoir)merged.kiteChoir=mergeChoir(prev.kiteChoir,p.kiteChoir);
