@@ -16,6 +16,22 @@ for(const [width,height] of [[320,568],[320,1000],[390,844],[844,390],[1024,768]
  for(const o of r.game.objects){const apex=o.y-o.vy*o.vy/(2*o.g);assert.ok(apex>=v.topSafe+o.r*1.5);assert.ok(apex<v.H-v.bottomSafe-o.r);assert.ok(o.r*v.scale>=23.9);assert.ok(o.x>=o.r&&o.x<=v.W-o.r);}
 });
 
+test('the cut follows the swipe and separates halves across the cut line',async()=>{
+ const r=await boot();
+ launch(r);
+ for(const [dx,dy] of [[25,0],[0,-25],[-15,20]]){
+  clear(r);
+  const f=fruit(r);
+  r.swipe(f.x-dx,f.y-dy,f.x+dx,f.y+dy);
+  const [a,b]=r.game.halves.slice(-2);
+  const vx=b.vx-a.vx,vy=b.vy-a.vy;
+  assert.ok(Math.hypot(vx,vy)>0);
+  assert.ok(Math.abs(dx*vx+dy*vy)<1e-6);
+  assert.ok(Math.abs(r.game.splashes.at(-1).angle-Math.atan2(dy,dx))<1e-9);
+  r.draw();
+ }
+});
+
 test('new campaign levels unlock only by completing the current trial, and best survives old saves',async()=>{
  const saved=new Map([[BEST,'5432']]),r=await boot({saved});assert.equal(r.best,5432);assert.equal(r.progress.unlocked,1);r.renderMap();const grid=r.elements.get('levelMap');assert.equal(grid.children.length,25);assert.ok(grid.children[1].disabled);grid.children[20].emit('click');assert.equal(r.game.levelIndex,0);launch(r,24);assert.equal(r.game.levelIndex,0);autoPlay(r);assert.equal(r.progress.unlocked,2);assert.ok(r.progress.stars[1]>=1);assert.equal(JSON.parse(saved.get(BEST)),5432);const restored=await boot({saved});assert.equal(restored.progress.unlocked,2);assert.equal(restored.progress.selected,1);
 });
@@ -88,6 +104,22 @@ test('fixed-step motion and timing stay consistent at 20, 60 and 120 render fram
  const snapshots=[];for(const fps of [20,60,120]){const r=await boot();r.startRound();for(let i=0;i<4*fps;i++)r.frame(1000/fps);snapshots.push({elapsed:r.game.elapsed,objects:r.game.objects.map(o=>({x:o.x,y:o.y,key:o.key}))});}
  for(const s of snapshots.slice(1)){assert.ok(Math.abs(s.elapsed-snapshots[0].elapsed)<.02);assert.equal(s.objects.length,snapshots[0].objects.length);for(let i=0;i<s.objects.length;i++){assert.equal(s.objects[i].key,snapshots[0].objects[i].key);assert.ok(Math.abs(s.objects[i].x-snapshots[0].objects[i].x)<1);assert.ok(Math.abs(s.objects[i].y-snapshots[0].objects[i].y)<12);}}
 });
+test('touch release over Pause freezes play without a browser-generated click',async()=>{
+ const r=await boot();
+ launch(r);
+ const pause=r.elements.get('btnPause');
+ r.doc.elementFromPoint=x=>x===280?pause:r.canvas;
+ const release=x=>pause.emit('touchend',{cancelable:true,changedTouches:[{clientX:x,clientY:30}]});
+ release(120);
+ assert.equal(r.game.paused,false);
+ assert.ok(release(280).prevented);
+ const elapsed=r.game.elapsed;
+ r.step(.5);
+ assert.equal(r.game.elapsed,elapsed);
+ r.elements.get('btnStart').click();
+ assert.equal(r.game.paused,false);
+});
+
 test('pause shortcuts resume from the focused button and respect volume inputs',async()=>{
  const r=await boot();
  launch(r);
