@@ -1,3 +1,4 @@
+import {crosswindCourse} from "./crosswind-course.mjs";
 import {lookoutStreet} from "./lookout-street.mjs";
 import {avenue} from "./trees.mjs";
 import {festivalStage} from "./festival-stage.mjs";
@@ -5,7 +6,8 @@ import {decks,flags,knotPosts} from "./above-roofs.mjs";
 
 const coal=0x293348,linen=0xffe6b9,coral=0xef7256,teal=0x26beb1,gold=0xf6c156,purple=0x914b84;
 const dyes=[teal,coral,gold];
-export function aboveRoofsScene(canvas,existing){
+export function crosswindScene(canvas,existing){return aboveRoofsScene(canvas,existing,true)}
+export function aboveRoofsScene(canvas,existing,wind=false){
   const {engine,scene,sky,cam,s,sign,root,hero}=festivalStage(canvas,existing,true,"khayelitsha-vista.webp");
   const {box,ball,tube,joint,panel,round,gem}=s;
   sky.isEnabled=false;scene.fogColor=new BABYLON.Color3(.85,.65,.68);
@@ -67,10 +69,10 @@ export function aboveRoofsScene(canvas,existing){
   box(table,0xa26944,0,1,0,2.2,.15,1.1);panel(table,"wood.webp",0,1.083,0,2.15,1.06,Math.PI/2);
   for(let i=0;i<3;i++){tube(table,dyes[i],-.72+.32*i,1.24,0,.23,.31,.23);tube(table,linen,-.72+.32*i,1.41,0,.27,.035,.27)}
   const sample=kite(table,0,.54);sample.position.set(.62,1.65,.23);
-  sign(root,"APHIWE · KITE TABLE",3.1,3.0,1.65,3.4,.52);
+  sign(root,wind?"APHIWE · WIND SCHOOL":"APHIWE · KITE TABLE",3.1,3.0,1.65,3.4,.52);
   const maker=s.person(root,4.25,0,1.12,0);
   const crew=[s.person(root,17.45,0,1.18,4),s.person(root,31.98,0,1.15,1),s.person(root,57.7,0,1.15,3)];
-  const signals=flags.map((f,i)=>{
+  const signals=wind?[]:flags.map((f,i)=>{
     round(root,coal,f.mat,.08,0,2.45,.15,2.3);
     for(const d of [-.72,0,.72])box(root,gold,f.mat+d,.18,0,.15,.055,2.05);
     // Repeat each landmark's tail pattern along its flight path.
@@ -96,7 +98,8 @@ export function aboveRoofsScene(canvas,existing){
   // The boss trails two knotted ribbons behind its folded sail and shows which end is slack.
   const creature=joint(root,53.9,3.5,1.4),head=kite(creature,1,1.13);head.rotation.z=.23;
   for(const dx of [-.23,.23]){ball(creature,linen,dx,.13,-.24,.22,.20,.14);ball(creature,coal,dx,.13,-.32,.08,.09,.05)}
-  const ribbons=knotPosts.map((x,i)=>{
+  creature.setEnabled(!wind);
+  const ribbons=wind?[]:knotPosts.map((x,i)=>{
     tube(root,coal,x,.84,.54,.12,1.68,.12);
     const knot=joint(root,x,1.61,.54);for(const side of [-1,1])gem(knot,dyes[i],side*.22,0,0,.53,.39,.22,side*.35);
     sign(root,i?"II":"I",x,.91,.39,.49,.42);
@@ -113,6 +116,7 @@ export function aboveRoofsScene(canvas,existing){
     if(i<2)box(chart,coal,x+.46,y,-.125,.96,.06,.04,i===0?.16:-.3);
     gem(chart,dyes[i],x,y,-.17,.33,.36,.09);
   }
+  const windCourse=wind?crosswindCourse(scene,s,root,sign,kite):null;
   const sail=kite(root,0,1.02);sail.rotation.x=1.11;sail.scaling.x=1.75;
   const shadow=joint(root);s.shadow(shadow,0,.035,0,1.05,.62);
   s.flush();let cx;
@@ -121,7 +125,7 @@ export function aboveRoofsScene(canvas,existing){
     const scale=Math.min(devicePixelRatio,1.5,1600/w);engine.setSize(Math.round(w*scale),Math.round(h*scale));
     const look=g.x+1.2*g.face;
     cx=cx==null||reduced||Math.abs(cx-look)>8?look:cx+(look-cx)*(1-Math.exp(-10*dt));
-    const cameraY=2.32+Math.max(0,g.y-.85)*.48;
+    const cameraY=wind?2.35+Math.max(0,g.y-1)*.84:2.32+Math.max(0,g.y-.85)*.48;
     cam.position.set(cx,4.12+cameraY,-13.4);cam.setTarget(new BABYLON.Vector3(cx,cameraY,0));
     cam.fov=2*Math.atan(Math.max(14.5,9.8*w/h)/26.8);
     vista.position.x=7+cx*.73;
@@ -132,11 +136,12 @@ export function aboveRoofsScene(canvas,existing){
     maker.animate(t,g.step?"point":"mix",g.step?1:-1);crew.forEach((n,i)=>n.animate(t+i,g.step>i+1?"dance":"point",-1));
     signals.forEach(({lamps,flag},i)=>{lamps.setEnabled(g.step===i+1&&g.charge>0);
       flag.position.y=g.step>i+1?3.26:2.1;flag.rotation.z=g.step>i+1?.22*Math.sin(t*3+i):.68});
-    chart.setEnabled(g.won);
+    chart.setEnabled(!wind&&g.won);
+    if(windCourse)windCourse(g,t);
     creature.position.y=3.59+.23*Math.sin(t*2.4)+(g.won?.85:0);creature.rotation.z=.14*Math.sin(t*2);
     ribbons.forEach(({knot,links},i)=>{const tied=g.step<=4+i;
       knot.setEnabled(tied);knot.rotation.z=g.knotOpen?.3:1.2;links.forEach((p,j)=>{p.setEnabled(tied);p.rotation.z=.13*Math.sin(t*(g.knotOpen?2:6)-j);p.position.z=.95+.14*Math.sin(t*2-j)})});
-    hero.animate(g,g.t);sail.setEnabled(g.gliding);sail.position.set(g.x,g.y+2.45,.02);sail.rotation.z=.12*g.face;
+    hero.animate(g,g.t);sail.setEnabled(g.gliding||(wind&&!g.on&&g.flare>.05));sail.position.set(g.x,g.y+2.45,.02);sail.rotation.z=.12*g.face;
     shadow.position.x=g.x;shadow.setEnabled(decks.some(([l,r])=>g.x>=l&&g.x<=r));scene.render();
   }};
 }

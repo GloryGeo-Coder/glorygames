@@ -318,6 +318,53 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.CROSSWIND_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.roofs.step,6);
+      await open();await click("#pause");await click("#crosswind");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#crosswindSong").currentTime>0,null,{polling:100,timeout:30000});
+      async function capture(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        await until(v=>v.p.crosswind.step===step);await open();assert.equal((await snap()).p.crosswind.step,step);
+      }
+      async function launch(){
+        await tap("jump");await press("right",true);
+      }
+      async function pulse(){
+        await until(v=>v.ready);await tap("use");
+      }
+      async function steerTo(x){
+        await until(v=>v.x>=x-.2);await press("right",false);
+      }
+      await go(4);await tap("use");await reopen(1);
+      // Walk off without jumping; the last earned perch is safe to retry.
+      await press("right",true);await until(v=>v.p.crosswind.miss);await press("right",false);
+      for(const [i,[takeoff,landing]] of [[6.8,19.4],[20.3,32.6]].entries()){
+        await go(takeoff);await launch();await pulse();
+        if(!i)await capture("first-lift");
+        await steerTo(landing);await reopen(i+2);
+      }
+      await go(34.2);await launch();await pulse();await press("right",false);await reopen(4);
+      await launch();await pulse();await press("right",false);await reopen(5);
+      await launch();await steerTo(55.5);await capture("high-ring");await reopen(6);
+      await tap("use");assert.match((await snap()).msg,/high route/);
+      // A second flight runs without reloading between the race ribbons.
+      await click("#pause");await click("#again");
+      await go(4);await tap("use");
+      for(const [takeoff,landing] of [[6.8,19.4],[20.3,32.6]]){
+        await go(takeoff);await launch();await pulse();await steerTo(landing);await until(v=>v.on);
+      }
+      await go(34.2);await launch();await pulse();await pulse();await capture("cloud-skater");
+      await steerTo(55.5);await until(v=>v.mode!=="play");
+      await open();assert((await snap()).p.crosswind.clean);
+      await click("#pause");await click("#crosswind");await click("#primary");assert((await snap()).p.roofs.active);
+      await click("#pause");await click("#crosswind");await click("#primary");assert((await snap()).p.crosswind.active);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Crosswind",mode,"training decks, both race currents, high landing with Cloud Skater, six reopens, fall recovery, uninterrupted clean replay, travel and music");return;
+    }
     if(process.env.ROOFS_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.metronome.step,10);
       await open();await click("#pause");await click("#roofs");await click("#primary");

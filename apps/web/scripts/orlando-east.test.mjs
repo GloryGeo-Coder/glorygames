@@ -3842,3 +3842,35 @@ test("Rebound and held glide clear every flagged gap, and the wind chart survive
   assert(g.won && g.a.clean && valid(g.p));const replay=new AboveRoofs(g.p,()=>{},true);
   assert(!replay.won && replay.p.roofs.clean);assert.equal(new AboveRoofs(g.p,()=>{}).step,6);
 });
+
+import {Crosswind,validCrosswind} from "../public/games/kasi-quest-2/crosswind.mjs";
+function crosswindFixture(){
+  const {p}=lookoutFixture();p.roofs.step=6;return new Crosswind(p,()=>{});
+}
+test("Crosswind needs the wind chart and transfers a spent race current with the right perch",async()=>{
+  assert.throws(()=>new Crosswind(lookoutFixture().p,()=>{}));
+  const g=crosswindFixture();assert(valid(g.p));assert(!validCrosswind({...g.a,clean:true}));
+  assert(!valid({...g.p,roofs:{...g.p.roofs,active:true}}));
+  g.a.step=4;const a=store(),b=store();assert(save(a,g.p));
+  const stale=structuredClone(g.p);stale.crosswind.step=2;assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new Crosswind(load(b).p,()=>{});assert.equal(next.step,4);assert(next.rescue&&next.on);
+  assert.equal(next.x,39.3);assert.match(readResumeCards(b)[0].detail,/First race ribbon/);
+  next.use();assert.equal(next.step,4);
+});
+test("Lift rejects grounded, out-of-height and repeated pulses, including after recovery",()=>{
+  const g=crosswindFixture();g.x=4;g.use();g.x=10.8;g.use();assert(!g.charged);
+  g.jump();g.y=5;g.use();assert(!g.charged);g.y=1;g.use();assert(g.charged);
+  g.vy=1;g.use();assert.equal(g.vy,1);assert.equal(g.step,1);
+  g.recover();assert.equal(g.step,1);assert(!g.charged && g.a.miss);
+  g.a.step=3;g.x=39.3;g.y=6;g.on=false;g.use();assert.equal(g.step,4);
+  g.vy=2;g.use();assert.equal(g.step,4);assert.equal(g.vy,2);
+});
+test("Both race ribbons and a shared landing are required for the Lift reward",()=>{
+  const g=crosswindFixture();g.a.step=3;g.x=55.5;g.y=7.1;g.on=true;
+  g.update(1/120,0);assert(!g.won);
+  g.a.step=5;g.skaterX=39;g.skaterY=4;g.update(1/120,0);assert(!g.won);
+  for(let i=0;i<240&&!g.won;i++)g.update(1/120,0);
+  assert(g.won&&g.a.clean&&valid(g.p));const replay=new Crosswind(g.p,()=>{},true);
+  assert(!replay.won&&g.p.crosswind.clean);
+});
