@@ -3807,3 +3807,38 @@ test("The Metronome needs a grounded centre strike and retains perfect-time repl
   const reopened=new Metronome(g.p,()=>{});
   for(const note of [0,1,2,0]){replay.use();reopened.use();assert.equal(replay.lastSound,note);assert.equal(reopened.lastSound,note)}
 });
+
+import {AboveRoofs,flags as lookoutFlags,knotPosts,validRoofs} from "../public/games/kasi-quest-2/above-roofs.mjs";
+function lookoutFixture(){
+  const {p}=exhibitionFixture();p.metronome.step=10;return new AboveRoofs(p,()=>{});
+}
+test("Above the Roofs requires the relay and exports an earned flag with its resume card",async()=>{
+  assert.throws(()=>new AboveRoofs(exhibitionFixture().p,()=>{}));
+  const g=lookoutFixture();assert(valid(g.p));assert(!validRoofs({...g.a,clean:true}));
+  assert(!valid({...g.p,metronome:{...g.p.metronome,active:true}}));
+  g.x=3;g.use();g.a.step=2;const a=store(),b=store();assert(save(a,g.p));
+  const stale=structuredClone(g.p);stale.roofs.step=1;assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new AboveRoofs(load(b).p,()=>{});assert.equal(next.step,2);assert.equal(next.x,16.2);
+  assert.match(readResumeCards(b)[0].detail,/Two stripes/);
+});
+test("Walking to a mast or dropping without a glide cannot reconnect a flag",()=>{
+  const g=lookoutFixture();g.x=3;g.use();g.x=16.2;g.use();assert.equal(g.step,1);
+  g.y=.002;g.vy=-2;g.on=false;g.update(.01,0,false);assert.equal(g.x,lookoutFlags[0].mat);
+  assert(g.on && g.a.miss && !g.crossed);
+});
+test("Rebound and held glide clear every flagged gap, and the wind chart survives replay",()=>{
+  const g=lookoutFixture(),tick=(dir=0,held=false)=>g.update(1/120,dir,held);
+  function wait(pred,dir=0,hold=false){for(let i=0;i<1000&&!pred();i++)tick(dir,hold);assert(pred())}
+  g.x=3;g.use();
+  for(const f of lookoutFlags){
+    wait(()=>g.x>=f.mat,1);g.jump();wait(()=>g.on);assert(g.charge>0);g.jump();
+    wait(()=>g.x>=f.mast,1,true);wait(()=>g.on,0,true);assert(g.crossed && g.ready);g.use();
+  }
+  for(const x of knotPosts){
+    wait(()=>g.x>=x,1);wait(()=>!g.knotOpen);const before=g.step;g.use();assert.equal(g.step,before);
+    wait(()=>g.knotOpen);g.use();
+  }
+  assert(g.won && g.a.clean && valid(g.p));const replay=new AboveRoofs(g.p,()=>{},true);
+  assert(!replay.won && replay.p.roofs.clean);assert.equal(new AboveRoofs(g.p,()=>{}).step,6);
+});

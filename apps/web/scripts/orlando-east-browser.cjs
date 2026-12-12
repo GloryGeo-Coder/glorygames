@@ -318,6 +318,44 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.ROOFS_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.metronome.step,10);
+      await open();await click("#pause");await click("#roofs");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#roofsSong").currentTime>0,null,{polling:100,timeout:30000});
+      async function reopen(step){
+        await until(v=>v.p.roofs.step===step);await open();assert.equal((await snap()).p.roofs.step,step);
+      }
+      async function capture(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      await go(3);await capture("kite-table");await tap("use");await reopen(1);
+      await press("right",true);await until(v=>v.p.roofs.miss);await press("right",false);
+      assert.equal((await snap()).p.roofs.step,1);
+      for(const [i,[mat,mast]] of [[6.3,16.2],[20.3,31.1],[36.3,48.1]].entries()){
+        await go(mat);
+        if(!(await snap()).objective.startsWith("REBOUND")){await tap("jump");await until(v=>v.objective.startsWith("REBOUND"))}
+        await press("jump",true);await press("right",true);
+        await until(v=>v.objective.startsWith("GLIDE"));
+        if(i===1)await capture("wing");
+        await until(v=>v.x>=mast-.25);
+        await press("right",false);await until(v=>v.on);await press("jump",false);
+        assert.match((await snap()).objective,/TIE/);await tap("use");await reopen(i+2);
+      }
+      await go(56.5);await tap("use");assert.equal((await snap()).p.roofs.step,4);
+      for(const [i,x] of [51.3,56.5].entries()){
+        await go(x);await until(v=>v.objective.startsWith("WAIT"));await tap("use");assert.equal((await snap()).p.roofs.step,4+i);
+        await until(v=>v.objective.startsWith("RELEASE"));if(!i)await capture("tail-tangle");await tap("use");await reopen(5+i);
+      }
+      await tap("use");assert.match((await snap()).msg,/Wind chart/);
+      await click("#pause");await click("#again");assert.equal((await snap()).x,0);
+      await open();assert.equal((await snap()).p.roofs.step,6);
+      await click("#pause");await click("#roofs");await click("#primary");assert((await snap()).p.metronome.active);
+      await click("#pause");await click("#roofs");await click("#primary");assert((await snap()).p.roofs.active);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Above the Roofs",mode,"Aphiwe, 3 rebound/glide crossings, 2 Tail Tangle knots, 6 checkpoint reopens, missed jump recovery, wind chart, replay, travel and music");return;
+    }
     if(process.env.METRONOME_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.echoBells.step,6);
       await open();await click("#pause");await click("#metronome");await click("#primary");
