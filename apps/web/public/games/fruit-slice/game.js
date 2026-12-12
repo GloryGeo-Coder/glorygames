@@ -157,8 +157,17 @@
   if(o.kind==='bomb'){particles(o.x,o.y,'#ff735b',38,340);endRound(false,'Bomb hit');return;}
   const windowSeconds=game.mode==='endless'?.9:1;game.combo=game.elapsed-game.lastCut<=windowSeconds?game.combo+1:1;game.lastCut=game.elapsed; if (game.combo >= 3) globalThis.WgaPassport?.award("fruit-slice"); game.stats.bestCombo=Math.max(game.stats.bestCombo,game.combo);
   const angle=Math.atan2(by-ay,bx-ax);
-  for(const side of [-1,1])boundedPush(game.halves,{key:o.key,x:o.x,y:o.y,r:o.r,side,vx:o.vx*.18+Math.cos(angle+Math.PI/2*side)*140,vy:o.vy*.12-80,rot:o.rot,vr:side*3,age:0,life:1.05},64);
-  particles(o.x,o.y,o.golden?'#ffd166':o.tint,o.golden?24:16,260);boundedPush(game.splashes,{x:o.x,y:o.y,r:o.r,color:o.golden?'#ffd166':o.tint,age:0,life:.35},24);sfx(o.golden?'gold':game.combo>=3?'combo':'slice');
+  // Rotate the atlas halves so their cut edges follow the swipe.
+  const normal=angle+Math.PI/2;
+  for(const side of [-1,1]){
+   boundedPush(game.halves,{
+    key:o.key,x:o.x,y:o.y,r:o.r,side,
+    vx:o.vx*.18+Math.cos(normal)*side*165,
+    vy:o.vy*.12-85+Math.sin(normal)*side*165,
+    rot:normal,vr:side*2.2,age:0,life:1.05
+   },64);
+  }
+  particles(o.x,o.y,o.golden?'#ffd166':o.tint,o.golden?24:16,260);boundedPush(game.splashes,{x:o.x,y:o.y,r:o.r,angle,color:o.golden?'#ffd166':o.tint,age:0,life:.35},24);sfx(o.golden?'gold':game.combo>=3?'combo':'slice');
   let gained=o.value+(game.combo>=3?game.combo*2:0);if(game.frenzyTimer>0)gained=Math.round(gained*1.6);if(o.golden)gained+=24;game.score=Math.min(1e9,game.score+gained);
   if(game.mode==='campaign'&&currentLevel().id===progress.unlocked&&progress.attempt!==progress.unlocked){
    progress.attempt=progress.unlocked;save();
@@ -171,6 +180,8 @@
   const hits=game.objects.filter(o=>!o.sliced&&o.y>=-o.r&&o.y<=H+o.r&&pointLineDist(o.x,o.y,ax,ay,bx,by)<=o.r+(o.kind==='bomb'?0:6/scale));
   const bomb=hits.find(o=>o.kind==='bomb');if(bomb){sliceObject(bomb,ax,ay,bx,by);return;}
   for(const o of hits){sliceObject(o,ax,ay,bx,by);if(!game.running)break;}
+  const last=hits.at(-1);
+  if(last)return last.golden?'#ffd166':last.tint;
  }
  function missed(o){if(o.kind==='bomb'||o.sliced)return;game.lives=Math.max(0,game.lives-1);game.stats.missed++;game.combo=0;game.frenzyMeter=Math.max(0,game.frenzyMeter-.14);floater(clamp(o.x,30,W-30),H-70/scale,'MISS','#ffb1a7');sfx('miss');if(game.lives<=0)endRound(false,'No lives left');}
  function update(dt){
@@ -189,10 +200,19 @@
   if(e.button!==0||!game.running||game.paused||game.phase!=='play'||game.blades.size>=4&&!game.blades.has(e.pointerId))return;e.preventDefault();musicStart();const p=posFromEvent(e);game.blades.set(e.pointerId,{down:true,last:p,trail:[{...p,t:game.elapsed}]});canvas.setPointerCapture(e.pointerId);
  }
  function pointerMove(e){
-  const blade=game.blades.get(e.pointerId);if(!blade?.down||!game.running||game.paused||game.phase!=='play')return;e.preventDefault();const samples=e.getCoalescedEvents?.()||[];for(const sample of samples.length?samples:[e]){const p=posFromEvent(sample);if(Math.hypot(p.x-blade.last.x,p.y-blade.last.y)*scale<2)continue;trySliceSegment(blade.last.x,blade.last.y,p.x,p.y);if(!game.running||game.paused)break;blade.last=p;boundedPush(blade.trail,{...p,t:game.elapsed},24);}
+  const blade=game.blades.get(e.pointerId);if(!blade?.down||!game.running||game.paused||game.phase!=='play')return;e.preventDefault();const samples=e.getCoalescedEvents?.()||[];for(const sample of samples.length?samples:[e]){const p=posFromEvent(sample);if(Math.hypot(p.x-blade.last.x,p.y-blade.last.y)*scale<2)continue;p.tint=trySliceSegment(blade.last.x,blade.last.y,p.x,p.y);if(!game.running||game.paused)break;blade.last=p;boundedPush(blade.trail,{...p,t:game.elapsed},24);}
  }
  function pointerEnd(e){const blade=game.blades.get(e.pointerId);if(!blade)return;const wasDown=blade.down;blade.down=false;if(e.type==='pointercancel'||e.type==='lostpointercapture'&&wasDown)game.blades.delete(e.pointerId);try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch{}}
  function bindEvents(){
+  // After a fast swipe, mobile browsers can suppress the next synthetic click.
+  // Commit a tap released over Pause once, through its normal click handler.
+  const pauseButton=$('btnPause');
+  pauseButton.addEventListener('touchend',e=>{
+   const touch=e.changedTouches[0];
+   if(!e.cancelable||!touch)return;
+   e.preventDefault();
+   if(document.elementFromPoint(touch.clientX,touch.clientY)===pauseButton)pauseButton.click();
+  },{passive:false});
   canvas.addEventListener('pointerdown',pointerStart,{passive:false});canvas.addEventListener('pointermove',pointerMove,{passive:false});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,pointerEnd);
   $('btnStart').addEventListener('click',()=>{
    if(game.panel==='pause'){setPaused(false);return;}if(['help','map'].includes(game.panel)){renderPanel(game.backPanel);return;}

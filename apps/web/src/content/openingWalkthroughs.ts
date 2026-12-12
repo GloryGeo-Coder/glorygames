@@ -71,11 +71,11 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "fruit-slice": {
     heading: "Clear First Slice with a combo",
     steps: [
-      "Start the First Slice trial. Notice where the fruit arcs begin to cross.",
-      "Hold and sweep across two fruit together. Release between groups so your next stroke starts where you choose.",
+      "Start First Slice and watch the apples rise. They slow down at the top of their arcs.",
+      "Drag from one apple to the next as they slow down. If they’re too far apart, lift your finger or release the mouse and start a second cut within a second to keep the combo.",
       "Check both goals before the fifty seconds expire. Thirteen fruit and 270 points open the way to Orange Orbit.",
     ],
-    caption: "Fruit rises to different heights. Intersecting arcs are an opportunity for a multi-fruit cut.",
+    caption: "The bright line marks your cut. Watch the combo counter below the apples to see whether the two cuts linked.",
   },
   "high-spead-racer": {
     heading: "First Green · pass Ivo",
