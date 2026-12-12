@@ -80,6 +80,20 @@ function update(dt){if(!g.running||modal()||document.hidden)return;g.time+=dt;sa
 function box(x,y,w,h,color,r=6){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function character(kind,x,feet,w,h,state,time,facing=1){if(art?.draw(ctx,kind,{x:x-w/2,y:feet-h,w,h,state,time,facing,reduced:profile.settings.reduced}))return;box(x-w*.38,feet-h*.65,w*.76,h*.65,kind==='hero'||kind==='mentor'?'#d6edef':'#69cbc8');circle(x,feet-h*.78,w*.3,'#d3ae86');box(x-w*.3,feet-h*.86,w*.6,h*.12,'#14354a');}
+function drawInstrument(x, bench){
+  if(art?.coreInstrument){
+    art.coreInstrument(ctx,x,bench,cp.solved,g.time,profile.settings.reduced);
+    return;
+  }
+  box(x-56,-95,112,95,'#19394e');
+  ctx.save();
+  ctx.textAlign='center';
+  ctx.font='bold 20px system-ui';
+  ctx.fillStyle='#edfaff';
+  ctx.fillText(bench===null?'ARCHIVE':String(bench+1),x,-54);
+  for(let i=0;i<3;i++)box(x-28+i*22,-35,14,9,cp.solved.includes(i)?'#84ffd5':'#506181');
+  ctx.restore();
+}
 function draw(){ctx.clearRect(-1,-1,width+2,height+2);if(art)art.background(ctx,profile.current,width,height,m.background);else{ctx.fillStyle='#183a58';ctx.fillRect(-1,-1,width+2,height+2);}const floor=height-42;ctx.save();ctx.translate(-g.camera,floor);
  for(let x=0;x<length;x+=120){const grad=ctx.createLinearGradient(0,0,0,42);grad.addColorStop(0,'#648caa');grad.addColorStop(1,'#17314c');box(x,0,120,44,grad,2);box(x+3,2,114,3,m.color,1);for(let j=0;j<3;j++)box(x+12+j*32,13,18,5,'#10283e',1);}
  // Readouts on the wall benches follow a slow diagnostic cycle during play.
@@ -98,11 +112,14 @@ function draw(){ctx.clearRect(-1,-1,width+2,height+2);if(art)art.background(ctx,
  // The laboratory wall fills with one restored photograph per completed mission.
  box(20,-183,250,95,'#17384ddf');ctx.fillStyle='#c6eee8';ctx.font='bold 12px system-ui';ctx.fillText(`GRADE ${m.grade} · RESTORED ROOMS`,33,-161);A.missions.filter(room=>room.grade===m.grade).forEach((room,i)=>{box(33+i*45,-148,34,45,profile.completed[room.id]?room.color:'#2e4d63');ctx.fillStyle=profile.completed[room.id]?'#113447':'#b6d5dd';ctx.font='bold 19px system-ui';ctx.fillText(profile.completed[room.id]?'✓':String(i+1),42+i*45,-119);});
  character('mentor',185,0,46,86,g.cheer?'cheer':'talk',g.time);
- for(let i=0;i<3;i++){const x=stations[i],done=cp.solved.includes(i);box(x-65,-100,130,100,'#18384e');box(x-60,-97,120,12,'#b6d2dc');box(x-53,-75,106,55,done?'#285c51':'#102d43');circle(x-26,-48,12,done?'#79e4d1':m.color);box(x-2,-66,38,8,'#6e9ab0');box(x-2,-51,26,6,'#6e9ab0');ctx.fillStyle=done?'#aaffdf':'#e7f6ff';ctx.font='bold 25px system-ui';ctx.textAlign='center';ctx.fillText(done?'✓':String(i+1),x,-110);ctx.textAlign='left';box(x-46,-18,92,6,done?'#79e4d1':'#ffd389');
-  if(i===0){box(x-118,-42,36,36,'#a5cdd8');circle(x-101,-27,9,m.color);}else if(i===1){ctx.strokeStyle=m.color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+83,-85);ctx.lineTo(x+120,-15);ctx.lineTo(x+65,-15);ctx.closePath();ctx.stroke();}else{box(x+70,-61,35,61,'#94b9c6');box(x+76,-54,23,22,m.color);}}
+ for(let i=0;i<stations.length;i++){
+   const x=stations[i];
+   if(x+100<g.camera||x-100>g.camera+width)continue;
+   drawInstrument(x,i);
+ }
  for(let i=0;i<12;i++){if(profile.samples[m.id]?.includes(i))continue;const x=280+i*175,y=i%3===1?85:45,bob=profile.settings.reduced?0:Math.sin(g.time*3+i)*3;ctx.save();ctx.translate(x,-y+bob);ctx.rotate(Math.PI/4);box(-6,-6,12,12,m.color,3);ctx.restore();}
  for(let i=0;i<2;i++)character('patrol',880+i*730+Math.sin(g.time*.7+i)*70,-12,55,42,g.flash>.95?'bump':'hover',g.time+i,-1);
- box(end-42,-144,84,144,'#214760');circle(end,-99,26,cp.solved.length===3?'#79e4d1':'#587892');ctx.fillStyle='#e8f7ff';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('ARCHIVE RELAY',end,-158);ctx.textAlign='left';for(let i=0;i<3;i++)box(end-25+i*18,-50,12,25,cp.solved.includes(i)?'#79e4d1':'#3a5f76',3);
+ if(end-100<g.camera+width)drawInstrument(end,null);
  if(!A.missions[profile.current+1]||A.missions[profile.current+1].grade!==m.grade)character('patrol',end+36,-175,100,78,cp.solved.length===3?'hover':'bump',g.time,-1);
  character('helper',g.x-53*g.facing,-g.y-40,42,38,g.cheer?'cheer':near?.kind==='station'?'scan':'hover',g.time,g.facing);ctx.save();if(g.flash>0)ctx.globalAlpha=.8;character('hero',g.x,-g.y,47,86,g.anim,g.animTime,g.facing);ctx.restore();ctx.restore();
 }
