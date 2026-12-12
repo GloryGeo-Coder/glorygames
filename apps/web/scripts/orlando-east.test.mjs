@@ -3933,3 +3933,32 @@ test("Ribbon Racer can be overtaken from either edge of the lift",()=>{
     assert.equal(g.step,7);assert(!g.on);
   }
 });
+
+import {KiteChoir,validChoir,mergeChoir} from "../public/games/kasi-quest-2/kite-choir.mjs";
+function choirFixture(){
+  const p=cloudsFixture().p;p.signalClouds.step=10;return new KiteChoir(p,()=>{});
+}
+test("Kite Choir requires the launch ramp and keeps wrong symbols available for a retry",()=>{
+  assert.throws(()=>new KiteChoir(cloudsFixture().p,()=>{}));
+  const g=choirFixture();assert(valid(g.p));g.a.step=2;g.x=16;g.use();
+  assert.equal(g.step,2);assert(g.a.miss);g.dash();g.use();assert.equal(g.step,3);
+  assert(!validChoir({...g.a,dial:1}));assert(!validChoir({...g.a,star:true}));
+});
+test("Echo Hold only arms on the final switch and a transferred save keeps the held switch and choir replies",async()=>{
+  const g=choirFixture();g.a.step=7;g.x=46;g.use();assert(!g.echo);
+  g.x=49;g.use();assert(g.echo);const a=store(),b=store();const stale=structuredClone(g.p);
+  g.a.step=9;assert(save(a,g.p));assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new KiteChoir(load(b).p,()=>{});assert.equal(next.step,9);assert(next.echo&&next.on);
+  const card=readResumeCards(b)[0];assert.match(card.title,/Kite Choir/);assert.match(card.detail,/Echo on switch · 1\/3/);
+  assert(!valid({...next.p,signalClouds:{...next.p.signalClouds,active:true}}));
+});
+test("The choir needs an airborne answer at each lead kite; a clean replay can earn the Perfect Ear award",()=>{
+  const g=choirFixture();g.a.step=8;g.x=g.voice.x;g.use();assert.equal(g.step,8);
+  g.y=2.2;g.on=false;g.gliding=true;g.x=4;g.use();assert.equal(g.step,8);
+  for(let i=0;i<3;i++){g.x=g.voice.x;g.use();assert.equal(g.step,9+i)}
+  g.a.miss=true;g.x=4;g.on=true;g.use();assert(g.won&&!g.a.star);
+  const replay=new KiteChoir(g.p,()=>{},true);assert.equal(replay.step,0);assert(g.p.kiteChoir.step===12);
+  replay.a.step=11;replay.x=4;replay.use();assert(g.p.kiteChoir.star&&valid(g.p));
+  assert(mergeChoir(g.p.kiteChoir,undefined).star);
+});

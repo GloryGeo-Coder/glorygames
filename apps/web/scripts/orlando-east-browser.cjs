@@ -318,6 +318,46 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.CHOIR_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.signalClouds.step,10);
+      await open();await click("#pause");await click("#choir");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#choirSong").currentTime>0,null,{polling:100});
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        const a=(await snap()).p.kiteChoir;assert.equal(a.step,step);await open();assert.deepEqual((await snap()).p.kiteChoir,a);
+      }
+      await go(4);await tap("use");await reopen(1);
+      await press("right",true);await until(v=>v.y<-.55);await press("right",false);await until(v=>v.on);
+      assert.equal((await snap()).p.kiteChoir.step,1);
+      for(const [i,[mat,x,dial]] of [[6.35,16,1],[20.35,31,2],[36.25,49,0]].entries()){
+        await go(mat);await press("right",true);await tap("jump");await until(v=>v.p.kiteChoir.step===2+i*2);
+        await until(v=>v.x>x-.4);await press("right",false);await until(v=>v.on);await go(x);
+        if(i===0&&mode==="desktop"){await tap("use");assert((await snap()).p.kiteChoir.miss)}
+        if(i===1){await tap("dash");await reopen(4);assert.equal((await snap()).p.kiteChoir.dial,1)}
+        for(let n=0;(await snap()).p.kiteChoir.dial!==dial;n++){assert(n<3);await tap("dash")}
+        if(i===1)await photo("receiver");
+        await tap("use");assert.equal((await snap()).p.kiteChoir.step,3+i*2);
+      }
+      await reopen(7);await go(52);await tap("use");assert.equal((await snap()).p.kiteChoir.step,7);
+      await go(49);await tap("use");await reopen(8);await photo("echo");
+      for(const [i,[mat,land]] of [[47.15,31],[30.7,16],[15.7,4]].entries()){
+        await go(mat);await tap("use");assert.equal((await snap()).p.kiteChoir.step,8+i);
+        await press("left",true);await tap("jump");await until(v=>v.ready);
+        if(i===1)await photo("choir-reply");await tap("use");
+        await until(v=>v.x<land+.38);await press("left",false);await until(v=>v.on);
+        await reopen(9+i);
+      }
+      await go(4);await tap("use");await reopen(12);await tap("use");assert.match((await snap()).msg,/rehearsal/);
+      assert.equal((await snap()).p.kiteChoir.star,mode!=="desktop");await photo("langa-reply");
+      await click("#pause");await click("#choir");await click("#primary");assert((await snap()).p.signalClouds.active);
+      await click("#pause");await click("#choir");await click("#primary");
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Kite Choir",mode,"three receiver flights and symbol matches, failed jump recovery, on-switch Echo Hold, three airborne choir replies, eight reopens, rehearsal, return travel and music");return;
+    }
     if(process.env.CLOUDS_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.workshop.step,10);
       await open();await click("#pause");await click("#clouds");await click("#primary");

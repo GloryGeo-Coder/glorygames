@@ -1,8 +1,9 @@
+import {KiteChoir,choirDetail} from "./kite-choir.mjs";
 import {SignalClouds,signalDetail} from "./signal-clouds.mjs";
 import {Tailwind,workshopDetail} from "./tailwind.mjs";
 import {Crosswind,crosswindDetail} from "./crosswind.mjs";
 import {AboveRoofs,roofsDetail} from "./above-roofs.mjs";
-import {aboveRoofsScene,crosswindScene,workshopScene,cloudsScene} from "./above-roofs-scene.mjs";
+import {aboveRoofsScene,crosswindScene,workshopScene,cloudsScene,choirScene} from "./above-roofs-scene.mjs";
 import {Metronome,exhibitionDetail} from "./metronome.mjs";
 import {metronomeScene} from "./three-rounds-scene.mjs";
 import {TrainEcho,echoBellDetail,bellNames} from "./train-echo.mjs";
@@ -76,6 +77,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.kiteChoir)return $("choirSong");
   if(g.signalClouds)return $("cloudsSong");
   if(g.workshop)return $("workshopSong");
   if(g.crosswind)return $("crosswindSong");
@@ -121,6 +123,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.kiteChoir)return choirScene;
   if(g.signalClouds)return cloudsScene;
   if(g.workshop)return workshopScene;
   if(g.crosswind)return crosswindScene;
@@ -166,7 +169,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.kiteChoir?.active ? new KiteChoir(initial.p,event) : initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -198,7 +201,7 @@ let g = initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : ini
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -583,6 +586,19 @@ function event(kind) {
     case "talk":
       tone(525, 0.16);
       break;
+    case "choirDial":
+      tone([440,293.66,369.99][g.a.dial],.17);break;
+    case "choirVoice":{
+      const f=g.voice.pitch;tone(f,.42,"triangle",f,.105);tone(f*2,.5,"sine",f*2,.065,.06);break;
+    }
+    case "choirRehearsal":{
+      const beat=60/116;
+      // Seven parts enter in turn and meet on one final chord.
+      [73.42,110,146.83,220,293.66,369.99,440].forEach((f,i)=>{
+        tone(f,.26,i<2?"triangle":"sine",f,.075,i*beat*.7);
+        tone(f,.92,"sine",f,.046,beat*5);
+      });break;
+    }
     case "note": {
       let f = [392, 466.16, 587.33, 698.46][notes++ % 4];
       tone(f, 0.42);
@@ -602,7 +618,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -629,7 +645,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -644,7 +660,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir);
+  $("choir").hidden=which==="retry"||!(g.kiteChoir||g.signalClouds&&g.won&&!g.replay);
+  $("choir").textContent=g.kiteChoir?"Back to A Signal in the Clouds · 7.4":"Kite Choir · 7.5";
+  $("assistChoir").hidden=!g.kiteChoir;
   $("clouds").hidden=which==="retry"||!(g.signalClouds||g.workshop&&g.won&&!g.replay);
   $("clouds").textContent=g.signalClouds?"Back to Tailwind Workshop · 7.3":"A Signal in the Clouds · 7.4";
   $("assistClouds").hidden=!g.signalClouds;
@@ -732,7 +751,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -764,6 +783,15 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.kiteChoir){
+      $("eyebrow").textContent="KHAYELITSHA  /  7.5  /  SKY IN HARMONY";
+      $("title").textContent=g.won?"Langa answers":"Kite Choir";
+      $("description").textContent=g.won?"Aphiwe banks the high melody and your Langa route pass. Try the seven-part rehearsal at her stand, or replay and match every call on the first try.":"Meet Aphiwe, then jump right from each striped mat. Your wing opens on descent. Follow the lead kite’s symbol, change the receiver dial and press Tune. Leave an Echo Hold on the final switch. Jump back to the left and press Sing in mid-air beside each calling kite.";
+      $("notice").textContent=warning||choirDetail(g.a);
+      $("again").hidden=!g.won;$("again").textContent="Replay 7.5";$("primary").hidden=false;
+      $("primary").textContent=which==="pause"?"Resume":g.won?"Visit the rehearsal":g.step?"Continue 7.5":"Play 7.5";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.signalClouds){
       $("eyebrow").textContent="KHAYELITSHA  /  7.4  /  RIBBON ROUTE";
       $("title").textContent=g.won?"The lookout answers":"A Signal in the Clouds";
@@ -1814,6 +1842,11 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("choir").onclick=()=>{
+  if(g.kiteChoir){g.p.kiteChoir.active=false;swap(new SignalClouds(g.p,event))}
+  else if(g.signalClouds&&g.won&&!g.replay)swap(new KiteChoir(g.p,event));
+  panel("intro");
+};
 $("clouds").onclick=()=>{
   if(g.signalClouds){g.p.signalClouds.active=false;swap(new Tailwind(g.p,event))}
   else if(g.workshop&&g.won&&!g.replay)swap(new SignalClouds(g.p,event));
@@ -1983,6 +2016,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.kiteChoir&&g.won)return swap(new KiteChoir(g.p,event,true));
   if(g.signalClouds&&g.won)return swap(new SignalClouds(g.p,event,true));
   if(g.workshop&&g.won)return swap(new Tailwind(g.p,event,true));
   if(g.crosswind&&g.won)return swap(new Crosswind(g.p,event,true));
@@ -2061,7 +2095,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -2111,7 +2145,7 @@ function press(k) {
     return;
   }
   if (
-    g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2235,7 +2269,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2276,6 +2310,13 @@ function ui() {
     label("speech",g.t<g.until?g.msg:g.won?"Luvo · Your ring":(g.recorded?"Echo holds ":"Low bell ")+bellNames[g.note]);
     label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
     label("keys","A D   Move · Space   Jump / rebound · E   Echo / ring · X   Hint");return;
+  }
+  if(g.kiteChoir){
+    $("listen").hidden=true;$("dash").hidden=g.on&&!g.tuning;$("hud").classList.remove("street");$("use").classList.toggle("unavailable",!g.ready);
+    label("use",g.context());label("dash",g.tuning&&g.on?"Dial":g.tucked?"Spread":"Fold");label("place",g.won?"LANGA REPLIES":g.echo?"CHOIR OF KITES":"KITE RECEIVERS");
+    label("count",g.echo?Math.min(3,g.step-8)+"/3 replies":Math.min(3,Math.max(0,Math.floor((g.step-1)/2)))+"/3 tuned");label("hearts","");label("cue",g.objective());
+    label("speech",g.t<g.until?g.msg:choirDetail(g.a));label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · Space   Jump · X   Dial / fold · E   Tune / echo / sing");return;
   }
   if(g.signalClouds){
     $("listen").hidden=true;$("dash").hidden=g.on;$("hud").classList.remove("street");$("use").classList.toggle("unavailable",!g.ready);
@@ -2896,7 +2937,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.kiteChoir ? 116 : g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -3034,7 +3075,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);
