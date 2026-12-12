@@ -1,0 +1,197 @@
+export type OpeningWalkthrough = {
+  heading: string;
+  steps: [string, string, string];
+  caption: string;
+};
+
+export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
+  "brick-playground-3d": {
+    heading: "Test a doorway in Free Build",
+    steps: [
+      "Lay a floor plate and decide which edge will face the street.",
+      "Place a doorframe at that edge. Build the walls beside it and leave the opening clear.",
+      "Switch to Play and walk in from the street. If the doorway catches your character, return to Build before putting the roof on.",
+    ],
+    caption: "The piece tray and placement preview help you check the footprint before placing the next brick.",
+  },
+  "bioquest-guardians-of-life": {
+    heading: "Identify the flowering protea",
+    steps: [
+      "Choose Grade 4 in the field journal and open The Garden Awakens.",
+      "Look for the flowering protea in the garden and scan it. Read Pip’s clue before assigning a group.",
+      "Select the matching group and check the discovery review. An unfinished investigation reopens at its saved step.",
+    ],
+    caption: "The field scanner sits over the garden so you can examine a specimen in its habitat.",
+  },
+  "brick-blaster": {
+    heading: "Break through the Neon Grid",
+    steps: [
+      "In Neon Grid, choose Breach the Grid and launch the ball from the paddle.",
+      "Move under the returning ball early. Aim the next rebound at an orange charge while the blocks around it are still intact.",
+      "Clear the barrier and look for Circuit Reroute on the mission select screen. Leaving before the clear resets the board.",
+    ],
+    caption: "The paddle sits below the grid. Watch the ball’s return path after it strikes the barrier.",
+  },
+  "bubble-pop-arena": {
+    heading: "Keep one bubble chain alive",
+    steps: [
+      "Look for neighbouring bubbles before starting a stroke. Start on the one nearest the edge of the cluster.",
+      "Keep the pointer or finger down as you draw through the group. Lift before the path reaches a red bomb.",
+      "When the timer runs out, compare the result with your personal best. A retry opens a fresh first wave.",
+    ],
+    caption: "Gaps between bubble clusters give you a place to lift and start a new stroke.",
+  },
+  "city-quest-rise-of-the-guardian": {
+    heading: "Open the Rooftop Dawn exit",
+    steps: [
+      "Find the mentor on the first roof and read the keepsake target.",
+      "Work across the platforms collecting coins, taxi tokens and badges. Use the counter to decide whether to turn back.",
+      "Touch the beacon before tackling the last jump. When the keepsake target is met, enter the glowing exit to open Main Street Dash.",
+    ],
+    caption: "The mission tracker remains above the rooftops while you search for keepsakes.",
+  },
+  "climate-rescue-quest": {
+    heading: "Restore Urban Eco Start",
+    steps: [
+      "Move underneath falling eco-items and watch which catches increase the recycling count.",
+      "Save Magnet for a cluster. Aim for eighteen catches, with at least three recyclables among them.",
+      "Stay in play for forty seconds. Look for Region Restored and Solar Valley on the map before leaving.",
+    ],
+    caption: "Falling items cross the city skyline. Move below the item you want to catch.",
+  },
+  "cyber-shield-academy": {
+    heading: "Read your first case brief",
+    steps: [
+      "Finish Orientation, then choose Recon Without Trespass and read its four objectives in Mission.",
+      "Switch to Terminal. Use the case’s help and briefing controls to work through the simulated investigation.",
+      "Check the objective list after each action. Reopen an unfinished case with Continue Investigation.",
+    ],
+    caption: "The on-screen terminal keeps its case controls beside the input area.",
+  },
+  "fruit-slice": {
+    heading: "Clear First Slice with a combo",
+    steps: [
+      "Start the First Slice trial. Notice where the fruit arcs begin to cross.",
+      "Hold and sweep across two fruit together. Release between groups so your next stroke starts where you choose.",
+      "Check both goals before the fifty seconds expire. Thirteen fruit and 270 points open the way to Orange Orbit.",
+    ],
+    caption: "Fruit rises to different heights. Intersecting arcs are an opportunity for a multi-fruit cut.",
+  },
+  "high-spead-racer": {
+    heading: "First Green · pass Ivo",
+    steps: [
+      "Choose City of Legends, select First Green and accept the job. Check the position counter as the cars leave the grid.",
+      "Follow Ivo until the draft meter fills. On the lane-change cue, steer into the clear lane and spend Nitro on the straight.",
+      "Cross the 1,650-metre finish ahead of Ivo to win the job. Reopening an interrupted attempt puts the car back on the grid.",
+    ],
+    caption: "The chevrons and cyan road edges mark the bend under the highway.",
+  },
+  "kasi-quest": {
+    heading: "Beat Spaza Guard at the rooftop gate",
+    steps: [
+      "Speak to Lebo on Warm-Up Rooftops. Collect eighteen coins and four kasi items as you cross the roofs.",
+      "Defeat five foes along the route. Touch the flag so your next life begins from the checkpoint.",
+      "Return to the gate when the counters are full and finish the fight with Spaza Guard. Check the opened gate when you return.",
+    ],
+    caption: "Raised platforms break up the rooftop route. Check the landing before the next jump.",
+  },
+  "lost-jungle-3d-temple-of-the-sun": {
+    heading: "Collect the first Sun Relic",
+    steps: [
+      "Travel right and jump the first gap. Touch the flag on the far side before continuing.",
+      "Cross the second gap and climb the raised bank. Walk into the relic and check the collection counter.",
+      "Reopen at the flag and return to the bank. The collected relic remains in your total and cannot be counted twice.",
+    ],
+    caption: "The jungle path alternates between low gaps and raised banks carrying collectibles.",
+  },
+  "math-sprint-arena": {
+    heading: "Build a number for Pi-Bot",
+    steps: [
+      "Open Place Value Power in the Grade 4 adventure and read the target above the columns.",
+      "Start with the thousands, then move right. Change each digit using the buttons in its own column.",
+      "Compare the displayed total with the target before choosing Check answer. Finish the five activities to open Number Line Bridge.",
+    ],
+    caption: "The place-value board shows one pair of controls per column and a running total underneath.",
+  },
+  "neon-hover-runner": {
+    heading: "Follow the Skyline Warmup orb trail",
+    steps: [
+      "Start in the middle lane and look ahead for the first line of gold orbs.",
+      "Move one lane at a time. When the trail splits around a hazard, line up with the next orb before chasing another.",
+      "Gather twelve before the district ends. Reach Metro Surge to put its entrance on your Continue Playing card.",
+    ],
+    caption: "Gold orbs appear in single-file trails across the neon lanes.",
+  },
+  "neon-orb-defender": {
+    heading: "Hold Base Perimeter Breach",
+    steps: [
+      "Follow the gold markers to the five energy cells while defending the base.",
+      "Clear at least 24 enemies. Dash through a hostile bolt for a brief shield when the approach gets crowded.",
+      "The Gatekeeper Sentry arrives in wave three. Jump its low volleys and finish the defence to unlock Hangar Recovery.",
+    ],
+    caption: "The glowing cell stands out against the dark perimeter floor.",
+  },
+  "recycle-rush": {
+    heading: "Sort the school courtyard",
+    steps: [
+      "Choose Story and enter Wake the Workshop. Read the item card before choosing a destination.",
+      "Send dry newspaper to paper. When a banana peel appears, switch to compost even if the previous item looked similar.",
+      "Watch the task count after each correct sort. Continue Story restores the area and the count when you return.",
+    ],
+    caption: "The sorting destinations sit below the courtyard so you can check the item before choosing.",
+  },
+  "sky-temple-3d-rise-of-the-relic-master": {
+    heading: "Cross to the Dawn Relic",
+    steps: [
+      "Start in Sky Garden and line up with the bridge from the arrival island.",
+      "Travel along the bridge and approach the Dawn Relic. Check the relic counter before setting off again.",
+      "Reopen from the saved checkpoint and inspect the total. The relic and its points carry forward.",
+    ],
+    caption: "Choose Enter Sky Garden under Relic Awakening to begin the Dawn Relic route.",
+  },
+  "space-dodger": {
+    heading: "Fly the Launch Corridor",
+    steps: [
+      "Launch the Sunskipper and watch for both cores and targets. The first sector gives you 45 seconds.",
+      "Use Boost when a core passes near your flight path. Every third boosted core can replenish shield.",
+      "Track the two counters separately. Eight cores and four targets are the opening goals. Pause to bank an unfinished flight.",
+    ],
+    caption: "The aiming view looks forward through the corridor, with flight controls below.",
+  },
+  "space-pilot-platformer": {
+    heading: "Bring the first ORBIT link online",
+    steps: [
+      "Cross Asterion’s platforms until you reach the ORBIT device.",
+      "Stand beside it and hold Fire or E. Keep holding until the interaction ring fills and the link registers.",
+      "Check the link counter before leaving. The other two links and Meteor Driller come later in the same mission.",
+    ],
+    caption: "The ORBIT devices stand on the landing platforms. Stop beside one to interact.",
+  },
+  "stack-tower": {
+    heading: "Harbour Heights · land the first ten floors",
+    steps: [
+      "Start Skyline Adventure and watch the moving slab cross the one below. Release a drop when the gold pointers meet and turn mint.",
+      "On an off-centre landing, only the overlap remains. Aim for the middle of the narrower roof on your next pass. Four perfect drops in this stage earn a repair.",
+      "At ten floors the backdrop changes to Cloud Gardens. Pause keeps the tower in the open tab. Returning later starts a fresh tower with your best height recorded.",
+    ],
+    caption: "The bright edge of each jewel slab shows how much of the next floor will have support.",
+  },
+  "swipe-racer": {
+    heading: "Take the boost gates in Harbour Duel",
+    steps: [
+      "Choose Harbour Duel to race Kai. Line up before the gold posts in Breakwater.",
+      "Drive between both posts to charge Boost. Spend it once the lane ahead is clear and check your time as you enter Crane Row.",
+      "Finish the course to record your sectors. On a replay, compare the split where you used Boost with your previous best.",
+    ],
+    caption: "The gold posts frame the boost gate ahead of the player car.",
+  },
+  "word-dash": {
+    heading: "Salvage the beacon word",
+    steps: [
+      "Launch Letter Salvage and read the labels on the approaching comets before choosing a target.",
+      "Type the first letter or tap it on the on-screen keyboard. Finish that word in order while you still have room before the shield.",
+      "Check the beacon objective as well as the target count. Six salvaged targets including the beacon clear the opening sector.",
+    ],
+    caption: "Each comet carries its own word. Pick a readable target before entering the first letter.",
+  },
+};

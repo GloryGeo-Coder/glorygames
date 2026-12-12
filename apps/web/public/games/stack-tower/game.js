@@ -105,7 +105,7 @@
 
   const images = {};
   const assetPaths = {
-    sky0: './assets/backgrounds/skyline-city.webp',
+    sky0: './assets/backgrounds/sunset-harbour.webp',
     sky1: './assets/backgrounds/skyline-clouds.webp',
     sky2: './assets/backgrounds/skyline-aurora.webp',
     bg1: './assets/backgrounds/bg-tower-city.png',
@@ -896,6 +896,27 @@
     if(y>=ch())return;
     const left=base.x-base.w/2;
     ctx.save();ctx.translate(left,y);
+    if (challengeProfile.style === 'classic') {
+      // Open stone arches let the harbour show through the pier below the first floor.
+      const span = base.w / 3, radius = span * .36, bottom = ch() - y;
+      const stone = ctx.createLinearGradient(0, 0, base.w, bottom);
+      stone.addColorStop(0, '#ffe3a5'); stone.addColorStop(.48, '#d69872'); stone.addColorStop(1, '#805975');
+      ctx.fillStyle = stone;
+      for (let i = 0; i < 3; i++) {
+        const start = i * span, mid = start + span / 2, spring = radius + 20;
+        ctx.beginPath();
+        ctx.moveTo(start, 0); ctx.lineTo(start + span, 0);
+        ctx.lineTo(start + span, bottom); ctx.lineTo(mid + radius, bottom);
+        ctx.lineTo(mid + radius, spring); ctx.arc(mid, spring, radius, 0, Math.PI, true);
+        ctx.lineTo(mid - radius, bottom); ctx.lineTo(start, bottom);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(mid, spring, radius + 2, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = '#8e5a57'; ctx.lineWidth = 4; ctx.stroke();
+      }
+      ctx.fillStyle = '#fff0c2'; ctx.fillRect(0, 4, base.w, 3);
+      drawPoly([[base.w,0],[base.w+base.d,-base.d*.6],[base.w+base.d,bottom],[base.w,bottom]], '#845773');
+      ctx.restore(); return;
+    }
     ctx.fillStyle='#112737';ctx.fillRect(0,0,base.w,ch()-y);
     drawPoly([[base.w,0],[base.w+base.d,-base.d*.6],[base.w+base.d,ch()],[base.w,ch()]],'#081321');
     const n=Math.max(2,Math.floor(base.w/24)),bay=base.w/n;
@@ -1029,7 +1050,25 @@
     ctx.strokeStyle = 'rgba(0,0,0,.18)';
     ctx.beginPath(); ctx.moveTo(x0, h); ctx.lineTo(x1, h); ctx.stroke();
 
-    facade(b,w,h,d);
+    if (challengeProfile.style === 'classic') {
+      // Plane highlights follow the actual cut so even a narrow overhang stays legible.
+      const sheen = ctx.createLinearGradient(x0, 0, x1, h);
+      sheen.addColorStop(0, 'rgba(255,255,255,.4)');
+      sheen.addColorStop(.26, 'rgba(255,255,255,.03)');
+      sheen.addColorStop(.72, 'rgba(14,4,52,.30)');
+      sheen.addColorStop(1, 'rgba(255,232,182,.34)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(x0, 0, w, h);
+      const bevel = Math.min(4, w / 6);
+      drawPoly([[x0,0],[x1,0],[x1-bevel,bevel],[x0+bevel,bevel]], 'rgba(255,255,255,.71)');
+      drawPoly([[x0,h],[x0+bevel,h-bevel],[x1-bevel,h-bevel],[x1,h]], 'rgba(50,8,82,.48)');
+      ctx.strokeStyle = b.perfect ? '#fff2ab' : '#e7f6ff';
+      ctx.lineWidth = 1.4;
+      pathPoly(topPts); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, h); ctx.stroke();
+    } else {
+      facade(b,w,h,d);
+    }
     if (b.just) {
       ctx.globalAlpha = alpha * (b.just / 0.16) * 0.7;
       ctx.strokeStyle = 'rgba(255,255,255,.95)';
