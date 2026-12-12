@@ -73,3 +73,41 @@ test('tapping the selected mode in Pause preserves both Classic and campaign run
     assert.equal(r.probe.state.paused,false);
   }
 });
+
+test('Breach the Grid reserves charge and cache colours and keeps both mirrored targets intact',()=>{
+  const r=boot();
+  r.probe.selectMission(0);
+  const tiles=r.probe.bricks;
+  const normal=new Set(tiles.filter(b=>b.type==='normal').map(b=>b.color));
+  assert.ok(normal.size>=5);
+  for(const type of ['explode','bonus']){
+    const targets=tiles.filter(b=>b.type===type);
+    assert.equal(targets.length,2);
+    for(const target of targets)assert.ok(!normal.has(target.color));
+  }
+  const armour=tiles.find(b=>b.type==='heavy');
+  assert.equal(armour.hp,2);
+  r.probe.campaign.hitBrick(armour);
+  assert.equal(armour.hp,1);
+  assert.equal(armour.maxHp,2);
+  r.probe.draw();
+  const charge=tiles.find(b=>b.type==='explode');
+  r.probe.campaign.hitBrick(charge);
+  assert.ok(!tiles.includes(armour));
+  assert.ok(r.probe.campaign.drain().some(event=>event.drop));
+});
+
+test('the centre diamond returns straight and the striped wings deflect to the indicated side',()=>{
+  for(const [width,height] of [[1280,515],[390,633],[568,166]]){
+    const r=boot({width,height});
+    start(r);
+    const {paddle}=r.probe;
+    for(const side of [-1,0,1]){
+      const ball=place(r,{x:paddle.x+side*paddle.w*.35,y:paddle.y-paddle.h/2-r.probe.balls[0].r-.1,vy:300});
+      r.probe.updateBall(ball,0,1/120);
+      assert.ok(ball.vy<0);
+      assert.equal(Math.sign(ball.vx),side);
+      r.probe.draw();
+    }
+  }
+});
