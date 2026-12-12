@@ -318,6 +318,39 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.WORKSHOP_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.crosswind.step,6);
+      await open();await click("#pause");await click("#workshop");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#workshopSong").currentTime>0,null,{polling:100});
+      async function walk(x){
+        const delta=x-(await snap()).x;if(Math.abs(delta)<.4)return;
+        const k=delta>0?"right":"left";await press(k,true);
+        await until(v=>(v.x-x)*Math.sign(delta)>-.38,150);await press(k,false);
+      }
+      async function check(step,stitch=0){
+        const state=(await snap()).p.workshop;assert.equal(state.step,step);assert.equal(state.stitch,stitch);
+        await open();assert.deepEqual((await snap()).p.workshop,state);
+      }
+      async function gust(){
+        const k=(await snap()).objective.includes("LEFT")?"left":"right";
+        await press(k,true);await until(v=>v.objective.startsWith("HOLD"));await press(k,false);
+        await snap(12);
+      }
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      await walk(4);await tap("use");await walk(10);await tap("use");assert((await snap()).p.workshop.miss);
+      await tap("dash");await tap("use");await gust();await check(2,1);await photo("updraft");
+      await gust();await check(3);await walk(32);await tap("use");await check(4);
+      await walk(18);await tap("dash");await tap("dash");await tap("use");await check(5);
+      await walk(25);await tap("use");await gust();await gust();await walk(32);await tap("use");await check(8);
+      for(const x of [38,44]){await walk(x);await tap("use");assert(!(await snap()).on||!(await snap()).ready);await tap("jump");await until(v=>v.ready);await tap("use")}
+      await check(10);await photo("launch-deck");await walk(44);await tap("use");assert((await snap()).x<6);await tap("use");assert((await snap()).x>42);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Tailwind Workshop",mode,"two tail fits, wrong launch/refit, four gusts, six fresh-tab reopens, both deliveries, Giant loops, shortcut, music");return;
+    }
     if(process.env.CROSSWIND_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.roofs.step,6);
       await open();await click("#pause");await click("#crosswind");await click("#primary");

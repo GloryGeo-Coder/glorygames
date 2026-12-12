@@ -42,6 +42,7 @@ const html = read("index.html")
       ) +
       "</style>",
   )
+  .replace("patchwork-sky.mp3",()=>asset("patchwork-sky.mp3","audio/mpeg"))
   .replace("second-breath.mp3",()=>asset("second-breath.mp3","audio/mpeg"))
   .replace("long-horizon.mp3",()=>asset("long-horizon.mp3","audio/mpeg"))
   .replace("seconds-out.mp3",()=>asset("seconds-out.mp3","audio/mpeg"))
@@ -90,7 +91,7 @@ const html = read("index.html")
       "</template></body>",
   );
 if (
-  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:second-breath|long-horizon|seconds-out|corner-bell|footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
+  /<script src=|<link rel="stylesheet"|src="spring-step\.wav"|src="(?:patchwork-sky|second-breath|long-horizon|seconds-out|corner-bell|footwork|wind-organ|ridge|delivery|valley|shower|mirror|backstage|spin|hold|circle|finale|extra|relay|stands|kickoff|voices|quiet|paint|alley|alex|orlando|crossing|encore|market|roof).mp3"/.test(
     html,
   )
 )

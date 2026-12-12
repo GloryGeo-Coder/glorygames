@@ -3874,3 +3874,25 @@ test("Both race ribbons and a shared landing are required for the Lift reward",(
   assert(g.won&&g.a.clean&&valid(g.p));const replay=new Crosswind(g.p,()=>{},true);
   assert(!replay.won&&g.p.crosswind.clean);
 });
+
+import {Tailwind,validWorkshop,mergeWorkshop} from "../public/games/kasi-quest-2/tailwind.mjs";
+test("Tailwind unlocks with Lift and transfers the fitted kite and earned gust",async()=>{
+  const p=crosswindFixture().p;assert.throws(()=>new Tailwind(p,()=>{}));p.crosswind.step=6;
+  const g=new Tailwind(p,()=>{});g.x=4;g.dash();g.use();g.x=10;g.use();
+  assert.equal(g.step,2);const stale=structuredClone(p);g.a.stitch=1;
+  assert(valid(p));assert(!valid({...p,crosswind:{...p.crosswind,active:true}}));
+  assert(!validWorkshop({...g.a,tail:0}));assert(!validWorkshop({...g.a,stitch:2}));
+  assert(!validWorkshop({...g.a,clean:true}));assert.equal(mergeWorkshop(g.a,stale.workshop).stitch,1);
+  const a=store(),b=store();assert(save(a,p));assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new Tailwind(load(b).p,()=>{});assert.equal(next.x,10);assert.equal(next.a.tail,2);assert.equal(next.a.stitch,1);
+  assert.match(readResumeCards(b)[0].detail,/1\/2 gusts/);assert.match(readResumeCards(b)[0].title,/Tailwind Workshop/);
+});
+test("Patchwork Giant needs both airborne releases and a clean replay can earn First Flight",()=>{
+  const p=crosswindFixture().p;p.crosswind.step=6;const g=new Tailwind(p,()=>{});
+  g.a.step=8;g.a.miss=true;g.x=38;g.use();assert.equal(g.step,8);g.on=false;g.y=1;g.use();
+  g.x=44;g.use();assert(g.won&&!g.a.clean);const replay=new Tailwind(p,()=>{},true);
+  assert.equal(replay.step,0);assert.equal(p.workshop.step,10);
+  replay.a.step=9;replay.x=44;replay.y=1;replay.on=false;replay.use();
+  assert(p.workshop.clean&&valid(p));assert(p.workshop.miss);
+});
