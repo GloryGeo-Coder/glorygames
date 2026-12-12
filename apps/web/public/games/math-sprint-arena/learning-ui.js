@@ -172,11 +172,24 @@
       const calculation=el('div',undefined,'column-calculation');calculation.append(el('span',String(t.a)),el('span',`${t.op} ${t.b}`),el('strong','?'));v.append(calculation);
     }
   }
+  function renderNumberTrack(){
+    const completed = session.steps.filter(step => step.done).length;
+    const track = $('numberTrack');
+    const finished = completed === session.steps.length;
+    $('taskProgress').value = completed;
+    track.style.setProperty('--step', completed);
+    track.dataset.complete = String(finished);
+    Array.from(track.querySelectorAll('.track-tiles i')).forEach((tile, index) => {
+      tile.classList.toggle('lit', index <= completed);
+    });
+    const pose = finished ? 'celebrate' : completed % 2 ? 'run-2' : 'run-1';
+    track.querySelector('.track-runner').setAttribute('src', './assets/sprites/player/player-' + pose + '.png');
+  }
   function renderTask(){
     if(session.index>=5){summary();return;}
     const m=L.origin(session),t=L.current(session);
     document.body.style.setProperty('--learning-backdrop',`url("./assets/backgrounds/bg-${m.background}.png")`);
-    $('learningMode').textContent=`${mode==='revision'?'Review':mode==='learn'?'Learn':'Adventure'} · Untimed${mode==='learn'&&session.bank===1?' · Fresh set':''}`;$('learningTitle').textContent=m.title;$('taskCount').textContent=`${session.index+1} / 5`;$('taskProgress').value=session.steps.filter(p=>p.done).length;
+    $('learningMode').textContent=`${mode==='revision'?'Review':mode==='learn'?'Learn':'Adventure'} · Untimed${mode==='learn'&&session.bank===1?' · Fresh set':''}`;$('learningTitle').textContent=m.title;$('taskCount').textContent=`${session.index+1} / 5`;renderNumberTrack();
     $('menuMissionStory').textContent=`${m.story} ${m.lesson}`;
     $('learningSkill').textContent=`Grade ${m.grade} · ${m.skill}`;$('learningPrompt').textContent=t.prompt;$('learningLesson').textContent=session.index===0?m.story:m.lesson;
     $('responsePanel').replaceChildren();drawVisual(t);
@@ -210,7 +223,7 @@
     $('retryMission').textContent='Try a fresh practice set';
     $('summaryTitle').tabIndex=-1;$('summaryTitle').focus({preventScroll:true});
   }
-  $('learningCheck').addEventListener('click',()=>{if(!session||session.index>=5)return;const t=L.current(session),value=session.draft||(['place','fraction','mirror','tile','tally'].includes(t.kind)?t.kind==='fraction'?`0/${t.parts}`:'0':'');const r=L.submit(session,value);if(r.ignored)return;if(r.empty){$('feedbackText').textContent=t.kind==='cartesian'?'Choose a labelled point, then check it.':t.kind==='coordinate'?'Choose a grid cell, then check it.':t.kind==='choice'?'Choose an answer, then check it.':'Enter a number using the keypad or your keyboard, then check it.';return;}audio.effect(r.ok?'correct':'wrong');save();feedback();if(r.ok){globalThis.WgaPassport?.award("math-sprint-arena"); $('taskProgress').value=session.steps.filter(p=>p.done).length;$('learningNext').focus({preventScroll:true});}});
+  $('learningCheck').addEventListener('click',()=>{if(!session||session.index>=5)return;const t=L.current(session),value=session.draft||(['place','fraction','mirror','tile','tally'].includes(t.kind)?t.kind==='fraction'?`0/${t.parts}`:'0':'');const r=L.submit(session,value);if(r.ignored)return;if(r.empty){$('feedbackText').textContent=t.kind==='cartesian'?'Choose a labelled point, then check it.':t.kind==='coordinate'?'Choose a grid cell, then check it.':t.kind==='choice'?'Choose an answer, then check it.':'Enter a number using the keypad or your keyboard, then check it.';return;}audio.effect(r.ok?'correct':'wrong');save();feedback();if(r.ok){globalThis.WgaPassport?.award("math-sprint-arena"); renderNumberTrack();$('learningNext').focus({preventScroll:true});}});
   $('learningHint').addEventListener('click',()=>{if(L.hint(session)){audio.effect('hint');save();feedback();}});
   $('learningNext').addEventListener('click',()=>{if(L.advance(profile,session)){save();if(session.index===5){audio.effect('complete');summary();}else renderTask();}});
   $('adventureStart').addEventListener('click',()=>start('adventure'));$('learnStart').addEventListener('click',()=>start('learn'));$('reviewStart').addEventListener('click',()=>start('revision'));

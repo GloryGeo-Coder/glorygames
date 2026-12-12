@@ -111,7 +111,7 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
       "Start with the thousands, then move right. Change each digit using the buttons in its own column.",
       "Compare the displayed total with the target before choosing Check answer. Finish the five activities to open Number Line Bridge.",
     ],
-    caption: "The place-value board shows one pair of controls per column and a running total underneath.",
+    caption: "Each correct answer lights the next tile on the runner’s track. For the first tile, match the four place-value digits to the target and choose Check answer.",
   },
   "neon-hover-runner": {
     heading: "Follow the Skyline Warmup orb trail",
