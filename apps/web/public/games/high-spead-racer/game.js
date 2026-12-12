@@ -737,6 +737,7 @@
         if (!mi.material) return;
         if (car.modelType === "player" && getSelectedCar().id === "veyra-starter" && mi.material.name === "Ceramic metallic paint") {
           const worn = mi.material.clone();
+          worn.name = mi.material.name;
           const color = {ember:[.94,.035,.11],ocean:[.025,.63,.75],graphite:[.28,.32,.39]}[career.data.driver?.look || "ember"];
           worn.diffuse.set(...color); worn.metalness = .39; worn.gloss = .84;
           mi.material = worn;
@@ -806,7 +807,7 @@
       camera.camera.clearColor = new pc.Color(.008,.016,.04);
     }
     presentation.theme(road()?"tour":spec.env);
-    if (night) night.theme(road()?"tour":spec.env);
+    if (night) night.theme(road()?"tour":spec.env, window.RacerCityArt?.supports(spec.landmark));
     mountains.forEach(m => { m.enabled = !["metro","final","harbour","oldtown","industrial","tunnel","airport","skyway"].includes(spec.env); });
     const seenMaterials = new Set();
     for (const segment of CONTINUOUS_ROAD.instances) segment.forEach(node => {

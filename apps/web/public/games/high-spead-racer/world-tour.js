@@ -62,20 +62,26 @@
       (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   }
   // Batch an entire roadside section into a single vertex-coloured mesh.
-  function geometry() {
+  function geometry(textured = false) {
     const pos = [],
       col = [],
+      uv = [],
       idx = [];
     function vertex(p, c) {
       pos.push(...p);
       col.push(...color(c).map((v) => linear[v]), 255);
     }
-    function quad(a, b, c, d, base, top = base) {
+    function quad(a, b, c, d, base, top = base, tile) {
       const n = pos.length / 3;
       vertex(a, base);
       vertex(b, base);
       vertex(c, top);
       vertex(d, top);
+      if (textured) {
+        const [left, upper, right, lower] = tile || [768,1020,768,1020];
+        uv.push(left/1024,lower/1024, right/1024,lower/1024,
+          right/1024,upper/1024, left/1024,upper/1024);
+      }
       idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
     }
     function box(x, y, z, w, h, d, c) {
@@ -130,6 +136,7 @@
     function upload(m) {
       m.setPositions(pos);
       m.setColors32(col);
+      if (textured) m.setUvs(0, uv);
       m.setIndices(idx);
       m.update(pc.PRIMITIVE_TRIANGLES);
     }
@@ -150,6 +157,16 @@
     }
     const x = r.seed % 2 ? 75 : -70,
       y = 58;
+    if (window.RacerCityArt?.supports(r.landmark)) {
+      // Distant building silhouettes sit behind the fully modelled street.
+      for (let i=-24; i<=24; i++) {
+        const height=14+rand()*55, x=i*14;
+        g.box(x,-3,-315,10+rand()*9,height,8,"19223b");
+        for(let h=8;h<height-4;h+=6)
+          g.box(x,h,-310.8,4+rand()*4,.43,.1,i%4?"567386":"b47c9b");
+      }
+      return;
+    }
     for (let i = 0; i < 48; i++) {
       const p = (j) => [
         x + 32 * Math.cos((j * TAU) / 48),
@@ -216,6 +233,23 @@
       for (let i = 2; i < h; i += 2)
         box(x, i, z + 2.52, 4.8, 0.3, 0.06, i % 6 ? a : w);
     };
+    if (window.RacerCityArt?.supports(r.landmark)) {
+      const block = Math.abs(j*5+side);
+      const facade = (distance, height, width, depth, sign) =>
+        window.RacerCityArt.tower(g, x+side*distance, z, side, height, width, depth,
+          side<0?"df438e":"50baca", sign);
+      facade(1,12+rand()*22,6,11,block%3===0?block%2:null);
+      facade(15,28+rand()*36,10,15,null);
+      if (r.landmark === "tunnel" && side===1) {
+        // Cut-and-cover sections alternate with open views of the towers.
+        g.box(center+7.8,0,z,.75,9,.9,"526378");
+        g.box(center-7.8,0,z,.75,9,.9,"526378");
+        g.box(center,8.9,z,18,.48,.9,"485164");
+        g.box(center,8.83,z+.51,13,.12,.1,"a2f6ff");
+        if (j%3===0) g.box(center,9.5,z,22,.65,7.5,"273149");
+      }
+      return;
+    }
     switch (r.landmark) {
       case "palms":
       case "jungle":
@@ -459,6 +493,7 @@
         wet: "172440",
       }[r.surface] || "353848";
     const sea = ["marina", "coast", "palms","harbour"].includes(r.landmark);
+    const city = window.RacerCityArt?.supports(r.landmark);
     for (let k = 0; k < span; k += 2) {
       const s = index * span + k,
         x = line(r, s),
@@ -472,7 +507,12 @@
           [X + l, y, z - 2],
           c,
         );
-      strip(-6.4, 6.4, 0, tint(asphalt, 0.92 + rand() * 0.11));
+      if (city) {
+        const [left,top,right,bottom] = window.RacerCityArt.asphalt;
+        const row=(k%16)/16, step=(bottom-top)/8;
+        g.quad([x-6.4,0,z],[x+6.4,0,z],[X+6.4,0,z-2],[X-6.4,0,z-2],
+          "ffffff","ffffff",[left,bottom-(bottom-top)*row-step,right,bottom-(bottom-top)*row]);
+      } else strip(-6.4, 6.4, 0, tint(asphalt, 0.92 + rand() * 0.11));
       for (const side of [-1, 1]) {
         const band = (l, h, y, c) => strip(side * l, side * h, y, c);
         band(
@@ -498,7 +538,7 @@
             );
           }
         }
-        if (r.surface === "wet" || r.landmark === "crown")
+        if (!city && (r.surface === "wet" || r.landmark === "crown"))
           for (let n = 0; n < 4; n++) {
             const u = 3.7 + rand() * 2;
             band(
@@ -674,6 +714,7 @@
       group.addChild(e);
       return {
         e,
+        material: m,
         mesh,
         index: null,
         refresh(g) {
@@ -683,7 +724,7 @@
         },
       };
     }
-    let sky, spray;
+    let sky, spray, cityAtlas;
     function update(s, car, slip = 0) {
       if (!route) return;
       if (spray && route.surface !== "asphalt") spray(route, s, car, slip);
@@ -692,7 +733,7 @@
       for (let j = first; j < first + 8; j++) {
         const part = parts[(j + 8) % 8];
         if (part.index !== j) {
-          const g = geometry();
+          const g = geometry(!!part.material.emissiveMap);
           section(g, route, j);
           part.refresh(g);
           part.index = j;
@@ -714,7 +755,13 @@
       const g = geometry();
       backdrop(g, r);
       sky.refresh(g);
-      parts.forEach((p) => (p.index = null));
+      const city = window.RacerCityArt?.supports(r.landmark);
+      if (city && !cityAtlas) cityAtlas = window.RacerCityArt.makeAtlas(pc, app.graphicsDevice);
+      parts.forEach(p => {
+        p.index = null;
+        p.material.emissiveMap = city ? cityAtlas : null;
+        p.material.update();
+      });
       update(0);
     }
     group.enabled = false;
