@@ -111,7 +111,7 @@ export function capture(s, day = dayNow()) {
         for (const [k, v] of Object.entries(items)) validateGame(k, v);
         Object.assign(values, items);
       } catch {
-        skipped.push(book.stamps.find((s) => s.slug === g).game);
+        skipped.push(g === "kasi-quest-2" ? "Kasi Quest 2" : book.stamps.find((s) => s.slug === g).game);
       }
     }
   }

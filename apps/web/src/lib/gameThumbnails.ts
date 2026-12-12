@@ -27,6 +27,7 @@ const PRIMARY_FORMATS: Record<string, string> = {
 };
 
 export function gameThumbnailSources(slug: string) {
+  if (slug === "kasi-quest-2") return ["/games/kasi-quest-2/thumb-langa.webp", "/games/kasi-quest-2/thumb.webp"];
   const primary = PRIMARY_FORMATS[slug] ?? "webp";
   return [primary, ...["webp", "png", "svg", "jpg", "jpeg"].filter(ext => ext !== primary)]
     .map(ext => `/games/${slug}/thumb.${ext}`);

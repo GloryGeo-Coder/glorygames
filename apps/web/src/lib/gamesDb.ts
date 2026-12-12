@@ -109,6 +109,9 @@ export async function getGamesFromDatabase(): Promise<DbGameListItem[]> {
   if (!games.some((game) => game.slug === "brick-playground-3d")) {
     games.push(catalogGame({ id: "fallback-brick-playground-3d", slug: "brick-playground-3d", title: "Brick Playground 3D", description: null, category: "SIMULATION", tags: ["3d", "sandbox", "building"] }));
   }
+  if (!games.some(game => game.slug === "kasi-quest-2")) {
+    games.push(catalogGame({ id: "fallback-kasi-quest-2", slug: "kasi-quest-2", title: "Kasi Quest 2: Signal Run", description: null, category: "ADVENTURE", tags: ["platformer", "music", "township"] }));
+  }
   return games.sort((a, b) => (a.category ?? "").localeCompare(b.category ?? "") || a.title.localeCompare(b.title));
 }
 

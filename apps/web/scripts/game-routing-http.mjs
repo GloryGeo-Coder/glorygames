@@ -91,5 +91,5 @@ for (const path of [
 console.log(
   'PASS built routing, ' +
     (process.env.TEST_WORKER ? 'Worker asset headers, ' : '') +
-    'all 24 game guides and eight information pages'
+    `all ${Object.keys(GAME_EDITORIALS).length} game guides and eight information pages`
 );

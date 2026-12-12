@@ -230,7 +230,7 @@ export default function MyArcade({
                   className="dashPlay"
                   href={save?.href || gameLaunchPath(slug)}
                   data-arcade-launch={slug}
-                  aria-label={(save ? "Continue " : "Play ") + titles[slug]}
+                  aria-label={(save ? "Continue " : "Play ") + (titles[slug] || save?.game || slug)}
                 >
                   {save ? "Continue" : "Play now"} →
                 </a>

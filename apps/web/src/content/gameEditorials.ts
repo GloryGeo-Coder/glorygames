@@ -659,6 +659,52 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ]
   },
+  "kasi-quest-2": {
+    "category": "Adventure",
+    "summary": "Wake the sound pads in Orlando East and carry a musical signal through eight South African townships. Jump, glide and leave echoes across 40 missions before conducting the encore in Langa.",
+    "opening": {
+      "objective": "Start on Jacaranda Run in Orlando East. Clear three bots and follow the glowing pads to open the first flag.",
+      "tip": "Jump again while airborne to cross a gap. Stomp the bots or use Pulse nearby. Wait for a blue shell to open before pulsing.",
+      "save": "The street saves your music coins, cleared bots and correct pads. Reopen in the same browser or choose Continue Playing in My Arcade."
+    },
+    "overview": [
+      "The side-on camera follows a signal runner through 3D streets, market stalls and courtyards. The instrument crew at each stop gives you something to do with the local stage."
+    ],
+    "story": [
+      "Three streets lead to Lebo’s sound check in the Orlando East courtyard. Each township adds a voice until eight stages can answer one another in Langa. You choose who leads the final encore."
+    ],
+    "howToPlay": [
+      "Follow the on-screen cue to the next person or instrument. Use the action near the target, then look for the saved checkpoint before leaving."
+    ],
+    "desktop": [
+      "Move with A and D or the arrow keys. Space or Up jumps. E performs the action shown on screen. X operates the extra move once unlocked."
+    ],
+    "mobile": [
+      "Hold a direction with one thumb and tap Jump or the labelled action with the other. Pause to see the controls for the current mission."
+    ],
+    "systems": [
+      {
+        "title": "Echo Hold",
+        "body": "Some switches need two performers. Leave an echo holding the first part, then cross the stage to answer the second."
+      }
+    ],
+    "progression": [
+      "Each of the eight townships has five missions. Later stages introduce Air Dash, Slide, Glide and Rebound. Completing the Solo Engine finale unlocks return visits to all eight township finales."
+    ],
+    "tips": [
+      "Follow the visual timing cues when playing with sound muted. In the finale, take off from the striped mat before opening the glider."
+    ],
+    "faqs": [
+      {
+        "q": "Can I play the sequel first?",
+        "a": "Yes. Start at the courtyard with a fresh guest save. The first Kasi Quest has its own campaign and save."
+      },
+      {
+        "q": "How do I bring my progress to another device?",
+        "a": "Use guest progress transfer in My Arcade to export the campaign, then import it in the other browser."
+      }
+    ]
+  },
   "kasi-quest": {
     "opening": {
       "objective": "Meet Lebo on Warm-Up Rooftops. Gather 18 coins and four kasi items, defeat five foes, then take on Spaza Guard to open the gate.",

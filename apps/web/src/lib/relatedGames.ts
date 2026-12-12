@@ -2,7 +2,7 @@ const trails = [
   ["climate-rescue-quest", "recycle-rush", "bioquest-guardians-of-life", "science-lab-dash"],
   ["science-lab-dash", "physics-force-lab", "math-sprint-arena", "map-master-africa"],
   ["map-master-africa", "bioquest-guardians-of-life", "cyber-shield-academy", "word-dash"],
-  ["kasi-quest", "city-quest-rise-of-the-guardian", "lost-jungle-3d-temple-of-the-sun", "sky-temple-3d-rise-of-the-relic-master"],
+  ["kasi-quest", "city-quest-rise-of-the-guardian", "kasi-quest-2", "lost-jungle-3d-temple-of-the-sun", "sky-temple-3d-rise-of-the-relic-master"],
   ["sky-temple-3d-rise-of-the-relic-master", "space-pilot-platformer", "space-dodger", "neon-orb-defender"],
   ["swipe-racer", "high-spead-racer", "neon-hover-runner", "space-dodger"],
   ["stack-tower", "brick-playground-3d", "physics-force-lab"],

@@ -1,5 +1,6 @@
 // Only these game-owned slots can cross a browser boundary. Never match whole namespaces.
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
+import { key as orlandoKey, valid as validOrlando } from "../../public/games/kasi-quest-2/progress.mjs";
 const tracks =
   "coast-palms desert-cactus metro-metro alpine-alpine jungle-jungle final-final harbour-harbour oldtown-oldtown industrial-factory tunnel-tunnel airport-airport skyway-bridge tour-coast tour-forest tour-mesa tour-ice tour-blossom tour-factory tour-acacia tour-aurora tour-marina tour-lava tour-wind tour-bamboo tour-salt tour-trestle tour-mill tour-rain tour-dunes tour-bridge tour-alpine tour-crown".split(
     " ",
@@ -145,6 +146,8 @@ const owners = new Map(
   ),
 );
 export function owner(key) {
+  // The preview has a transferable save but no public Passport or score slot.
+  if (key === orlandoKey) return "kasi-quest-2";
   return (
     owners.get(key) ||
     (/^wga\.brick\.blueprint\.v1\.\d{1,10}(-\d{1,10}){3}$/.test(key)
@@ -202,6 +205,7 @@ export function validateGame(k, raw) {
     valid(false);
   }
   safeTree(v);
+  if (k === orlandoKey) return valid(validOrlando(v));
   valid(v !== null);
   const mode = recordMode(k);
   if (mode === "max" || mode === "min") valid(typeof v === "number" && v >= 0);
