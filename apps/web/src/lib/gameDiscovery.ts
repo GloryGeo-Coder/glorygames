@@ -91,7 +91,7 @@ const profiles: Record<string, ReturnType<typeof entry>> = {
   ),
   "kasi-quest-2": entry(
     "medium", 10, "resume",
-    "Meet Lebo in Orlando East and wake the three sound pads before Bass Bouncer arrives.",
+    "Clear three bots on Jacaranda Run, then land on the glowing pads to open the first flag.",
   ),
   "kasi-quest": entry(
     "hard",

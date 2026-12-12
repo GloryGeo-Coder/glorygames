@@ -663,15 +663,15 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Adventure",
     "summary": "Wake the sound pads in Orlando East and carry a musical signal through eight South African townships. Jump, glide and leave echoes across 40 missions before conducting the encore in Langa.",
     "opening": {
-      "objective": "Find Lebo in the Orlando East courtyard and wake three sound pads to call Bass Bouncer.",
-      "tip": "Watch the turquoise action label as you approach a pad. When the boss sends a wave, jump first and read the next cue as you land.",
-      "save": "Each restored pad becomes a checkpoint. Reopen the campaign in the same browser or choose Continue Playing in My Arcade."
+      "objective": "Start on Jacaranda Run in Orlando East. Clear three bots and follow the glowing pads to open the first flag.",
+      "tip": "Jump again while airborne to cross a gap. Stomp the bots or use Pulse nearby. Wait for a blue shell to open before pulsing.",
+      "save": "The street saves your music coins, cleared bots and correct pads. Reopen in the same browser or choose Continue Playing in My Arcade."
     },
     "overview": [
       "The side-on camera follows a signal runner through 3D streets, market stalls and courtyards. The instrument crew at each stop gives you something to do with the local stage."
     ],
     "story": [
-      "The tour starts with a sound check in Orlando East. Each township adds a voice until eight stages can answer one another in Langa. You choose who leads the final encore."
+      "Three streets lead to Lebo’s sound check in the Orlando East courtyard. Each township adds a voice until eight stages can answer one another in Langa. You choose who leads the final encore."
     ],
     "howToPlay": [
       "Follow the on-screen cue to the next person or instrument. Use the action near the target, then look for the saved checkpoint before leaving."
