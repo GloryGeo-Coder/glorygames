@@ -1,4 +1,5 @@
 import React from "react";
+import { openingWalkthroughs } from "@/content/openingWalkthroughs";
 
 function Capture({file, alt, caption}: {file: string; alt: string; caption: string}) {
   return <figure><img src={"/images/editorial/" + file + ".webp"} alt={alt} loading="lazy" /><figcaption>{caption}</figcaption></figure>;
@@ -44,5 +45,14 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
     <p>If you leave before applying, reopen the bench in the same browser to see your trial and explanation. Changing the push requires a fresh experiment before you can apply the repair.</p>
     <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>
   </article>;
-  return null;
+  const opening = openingWalkthroughs[slug];
+  if (!opening) return null;
+  return <article className="game-walkthrough" id="walkthrough">
+    <h2>{opening.heading}</h2>
+    <ol>{opening.steps.map(step => <li key={step}>{step}</li>)}</ol>
+    <figure>
+      <img src={`/images/editorial/first-session/${slug}.webp`} alt={opening.caption} loading="lazy" />
+      <figcaption>{opening.caption}</figcaption>
+    </figure>
+  </article>;
 }
