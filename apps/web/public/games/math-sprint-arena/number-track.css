@@ -1,0 +1,112 @@
+/* Five illuminated landings correspond to the five activities in a mission. */
+.number-track {
+  --step: 0;
+  position: relative;
+  isolation: isolate;
+  grid-column: 1 / -1;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid #5276a9;
+  border-radius: 12px;
+  background: linear-gradient(0deg, #07153cd9, transparent 80%),
+    var(--learning-backdrop) center 49% / cover;
+}
+.track-lane {
+  position: absolute;
+  inset: 0 7%;
+}
+.track-tiles {
+  position: absolute;
+  inset: auto 0 4px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.2%;
+  transform: perspective(130px) rotateX(24deg);
+}
+.track-tiles i {
+  height: 10px;
+  border: 1px solid #92a8e1;
+  border-radius: 3px;
+  background: linear-gradient(#344d88, #1f2e61);
+  box-shadow: 0 2px #111f4b;
+}
+.track-tiles .lit {
+  border-color: #aeffe6;
+  background: linear-gradient(#96ffe4, #16c5d1 48%, #3472e6);
+  box-shadow: 0 2px #263c97, 0 0 9px #38bcdd;
+}
+.track-runner, .track-cup {
+  position: absolute;
+  bottom: 11px;
+  transform: translateX(-50%);
+  width: auto;
+  object-fit: contain;
+}
+.track-runner {
+  left: calc((var(--step) + .5) * 100% / 6);
+  z-index: 1;
+  height: 78%;
+  filter: drop-shadow(0 1px 3px #091139);
+  transition: left .52s ease-in-out;
+}
+.track-cup { left: 91.6667%; height: 42%; }
+.number-track[data-complete="true"] .track-cup { opacity: .24; }
+.mission-bar progress { margin: 0; }
+@media (min-width: 700px) and (min-height: 720px) {
+  .mission-bar {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 96px;
+    padding: 13px 16px;
+    grid-template-columns: auto minmax(0,1fr) auto minmax(0,1.65fr);
+    border-radius: 14px;
+    background: linear-gradient(100deg,#182750,#0e1535);
+    gap: 5px 10px;
+  }
+  .mission-bar > strong { grid-column: 1 / 3; grid-row: 2; }
+  #taskCount { grid-column: 3; grid-row: 2; white-space: nowrap; }
+  .mission-bar progress { grid-column: 1 / 4; }
+  .number-track { grid-column: 4; grid-row: 1 / 4; align-self: stretch; margin: -12px -15px -12px 6px; height: auto; }
+}
+@media (max-width: 699px), (max-height: 560px) {
+  .mission-bar { row-gap: 3px; }
+  .number-track { height: clamp(34px, 7vh, 57px); }
+}
+@media (max-height: 719px) {
+  .mission-bar { position: relative; }
+  .mission-bar progress { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .number-track { height: 15px; border-radius: 5px; }
+  .track-tiles { bottom: 1px; }
+  .track-tiles i { height: 3px; }
+  .track-runner, .track-cup { bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-runner { transition: none; }
+}
+
+/* The same four lane colours connect the expanded number to its digit controls. */
+.value-bands > div:nth-child(1), .place-column:nth-child(1) { --lane: #73d8ff; }
+.value-bands > div:nth-child(2), .place-column:nth-child(2) { --lane: #87edc3; }
+.value-bands > div:nth-child(3), .place-column:nth-child(3) { --lane: #c5a6ff; }
+.value-bands > div:nth-child(4), .place-column:nth-child(4) { --lane: #ffd26e; }
+.problem-grid[data-kind="place"] .visual-panel {
+  background: linear-gradient(105deg,#081330b8,#111c42a8), var(--learning-backdrop) center / cover;
+}
+.problem-grid[data-kind="place"] .coach span {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: white;
+  background: #0b1736ef;
+}
+.value-bands > div {
+  border-inline-start: 3px solid var(--lane);
+  background: #0c1a34ed;
+}
+.place-column { background: linear-gradient(0deg,#0b1734,#1a2e52); border-radius: 10px; }
+.place-column small, .place-column strong { color: var(--lane); }
+.place-column button {
+  background: linear-gradient(175deg,#243e65,#11213d);
+  border-color: color-mix(in srgb,var(--lane) 60%,#273653);
+  box-shadow: inset 0 1px 0 #ffffff18;
+}
+.place-column button:active { background: #344e73; }

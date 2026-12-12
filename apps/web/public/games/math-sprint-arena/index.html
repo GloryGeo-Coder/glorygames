@@ -7,6 +7,7 @@
   <title>Math Sprint Arena</title>
   <link rel="stylesheet" href="./styles.css?v=4.7" />
   <link rel="stylesheet" href="./learning.css?v=4.7" />
+  <link rel="stylesheet" href="./number-track.css?v=1" />
   <link rel="stylesheet" href="./pathway.css?v=2" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
@@ -59,7 +60,15 @@
     </section>
   </main>
   <main id="learningPlay" class="learning-play" hidden>
-    <header class="mission-bar"><span id="learningMode">Adventure · Untimed</span><strong id="learningTitle">Place Value Power</strong><span id="taskCount">1 / 5</span><progress id="taskProgress" max="5" value="0" aria-label="Activities completed"></progress></header>
+    <header class="mission-bar"><span id="learningMode">Adventure · Untimed</span><strong id="learningTitle">Place Value Power</strong><span id="taskCount">1 / 5</span><progress id="taskProgress" max="5" value="0" aria-label="Activities completed"></progress>
+      <div id="numberTrack" class="number-track" aria-hidden="true">
+        <div class="track-lane">
+          <div class="track-tiles"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <img class="track-cup" src="./assets/items/trophy-gold.png" alt="" />
+          <img class="track-runner" src="./assets/sprites/player/player-run-1.png" alt="" />
+        </div>
+      </div>
+    </header>
     <section class="learning-question"><small id="learningSkill">Grade 4 · Place value</small><h1 id="learningPrompt" tabindex="-1"></h1><p id="learningLesson"></p></section>
     <section id="problemGrid" class="problem-grid">
       <div id="visualPanel" class="visual-panel"><div class="coach"><img id="coachSprite" src="./assets/sprites/bot/bot-teach.png" alt="Pi-Bot" /><span id="coachText">Take your time. You can do this.</span></div><div id="visualContent"></div></div>
@@ -210,7 +219,7 @@
   <script src="./learning-grade10-tools.js?v=4.7"></script>
   <script src="./learning-tools.js?v=4.8"></script>
   <script src="/games/_shared/founder.js?v=2"></script><script src="./pathway.js?v=2"></script>
-  <script src="./learning-ui.js?v=5.0&passport=2"></script>
+  <script src="./learning-ui.js?v=5.1&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

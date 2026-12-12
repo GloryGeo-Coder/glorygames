@@ -14,6 +14,11 @@ const server=http.createServer((req,res)=>{const route=decodeURIComponent(req.ur
   const bounds=async selector=>{const b=await page.locator(selector).boundingBox();assert.ok(b&&b.width>0&&b.height>0,`${width} ${selector} visible`);assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=page.viewportSize().height+1,`${width} ${selector}: ${JSON.stringify(b)}`);};
   const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1),`${width}: page overflow`);
   const current=()=>page.evaluate(()=>{const p=window.MathArenaApp.profile;return window.MathLearning.current(window.MathLearning.sessionsFor(p,p.activeGrade)[p.activeMode]);});
+  const checkTrack = async completed => {
+    assert.equal(await page.locator('#taskProgress').evaluate(meter => meter.value), completed);
+    assert.equal(await page.locator('.track-tiles .lit').count(), completed + 1);
+    assert.equal(await page.locator('#numberTrack').getAttribute('data-complete'), String(completed === 5));
+  };
   const enter=async t=>{
    if(await page.locator('#learningNext').isVisible()){assert.match(await page.locator('#feedbackText').textContent(),/Solved/);return;}
    if(t.kind==='place'){const digits=String(t.value).padStart(4,'0').split('').map(Number),current=String(await page.locator('#entryValue').textContent()).padStart(4,'0').split('').map(Number);for(let i=0;i<4;i++){const delta=(digits[i]-current[i]+10)%10,dir=delta<=5?0:1,count=Math.min(delta,10-delta);for(let n=0;n<count;n++)await tap(`.place-column:nth-child(${i+1}) button:nth-of-type(${dir+1})`);}}
@@ -41,10 +46,10 @@ const server=http.createServer((req,res)=>{const route=decodeURIComponent(req.ur
   }else await page.goto(url);
 await page.waitForFunction(()=>window.__wgaGameTab&&window.MathArenaApp);assert.equal(await page.locator('.mission-choice:disabled').count(),19);await page.screenshot({path:path.join(output,`${width}-home.png`)});
   await tap('#adventureStart');await noOverflow();await bounds('#learningPrompt');await bounds('#learningCheck');await bounds('#responsePanel');
-  await tap('#learningCheck');assert.match(await page.locator('#feedbackText').textContent(),/Not quite/);await tap('#learningHint');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1\/3/);await page.screenshot({path:path.join(output,`${width}-place.png`)});
+  await tap('#learningCheck');assert.match(await page.locator('#feedbackText').textContent(),/Not quite/);await checkTrack(0);await tap('#learningHint');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1\/3/);await page.screenshot({path:path.join(output,`${width}-place.png`)});
   // An in-progress manipulative and hint checkpoint survives a real reload.
   await tap('.place-column:nth-child(1) button:first-of-type');await page.reload();await tap('#adventureStart');assert.equal(await page.locator('#entryValue').textContent(),'1000');assert.match(await page.locator('#feedbackText').textContent(),/Hint 1\/3/);
-  for(const t of L.missions[0].tasks){await enter(t);await tap('#learningNext');}
+  for(const [index,t] of L.missions[0].tasks.entries()){await enter(t);await checkTrack(index + 1);await tap('#learningNext');}
   assert.match(await page.locator('#summaryResult').textContent(),/4 independent · 1 with support/);assert.match(await page.innerText('#pathReward'),/Trail Starter/);
   await tap('#pathReward button');
   assert.match(await page.innerText('#awardSheet'),/5 activities/);
