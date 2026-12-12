@@ -168,3 +168,12 @@ body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50r
   .futureShelfHeading h2 { font-size: 1.32rem; gap: 6px; }
   .futureCardCopy { padding: 9px 10px 11px; }
 }
+
+.game-walkthrough { margin: 2rem 0; padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid #427068; border-radius: 1rem; background: #092e2a; color: #f6f8ed; scroll-margin-top: 6rem; }
+.game-walkthrough h3 { margin: 1.5rem 0 .45rem; }
+.game-walkthrough p, .game-walkthrough li, .game-walkthrough figcaption { max-width: 68ch; line-height: 1.65; }
+.game-walkthrough li + li { margin-top: .65rem; }
+.game-walkthrough figure { margin: 1rem 0; }
+.game-walkthrough img { display: block; width: 100%; max-width: 55rem; height: auto; border-radius: .65rem; }
+.game-walkthrough figcaption { margin-top: .4rem; font-size: .9rem; color: #d2e2dc; }
+.game-walkthrough .walkthrough-credit { font-size: .9rem; color: #d2e2dc; }
