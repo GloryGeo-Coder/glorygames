@@ -15,7 +15,7 @@ import {
 } from "../../../public/games/_shared/tournament.mjs";
 import { award, dates, fetchBoard, fmt, type Board } from "./board";
 import { TournamentShelf } from "./TournamentShelf";
-export default function Tournament() {
+export default function Tournament({initialWeek}: {initialWeek: number}) {
   const [board, setBoard] = useState<Board | null>(null),
     [now, setNow] = useState(0),
     [best, setBest] = useState(0),
@@ -117,14 +117,20 @@ export default function Tournament() {
       <a href="/tournaments">This week</a>
     </div>
   );
-  if (!board)
+  if (!board) {
+    const preview = edition(initialWeek);
     return (
       <div className="myArcade tournaments">
-        <h1>Weekly tournaments</h1>
+        <h1>{preview.cup} · {preview.game}</h1>
+        <p>{dates(initialWeek)} · UTC</p>
+        <p>{preview.tip}</p>
+        <p>Your highest published score for the week counts. Equal scores share a rank. A new cup starts each Monday at 00:00 UTC.</p>
+        <a href={gamePagePath(preview.slug)}>Read the {preview.game} guide</a>
         <p role="status">{error || "Opening the standings…"}</p>
         {error && retry}
       </div>
     );
+  }
   const t = edition(board.n),
     next = edition(board.current + 1),
     closed = t.n < board.current,

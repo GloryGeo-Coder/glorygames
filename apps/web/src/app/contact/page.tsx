@@ -55,8 +55,8 @@ export default function ContactPage() {
             body: "Player feedback helps improve the platform. You can suggest new game categories, report confusing controls, recommend features or share ideas for new games by emailing support@webgamearena.com.",
           },
           {
-            title: "Game submissions",
-            body: "Developers and creators can contact games@webgamearena.com about mobile-friendly HTML5 browser games for review. Submitted games should work on desktop and mobile, include clear controls, and avoid harmful or inappropriate content.",
+            title: "Game content and credits",
+            body: "Public game submissions are closed. For corrections to a game, credits or ownership enquiries, email games@webgamearena.com.",
           },
           {
             title: "Advertising and partnerships",
@@ -108,7 +108,7 @@ export default function ContactPage() {
               </a>
 
               <a className="heroCard" style={{ padding: 14, textDecoration: "none" }} href="mailto:games@webgamearena.com">
-                <b>Game submissions</b>
+                <b>Game content and credits</b>
                 <div className="mutedTiny" style={{ marginTop: 6 }}>
                   games@webgamearena.com
                 </div>
@@ -133,7 +133,7 @@ export default function ContactPage() {
               }}
             >
               <Link className="pill" href="/submit-game">
-                Submit a Game
+                Developer guidelines
               </Link>
 
               <Link className="pill" href="/advertise">

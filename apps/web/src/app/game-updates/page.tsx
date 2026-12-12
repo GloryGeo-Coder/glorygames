@@ -2,6 +2,9 @@ import Link from "next/link";
 export const metadata = {title:"Game Updates | WebGameArena",description:"See what changed in the games and try the updated features.",alternates:{canonical:"/game-updates"}};
 export default function Updates(){
   return <article className="container section board"><h1>Game updates</h1>
+    <section className="heroCard"><time dateTime="2026-12-12">12 December 2026</time><h2>Orlando East opens the eight-township tour</h2>
+      <p>Kasi Quest 2 starts above the gardens on Jacaranda Run. Clear the street, play the three gold pads and cross the first flag to find the dancers. The walkthrough follows one run from the first roller to the saved result.</p>
+      <Link href="/play/kasi-quest-2#walkthrough">Open the first-flag walkthrough</Link></section>
     <section className="heroCard"><time dateTime="2026-12-01">1 December 2026</time><h2>Follow the gold trail into Metro Surge</h2>
       <p>Skyline Warmup now opens with gold orbs in short lines. Start in the middle and follow the trail sideways to collect 12 before the distance bar fills. When you reach Metro Surge, you can leave at the briefing and resume at that district’s entrance.</p>
       <Link href="/play/neon-hover-runner">Ride Skyline Warmup</Link></section>

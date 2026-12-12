@@ -1,10 +1,12 @@
 import { profile, difficulty, saves } from "@/lib/gameDiscovery";
 import { gameLaunchPath } from "@/lib/gameLaunchPath";
 import { getGameEditorial } from "@/content/gameEditorials";
+import FirstWalkthrough from "./FirstWalkthrough";
 
 type Props = {
   slug: string;
   title: string;
+  openingAtLaunch?: boolean;
 };
 
 const listStyle = {
@@ -24,7 +26,7 @@ const paragraphStyle = {
  * Shared by playable pages and game detail pages so all games have
  * meaningful crawlable text without duplicating editorial logic.
  */
-export default function GameEditorial({ slug, title }: Props) {
+export default function GameEditorial({ slug, title, openingAtLaunch = false }: Props) {
   const { stamps } = require("../../public/games/_shared/arcade-passport.js") as {
     stamps: { slug: string; name: string; goal: string; icon: string }[];
   };
@@ -67,7 +69,7 @@ export default function GameEditorial({ slug, title }: Props) {
             Discover {title}{guide.sponsor ? ` - Sponsored by ${guide.sponsor}` : ""}
           </h2>
           <p>
-            {guide.opening.objective} {guide.opening.tip} {guide.opening.save}
+            {openingAtLaunch ? <strong>What saves? </strong> : <>{guide.opening.objective} {guide.opening.tip} </>}{guide.opening.save}
           </p>
           {start && <p style={paragraphStyle} data-opening-rating>
             <strong>{difficulty[start.level]} start &middot; about {start.estimate} &middot; {saves[start.save]}</strong>
@@ -82,6 +84,7 @@ export default function GameEditorial({ slug, title }: Props) {
         </a>
       </div>
 
+      <FirstWalkthrough slug={slug} />
       <article className="heroCard gameDetailPanel" style={{ marginTop: 16 }}>
         <h2>About {title}</h2>
         {guide.overview.map((paragraph, index) => (

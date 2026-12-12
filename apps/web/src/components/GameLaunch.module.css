@@ -14,3 +14,6 @@
 .challenge { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; color:#ffdf75; text-decoration:underline; font-weight:700; }
 .challenge:focus-visible { outline:3px solid #fff; outline-offset:2px; }
 @media(max-width:560px) { .challenge { width:100%; } }
+.brief { max-width: 58ch; line-height: 1.5; }
+.brief p { margin: .35rem 0; }
+.brief a { display: inline-block; color: #ffe497; padding: .45rem 0; text-decoration: underline; }

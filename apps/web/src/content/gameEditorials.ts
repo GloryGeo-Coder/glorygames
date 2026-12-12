@@ -664,7 +664,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "summary": "Wake the sound pads in Orlando East and carry a musical signal through eight South African townships. Jump, glide and leave echoes across 40 missions before conducting the encore in Langa.",
     "opening": {
       "objective": "Start on Jacaranda Run in Orlando East. Clear three bots and follow the glowing pads to open the first flag.",
-      "tip": "Jump again while airborne to cross a gap. Stomp the bots or use Pulse nearby. Wait for a blue shell to open before pulsing.",
+      "tip": "Jump again while airborne to cross a gap. Stomp the rollers or use Pulse up close. After the third bot, land on the numbered gold pads in the order shown.",
       "save": "The street saves your music coins, cleared bots and correct pads. Reopen in the same browser or choose Continue Playing in My Arcade."
     },
     "overview": [

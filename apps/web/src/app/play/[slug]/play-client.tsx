@@ -10,11 +10,13 @@ import SkyTempleLaunch from "@/components/SkyTempleLaunch";
 import { SKY_TEMPLE } from "@/lib/skyTempleLaunch";
 import { Favourite } from "@/components/GuestArcade";
 import GameLaunch from "@/components/GameLaunch";
+import type { GameEditorial } from "@/content/gameEditorials";
 import { subscribeGameTabScores } from "@/lib/gameTabScores";
 
 type Props = {
   slug: string;
   title: string;
+  opening?: GameEditorial["opening"];
 };
 
 type ChatMessage = {
@@ -74,7 +76,7 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
     .slice(-80);
 }
 
-export default function PlayClient({ slug, title }: Props) {
+export default function PlayClient({ slug, title, opening }: Props) {
   const { user } = useCurrentUser();
   const isSkyTemple = slug === SKY_TEMPLE.slug;
 
@@ -225,9 +227,9 @@ export default function PlayClient({ slug, title }: Props) {
 
         <div className="ggStageInner" id="gameMount">
           {isSkyTemple ? (
-            <SkyTempleLaunch />
+            <SkyTempleLaunch opening={opening} />
           ) : (
-            <GameLaunch slug={slug} title={title} />
+            <GameLaunch slug={slug} title={title} opening={opening} />
           )}
         </div>
       </div>
