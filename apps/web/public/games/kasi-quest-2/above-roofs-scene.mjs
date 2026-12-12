@@ -1,3 +1,4 @@
+import {lookoutStreet} from "./lookout-street.mjs";
 import {avenue} from "./trees.mjs";
 import {festivalStage} from "./festival-stage.mjs";
 import {decks,flags,knotPosts} from "./above-roofs.mjs";
@@ -45,25 +46,7 @@ export function aboveRoofsScene(canvas,existing){
   }
   const sailMaterial=new BABYLON.StandardMaterial("Dyed woven cloth",scene);
   sailMaterial.backFaceCulling=false;sailMaterial.emissiveColor=new BABYLON.Color3(.16,.13,.12);
-  // Brick parapets, folded sheet-metal roofs and inset windows give the near streets depth.
-  for(let i=0;i<25;i++){
-    const far=i%2,z=far?15:7.7,x=-18+i*4.1,w=3.8+(i%3)*.62,h=3.1+i%4*.38,y=-5.2+Math.sin(i*1.4)*1.1;
-    const wall=[0xc77f55,0x94a7a0,0xf2c586,0xc17779,0xa4c0bd][i%5];
-    box(root,wall,x,y+h/2,z,w,h,3.4);
-    box(root,0xb98769,x,y-2.5,z,w+.22,5,3.64);
-    const roof=[0x637986,0xa85e46,0x718f89][i%3];
-    for(const side of [-1,1]){
-      box(root,roof,x,y+h+.20,z+side*.89,w+.3,.15,1.92,0,side*.19);
-      for(let j=0;j<10;j++)box(root,roof,x-w/2+j*w/9,y+h+.285,z+side*.89,.055,.085,1.94,0,side*.19);
-    }
-    for(const side of [-1,1]){
-      const wx=x+side*w*.29;box(root,linen,wx,y+1.73,z-1.72,.87,.95,.12);
-      box(root,coal,wx,y+1.73,z-1.79,.68,.75,.065);
-      box(root,linen,wx,y+1.73,z-1.84,.045,.74,.04);
-    }
-    box(root,0x70514a,x,y+.95,z-1.74,.65,1.9,.12);
-  }
-  box(root,0xaa7d59,27,-9.1,5,110,5,23);
+  motion.push(lookoutStreet(s,scene,root,decks));
   const plant=avenue(s,scene);
   for(const [i,x] of [-5,8.5,20,33,45.5,58].entries()){
     motion.push(plant(root,x,6.5+(i%2)*2,5.8+i%3*.4,i,i%3===0,-4.65));
@@ -72,14 +55,6 @@ export function aboveRoofsScene(canvas,existing){
     const mid=(left+right)/2,w=right-left;
     box(root,coal,mid,-.30,0,w,.57,3.6);panel(root,"wood.webp",mid,.007,0,w,3.54,Math.PI/2);
     box(root,coral,mid,-.17,-1.83,w,.12,.12);
-    panel(root,"brick.webp",mid,-3.16,-1.22,w,5.68);
-    for(let x=left+1.28;x<right-.52;x+=2.73){
-      box(root,linen,x,-1.67,-1.29,1.15,1.31,.16);
-      box(root,coal,x,-1.67,-1.39,.95,1.12,.08);
-      box(root,teal,x,-1.67,-1.45,.05,1.12,.04);
-      box(root,linen,x,-1.7,-1.46,.95,.045,.04);
-      box(root,0xac714c,x,-2.39,-1.48,1.35,.16,.4);
-    }
     for(let x=left+.32;x<right;x+=2){
       box(root,0x795740,x,-2.65,1.48,.22,5.3,.22);
       woodBeam(root,x+.69,-1.21,1.49,2.05,.81);
