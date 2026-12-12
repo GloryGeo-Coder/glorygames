@@ -3896,3 +3896,40 @@ test("Patchwork Giant needs both airborne releases and a clean replay can earn F
   replay.a.step=9;replay.x=44;replay.y=1;replay.on=false;replay.use();
   assert(p.workshop.clean&&valid(p));assert(p.workshop.miss);
 });
+
+import {SignalClouds,validSignal,mergeSignal} from "../public/games/kasi-quest-2/signal-clouds.mjs";
+function cloudsFixture(){
+  const p=crosswindFixture().p;p.crosswind.step=6;new Tailwind(p,()=>{});p.workshop.step=10;
+  return new SignalClouds(p,()=>{});
+}
+test("Signal frames require the workshop, a gliding crossing, a landing and correct heading",()=>{
+  const early=crosswindFixture().p;assert.throws(()=>new SignalClouds(early,()=>{}));
+  const g=cloudsFixture();assert(valid(g.p));g.x=11.39;g.y=2.45;g.vy=-1;g.on=false;g.tucked=true;
+  g.update(1/120,1);assert.equal(g.step,0);
+  g.x=11.39;g.tucked=false;g.update(1/120,1);assert.equal(g.step,1);assert.equal(g.a.marks,1);
+  g.x=16;g.use();assert.equal(g.step,1);g.on=true;g.use();assert.equal(g.step,2);
+  assert(!validSignal({...g.a,marks:7}));assert(!validSignal({...g.a,star:true}));
+});
+test("A half-turned signal wheel survives a stale save, guest transfer and Continue Playing",async()=>{
+  const g=cloudsFixture();Object.assign(g.a,{step:3,marks:2,turns:1});assert(valid(g.p));
+  const stale=structuredClone(g.p);stale.signalClouds.turns=0;
+  assert.equal(mergeSignal(g.a,stale.signalClouds).turns,1);
+  const a=store(),b=store();assert(save(a,g.p));assert(save(a,stale));
+  const {file,code}=await seal(capture(a).values);apply(b,{},await openFile(file,code),["kasi-quest-2"]);
+  const next=new SignalClouds(load(b).p,()=>{});assert.equal(next.a.turns,1);assert.equal(next.x,31);
+  const card=readResumeCards(b)[0];assert.match(card.title,/Signal in the Clouds/);assert.match(card.detail,/1 clicks?/);
+  next.use();assert.equal(next.step,4);assert(!valid({...next.p,workshop:{...next.p.workshop,active:true}}));
+});
+test("The last lock earns the ramp and a three-centre replay award survives another visit",()=>{
+  const g=cloudsFixture();Object.assign(g.a,{step:9,marks:7});g.x=57.5;g.clock=Math.PI/1.28;
+  assert(g.ready);g.use();assert(g.won&&g.a.star&&valid(g.p));
+  const replay=new SignalClouds(g.p,()=>{},true);assert.equal(replay.a.marks,0);assert.equal(replay.step,0);assert(g.p.signalClouds.star);
+});
+
+test("Ribbon Racer can be overtaken from either edge of the lift",()=>{
+  for(const x of [46.05,48.95]){
+    const g=cloudsFixture();g.a.step=6;g.x=x;assert(g.ready);g.use();assert(g.racerX>g.x);
+    for(let i=0;i<130&&g.step===6;i++)g.update(1/120,1);
+    assert.equal(g.step,7);assert(!g.on);
+  }
+});

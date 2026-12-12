@@ -318,6 +318,43 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.CLOUDS_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.workshop.step,10);
+      await open();await click("#pause");await click("#clouds");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#cloudsSong").currentTime>0,null,{polling:100});
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step,turns=0){
+        const a=(await snap()).p.signalClouds;assert.equal(a.step,step);assert.equal(a.turns,turns);
+        await open();assert.deepEqual((await snap()).p.signalClouds,a);
+      }
+      // Walk into the first gap and return to the mat without earning a crossing.
+      await press("right",true);await until(v=>v.y<-.55);await press("right",false);
+      await until(v=>v.on);assert.equal((await snap()).p.signalClouds.step,0);
+      for(const [i,[mat,post,clicks]] of [[6.3,16,1],[20.2,31,2],[36.1,47,1]].entries()){
+        await go(mat);await press("right",true);await tap("jump");
+        await until(v=>v.p.signalClouds.step===i*2+1);if(i===0)await photo("diamond-glide");
+        await until(v=>v.x>post-.4);await press("right",false);await until(v=>v.on);
+        if(i===0)await reopen(1);
+        await tap("use");if(clicks===2){await reopen(3,1);await tap("use")}
+        assert.equal((await snap()).p.signalClouds.step,i*2+2);
+      }
+      await reopen(6);await go(47.5);await tap("use");await press("right",true);
+      await until(v=>v.p.signalClouds.step===7);await photo("ribbon-racer");await press("right",false);
+      await reopen(7);
+      for(const [i,x] of [50.8,54.1,57.5].entries()){
+        await go(x);await until(v=>!v.ready);await tap("use");assert.equal((await snap()).p.signalClouds.step,7+i);
+        await until(v=>v.ready);await tap("use");await reopen(8+i);
+      }
+      await photo("launch-ramp");await tap("use");assert(!(await snap()).on);
+      await click("#pause");await click("#clouds");await click("#primary");assert((await snap()).p.workshop.active);
+      await click("#pause");await click("#clouds");await click("#primary");assert((await snap()).p.signalClouds.active);
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Signal in the Clouds",mode,"three glides, three turns including partial turn restore, missed jump recovery, airborne overtake, three timed locks, seven reopens, return travel, launch ramp and music");return;
+    }
     if(process.env.WORKSHOP_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.crosswind.step,6);
       await open();await click("#pause");await click("#workshop");await click("#primary");
