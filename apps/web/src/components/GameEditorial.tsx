@@ -39,6 +39,7 @@ export default function GameEditorial({ slug, title }: Props) {
     "city-quest-rise-of-the-guardian",
     "climate-rescue-quest",
     "cyber-shield-academy",
+    "kasi-quest-2",
     "kasi-quest",
     "lost-jungle-3d-temple-of-the-sun",
     "map-master-africa",

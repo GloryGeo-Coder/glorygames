@@ -89,6 +89,10 @@ const profiles: Record<string, ReturnType<typeof entry>> = {
     "stages",
     "Take on your first career rival on the wet streets of First Green.",
   ),
+  "kasi-quest-2": entry(
+    "medium", 10, "resume",
+    "Meet Lebo in Orlando East and wake the three sound pads before Bass Bouncer arrives.",
+  ),
   "kasi-quest": entry(
     "hard",
     20,
