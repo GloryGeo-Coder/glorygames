@@ -334,7 +334,7 @@
         e.enabled = active;
         roads.push(e);
       },
-      theme(env) {
+      theme(env, curvedCity = false) {
         active = [
           "coast",
           "metro",
@@ -346,6 +346,7 @@
         ].includes(env);
         city.enabled = active;
         for (const e of roads) e.enabled = active;
+        for (const e of tails) e.enabled = active || curvedCity;
       },
       update(dt, state) {
         if (active && state.mode === "running")
@@ -367,7 +368,6 @@
                 : 1 + 0.095 * Math.sin(state.elapsed * 29),
             );
         }
-        for (const e of tails) e.enabled = active;
       },
     };
   };
