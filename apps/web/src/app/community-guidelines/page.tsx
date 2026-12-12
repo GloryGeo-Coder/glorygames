@@ -28,7 +28,7 @@ export default function CommunityGuidelinesPage() {
     <InfoPage
       eyebrow="Community Guidelines"
       title="Play fair. Be respectful. Keep WebGameArena fun."
-      description="These guidelines explain the behaviour expected from players when using WebGameArena, including chat, leaderboards, display names, game submissions and future community features."
+      description="These guidelines explain the behaviour expected from players when using WebGameArena, including chat, leaderboard names, Community posts and comments."
       updated="8 December 2026"
       sections={[
         {
@@ -119,7 +119,7 @@ export default function CommunityGuidelinesPage() {
           body: [
             "For player support or safety concerns, email support@webgamearena.com.",
             "For privacy concerns, email privacy@webgamearena.com.",
-            "For game submissions, email games@webgamearena.com.",
+            "Public game submissions are closed. For a correction or a question about game credits, email games@webgamearena.com.",
           ],
         },
       ]}

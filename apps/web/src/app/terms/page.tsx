@@ -144,7 +144,7 @@ export default function TermsPage() {
           body: [
             "For support, email support@webgamearena.com.",
             "For privacy questions, email privacy@webgamearena.com.",
-            "For game submissions or content concerns, email games@webgamearena.com.",
+            "For questions about creator credits or game content, email games@webgamearena.com.",
             "For advertising enquiries, email ads@webgamearena.com.",
           ],
         },
