@@ -26,11 +26,11 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "brick-blaster": {
     heading: "Break through the Neon Grid",
     steps: [
-      "In Neon Grid, choose Breach the Grid and launch the ball from the paddle.",
-      "Move under the returning ball early. Aim the next rebound at an orange charge while the blocks around it are still intact.",
-      "Clear the barrier and look for Circuit Reroute on the mission select screen. Leaving before the clear resets the board.",
+      "Choose Neon Grid Campaign, start Breach the Grid and launch the ball. Look for the two orange charges just above the gold stars.",
+      "Catch the ball on the paddle’s centre diamond to send it straight up. Use the left or right stripes to angle it towards a charge and break several bricks at once.",
+      "Catch the power-ups that fall from gold stars. Clear every brick to unlock Circuit Reroute. Leaving mid-mission resets the board.",
     ],
-    caption: "The paddle sits below the grid. Watch the ball’s return path after it strikes the barrier.",
+    caption: "The purple bricks marked 2 need two hits. A crack across a brick means one more hit will break it.",
   },
   "bubble-pop-arena": {
     heading: "Keep one bubble chain alive",
