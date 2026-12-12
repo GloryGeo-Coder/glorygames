@@ -697,7 +697,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "faqs": [
       {
         "q": "Can I play the sequel first?",
-        "a": "Yes. Start at the courtyard with a fresh guest save. The first Kasi Quest has its own campaign and save."
+        "a": "Yes. A new guest starts on Jacaranda Run in Orlando East. Clear three streets to reach the courtyard sound check. The first Kasi Quest has its own campaign and save."
       },
       {
         "q": "How do I bring my progress to another device?",
