@@ -1,5 +1,6 @@
+import {PassLead,leadDetail,desks as mixDesks} from "./pass-lead.mjs";
 import {Soundcheck,soundcheckDetail} from "./soundcheck.mjs";
-import {soundcheckScene} from "./soundcheck-scene.mjs";
+import {soundcheckScene,passLeadScene} from "./soundcheck-scene.mjs";
 import {KiteChoir,choirDetail} from "./kite-choir.mjs";
 import {SignalClouds,signalDetail} from "./signal-clouds.mjs";
 import {Tailwind,workshopDetail} from "./tailwind.mjs";
@@ -79,6 +80,7 @@ try {
 
 const initial = load(store);
 function soundtrack(g) {
+  if(g.passLead)return $("passLeadSong");
   if(g.soundcheck)return $("soundcheckSong");
   if(g.kiteChoir)return $("choirSong");
   if(g.signalClouds)return $("cloudsSong");
@@ -126,6 +128,7 @@ function soundtrack(g) {
   );
 }
 function renderer(g) {
+  if(g.passLead)return passLeadScene;
   if(g.soundcheck)return soundcheckScene;
   if(g.kiteChoir)return choirScene;
   if(g.signalClouds)return cloudsScene;
@@ -173,7 +176,7 @@ function openAlex(p) {
   if (chapter?.alley?.active) return new Alley(p, event);
   return new Alex(p, event);
 }
-let g = initial.p.soundcheck?.active ? new Soundcheck(initial.p,event) : initial.p.kiteChoir?.active ? new KiteChoir(initial.p,event) : initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
+let g = initial.p.passLead?.active ? new PassLead(initial.p,event) : initial.p.soundcheck?.active ? new Soundcheck(initial.p,event) : initial.p.kiteChoir?.active ? new KiteChoir(initial.p,event) : initial.p.signalClouds?.active ? new SignalClouds(initial.p,event) : initial.p.workshop?.active ? new Tailwind(initial.p,event) : initial.p.crosswind?.active ? new Crosswind(initial.p,event) : initial.p.roofs?.active ? new AboveRoofs(initial.p,event) : initial.p.metronome?.active ? new Metronome(initial.p,event) : initial.p.echoBells?.active ? new TrainEcho(initial.p,event) : initial.p.rounds?.active ? new ThreeRounds(initial.p,event) : initial.p.rebound?.active ? new Rebound(initial.p,event) : initial.p.club?.active ? new FootworkClub(initial.p,event) : initial.p.wind?.active ? new WindOrgan(initial.p,event) : initial.p.ridge?.active ? new Ridge(initial.p,event) : initial.p.delivery?.active ? new Delivery(initial.p,event) : initial.p.valley?.active ? new Valley(initial.p,event) : initial.p.shower?.active ? new Shower(initial.p,event) : initial.p.mirror?.active ? new Mirror(initial.p,event) : initial.p.backstage?.active ? new Backstage(initial.p,event) : initial.p.spin?.active
   ? new Spin(initial.p, event)
   : initial.p.hold?.active
     ? new Hold(initial.p, event)
@@ -205,7 +208,7 @@ let g = initial.p.soundcheck?.active ? new Soundcheck(initial.p,event) : initial
                               ? new Crossing(initial.p, event)
                               : new Level(initial.p, event);
 if (
-  !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+  !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
   !g.holdStage &&
   !g.circle &&
   !g.finale &&
@@ -590,6 +593,16 @@ function event(kind) {
     case "talk":
       tone(525, 0.16);
       break;
+    case "echoChimeLead":tone(330,.24,"sine",495,.10);tone(660,.28,"sine",660,.07,.09);break;
+    case "leadFader":case "leadPass":case "leadOpening":{
+      const f=kind==="leadOpening"?mixDesks[g.a.opening].hz:g.receiver.hz;
+      tone(f,.32,"triangle",f,.055+.025*g.a.level);if(kind==="leadPass")tone(f*2,.24,"sine",f*2,.085,.14);break;
+    }
+    case "relayMix":{
+      const order=mixDesks.map((_,i)=>mixDesks[(i+g.a.opening)%4]);
+      for(let i=0;i<8;i++){const f=order[i%4].hz;tone(f,.32,"triangle",f,.11,i*30/115)}
+      break;
+    }
     case "langaDial":{
       const f=[196,130.81,65.41][g.a.dial];tone(f*1.5,.36,"sine",f,.18);break;
     }
@@ -630,7 +643,7 @@ function event(kind) {
       panel("retry");
       break;
     case "win":
-      if (g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
+      if (g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin || g.holdStage) view.render(g, 1, $("reduce").checked);
       panel("win");
       break;
   }
@@ -657,7 +670,7 @@ function panel(which) {
   $("hud").hidden = which !== "play";
   overlay.classList.toggle("intro", which === "intro");
   overlay.classList.toggle("alex", !!g.alex);
-  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck));
+  overlay.classList.toggle("circle", !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead));
   const middle = document.querySelector('[data-key="jump"]');
   middle.classList.toggle("middle-tile", !!g.spin);
   middle.textContent = g.spin ? "Mid" : "↑";
@@ -672,7 +685,10 @@ function panel(which) {
 
   $("extra").hidden =
     which === "retry" || !(g.extraTime || (g.relay && p.relay.step === 6));
-  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck);
+  $("assistDefault").hidden = !!(g.circle || g.holdStage || g.spin || g.backstage || g.mirror || g.shower || g.valley || g.delivery || g.ridge || g.windOrgan || g.club || g.rebound || g.rounds || g.echoBells || g.metronome || g.roofs || g.crosswind || g.workshop || g.signalClouds || g.kiteChoir || g.soundcheck || g.passLead);
+  $("passLead").hidden=which==="retry"||!(g.passLead||g.soundcheck&&g.won&&!g.replay);
+  $("passLead").textContent=g.passLead?"Back to Soundcheck Together · 8.1":"Pass the Lead · 8.2";
+  $("assistLead").hidden=!g.passLead;
   $("soundcheck").hidden=which==="retry"||!(g.soundcheck||g.kiteChoir&&g.won&&!g.replay);
   $("soundcheck").textContent=g.soundcheck?"Back to Kite Choir · 7.5":"To Langa · Soundcheck Together";
   $("assistSoundcheck").hidden=!g.soundcheck;
@@ -766,7 +782,7 @@ function panel(which) {
     ? "Return to Alexandra · 2.5"
     : "Travel to Mamelodi · 3.1";
   if (
-    g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -798,6 +814,15 @@ function panel(which) {
     $("full").textContent = document.fullscreenElement
       ? "Exit full screen"
       : "Full screen";
+    if(g.passLead){
+      $("eyebrow").textContent="LANGA  /  8.2  /  NO SOLO";
+      $("title").textContent=g.won?"The crews share the lead":"Pass the Lead";
+      $("description").textContent=g.won?"Relay Mix is open. Use Opener at the master desk to choose the first crew, then play the mix.":"First pass: Drum, Bass, Keys, Horn. Start at Master. Echo Hold pins the current fader while you walk to the named desk. Use Fader + to cycle its four notches, then Pass lead at the requested level. Leave the next echo there. In the second sequence, pass when Solo Shadow lifts its hand. If it copies an unheld move, return to the last desk and use Counter.";
+      $("notice").textContent=warning||leadDetail(g.a);
+      $("again").hidden=!g.won;$("again").textContent="Replay 8.2";$("primary").hidden=false;
+      $("primary").textContent=which==="pause"?"Resume":g.won?"Visit Relay Mix":g.step?"Continue 8.2":"Play 8.2";
+      $("primary").focus({preventScroll:true});return;
+    }
     if(g.soundcheck){
       $("eyebrow").textContent="LANGA  /  8.1  /  LAST CABLE";
       $("title").textContent=g.won?"Eight channels, one courtyard":"Soundcheck Together";
@@ -1866,6 +1891,11 @@ function panel(which) {
   }
   $("primary").focus({ preventScroll: true });
 }
+$("passLead").onclick=()=>{
+  if(g.passLead){g.p.passLead.active=false;swap(new Soundcheck(g.p,event))}
+  else if(g.soundcheck&&g.won&&!g.replay)swap(new PassLead(g.p,event));
+  panel("intro");
+};
 $("soundcheck").onclick=()=>{
   if(g.soundcheck){g.p.soundcheck.active=false;swap(new KiteChoir(g.p,event))}
   else if(g.kiteChoir&&g.won&&!g.replay)swap(new Soundcheck(g.p,event));
@@ -2045,6 +2075,7 @@ $("alex").onclick = () => {
   if (g.p.roof?.live) swap(openAlex(g.p));
 };
 $("again").onclick = () => {
+  if(g.passLead&&g.won)return swap(new PassLead(g.p,event,true));
   if(g.soundcheck&&g.won)return swap(new Soundcheck(g.p,event,true));
   if(g.kiteChoir&&g.won)return swap(new KiteChoir(g.p,event,true));
   if(g.signalClouds&&g.won)return swap(new SignalClouds(g.p,event,true));
@@ -2125,7 +2156,7 @@ $("primary").onclick = () => {
   panel("play");
   if (
     old === "win" &&
-    !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
+    !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && !g.backstage && !g.spin &&
     !g.holdStage &&
     !g.circle &&
     !g.finale &&
@@ -2175,7 +2206,7 @@ function press(k) {
     return;
   }
   if (
-    g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+    g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
     g.holdStage ||
     g.circle ||
     g.kickoff ||
@@ -2299,7 +2330,7 @@ function ui() {
   $("hud").classList.toggle(
     "stands",
     !!(
-      g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
+      g.passLead || g.soundcheck || g.kiteChoir || g.signalClouds || g.workshop || g.crosswind || g.roofs || g.metronome || g.echoBells || g.rounds || g.rebound || g.club || g.windOrgan || g.ridge || g.delivery || g.valley || g.shower || g.mirror || g.backstage || g.spin ||
       g.holdStage ||
       g.circle ||
       g.stands ||
@@ -2340,6 +2371,13 @@ function ui() {
     label("speech",g.t<g.until?g.msg:g.won?"Luvo · Your ring":(g.recorded?"Echo holds ":"Low bell ")+bellNames[g.note]);
     label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
     label("keys","A D   Move · Space   Jump / rebound · E   Echo / ring · X   Hint");return;
+  }
+  if(g.passLead){
+    $("listen").hidden=true;$("dash").hidden=g.step===0;$("hud").classList.remove("street");$("use").classList.toggle("unavailable",!g.ready);
+    label("use",g.context());label("dash",g.secondary());label("place",g.step>=9?"RELAY MIX":g.step>=5?"SOLO SHADOW":"PASS THE LEAD");
+    label("count",g.step>=9?"2/2 sequences":g.step===0?"Soundcheck complete":(g.step<=4?"I":"II")+" · "+((g.step-1)%4)+"/4 passed");label("hearts","");label("cue",g.objective());
+    label("speech",g.t<g.until?g.msg:leadDetail(g.a));label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
+    label("keys","A D   Move · X   Adjust / counter / opener · E   Echo Hold / pass");return;
   }
   if(g.soundcheck){
     $("listen").hidden=true;$("dash").hidden=!g.on;$("hud").classList.remove("street");
@@ -2975,7 +3013,7 @@ function frame(ms) {
     if(g.mirror && !song.paused && song.currentTime!==g.lastAudio){g.clock=song.currentTime;g.lastAudio=song.currentTime}
     let beat = Math.floor(
       (song.currentTime *
-        (g.soundcheck ? 111 : g.kiteChoir ? 116 : g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
+        (g.passLead ? 115 : g.soundcheck ? 111 : g.kiteChoir ? 116 : g.signalClouds ? 115 : g.workshop || g.crosswind ? 112 : g.roofs ? 107 : g.echoBells ? 117 : g.metronome || g.rounds ? 118 : g.rebound ? 112 : g.club ? 110 : g.windOrgan ? 114 : g.ridge ? 113 : g.valley || g.delivery ? 110 : g.shower ? 106 : g.mirror || g.backstage ? 118 : g.spin || g.holdStage
           ? 115
           : g.circle
             ? 112
@@ -3113,7 +3151,7 @@ function frame(ms) {
         !g.roof &&
         !g.market &&
         !g.encore &&
-        !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
+        !g.passLead && !g.soundcheck && !g.kiteChoir && !g.signalClouds && !g.workshop && !g.crosswind && !g.roofs && !g.metronome && !g.echoBells && !g.rounds && !g.rebound && !g.club && !g.windOrgan && !g.ridge && !g.delivery && !g.valley && !g.shower && !g.mirror && g.won &&
         beat % 4 === 0
       )
         tone([392, 466, 587, 698][(beat / 4) % 4], 0.3, "sine", 392, 0.055);

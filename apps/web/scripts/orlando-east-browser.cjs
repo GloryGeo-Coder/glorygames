@@ -318,6 +318,48 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");await click("#echoBells");await click("#primary");assert((await snap()).p.echoBells.active);
       assert.deepEqual(errors,[]);console.log("PASS Train the Echo",mode,"three saved echoes, three saved matches, wrong bell recovery, exhibition ring, replay, star, travel and music");return;
     }
+    if(process.env.PASS_LEAD_ONLY){
+      startingSave=previousSave(null);assert.equal(startingSave.soundcheck.step,13);
+      await open();await click("#pause");await click("#passLead");await click("#primary");
+      await p.waitForFunction(()=>document.querySelector("#passLeadSong").currentTime>0,null,{polling:100});
+      async function photo(name){
+        await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
+        await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
+        await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
+      }
+      async function reopen(step){
+        const a=(await snap()).p.passLead;assert.equal(a.step,step);await open();assert.deepEqual((await snap()).p.passLead,a);
+      }
+      await go(3.4);await tap("use");await reopen(1);
+      const phrase=[[6.7,2],[10.7,1],[14.7,3],[20.5,2],[14.7,1],[6.7,3],[20.5,1],[10.7,2]];
+      let source=3.4;
+      for(const [i,[x,target]] of phrase.entries()){
+        if(i===4&&mode==="desktop"){
+          await go(x);await tap("dash");assert((await snap()).p.passLead.displaced);
+          await reopen(5);await go(source);await tap("use");assert(!(await snap()).p.passLead.held);
+          await tap("dash");assert(!(await snap()).p.passLead.displaced);
+        }
+        await go(source);await tap("use");assert((await snap()).p.passLead.held);
+        if(i===0)await photo("echo-at-master");
+        await go(x);if(i===1||i===5){await tap("dash");await reopen(i+1)}
+        for(let n=0;(await snap()).p.passLead.level!==target;n++){assert(n<4);await tap("dash")}
+        if(i===5){
+          await until(v=>!v.ready);await tap("use");assert.equal((await snap()).p.passLead.step,6);
+          await photo("shadow-window");
+        }
+        await until(v=>v.ready);await tap("use");assert.equal((await snap()).p.passLead.step,i+2);
+        assert(!(await snap()).p.passLead.held);
+        if(i===3||i===7)await reopen(i+2);
+        source=x;
+      }
+      await go(3.4);await tap("dash");await tap("dash");await reopen(9);assert.equal((await snap()).p.passLead.opening,2);
+      await tap("use");await reopen(10);await tap("use");assert.match((await snap()).msg,/Keys opens/);await photo("relay-mix");
+      assert.equal((await snap()).p.passLead.star,mode!=="desktop");
+      await click("#pause");await click("#passLead");await click("#primary");assert((await snap()).p.soundcheck.active);
+      await click("#pause");await click("#passLead");await click("#primary");
+      fs.writeFileSync(process.env.ORLANDO_OUTPUT_SAVE,JSON.stringify((await snap()).p));assert.deepEqual(errors,[]);
+      console.log("PASS Pass the Lead",mode,"eight guarded handoffs, both four-channel sequences, held and adjusted faders after reopen, shadow timing, chosen opener, Relay Mix and return travel");return;
+    }
     if(process.env.SOUNDCHECK_ONLY){
       startingSave=previousSave(null);assert.equal(startingSave.kiteChoir.step,12);
       await open();await click("#pause");await click("#soundcheck");await click("#primary");

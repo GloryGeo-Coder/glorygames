@@ -1,9 +1,12 @@
+import {leadStage} from "./lead-stage.mjs";
 import {festivalStage} from "./festival-stage.mjs";
 import {avenue} from "./trees.mjs";
 import {plugs,rig} from "./soundcheck.mjs";
 
 const ink=0x27263d,steel=0x526079,clay=0xc97653,cream=0xffdeb3,amber=0xffbd50,aqua=0x34cfc4,pink=0xe95385;
-export function soundcheckScene(canvas,existing){
+export function soundcheckScene(canvas,existing){return langaCourtyard(canvas,existing,false)}
+export function passLeadScene(canvas,existing){return langaCourtyard(canvas,existing,true)}
+function langaCourtyard(canvas,existing,relay){
   const {engine,scene,sky,cam,s,sign,root,hero}=festivalStage(canvas,existing,true,"khayelitsha-vista.webp");
   const {box,round,ball,tube,disc,gem,panel,joint}=s;
   sky.isEnabled=false;scene.fogColor=new BABYLON.Color3(.41,.32,.51);
@@ -121,11 +124,12 @@ export function soundcheckScene(canvas,existing){
   const meters=Array.from({length:8},(_,i)=>{
     const p=joint(mix,-1.09+i*.31,.58,-.58);box(p,i===7?amber:aqua,0,.22,0,.15,.46,.08);return p;
   });
-  sign(mix,"CHANNEL 8",0,1.57,0,2.05,.39);
+  sign(mix,relay?"MASTER":"CHANNEL 8",0,1.57,0,2.05,.39);
   const crew=[-2,1,5,10,14,19.4,21.5,29].map((x,i)=>s.person(root,x,0,2.69,i));
   const glider=joint(root);
   for(const side of [-1,1])gem(glider,side===1?amber:aqua,side*.55,0,0,1.38,.15,.92,side*.14);
   const shadow=joint(root);s.shadow(shadow,0,.028,0,1.12,.61);
+  const relayRender=relay?leadStage(s,root,sign):null;
   s.flush();let cx;
   return {engine,scene,render(g,dt,reduced){
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -138,16 +142,18 @@ export function soundcheckScene(canvas,existing){
     const t=reduced?0:g.t;leaves.forEach(fn=>fn(t));crew.forEach((n,i)=>n.animate(t+i,g.won?"dance":"point",-1));
     artists.forEach((n,i)=>n.animate(t+i,g.step>i*2+1?"dance":"mix",-1));
     lamps.forEach((p,i)=>{p.rotation.z=.27*Math.sin(t*1.3+i);p.rotation.x=-.31});
-    low.position.y=g.step>=3?2.64:0;hoist.forEach(w=>w.scaling.y=4.55-low.position.y);
-    wheel.rotation.y=t*.95;looseShell.setEnabled(g.step<2);
-    pitchBars.forEach((b,i)=>{b.scaling.y=.6+.94*Math.abs(Math.sin(t*4+i*(g.step===3?.6+g.a.dial*.38:1.2)))});
-    fittedLead.setEnabled(g.step>=9);
-    reel.setEnabled(g.boss);reel.position.set(g.reelX,0,.67);spool.rotation.z=-g.reelX;
-    sockets.forEach(({cable,plug},i)=>{cable.setEnabled(g.step===9+i&&!g.passed);plug.setEnabled(g.step>9+i)});
-    shell.setEnabled(g.step>=7);voice.setEnabled(g.step>=8);beatLamp.scaling.setAll(g.beat?1.38:.65);
-    lead.setEnabled(g.step<=4);meters.forEach((p,i)=>{p.setEnabled(i<7||g.won);p.scaling.y=.71+.46*Math.sin(t*3+i)});
+    const buildStep=relay?13:g.step;
+    low.position.y=buildStep>=3?2.64:0;hoist.forEach(w=>w.scaling.y=4.55-low.position.y);
+    wheel.rotation.y=t*.95;looseShell.setEnabled(buildStep<2);
+    pitchBars.forEach((b,i)=>{b.scaling.y=.6+.94*Math.abs(Math.sin(t*4+i*(buildStep===3?.6+g.a.dial*.38:1.2)))});
+    fittedLead.setEnabled(buildStep>=9);
+    reel.setEnabled(!relay&&g.boss);if(!relay){reel.position.set(g.reelX,0,.67);spool.rotation.z=-g.reelX}
+    sockets.forEach(({cable,plug},i)=>{cable.setEnabled(buildStep===9+i&&!g.passed);plug.setEnabled(buildStep>9+i)});
+    shell.setEnabled(buildStep>=7);voice.setEnabled(buildStep>=8);beatLamp.scaling.setAll(g.beat?1.38:.65);
+    lead.setEnabled(buildStep<=4);meters.forEach((p,i)=>{p.setEnabled(relay||i<7||g.won);p.scaling.y=.71+.46*Math.sin(t*3+i)});
     glider.setEnabled(g.gliding);glider.position.set(g.x,g.y+2.08,0);
     shadow.position.set(g.x,g.x>=rig.wall?rig.height:0,0);
+    if(relayRender)relayRender(g,t);
     hero.animate(g,g.t);scene.render();
   }};
 }

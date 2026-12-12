@@ -3996,3 +3996,36 @@ test("Cable Crawler needs a slide for each socket and only the last connection e
   g.x=3.4;g.use();assert(g.won&&g.a.star&&valid(g.p));const replay=new Soundcheck(g.p,()=>{},true);
   assert.equal(replay.step,0);assert(mergeSoundcheck(g.p.soundcheck,undefined).star);
 });
+
+import {PassLead,desks,master,score as leadScore,validLead,mergeLead} from "../public/games/kasi-quest-2/pass-lead.mjs";
+function leadFixture(){
+  const p=soundcheckFixture().p;p.soundcheck.step=13;return new PassLead(p,()=>{});
+}
+test("Relay requires backstage and a held source before the destination can change",()=>{
+  assert.throws(()=>new PassLead(soundcheckFixture().p,()=>{}));const g=leadFixture();assert(valid(g.p));
+  g.x=master.x;g.use();assert.equal(g.step,1);g.x=g.receiver.x;g.dash();assert(g.a.displaced&&g.a.miss);
+  assert.equal(g.levelAt(-1),1);assert.equal(g.a.level,0);g.x=master.x;g.use();assert(!g.a.held);
+  g.dash();g.use();assert(g.a.held&&!g.a.displaced);g.x=g.receiver.x;g.dash();g.use();assert.equal(g.step,1);
+  assert(!validLead({...g.a,displaced:true}));assert(!validLead({...g.a,held:false}));
+});
+test("Guest transfer preserves Echo Hold, the partly adjusted fader and its Continue Playing card",async()=>{
+  const g=leadFixture();g.x=master.x;g.use();const stale=structuredClone(g.p);
+  g.use();g.x=g.receiver.x;g.dash();assert(valid(g.p));const a=store(),b=store();
+  assert(save(a,g.p));assert(save(a,stale));const {file,code}=await seal(capture(a).values);
+  apply(b,{},await openFile(file,code),["kasi-quest-2"]);const next=new PassLead(load(b).p,()=>{});
+  assert(next.a.held&&next.a.level===1&&next.x===desks[0].x);
+  assert.match(readResumeCards(b)[0].title,/Langa · Pass the Lead/);assert.match(readResumeCards(b)[0].detail,/Master held · Drum 1\/2/);
+  assert(!valid({...next.p,soundcheck:{...next.p.soundcheck,active:true}}));
+});
+test("Eight uninterrupted handoffs bank both sequences, reject early passes and retain the chosen opening lead",()=>{
+  const g=leadFixture();g.x=master.x;g.use();
+  for(let i=0;i<8;i++){
+    g.x=g.source.x;g.use();assert(g.a.held);g.x=g.receiver.x;const target=leadScore[i][1];
+    for(let n=0;g.a.level!==target;n++){assert(n<4);g.dash()}
+    if(i>=4){g.t=0;g.use();assert.equal(g.step,i+1)}
+    g.t=.75;g.use();assert.equal(g.step,i+2);assert(!g.a.held);assert(valid(g.p));
+  }
+  assert(!g.won);g.x=master.x;g.dash();g.use();assert(g.won&&g.a.star&&g.a.opening===1);
+  const replay=new PassLead(g.p,()=>{},true);assert.equal(replay.step,0);assert.equal(g.p.passLead.opening,1);
+  assert(mergeLead(g.p.passLead,undefined).star);
+});
