@@ -25,12 +25,12 @@ let server, browser;
       return route.continue();
     });
     const page = await context.newPage(), badThumbs = [];
-    page.on('response', response => { if (/\/thumb\./.test(response.url()) && response.status() >= 400) badThumbs.push(response.status()); });
+    page.on('response', response => { if (/\/thumb[.-]/.test(response.url()) && response.status() >= 400) badThumbs.push(response.status()); });
     assert.equal((await page.goto(base + '/games', { waitUntil: 'domcontentloaded' })).status(), 200);
     // Next can retain a hidden streamed copy outside the rendered main.
     await page.locator('main .arcadeHeart:enabled').first().waitFor();
-    const previews = page.locator('main img[src*="/thumb."]');
-    assert.equal(await previews.count(), 24);
+    const previews = page.locator('main .arcadeTile img');
+    assert.equal(await previews.count(), Object.keys(require('../src/lib/gameCatalog.ts').GAME_CATALOG).length);
     for (const img of await previews.all()) {
       await img.scrollIntoViewIfNeeded();
       await img.evaluate(el => el.decode());

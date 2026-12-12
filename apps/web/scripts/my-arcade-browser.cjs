@@ -25,7 +25,7 @@ async function run(width,height) {
   const hearts=p.locator("main .arcadeTile .arcadeHeart");
   await p.locator("main .arcadeHeart:enabled").first().waitFor();
   await dismiss();
-  assert.equal(await hearts.count(),24);
+  assert.equal(await hearts.count(),Object.keys(require('../src/lib/gameCatalog.ts').GAME_CATALOG).length);
   await fit();
   for(const img of await p.locator("main .arcadeTile img").all()){
     await img.scrollIntoViewIfNeeded();
