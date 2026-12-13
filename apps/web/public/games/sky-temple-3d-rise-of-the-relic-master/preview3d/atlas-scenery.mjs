@@ -1,4 +1,4 @@
-import { createTrial, deviceStorage, trails } from './star-atlas.mjs';
+import { hasStar, atSummit, zenithKey, createTrial, deviceStorage, trails } from './star-atlas.mjs';
 
 // Batch the masonry by material. Only the three gameplay markers need independent transforms.
 export function buildAtlas(B,scene,world,reduced,onSeal) {
@@ -155,9 +155,9 @@ export function buildAtlas(B,scene,world,reduced,onSeal) {
     const merged=B.Mesh.MergeMeshes(meshes,true,true);
     if(merged){merged.isPickable=false;merged.freezeWorldMatrix();}
   }
-  let time=0;
+  let time=0, claimed=hasStar(world,deviceStorage());
   const trial=createTrial(world,deviceStorage(),(count,chapter)=>{
-    refresh();onSeal(count===3 ? chapter.crest+' crest restored! Return to the main relic route.' : chapter.name+' · seal '+count+' restored');
+    refresh();onSeal(count===3 ? chapter.crest+' crest restored! Jump up the blue steps to Zenith.' : chapter.name+' · seal '+count+' restored');
   });
   function refresh(){
     markers.forEach((m,i)=>m.setEnabled(i===trial.seals));
@@ -165,7 +165,13 @@ export function buildAtlas(B,scene,world,reduced,onSeal) {
   }
   refresh();
   return {
+    get claimed(){return claimed;},
     hint(hero){
+      if(hero.x<sx-20 && hero.y>sy+7){
+        if(trial.seals<3 && hero.y>sy+16)return "Restore all three seals before claiming the star";
+        if(claimed)return hero.y>sy+16 ? 'Zenith star earned · Glide back down the steps' : 'Zenith star earned · Return by the lit bridge';
+        if(trial.seals===3)return hero.y<sy+22?'Zenith · Jump to the blue steps beyond the shrine':'Zenith · Jump then hold Glide to reach the star';
+      }
       if(hero.x>=sx-5.3 || hero.y<sy-5 || hero.y>sy+17)return null;
       const next=route.nodes[trial.seals];
       if(!next)return trial.hint;
@@ -174,6 +180,11 @@ export function buildAtlas(B,scene,world,reduced,onSeal) {
     },
     update(hero,dt,blast){
       trial.step(hero,dt,blast);
+      if(!claimed && trial.seals===3 && atSummit(world,hero)){
+        claimed=true;
+        try{deviceStorage().setItem(zenithKey(world),'1');onSeal('Zenith star saved!');}
+        catch{onSeal('Zenith star earned for this visit');}
+      }
       const marker=markers[trial.seals];
       if(!reduced){
         time+=dt;

@@ -145,9 +145,9 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
     steps: [
       "Start in Sky Garden and line up with the bridge from the arrival island.",
       "Travel along the bridge and approach the Dawn Relic. Check the relic counter before setting off again.",
-      "Reopen from the saved checkpoint and inspect the total. The relic and its points carry forward.",
+      "Cross to the middle island for Wisdom. Reopen at that checkpoint with both relics and 300 points if you took the direct route.",
     ],
-    caption: "Choose Enter Sky Garden under Relic Awakening to begin the Dawn Relic route.",
+    caption: "The first cyan relic floats above the bridge. The left arch leads to Wind Harp and the optional Zenith climb.",
   },
   "space-dodger": {
     heading: "Fly the Launch Corridor",

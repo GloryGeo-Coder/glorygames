@@ -6,8 +6,8 @@ import {
   canEnterPortal, distance2,
 } from '../apps/web/public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/world-logic.mjs';
 
-test('all nine island surfaces and seven bridges exist', () => {
-  assert.equal(islands.length, 9);
+test('all twelve island surfaces and seven bridges exist', () => {
+  assert.equal(islands.length, 12);
   assert.equal(bridges.length, 7);
   assert.equal(relics.length, 5);
   assert.equal(checkpoints.length, 3);
