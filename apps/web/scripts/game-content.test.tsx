@@ -57,7 +57,7 @@ test("published progression facts match the implemented finite paths and continu
     "fruit-slice": [/25|Twenty-five/i, /Endless Arcade/],
     "high-spead-racer": [/six|6/i, /twelve|12/i, /recover/i],
     "kasi-quest": [/20/, /daily challenge/],
-    "lost-jungle-3d-temple-of-the-sun": [/25/, /2D/, /five story chapters/],
+    "lost-jungle-3d-temple-of-the-sun": [/25/, /2\.5D/, /five story chapters/],
     "map-master-africa": [/84/, /504/, /56/, /Grades 4–10/],
     "math-sprint-arena": [/140/, /1 400/, /52/, /Grade 10/, /selected CAPS/],
     "neon-hover-runner": [/five|5/i, /Apex Night Run/],
