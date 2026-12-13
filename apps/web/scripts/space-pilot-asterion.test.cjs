@@ -41,3 +41,19 @@ test('a hot anchor requires release and a second hold, leaving its radius cancel
   A.interact(w,n,false,.1);
   assert.equal(A.interact(w,n,true,.45).completed,n);
 });
+
+test('rift rings stay within the portal during negative countdowns and clock wrap',()=>{
+  const SpacePilotArt={draw:()=>true},radii=[];
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'orbit-depth.js'),'utf8'),{SpacePilotArt});
+  const ctx=new Proxy({
+    createRadialGradient:()=>({addColorStop(){}}),
+    arc(x,y,r){radii.push(r);}
+  },{get:(target,key)=>target[key]??(()=>{})});
+  for(const time of [-8,-1,-.01,0,4.0625,120]){
+    radii.length=0;
+    SpacePilotArt.draw('background',{ctx,settings:{},images:{},view:{width:390,height:800},
+      state:{time,cameraX:0,cameraY:0,world:{spec:{kind:'anchor'}}}});
+    assert.equal(radii.length,8);
+    assert.ok(radii.slice(1).every(r=>r>=.15 && r<=.8));
+  }
+});

@@ -40,7 +40,7 @@
     }
     for(let i=0;i<7;i++){
       c.rotate(.89);
-      const radius=.15+((i*.138+t*.16)% .65);
+      const radius=.15+(((i*.138+t*.16)%.65+.65)%.65);
       c.strokeStyle=i%2?tint:'#ffcaffac';c.lineWidth=.017;
       c.beginPath();c.arc(0,0,radius,t,t+1.7);c.stroke();
       c.beginPath();c.moveTo(.75,0);
