@@ -82,14 +82,35 @@
     $('storyWorkspace').inert = false; $('storyFooter').inert = false;
     $('storyPauseBtn').textContent = 'Pause / Menu';
     sound.start(index());
-    if (returnFocus?.isConnected && !returnFocus.disabled) returnFocus.focus(); else $('story-item-0')?.focus();
+    if (returnFocus?.isConnected && !returnFocus.disabled) returnFocus.focus(); else root.querySelector('.story-object:enabled')?.focus();
     lastTick = 0;
+  }
+  // Use the last selected object and the active bin before render replaces them.
+  function sendToBin(route) {
+    if (preferences().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const source = root.querySelector('.story-object[aria-pressed=true] img');
+    const bin = [...$('storyDestinations').children].find(b => b.dataset.route === route);
+    if (!source || !bin || !source.animate) return;
+    const a = source.getBoundingClientRect(), b = bin.getBoundingClientRect();
+    const dx = b.left + b.width / 2 - a.left - a.width / 2;
+    const dy = b.top + b.height / 2 - a.top - a.height / 2;
+    const icon = document.createElement('img');
+    icon.src = source.src; icon.alt = ''; icon.className = 'verdale-flight';
+    Object.assign(icon.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    root.append(icon);
+    const flight = icon.animate([
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${dx * .55}px,${dy * .55 - 48}px) rotate(-22deg) scale(1.15)` },
+      { transform: `translate(${dx}px,${dy}px) rotate(12deg) scale(.24)`, opacity: 0 }
+    ], { duration: 480, easing: 'ease-in-out' });
+    flight.onfinish = flight.oncancel = () => icon.remove();
   }
   function action(kind, value) {
     if (!active || paused) return;
     if (kind !== 'select') clearTimeout(walkTimer);
     const before = L.progress(session).done;
     const result = L.act(session, kind, value);
+    if (kind === 'route' && result.ok && L.progress(session).done > before) sendToBin(value);
     if (result.ok && L.progress(session).done > before) globalThis.WgaPassport?.award("recycle-rush");
     announce(result.text, result.kind);
     if (result.kind) { if (!['complete', 'checkpoint'].includes(result.kind)) sound.effect(result.kind); pose(result.kind === 'complete' ? 'celebrate' : result.kind === 'retry' ? 'worried' : result.kind); }
@@ -114,11 +135,16 @@
     $('storyProgressText').textContent = `Area ${session.stop + 1}/3 · ${progress.done}/${progress.total} · Clean streak ${play.streak}`;
     $('storyPlace').textContent = m.stops[session.stop];
     $('storyScene').style.backgroundImage = `url("${m.background}")`;
+    $('storyScene').classList.toggle('verdale-school', m.id === 'workshop');
+    $('storyScene').style.setProperty('--smog', (1 - progress.fraction) * .86);
     $('storyScene').style.setProperty('--healing', .35 + progress.fraction * .65);
     $('storyRestored').textContent = progress.done === 0 ? 'The recovery station needs your help.' : `${progress.done} items recovered · ${P.isBattle(m.id) ? 'Grime shield: ' + Math.round((1 - progress.fraction) * 100) + '%' : 'The neighbourhood is coming back to life.'}`;
     $('storyGrime').hidden = !P.isBattle(m.id) || session.complete;
     $('storyGrime').style.opacity = String(1 - progress.fraction * .8);
     const objects = $('storyObjects');
+    const field = P.field(session, m, L.items);
+    objects.dataset.mode = field.mode;
+    if (field.cue && field.available.length) $('storyRestored').textContent = field.cue;
     if (objects.dataset.area !== `${m.id}-${session.stop}`) {
       objects.dataset.area = `${m.id}-${session.stop}`; objects.replaceChildren();
       m.sets[session.stop].forEach((id, i) => {
@@ -129,6 +155,12 @@
       });
     }
     [...objects.children].forEach((b, i) => { const data = L.items[m.sets[session.stop][i]]; const art = session.prepared.includes(i) ? data.preparedIcon || data.icon : data.icon; const image = b.querySelector('img'); if (image.getAttribute('src') !== art) image.src = art; b.classList.toggle('done', session.done.includes(i)); b.disabled = session.done.includes(i); b.setAttribute('aria-pressed', String(session.selected === i)); });
+    for (const [i, card] of [...objects.children].entries()) {
+      const covered = field.mode === 'M' && !session.done.includes(i) && session.selected !== i;
+      card.disabled = !field.available.includes(i);
+      card.classList.toggle('sealed', covered);
+      card.querySelector('span').textContent = covered ? 'Crate ' + (i + 1) : L.items[m.sets[session.stop][i]].name;
+    }
     $('storyItemName').textContent = item?.name || 'Choose an item';
     $('storyItemCondition').textContent = item ? `${item.material} · ${session.prepared.includes(session.selected) ? 'Activity complete · ready to route' : item.condition}` : 'Tap an object in the scene to collect and inspect it.';
     $('storyItemIcon').onerror = () => { $('storyItemIcon').onerror = null; $('storyItemIcon').src = item?.legacyIcon || 'assets/sprites/circuit-neutral.svg'; };
@@ -167,6 +199,8 @@
     const title = $('storyModalTitle'); const actions = $('storyModalActions'); actions.replaceChildren();
     if (kind === 'briefing') {
       title.textContent = m.title;
+      const cue = P.field(session, m, L.items).cue;
+      if (cue) box.append(paragraph(m.stops[session.stop] + ' · ' + cue + '. Choose a lit item. Dim items open as you sort.', 'story-help'));
       box.append(paragraph(m.subtitle, 'eyebrow'), paragraph(m.intro), paragraph(`${m.ally}: ${m.goal}`), ...(m.requests ? [paragraph('Community requests: after each area, help a neighbour choose a plan. Read the feedback, retry or use a clue. Each choice saves.', 'story-help')] : []), paragraph('Three areas · 18 tasks · no time limit. Tap to collect, or drag to sort. Prepare items with short hands-on activities, choose community upgrades and power The Loop. Each action saves; mistakes can be corrected.', 'story-help'));
       if (m.orders) box.append(paragraph('Community work orders: complete the two checks in either order, ask the team to approve the job, then record the outcome. Every completed action saves. Specialist work stays with the trained team.', 'story-help'));
       if (m.dispatch) box.append(paragraph('After each community request, plan Musa’s pickup and delivery visits. Watch the load spaces; deliver to free room. The collection team handles the physical loads. Every visited stop saves.', 'story-help'));
@@ -448,12 +482,18 @@
     <div class="story-progress"><span id="storyProgressText"></span><progress id="storyProgress" value="0" max="18" aria-label="Mission recovery progress"></progress></div>
     <div id="storyWorkspace" class="story-workspace">
       <section id="storyScene" class="story-scene" aria-label="Collection area">
+        <div class="verdale-horizon" aria-hidden="true">
+          <div class="verdale-wind"><i></i><i></i><i></i></div>
+          <div class="verdale-haze"></div>
+          <img class="verdale-grime" src="assets/animated/grime-idle.webp" alt="">
+        </div>
+        <div class="verdale-grove" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <span class="story-sunlight" aria-hidden="true"></span>
         <div class="story-place"><span id="storyPlace"></span><span id="storyGrime" class="story-grime" aria-label="Grime’s shield weakens with each completed task" hidden><canvas id="storyGrimeCanvas" aria-hidden="true"></canvas><img class="sprite-fallback" src="assets/bosses/great-grime.png" alt=""/></span></div>
         <div id="storyObjects" class="story-objects"></div><div id="storyBuilds" class="story-builds" aria-label="Community projects installed"></div>
         <div id="storyCircuit" class="story-circuit" data-pose="idle" aria-hidden="true">
           <canvas id="storyCircuitCanvas" aria-hidden="true"></canvas><img class="sprite-fallback" src="assets/sprites/circuit-neutral.svg" alt=""/><img id="storyCarried" class="story-carried" alt="" hidden />
-        </div><div id="storyRestored" class="story-restored"></div>
+        </div><div id="storyRestored" class="story-restored" aria-live="polite"></div>
       </section>
       <section id="storyInspector" class="story-inspector" aria-label="Inspect and route an item"><div class="story-card-head"><img id="storyItemIcon" alt=""/><div><h3 id="storyItemName">Choose an item</h3><p id="storyItemCondition"></p></div></div><p id="storyStatus" class="story-status" role="status" aria-live="polite"></p><div id="storyDestinations" class="story-destinations" aria-label="Accepted destinations"></div><div class="story-tools"><button id="storyPrepareBtn" type="button" class="story-primary" hidden>Prepare</button><button id="storyHintBtn" type="button">Clue</button><button id="storyRoutesBtn" type="button" hidden>Other routes</button></div></section>
     </div>

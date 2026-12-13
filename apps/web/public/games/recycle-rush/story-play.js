@@ -79,5 +79,49 @@
     }
     return { ok: false, text: 'Choose a Grime cloud or the Loop Pulse control.' };
   }
-  return { activities, projects, battles, isBattle, kind, initial, valid, hydrate, entry, work, ready, restore, battle };
+  // Read each district from left to right. Each character is one stop.
+  const layouts = {
+    workshop:'OFL', lunch:'WPC', 'second-life':'RMB', collection:'CLW', 'school-tomorrow':'MLD',
+    'market-morning':'WML', 'food-loop':'PCF', 'swap-day':'RBC', 'weather-ready':'DLW', 'market-lights':'MRB',
+    'collection-round':'LWC', 'dry-store':'DBM', 'centre-connections':'SBW', 'load-by-load':'BCL', 'recovery-rise':'SLM',
+    'repair-row':'SRL', 'sharing-shelves':'RBM', 'care-and-keep':'MRS', 'special-appointments':'SCL', 'workshop-beacon':'LBS',
+    'school-to-square':'DRW', 'market-promise':'PMB', 'centre-check':'CSW', 'rain-ready-city':'DPL', 'verdale-together':'SBM'
+  };
+  function field(session, mission, items) {
+    const mode = layouts[mission.id][session.stop], set = mission.sets[session.stop];
+    const left = set.map((_, i) => i).filter(i => !session.done.includes(i));
+    const route = i => items[set[i]]?.route;
+    const last = session.done[session.done.length - 1];
+    let available = left, cue = '';
+    if (mode === 'W') {
+      available = left.filter(i => Math.floor(i / 2) === Math.floor(left[0] / 2));
+      cue = 'Unload one pair at a time';
+    } else if (mode === 'L') {
+      available = left.filter(i => i < 3 || !left.includes(i - 3));
+      cue = 'Clear the front of each lane';
+    } else if (mode === 'C') {
+      available = left.filter(i => !left.includes(i - 1) || !left.includes(i + 1));
+      cue = 'Unpack from either end';
+    } else if (mode === 'B') {
+      available = left.filter(i => route(i) === route(last));
+      cue = available.length ? 'Finish the same bin first' : 'Choose a bin to fill';
+    } else if (mode === 'M') {
+      cue = 'Open a crate to see inside';
+    } else if (mode === 'F') {
+      available = left.filter(i => route(i) !== route(last));
+      cue = 'Switch bins when possible';
+    } else if (mode !== 'O') {
+      const [priority, message] = {
+        P:['compost','Collect food scraps first'], D:['paper','Shelter paper from rain'],
+        R:['reuse','Stock the reuse shelf first'], S:['special','Flag special drop-offs first']
+      }[mode];
+      available = left.filter(i => route(i) === priority);
+      cue = available.length ? message : 'Finish the remaining items';
+    }
+    if (!available.length) available = left;
+    // An older checkpoint can already have work in hand.
+    if (left.includes(session.selected) && !available.includes(session.selected)) available = [...available, session.selected];
+    return { mode, available, cue };
+  }
+  return { field, layouts, activities, projects, battles, isBattle, kind, initial, valid, hydrate, entry, work, ready, restore, battle };
 });

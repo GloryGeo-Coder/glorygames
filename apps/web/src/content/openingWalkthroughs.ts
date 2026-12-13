@@ -136,9 +136,9 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
     steps: [
       "Choose Story and enter Wake the Workshop. Read the item card before choosing a destination.",
       "Send dry newspaper to paper. When a banana peel appears, switch to compost even if the previous item looked similar.",
-      "Watch the task count after each correct sort. Continue Story restores the area and the count when you return.",
+      "At the classroom steps, switch bins when you can. At the workshop door, clear the top item to reach the one below. Continue Story restores the area and completed tasks.",
     ],
-    caption: "The sorting destinations sit below the courtyard so you can check the item before choosing.",
+    caption: "Choose the dry newspaper, then Paper & card. Each correct sort clears a little more of Grime’s purple haze.",
   },
   "sky-temple-3d-rise-of-the-relic-master": {
     heading: "Cross to the Dawn Relic",

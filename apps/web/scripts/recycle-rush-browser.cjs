@@ -7,6 +7,15 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
  console.log(`Checking ${width}x${height}`);const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'}),page=await (await localOnly(context)).newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});page.on('requestfailed',r=>errors.push(r.url()+' '+r.failure()?.errorText));
  await context.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...args){const ctx=get.apply(this,args);if(ctx&&args[0]==='2d'&&!ctx.__recorded){ctx.__recorded=true;const draw=ctx.drawImage;ctx.drawImage=function(image,...a){const src=image.src||'';if(src.includes('/backgrounds/'))window.__recyclePaint=[];if(a.length===4&&(src.includes('/sprites/')||src.includes('/animated/'))){const t=ctx.getTransform(),dpr=ctx.canvas.width/ctx.canvas.getBoundingClientRect().width||1;window.__recyclePaint??=[];window.__recyclePaint.push({src,x:(t.e+t.a*(a[0]+a[2]/2)+t.c*(a[1]+a[3]/2))/dpr,y:(t.f+t.b*(a[0]+a[2]/2)+t.d*(a[1]+a[3]/2))/dpr,w:a[2],h:a[3]});}return draw.call(this,image,...a);};}return ctx;};});
+ async function reloadAfterPaint(){
+  // Finish the active scene request before navigating away during rapid checkpoint tests.
+  await page.locator("#storyScene").evaluate(async scene=>{
+    const url=scene.style.backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+    if(url){const image=new Image();image.src=url;await image.decode();}
+  });
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+ }
  const activate=async s=>touch?page.locator(s).tap():page.locator(s).click();const named=async name=>{const b=page.getByRole('button',{name,exact:true});touch?await b.tap():await b.click();};
  const bounds=async s=>{const b=await page.locator(s).boundingBox();assert.ok(b&&b.width>=1&&b.height>=1,`${s} visible`);assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=page.viewportSize().width+1&&b.y+b.height<=page.viewportSize().height+1,`${width}x${height} ${s} ${JSON.stringify(b)}`);};
  const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1),`${width} no page overflow`);
@@ -48,30 +57,36 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
    await named('World Map');
    // Supported old completion saves unlock the next mission without repeating previous chapters.
    const old={version:1,unlocked:mi,stars:{},results:{},session:null,practice:false};for(const m of L.missions.slice(0,mi)){old.stars[m.id]=3;old.results[m.id]={score:2000};}
-   await page.evaluate(({key,old})=>localStorage.setItem(key,JSON.stringify(old)),{key:L.SAVE_KEY,old});await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Start Mission');
+   await page.evaluate(({key,old})=>localStorage.setItem(key,JSON.stringify(old)),{key:L.SAVE_KEY,old});await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Start Mission');
   }
   console.log(`  Playing mission ${mi+1}: ${L.missions[mi].id}`);const m=L.missions[mi];assert.equal(await page.locator('#storyTitle').textContent(),m.title);if([5,10,15,20].includes(mi)){
    await page.screenshot({path:path.join(output,`${width}-${height}-district-${mi+1}.png`)});
    for(let i=0;i<6;i++){const geometry=await page.locator('#story-item-'+i).evaluate(el=>({button:el.getBoundingClientRect().toJSON(),label:el.querySelector('span').getBoundingClientRect().toJSON(),banner:document.querySelector('#storyRestored').getBoundingClientRect().toJSON()}));assert.ok(geometry.label.bottom<=geometry.button.bottom,`object ${i} label stays inside its target at ${width}px`);if(width===320)assert.ok(geometry.label.bottom<=geometry.banner.top,`object ${i} label does not sit behind scene status`);}
   }
   for(let stop=0;stop<3;stop++){
-   for(let i=0;i<6;i++){
-    const item=L.items[m.sets[stop][i]];if(!await page.locator('#story-item-'+i).isVisible())continue;await activate('#story-item-'+i);
-    if(L.play.kind(item)){await bounds('#storyPrepareBtn');await activate('#storyPrepareBtn');if(width===390&&mi===1&&stop===0&&i===0){await activate('[data-workstep="tilt"]');await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Continue Mission');await activate('#storyPrepareBtn');assert.equal(await page.locator('[data-workstep="tilt"]').isDisabled(),true);}if(full&&stop===0&&i<3)await page.screenshot({path:path.join(output,`${width}-${height}-mission${mi+1}-activity${i}.png`)});for(const[step]of L.play.activities[L.play.kind(item)].steps){if(await page.locator(`[data-workstep="${step}"]`).isDisabled())continue;await bounds(`[data-workstep="${step}"]`);await activate(`[data-workstep="${step}"]`);}assert.match(await page.locator('#storyItemCondition').textContent(),/Activity complete/);}
+   for(let turn=0;turn<6;turn++){
+    const remaining=page.locator('.story-object:not(.done)');
+    if(!await remaining.count())break;
+    const enabled=page.locator('.story-object:enabled');
+    assert.ok(await enabled.count(),m.id+' must offer a playable item');
+    const i=Number(await enabled.first().getAttribute('data-item'));
+    const item=L.items[m.sets[stop][i]];await activate('#story-item-'+i);
+    assert.equal(await page.locator('#story-item-'+i+' span').textContent(),item.name);
+    if(L.play.kind(item)){await bounds('#storyPrepareBtn');await activate('#storyPrepareBtn');if(width===390&&mi===1&&stop===0&&i===0){await activate('[data-workstep="tilt"]');await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Continue Mission');await activate('#storyPrepareBtn');assert.equal(await page.locator('[data-workstep="tilt"]').isDisabled(),true);}if(full&&stop===0&&i<3)await page.screenshot({path:path.join(output,`${width}-${height}-mission${mi+1}-activity${i}.png`)});for(const[step]of L.play.activities[L.play.kind(item)].steps){if(await page.locator(`[data-workstep="${step}"]`).isDisabled())continue;await bounds(`[data-workstep="${step}"]`);await activate(`[data-workstep="${step}"]`);}assert.match(await page.locator('#storyItemCondition').textContent(),/Activity complete/);}
     if(!await page.locator(`[data-route="${item.route}"]`).count())await activate('#storyRoutesBtn');
     await bounds(`[data-route="${item.route}"]`);await activate(`[data-route="${item.route}"]`);
-    if(width===390&&mi===0&&stop===0&&i===2){const score=await page.locator('#storyScore').textContent();await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Continue Mission');assert.equal(await page.locator('#storyScore').textContent(),score);assert.equal(await page.locator('.story-object.done').count(),3);}
+    if(width===390&&mi===0&&stop===0&&i===2){const score=await page.locator('#storyScore').textContent();await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');await named('Continue Mission');assert.equal(await page.locator('#storyScore').textContent(),score);assert.equal(await page.locator('.story-object.done').count(),3);}
    }
    if(m.requests){
     assert.equal(await page.locator('#storyModalTitle').textContent(),'Community request');await noOverflow();const q=m.requests[stop];
     if(mi===5&&stop===0){
      const wrong=q.choices.find(c=>c.id!==q.answer);await bounds(`[data-decision="${wrong.id}"]`);await activate(`[data-decision="${wrong.id}"]`);assert.match(await page.locator('#requestFeedback').textContent(),/Try another plan/);
      await named('Request Clue');assert.match(await page.locator('#requestFeedback').textContent(),/cardboard/);
-     await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Community request');
+     await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Community request');
      await named('Pause Request');await named('Resume');assert.equal(await page.locator('#storyModalTitle').textContent(),'Community request');
     }
     await page.screenshot({path:path.join(output,`${width}-${height}-mission${mi+1}-request${stop+1}.png`)});await bounds(`[data-decision="${q.answer}"]`);await activate(`[data-decision="${q.answer}"]`);
-    if(mi===5&&stop===0){await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Area restored');}
+    if(mi===5&&stop===0){await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Area restored');}
    }
    if(m.orders){
     assert.equal(await page.locator('#storyModalTitle').textContent(),'Community work order');await noOverflow();
@@ -84,7 +99,7 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
      await use(id);
      if(id==='confirm'&&stop===0&&[15,20,24].includes(mi)){
       await page.screenshot({path:path.join(output,`${width}-${height}-mission${mi+1}-work-order.png`)});
-      await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Community work order');assert.equal(await page.locator('[data-order-action="confirm"]').isDisabled(),true);
+      await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Community work order');assert.equal(await page.locator('[data-order-action="confirm"]').isDisabled(),true);
       if(width===390){await page.setViewportSize({width:844,height:390});await noOverflow();await page.locator('[data-order-action="check"]').scrollIntoViewIfNeeded();await bounds('[data-order-action="check"]');await page.setViewportSize({width,height});}
      }
     }
@@ -102,7 +117,7 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
      if(j===0&&mi===11&&stop===0){await visit(jobs[2].id);assert.match(await page.locator('#dispatchFeedback').textContent(),/apart/);assert.equal(await page.locator(`[data-dispatch-job="${jobs[0].id}"]`).isDisabled(),true);}
      if(j===0&&mi===10&&stop===0){
       await page.screenshot({path:path.join(output,`${width}-${height}-dispatch-loaded.png`)});
-      await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Collection dispatch');assert.equal(await page.locator(`[data-dispatch-job="${jobs[0].id}"]`).isDisabled(),true);
+      await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Collection dispatch');assert.equal(await page.locator(`[data-dispatch-job="${jobs[0].id}"]`).isDisabled(),true);
       if(width===390){await page.setViewportSize({width:844,height:390});await noOverflow();await visit(jobs[1].id);await page.setViewportSize({width,height});continue;}
      }
      // A rotation check may have completed this delivery already.
@@ -110,7 +125,7 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
     }
    }
    if(stop<2){
-    if(width===390&&mi===0&&stop===0){await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Area restored');}
+    if(width===390&&mi===0&&stop===0){await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.equal(await page.locator('#storyModalTitle').textContent(),'Area restored');}
     assert.equal(await page.getByRole('button',{name:'Next Area',exact:true}).isDisabled(),true);
     await activate(`[data-upgrade="${stop===0?'canopy':'shelf'}"]`);
     await named('Next Area');
@@ -121,7 +136,7 @@ async function localOnly(context){await context.route('**/*',route=>{const u=new
    assert.match(await page.locator('#storyModalTitle').textContent(),/Power The Loop/);
    await page.screenshot({path:path.join(output,`${width}-${height}-boss.png`)});if(width===390){await named('Pause Duel');await named('Resume');assert.match(await page.locator('#storyModalTitle').textContent(),/Power The Loop/);}
    for(let wave=0;wave<3;wave++){assert.equal(await page.locator('#loopPulseBtn').isDisabled(),true);for(let n=wave*2;n<wave*2+2;n++){await bounds(`[data-wisp="${n}"]`);await activate(`[data-wisp="${n}"]`);}await bounds('#loopPulseBtn');await activate('#loopPulseBtn');
-    if(width===390&&wave===0){await page.reload();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.match(await page.locator('#storyModalTitle').textContent(),/Power The Loop/);}
+    if(width===390&&wave===0){await reloadAfterPaint();await page.waitForFunction(()=>window.__wgaGameTab);await activate('#storyStartBtn');assert.match(await page.locator('#storyModalTitle').textContent(),/Power The Loop/);}
    }
   }
   assert.equal(await page.locator('#storyModalTitle').textContent(),mi===24?'Verdale restored!':'Mission restored!');if(mi===24){assert.equal(await page.locator('.story-districts li').count(),5);assert.match(await page.locator('.story-ending-summary').textContent(),/25 missions restored/);}await noOverflow();
