@@ -141,7 +141,7 @@ test("roadside scenery clears every playable lane along every bend", () => {
     vm = require("node:vm"),
     path = require("node:path");
   const context = { Math, window: {}, pc: { PRIMITIVE_TRIANGLES: 4 } };
-  for (const file of ["racer-routes.js", "world-tour.js"])
+  for (const file of ["racer-routes.js", "city-surfaces.js", "world-tour.js"])
     vm.runInNewContext(
       fs.readFileSync(
         path.join(__dirname, "../public/games/high-spead-racer", file),
@@ -153,7 +153,7 @@ test("roadside scenery clears every playable lane along every bend", () => {
   const failures = [];
   for (const r of context.window.RacerRoutes) {
     for (let i = -1; i <= Math.ceil(r.targetDistance * (r.waves?3:1) / 0.92 / 48) + 6; i++) {
-      const g = t.geometry();
+      const g = t.geometry(context.window.RacerCityArt.supports(r.landmark));
       t.section(g, r, i);
       let pos;
       const centers = new Map();
@@ -161,6 +161,7 @@ test("roadside scenery clears every playable lane along every bend", () => {
         setPositions(p) {
           pos = p;
         },
+        setUvs(channel,uv){assert.equal(uv.length,pos.length/3*2);assert.ok(uv.every(n=>n>=0&&n<=1));},
         setColors32() {},
         update() {},
         setIndices(indices) {

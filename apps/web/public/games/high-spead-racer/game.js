@@ -739,7 +739,8 @@
           const worn = mi.material.clone();
           worn.name = mi.material.name;
           const color = {ember:[.94,.035,.11],ocean:[.025,.63,.75],graphite:[.28,.32,.39]}[career.data.driver?.look || "ember"];
-          worn.diffuse.set(...color); worn.metalness = .39; worn.gloss = .84;
+          worn.diffuse.set(...color); worn.metalness = .54; worn.gloss = .93;
+          worn.useMetalness=true; worn.clearCoat=.52; worn.clearCoatGloss=.92;
           mi.material = worn;
           model.once("destroy", () => worn.destroy());
         }
@@ -2857,10 +2858,10 @@
     if (state.mode==="countdown") camera.camera.fov=58;
     if(road()){
       const portrait=window.innerHeight>window.innerWidth;
-      const back=(portrait?12.8:10.2)+(state.chaseCamera||0)*6;
+      const back=(portrait?11.9:8.7)+(state.chaseCamera||0)*6;
       const slope=tour.slope(road(),state.roadS+3);
-      camera.setLocalPosition(pos.x*(portrait?.94:.60)-slope*back,(portrait?5.4:4.7)+(state.chaseCamera||0)*2.5,pos.z+back);
-      camera.lookAt(pos.x*.62+roadCenterAt(-10),portrait?-1.7:.9,-10);
+      camera.setLocalPosition(pos.x*(portrait?.94:.60)-slope*back,(portrait?4.75:3.55)+(state.chaseCamera||0)*2.5,pos.z+back);
+      camera.lookAt(pos.x*.62+roadCenterAt(-10),portrait?-1.7:.48,-10);
       return;
     }
     const bendLook = trackCurveAt(-42) * 0.045;
