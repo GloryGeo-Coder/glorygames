@@ -39,7 +39,7 @@ async function boot({ audioEnv={}, bitmapSupport=false, width = 1280, height = 7
   const ctx = nativeCanvas ? nativeCanvas.getContext('2d') : new Proxy(new Context(), { get(target, key) {
     if (key in target) return target[key];
     if (key === 'measureText') return s => ({ width:String(s).length*8 });
-    if (key === 'createLinearGradient') return () => ({ addColorStop() {} });
+    if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
     return (...args) => calls.push([key, ...args]);
   } });
   const elements = new Map();
@@ -83,7 +83,7 @@ async function boot({ audioEnv={}, bitmapSupport=false, width = 1280, height = 7
   const context = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(root, '../_shared/checkpoint-guard.js'), 'utf8'), context);
 
-  for(const file of ['city-campaign.js','city-township.js','city-animation-data.js','city-animation.js','city-music.js','city-audio.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+  for(const file of ['city-campaign.js','city-township.js','city-depth.js','city-animation-data.js','city-animation.js','city-music.js','city-audio.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
   let code=fs.readFileSync(path.join(root,'game.js'),'utf8');
   code=code.replace('  loadImages().then(() => {', `
     globalThis.__cityProbe={player,game,keys,levelDefs,startGame,loadLevel,jump,consumeJump,shoot,tryAction,canCompleteAtExit,update,applyPhysics,updateMovingPlatforms,updateEnemies,damageEnemy,updateBoss,updateProjectiles,loseLife,collectThings,completeLevel,nextLevel,openMap,closeMap,setPaused,resetInput,resizeCanvas,computeCamera,draw,loadBackground,setSkin,saveState,postScore,

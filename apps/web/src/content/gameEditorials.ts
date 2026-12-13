@@ -262,81 +262,78 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   },
   "city-quest-rise-of-the-guardian": {
     "opening": {
-      "objective": "Find the mentor on Rooftop Dawn and fill the keepsake counter to open the glowing exit.",
-      "tip": "Coins, taxi tokens and badges each count once. Check the counter before making the jump to the gate.",
-      "save": "Continue returns you to your saved beacon with the keepsakes you collected. Finish the rooftop to unlock Main Street Dash."
+      "objective": "Talk to the mentor on Rooftop Dawn, gather 39 keepsakes and reach the glowing gate on the right.",
+      "tip": "Watch the bright lip of each roof. Jump towards the row of tiles above the windows. The striped awnings are behind the route.",
+      "save": "Continue Story restores your last checkpoint, remaining lives and keepsakes. Clear the exit to open Main Street Dash."
     },
     "category": "Adventure",
-    "summary": "Explore 25 township platforming levels with animated characters, NPC missions, shooting enemies and drones, moving platforms, bosses and Amapiano-inspired music.",
+    "summary": "Leap across the rooftops above the taxi rank, collect keepsakes and help the Guardian find a path through 25 township stages.",
     "overview": [
-      "City Quest: Rise of the Guardian is a 25-level township adventure with longer routes, animated movement and combat, NPC objectives, moving platforms, ground fire and shooting drones. The fifteen added routes extend the original township setting with new local scenes and increasingly demanding encounters.",
-      "Movement and combat share the spotlight. Some sections require careful jumps or moving-platform timing; others ask you to deal with walking enemies, flying drones and obstacles. Coins, collectible items, equipment power-ups and character skins make exploring worthwhile beyond simply reaching the exit."
+      "On Rooftop Dawn, the pink diamond above the market is easy to spot. Look closer to your feet for the way across. The sunlit tiles mark where you can stand, and a trail of coins leads you over the first gap.",
+      "The first guard fires across your landing. Hold Shoot as you approach, then use the jump to line up your energy shots with the higher roof. Watch the keepsake counter as you go. A single taxi token is worth just as much towards the gate as a badge or a coin."
     ],
     "story": [
-      "The Guardian's journey is the thread connecting the city's locations. NPCs provide missions and story guidance as you move from familiar neighbourhood spaces toward more demanding areas such as a rail yard, skyline bridge, underground vault and final trial.",
-      "The setting matters because each area changes the kind of challenge you face. A rooftop sequence emphasises jumps and elevation, whereas a mission around traffic, marketplaces or hostile drones demands different reactions. The game contains 25 levels and includes boss stages."
+      "The mentor waiting by the taxi rank gives the Guardian a job to do before the city wakes up. Gather the keepsakes scattered across the rooftops and bring them to the gate leading to Main Street Dash.",
+      "The route winds through the market, past the rail yard and across the skyline bridge. Underground, the windows give way to pools of coloured light. Listen for the change in the Amapiano-inspired music each time you enter a new stage."
     ],
     "howToPlay": [
-      "Start story mode and read the guidance or mission information provided in the current area.",
-      "Move through the environment, jump between platforms and avoid hazards.",
-      "Speak to mission NPCs and interact with exits or objectives when prompted.",
-      "Use Guardian energy shots against enemies or drones when a clear opportunity appears.",
-      "Collect coins and helpful items, including defensive or recovery power-ups.",
-      "Open the map when you need to understand your location or the next destination, then progress toward the level objective."
+      "Stop beside the mentor and use Talk. Look for the button to change to Guide.",
+      "Follow the coins across the first gap. Jump from the lit edge to give yourself enough distance.",
+      "Run past a flag to activate a checkpoint. The flag changes from gold to turquoise.",
+      "Check your keepsake total before you leave a section. On Rooftop Dawn you need 39.",
+      "Walk into the lit exit. If a boss is guarding the gate, defeat it first."
     ],
     "desktop": [
-      "Move with the left/right arrow keys or A and D; jump with Space, Up or W.",
-      "Shoot with J or Ctrl, interact or complete an exit with E or Enter, and open the map with M."
+      "Use Left and Right or A and D to move. Jump with Space, Up or W.",
+      "Hold J or Ctrl to fire. Press E or Enter beside the mentor and M for the map."
     ],
     "mobile": [
-      "Use the displayed directional, Jump, Shoot, Action and Map buttons.",
-      "Allow a moment to learn the touch-button arrangement before attempting a difficult platform sequence."
+      "Hold a direction with your left thumb and tap Jump with your right as you reach the edge.",
+      "Release the direction button beside the mentor and tap Talk. Hold Shoot to keep firing. Tap Map to see the stages."
     ],
     "systems": [
       {
-        "title": "NPC missions and guidance",
-        "body": "Characters in the world explain what needs doing next. Mission text is part of the adventure rather than background decoration."
+        "title": "Reading a rooftop",
+        "body": "The front edge of a roof is your landing line. The paving stretches back into the scene, but the Guardian runs along that front edge."
       },
       {
-        "title": "Traversal and combat",
-        "body": "Jumping, moving platforms and energy attacks create alternating traversal and enemy encounters."
+        "title": "Moving lifts",
+        "body": "Look for a cyan edge and a dotted travel line. Wait for the lift to approach your side, ride it across and jump as it nears the other end."
       },
       {
-        "title": "Collectibles and powers",
-        "body": "Coins and items reward exploration. Shield, heart and blaster power-ups are gameplay mechanics, while unlockable skins provide longer-term goals."
+        "title": "Shield and blaster",
+        "body": "A glowing shield buys time against enemy hits. You can still fall through a gap. Use the blaster to clear a landing before stepping onto it."
       },
       {
-        "title": "Township sound and movement",
-        "body": "Twenty-five original Amapiano-inspired instrumentals accompany the routes. Animated movement, moving platforms, buffered jumps and touch controls support portrait and landscape play."
+        "title": "The mission counter",
+        "body": "The percentage shows how far along the street you are. The fraction beside it counts keepsakes. Check both when deciding whether to double back."
       }
     ],
     "progression": [
-      "The game has 25 stages connected by a level map. Progress introduces new environments and challenges, building toward boss encounters and the final trial.",
-      "Scoring integrates with WebGameArena, but a high score is not the only objective: completing missions and getting through each area's hazards are central to the experience."
+      "The first flag is roughly a quarter of the way across Rooftop Dawn. Reopen the game and use Continue Story to pick up at the flag. If you spoke to the mentor, the mission panel shows how many keepsakes you still need.",
+      "Finishing Rooftop Dawn opens Main Street Dash. Use Map to revisit unlocked stages across the 25-level campaign. Selecting a stage there starts a fresh attempt."
     ],
     "tips": [
-      "Read the floating mission guidance before racing past an NPC.",
-      "Observe a moving platform's cycle for one moment before committing to a jump.",
-      "Separate the problems of jumping and shooting; find safe footing before engaging a hard-to-reach drone.",
-      "Look around for coins and defensive power-ups rather than following the shortest route every time.",
-      "Use the map when an objective seems unclear; the level structure provides context."
+      "If you miss the guide, turn back and stand close enough to talk. Collecting all 39 items alone will leave the gate locked.",
+      "At the narrow raised platform, let the Guardian touch down before pressing Jump again. Holding Jump through the landing can cost you the next gap.",
+      "When a drone crosses your path, wait on a broad roof and fire as it drops to your height."
     ],
     "faqs": [
       {
-        "q": "How many levels or missions can I play?",
-        "a": "There are 25 campaign levels. Complete each route to unlock the next, with longer original routes and fifteen added township-themed stages."
+        "q": "Why did the button change from Talk to Guide?",
+        "a": "The mentor has given you the mission. Follow the counter above the roofs to track the remaining keepsakes."
       },
       {
-        "q": "Does City Quest have a storyline?",
-        "a": "Yes. Story mode, NPC missions and a 25-level sequence are parts of the game."
+        "q": "Do I need to collect every coin on Rooftop Dawn?",
+        "a": "Any mix of 39 coins, badges and taxi tokens counts. You can leave a difficult pickup behind once the counter reaches 39."
       },
       {
-        "q": "Can the Guardian attack enemies?",
-        "a": "Yes. Guardian energy shooting is used against enemies and flying drones."
+        "q": "Can I land on a striped awning?",
+        "a": "The stalls are in the background. Look for the bright tiled edge on the building in front of them."
       },
       {
-        "q": "Is there a map?",
-        "a": "Yes. Press M on desktop or use the Map button on mobile."
+        "q": "What comes after the first gate?",
+        "a": "Main Street Dash opens when you finish Rooftop Dawn. Press M or tap Map to see the route."
       }
     ]
   },

@@ -8,7 +8,23 @@ const savedAt=(levelIndex,unlockedLevels=25)=>new Map([[saveKey,JSON.stringify({
 
 test('all ten existing stages double current-release lengths and regular enemy counts exactly',async()=>{
  const r=await boot();assert.equal(r.levelDefs.length,25);
- for(const old of baseline.levels){const lv=r.levelDefs[old.id-1];assert.equal(lv.width,old.width*2);assert.equal(lv.enemies.length,old.enemies*2);assert.equal(lv.bg,old.bg);assert.equal(!!lv.boss,old.boss);assert.equal(lv.previousWidth,old.width);assert.equal(lv.previousEnemyCount,old.enemies);}
+ // The original artwork files predate the current order of these four missions.
+ const scenery = {
+   'Market Maze':'./assets/backgrounds/level-09.png',
+   'Taxi Rank Run':'./assets/backgrounds/level-03.png',
+   'Skyline Bridge':'./assets/backgrounds/level-04.png',
+   'Underground Vault':'./assets/backgrounds/level-08.png',
+ };
+ for(const old of baseline.levels){
+   const lv=r.levelDefs[old.id-1];
+   assert.equal(lv.width,old.width*2);
+   assert.equal(lv.enemies.length,old.enemies*2);
+   assert.equal(lv.bg,scenery[lv.title] ?? old.bg);
+   assert.equal(!!lv.boss,old.boss);
+   assert.equal(lv.previousWidth,old.width);
+   assert.equal(lv.previousEnemyCount,old.enemies);
+ }
+ assert.equal(new Set(r.levelDefs.slice(0,10).map(l=>l.bg)).size,10);
  assert.equal(r.levelDefs.slice(0,10).reduce((n,l)=>n+l.enemies.length,0),baseline.levels.reduce((n,l)=>n+l.enemies,0)*2);
 });
 

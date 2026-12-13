@@ -42,13 +42,13 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
     caption: "The neon rails frame the Coral Kingdom arena. Plain coloured bubbles are safe to chain together.",
   },
   "city-quest-rise-of-the-guardian": {
-    heading: "Open the Rooftop Dawn exit",
+    heading: "Clear the first gap on Rooftop Dawn",
     steps: [
-      "Find the mentor on the first roof and read the keepsake target.",
-      "Work across the platforms collecting coins, taxi tokens and badges. Use the counter to decide whether to turn back.",
-      "Touch the beacon before tackling the last jump. When the keepsake target is met, enter the glowing exit to open Main Street Dash.",
+      "Stop next to the mentor on the first roof. Press E or tap Talk. When the button reads Guide, your mission is underway.",
+      "Aim for the coin above the gap and jump from the last lit tile. The striped stalls sit behind the route. Land on the bright edge of the next roof.",
+      "Collect 39 keepsakes and pass the checkpoint flags. At the raised ledge about a third of the way across, land first and jump again from its far end. Walk into the glowing exit to unlock Main Street Dash.",
     ],
-    caption: "The mission tracker remains above the rooftops while you search for keepsakes.",
+    caption: "The first jump takes you over the market stalls. The guard is standing on the higher roof where you need to land.",
   },
   "climate-rescue-quest": {
     heading: "Restore Urban Eco Start",
