@@ -188,10 +188,10 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "word-dash": {
     heading: "Salvage the beacon word",
     steps: [
-      "Launch Letter Salvage and read the labels on the approaching comets before choosing a target.",
-      "Type the first letter or tap it on the on-screen keyboard. Finish that word in order while you still have room before the shield.",
-      "Check the beacon objective as well as the target count. Six salvaged targets including the beacon clear the opening sector.",
+      "Launch Letter Salvage in Amber Relay. Tap the single letter inside the orange markers or type it for your first salvage.",
+      "Start a word on a violet comet. The crossed-out letters show what you’ve typed. Finish before it reaches the dashed shield line, or use Backspace to release the lock.",
+      "After five targets, spell BRAIN on the gold beacon to reach Tideglass Belt. Your completed targets and shield points save in this browser. Unfinished words restart.",
     ],
-    caption: "Each comet carries its own word. Pick a readable target before entering the first letter.",
+    caption: "The orange markers surround a loose letter. The violet comet needs the whole word.",
   },
 };
