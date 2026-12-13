@@ -13,6 +13,7 @@
 
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
+  const depth = globalThis.CityDepth?.create(ctx);
 
   const ui = {
     scoreValue: document.getElementById('scoreValue'),
@@ -567,7 +568,7 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);computeCamera();
   }
   function computeCamera() {
-    const s=scaleY(), target=Math.min(screenH()*.82,screenH()-108);
+    const s=scaleY(), target=Math.min(screenH()*.82,screenH()-(screenW()<=600 && screenH()>500 ? 172 : 108));
     const baseline=590-target/s, top=Math.max(screenH()<500?102:160,(document.getElementById('missionWindow').getBoundingClientRect().bottom||0)+10);
     cameraY=Math.min(baseline,player.y-top/s);
     game.cameraX=clamp(player.x-viewW()*.35,0,Math.max(0,currentLevel().width-viewW()));
@@ -579,10 +580,16 @@
     ui.coinsValue.textContent = state.coins;
     ui.livesValue.textContent = state.lives;
     ui.levelValue.textContent = lv.id;
-    ui.missionText.textContent = lv.mission;
+    const objective = !game.missionAccepted ? lv.mission
+      : game.objectiveCount < lv.target ? 'Collect '+(lv.target-game.objectiveCount)+' more. Coins, badges and taxi tokens all count.'
+      : game.boss?.alive ? 'Defeat the taxi guardian to open the gate.'
+      : 'Gate open. Enter the glowing exit on the right.';
+    const message = game.speechTimer>0 ? game.speechText : objective;
+    if(ui.missionText.textContent!==message)ui.missionText.textContent=message;
     const powerInfo = player.shield > 0 ? ' Shield active.' : player.blasterTimer > 0 ? ' Blaster active.' : '';
-    ui.storyText.textContent = game.speechText || powerInfo;
-    document.getElementById('storyWindow').classList.toggle('active',game.speechTimer>0);
+    const status = game.speechText || powerInfo;
+    if(ui.storyText.textContent!==status)ui.storyText.textContent=status;
+    // Announce the line once, with its visible text in the mission panel above play.
     document.getElementById('routeText').textContent=Math.min(100,Math.floor((player.x+player.w)/lv.width*100))+'%';
     document.getElementById('actionBtn').textContent=game.missionAccepted?'Guide':'Talk';
     ui.objectiveText.textContent = `${game.objectiveCount} / ${lv.target}`;
@@ -1125,37 +1132,48 @@
     const cam = game.cameraX;
     const lv = currentLevel();
 
-    // Capped surfaces meet their collision top exactly; walls extend below the viewport.
-    const palettes={roof:['#705559','#e5ab78'],street:['#364350','#d2d7d8'],market:['#8c5742','#f3ca89'],taxi:['#4b4540','#f4c854'],cave:['#393449','#a793c2'],rail:['#4d5057','#bcc5c9'],bridge:['#424d5b','#9bb8c8'],vault:['#323b4f','#77bacc']};
+    const w=viewW(), h=viewH(), t=skylineMotion?.matches?0:simulationTime;
     for(const p of game.platforms) {
-      const x=p.x-cam;if(x+p.w<0||x>viewW())continue;
-      const [base,edge]=palettes[p.theme]||palettes.roof;
-      const height=p.move||p.ledge?p.h:Math.max(p.h,cameraY+viewH()-p.y+1);
-      ctx.fillStyle=base;ctx.fillRect(x,p.y,p.w,height);
-      ctx.fillStyle=p.move?'#5ac9dd':edge;ctx.fillRect(x,p.y,p.w,8);
-      ctx.fillStyle='#0003';ctx.fillRect(x,p.y+8,p.w,6);
-      ctx.strokeStyle='#ffffff15';ctx.lineWidth=1;
-      for(let xx=Math.ceil(p.x/80)*80;xx<p.x+p.w;xx+=80){ctx.beginPath();ctx.moveTo(xx-cam,p.y+16);ctx.lineTo(xx-cam,p.y+height);ctx.stroke();}
-      if(p.move){ctx.strokeStyle='#9feaff88';ctx.setLineDash([6,6]);ctx.strokeRect((p.minX??p.x)-cam,p.minY??p.y,(p.maxX??p.x)-(p.minX??p.x)+p.w,(p.maxY??p.y)-(p.minY??p.y)+p.h);ctx.setLineDash([]);}
+      const x=p.x-cam;if(x+p.w<0||x>w)continue;
+      const height=p.move||p.ledge?p.h:Math.max(p.h,cameraY+h-p.y+1);
+      if(depth)depth.platform(p,x,height,w*.5,cameraY);
+      else {
+        ctx.fillStyle='#32223b';ctx.fillRect(x,p.y,p.w,height);
+        ctx.fillStyle=p.move?'#5ac9dd':'#ffbf74';ctx.fillRect(x,p.y,p.w,8);
+      }
+      if(p.move){
+        const horizontal=p.move.axis==='x', travel=p.move.max-p.move.min;
+        ctx.strokeStyle='#9feaff88';ctx.setLineDash([6,6]);
+        ctx.strokeRect((horizontal?p.move.min:p.x)-cam,horizontal?p.y:p.move.min,
+          p.w+(horizontal?travel:0),p.h+(horizontal?0:travel));
+        ctx.setLineDash([]);
+      }
     }
     for(let i=1;i<lv.checkpoints.length;i++) {
       const c=lv.checkpoints[i],x=c.x-cam;
+      if(x< -60||x>w+60)continue;
+      if(depth){depth.beacon(x,c.y+82,checkpoint&&checkpoint.index>=i,t);continue;}
       ctx.fillStyle=checkpoint&&checkpoint.index>=i?'#66ddb0':'#ffd36b';ctx.fillRect(x,c.y+30,5,52);
       ctx.beginPath();ctx.moveTo(x+5,c.y+30);ctx.lineTo(x+30,c.y+40);ctx.lineTo(x+5,c.y+48);ctx.fill();
     }
 
     // exit
     const ex = lv.exit.x - cam;
-    ctx.fillStyle = 'rgba(255,246,220,0.18)'; roundRect(ex,lv.exit.y,lv.exit.w,lv.exit.h,14); ctx.fill();
-    ctx.strokeStyle = '#ffd36b'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = '#fff5d6'; ctx.font = '900 16px Inter, system-ui, sans-serif'; ctx.fillText('EXIT', ex-2, lv.exit.y-12);
+    if(ex<w+80 && ex+lv.exit.w>-80) {
+      const ready=game.missionAccepted && game.objectiveCount>=lv.target && (!game.boss||!game.boss.alive);
+      if(depth)depth.gate(ex,lv.exit.y,lv.exit.w,lv.exit.h,ready,t);
+      else {
+        ctx.strokeStyle = ready?'#74ffdf':'#ffd36b';ctx.lineWidth=4;
+        roundRect(ex,lv.exit.y,lv.exit.w,lv.exit.h,14);ctx.stroke();
+      }
+    }
 
-    // NPCs slowly hover up and down to make guides feel alive.
+    if(player.onGround)depth?.shadow(player.x-cam+player.w/2,player.y+player.h,player.w*.49);
     for (const npc of lv.npcs || []) {
       const img = spriteFrame(npc.kind || 'npc', 280);
-      const hover = Math.sin(simulationTime*2+npc.x*.01)*1;
+      depth?.shadow(npc.x-cam,npc.y,23);
       const x = npc.x - 30 - cam;
-      const y = npc.y - 98 + hover;
+      const y = npc.y - 98;
       if (img && img.width) art.prop(ctx,img,x,y,64,98);
       if (Math.abs((player.x+player.w/2)-npc.x) < 130) {
         // Keep the prompt above both heads as the Guardian runs past.
@@ -1171,7 +1189,9 @@
       const img = spriteFrame(group, 180);
       for (const c of arr) {
         if (c.taken) continue;
-        const x = c.x - cam, y = c.y + Math.sin(simulationTime*4 + c.x*0.02)*5;
+        if(c.x-cam< -55||c.x-cam>w+55)continue;
+        const x = c.x - cam, y = c.y + Math.sin(t*4 + c.x*0.02)*5;
+        depth?.glow(x+size/2,y+size/2,size*.85,'#ffbb3760');
         if (img && img.width) art.prop(ctx,img,x,y,size,size);
       }
     };
@@ -1217,7 +1237,8 @@
     // projectiles
     const bolt = spriteFrame('bolt', 120);
     for (const p of game.projectiles) {
-      if (bolt && bolt.width) art.prop(ctx,bolt,p.x-cam,p.y-7,38,24,p.vx<0?-1:1);
+      if(depth)depth.cast(p.x-cam+19,p.y+5,p.vx<0?-1:1,t);
+      else if (bolt && bolt.width) art.prop(ctx,bolt,p.x-cam,p.y-7,38,24,p.vx<0?-1:1);
       else { ctx.fillStyle = '#78b4ff'; ctx.fillRect(p.x-cam,p.y,p.w,p.h); }
     }
     const ebolt = spriteFrame('enemyBolt', 120);
@@ -1226,7 +1247,8 @@
       else { ctx.fillStyle = '#ff6c76'; ctx.fillRect(p.x-cam,p.y,p.w,p.h); }
     }
 
-    const alpha=player.invuln>0&&Math.floor(simulationTime*12)%2===0?.4:1;
+    const alpha=player.invuln>0 ? .9+.1*Math.cos(t*10) : 1;
+    if(player.invuln>0)depth?.glow(player.x-cam+player.w/2,player.y+32,70,'#ffe77d8f');
     if(!art.guardian(ctx,state.skin,player,simulationTime,player.x-cam+player.w/2,player.y+player.h,96,alpha))art.prop(ctx,heroFrameForState(),player.x-cam,player.y-14,player.w,player.h+14,player.dir);
 
     if (player.shield > 0) {
@@ -1266,6 +1288,10 @@
     ctx.save();
     ctx.scale(s,s);
     drawBackground();
+    if(depth && game.platforms.length) {
+      const still=!!skylineMotion?.matches;
+      depth.skyline(game.cameraX,cameraY,viewW(),viewH(),game.platforms[0].theme,still?0:simulationTime,still);
+    }
     ctx.translate(0,-cameraY);
     drawWorld();
     ctx.restore();
