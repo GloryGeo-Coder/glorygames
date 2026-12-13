@@ -12,7 +12,7 @@
    s.target=null;if(s.boss){s.boss.x=W/2;s.boss.y=Math.min(H*.19,75);}
   }
   resize(W,H);
-  function reset(index=0,{score=0}={}){if(!Number.isInteger(index)||!levels[index])throw new RangeError('Unknown climate mission');Object.assign(s,{index,score,startScore:score,started:false,paused:false,complete:false,failed:false,won:false,time:0,phase:1,collected:0,counts:{},lives:3,hits:0,combo:1,chain:0,shield:1,magnet:1,freeze:1,shieldTimer:0,magnetTimer:0,freezeTimer:0,invuln:1,keys:{},target:null,goodClock:.4,hazardClock:2,powerClock:10,bossClock:5,sequence:0,boss:null,stats:{spawned:0,missed:0,blocked:0,hits:0}});for(const a of[s.items,s.particles,s.floats])a.length=0;p.x=(W-p.w)/2;p.y=H-p.h-12;p.vx=0;p.facing=1;events=[];}
+  function reset(index=0,{score=0}={}){if(!Number.isInteger(index)||!levels[index])throw new RangeError('Unknown climate mission');Object.assign(s,{index,score,startScore:score,started:false,paused:false,complete:false,failed:false,won:false,time:0,phase:1,collected:0,counts:{},lives:3,hits:0,combo:1,chain:0,shield:1,magnet:1,freeze:1,shieldTimer:0,magnetTimer:0,freezeTimer:0,invuln:1,keys:{},target:null,goodClock:.4,hazardClock:2,powerClock:10,bossClock:5,sequence:0,boss:null,stats:{spawned:0,missed:0,blocked:0,hits:0}});for(const a of[s.items,s.particles,s.floats])a.length=0;p.x=(W-p.w)/2;p.y=H-p.h-12;p.vx=0;p.facing=1;p.caughtAt=-1;p.stride=0;events=[];}
   function start(){if(!s.failed&&!s.complete&&!s.won){s.started=true;s.paused=false;}}
   function pause(value=true){s.paused=value;s.keys={};s.target=null;p.vx=0;}
   function aim(x){if(active())s.target=clamp(x,4+p.w/2,W-p.w/2-4);}
@@ -20,7 +20,7 @@
   const lanes=()=>W<600?5:7,laneX=lane=>(lane+.5)*W/lanes();
   function spawn(kind,good=true,lane=null,warning=0){if(s.items.length>=24)return null;const size=clamp(Math.min(W*.11,H*.105),24,58),x=laneX(lane??Math.floor(random()*lanes()))-size/2,flight=Math.max(2.1,3.2-s.index*.025),it={kind,good,power:powerKinds.includes(kind),x:clamp(x,2,W-size-2),y:-size,w:size,h:size,vy:(p.y+size)/flight*(good?1:.9),age:0,warning,drift:kind==='pollution_cloud'?Math.min(W*.035,18):0,phase:random()*Math.PI*2};s.items.push(it);s.stats.spawned++;return it;}
   function playerHit(it){if(s.invuln>0)return;if(s.shieldTimer>0){s.shieldTimer=0;s.invuln=.65;s.stats.blocked++;note('SHIELD BLOCK',it.x,it.y);effect('block');return;}s.lives--;s.hits++;s.stats.hits++;s.chain=0;s.combo=1;s.invuln=1.25;s.score=Math.max(0,s.score-75);note('-1 LIFE',it.x,it.y,'#ffd0cb');effect('hit');if(s.lives<=0){s.failed=true;s.started=false;s.keys={};s.target=null;emit('failed');}}
-  function collect(it){if(it.power){if(it.kind==='life')s.lives=Math.min(3,s.lives+1);else s[it.kind]=Math.min(3,s[it.kind]+1);note(it.kind.toUpperCase(),it.x,it.y);effect('supply');return;}
+  function collect(it){p.caughtAt=s.time;if(it.power){if(it.kind==='life')s.lives=Math.min(3,s.lives+1);else s[it.kind]=Math.min(3,s[it.kind]+1);note(it.kind.toUpperCase(),it.x,it.y);effect('supply');return;}
    if(!it.good){playerHit(it);burst(it.x,it.y,'#ff8763');return;}
    s.collected++;s.counts[it.kind]=(s.counts[it.kind]||0)+1;s.chain++;s.combo=Math.min(10,1+Math.floor(s.chain/3));const points=80*s.combo;s.score+=points;note('+'+points,it.x,it.y,'#e1ffd3');burst(it.x+it.w/2,it.y+it.h/2,'#8ee6a3');effect(it.kind==='water'?'water':it.kind==='tree'?'tree':'pickup');
    if(s.boss&&s.boss.health>0){s.boss.health--;s.score+=25;effect('strike');if(!s.boss.health){note('SMOG FRONT CLEARED');s.score+=150;s.boss.defeated=true;effect('bossClear');}}
@@ -29,8 +29,8 @@
   function goals(){return s.time>=level().minDuration&&s.collected>=level().target&&Object.entries(level().quota).every(([k,n])=>(s.counts[k]||0)>=n)&&(!level().boss||s.boss?.defeated);}
   function goalText(){const l=level();return `${Math.min(l.target,s.collected)}/${l.target} eco-actions · ${Object.entries(l.quota).map(([k,n])=>`${k.replace('_',' ')} ${Math.min(n,s.counts[k]||0)}/${n}`).join(' · ')} · ${Math.min(l.minDuration,Math.floor(s.time))}/${l.minDuration}s${l.boss?' · '+(s.boss?s.boss.defeated?'Smog cleared':s.boss.health+' clean strikes left':'Smog front approaching'):''}`;}
   function step(dt){if(!active())return;s.time+=dt;s.phase=Math.min(3,1+Math.floor(s.time/(level().minDuration/3)));for(const k of['shieldTimer','magnetTimer','freezeTimer','invuln'])s[k]=Math.max(0,s[k]-dt);
-   const dir=Number(!!s.keys.right)-Number(!!s.keys.left),speed=Math.max(W*.72,240);if(dir){s.target=null;p.vx=dir*speed;}else if(s.target!==null){const dx=s.target-(p.x+p.w/2);p.vx=clamp(dx/dt,-speed,speed);if(Math.abs(dx)<1)p.vx=0;}else p.vx=0;
-   if(p.vx)p.facing=p.vx<0?-1:1;p.x=clamp(p.x+p.vx*dt,4,W-p.w-4);
+   const dir=Number(!!s.keys.right)-Number(!!s.keys.left)||(s.keys.analog||0),speed=Math.max(W*.72,240);if(dir){s.target=null;p.vx=dir*speed;}else if(s.target!==null){const dx=s.target-(p.x+p.w/2);p.vx=clamp(dx/dt,-speed,speed);if(Math.abs(dx)<1)p.vx=0;}else p.vx=0;
+   if(p.vx)p.facing=p.vx<0?-1:1;const oldX=p.x;p.x=clamp(p.x+p.vx*dt,4,W-p.w-4);p.stride+=Math.abs(p.x-oldX)/p.w;
    if((s.goodClock-=dt)<=0){const missing=Object.entries(level().quota).find(([k,n])=>(s.counts[k]||0)<n),kind=missing&&s.sequence%3===0?missing[0]:level().good[s.sequence%level().good.length];spawn(kind,true);s.sequence++;s.goodClock=Math.max(.52,.86-s.index*.009);}
    if((s.hazardClock-=dt)<=0){spawn(choose(level().hazard),false,null,.6);s.hazardClock=Math.max(1.05,2.45-s.index*.035-s.phase*.14)*(s.boss&&!s.boss.defeated?1.25:1);}
    if((s.powerClock-=dt)<=0){spawn(s.lives<3?'life':choose(['shield','magnet','freeze']),true);s.powerClock=12;}
