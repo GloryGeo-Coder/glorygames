@@ -111,7 +111,7 @@
       id: 3, title: 'Market Maze', subtitle: 'Crowded stalls, crates, and shooting drones.',
       mission: 'Collect 12 coins, 1 token, and 1 badge. Watch the drones above the market.',
       story: 'The market is full of hidden platforms and helpful citizens.',
-      bg:'./assets/backgrounds/level-03.png', width:3400, target:14,
+      bg:'./assets/backgrounds/level-09.png', width:3400, target:14,
       start:{x:100,y:100}, exit:{x:3220,y:468,w:62,h:100},
       npcs:[{x:340,y:486,kind:'npc',text:'The badge is hidden above the market route. Look for higher platforms.'},{x:1160,y:436,kind:'npc_elder',text:'Shoot enemies from a distance, but keep moving.'}],
       platforms:[
@@ -131,7 +131,7 @@
       id: 4, title: 'Taxi Rank Run', subtitle: 'Moving taxis and moving platforms.',
       mission: 'Collect 12 coins and survive the taxi rank. Use moving platforms to cross gaps.',
       story: 'The busiest rank is in chaos. Timing matters more than speed.',
-      bg:'./assets/backgrounds/level-04.png', width:3600, target:13,
+      bg:'./assets/backgrounds/level-03.png', width:3600, target:13,
       start:{x:120,y:100}, exit:{x:3410,y:468,w:62,h:100},
       npcs:[{x:300,y:486,kind:'npc',text:'Taxis move fast. Jump over them or shoot hazards before they corner you.'},{x:2460,y:506,kind:'npc_elder',text:'Moving platforms carry you. Stand still for a moment and ride.'}],
       platforms:[
@@ -209,7 +209,7 @@
       id: 8, title: 'Skyline Bridge', subtitle: 'Open air jumps and flying enemies.',
       mission: 'Cross the skyline bridge and collect 16 items.',
       story: 'High above the city, flying drones guard the bridge.',
-      bg:'./assets/backgrounds/level-08.png', width:4100, target:16,
+      bg:'./assets/backgrounds/level-04.png', width:4100, target:16,
       start:{x:100,y:100}, exit:{x:3920,y:468,w:62,h:100},
       npcs:[{x:280,y:486,kind:'npc',text:'Shoot while moving. Some drones need two hits.'},{x:1800,y:455,kind:'npc_elder',text:'Blaster power gives faster shots for a short time.'}],
       platforms:[
@@ -232,7 +232,7 @@
       id: 9, title: 'Underground Vault', subtitle: 'Puzzle-like lifts, narrow routes, and enemy fire.',
       mission: 'Recover vault badges and reach the secure chamber.',
       story: 'The city vault holds the source of the guardian emblem.',
-      bg:'./assets/backgrounds/level-09.png', width:4000, target:17,
+      bg:'./assets/backgrounds/level-08.png', width:4000, target:17,
       start:{x:100,y:100}, exit:{x:3820,y:430,w:62,h:100},
       npcs:[{x:300,y:506,kind:'npc_elder',text:'The vault tests patience. Use lifts, clear drones, and collect the relics.'}],
       platforms:[
