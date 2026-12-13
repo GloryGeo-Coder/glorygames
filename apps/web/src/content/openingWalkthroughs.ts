@@ -89,11 +89,11 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "kasi-quest": {
     heading: "Beat Spaza Guard at the rooftop gate",
     steps: [
-      "Speak to Lebo on Warm-Up Rooftops. Collect eighteen coins and four kasi items as you cross the roofs.",
-      "Defeat five foes along the route. Touch the flag so your next life begins from the checkpoint.",
-      "Return to the gate when the counters are full and finish the fight with Spaza Guard. Check the opened gate when you return.",
+      "Run past Lebo on Warm-Up Rooftops. Stay under the first ledge to grab the yellow T. It counts as a kasi item, while the gold coins have their own counter.",
+      "Watch the warning triangle above the hovering taxi. Jump over it, land on the roof and jump again at the gap. Use the high ledge above the spikes to reach the first flag.",
+      "Gather 18 coins and four kasi items, defeat five foes and beat Spaza Guard. Walk through the green gate to unlock the next route.",
     ],
-    caption: "Raised platforms break up the rooftop route. Check the landing before the next jump.",
+    caption: "Two coins sit on the first ledge. The yellow T below it is the first supply pickup for Lebo.",
   },
   "lost-jungle-3d-temple-of-the-sun": {
     heading: "Collect the first Sun Relic",

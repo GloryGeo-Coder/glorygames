@@ -1,7 +1,7 @@
 /* Runs the shipped game logic; DOM/input adapters do not emulate browser CSS layout. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.resolve(__dirname, '../../public/games/kasi-quest');
-async function boot({ width = 1280, height = 720, saved = new Map(), failAssets = false, failLevels = false, failAtlases = [], wrongAtlasSize = false, noAnimation = false, nativeCanvas } = {}) {
+async function boot({ width = 1280, height = 720, saved = new Map(), failAssets = false, failLevels = false, failAtlases = [], wrongAtlasSize = false, noAnimation = false, nativeCanvas, rooftops = false } = {}) {
   let clock = 0;
   const frames = [];
   const calls = [], messages = [], requests = [], captures = new Set();
@@ -39,7 +39,7 @@ async function boot({ width = 1280, height = 720, saved = new Map(), failAssets 
   const ctx = nativeCanvas ? nativeCanvas.getContext('2d') : new Proxy(new Context(), { get(target, key) {
     if (key in target) return target[key];
     if (key === 'measureText') return s => ({ width:String(s).length*8 });
-    if (key === 'createLinearGradient') return () => ({ addColorStop() {} });
+    if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
     return (...args) => calls.push([key, ...args]);
   } });
   const elements = new Map();
@@ -83,6 +83,7 @@ async function boot({ width = 1280, height = 720, saved = new Map(), failAssets 
 
   vm.runInContext(fs.readFileSync(path.join(root, 'campaign-progress.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-presentation.js'), 'utf8'), context);
+  if (rooftops) vm.runInContext(fs.readFileSync(path.join(root, 'rooftops.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'kasi-enemies.js'), 'utf8'), context);
   if (!noAnimation) {
     vm.runInContext(fs.readFileSync(path.join(root, 'kasi-enemy-data.js'), 'utf8'), context);

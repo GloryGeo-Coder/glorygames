@@ -64,6 +64,9 @@
   const missionProgress = $("missionProgress");
   const presentation = window.KasiPresentation;
   const animation = window.KasiAnimation?.create();
+  const rooftops = window.KasiRooftops?.create(ctx);
+  const robot = !!(rooftops && animation);
+  const baseSheets = robot ? ["enemy", "boss"] : ["player", "enemy", "boss"];
   const enemyRoster = window.KasiEnemies;
   const actorKind = en => enemyRoster?.isRole(en.type) ? en.type : "enemy";
   let enemyTips = new Set();
@@ -258,10 +261,10 @@
   bgImg = null;
 
   async function loadAssetsOptional() {
-  if (animation) await animation.load(url => loadImageSafe(url, 15000));
+  if (animation) await animation.load(url => loadImageSafe(url, 15000), baseSheets);
   [imgPlayerIdle, imgPlayerRun, imgEnemy, imgTaxi, imgCoin] = await Promise.all([
-    animation?.has("player") ? null : loadImageSafe(ASSETS.playerIdle),
-    animation?.has("player") ? null : loadImageSafe(ASSETS.playerRun),
+    robot || animation?.has("player") ? null : loadImageSafe(ASSETS.playerIdle),
+    robot || animation?.has("player") ? null : loadImageSafe(ASSETS.playerRun),
     animation?.has("enemy") ? null : loadImageSafe(ASSETS.enemy),
     loadImageSafe(ASSETS.taxi),
     loadImageSafe(ASSETS.coin),
@@ -326,7 +329,7 @@
   let comboTimer = 0;
   let lastLiveScoreAt = 0;
   let lastShotAt = -99;
-  let lastNpcTalkAt = 0;
+  let nearbyNpc = null;
   let levelStartedAt = 0;
   let dailyDateKey = "";
 
@@ -987,7 +990,7 @@ const y = rawY - (h - baseH);
       walletEarnedThisRun = 0;
     }
     levelStartedAt = now();
-    lastNpcTalkAt = 0;
+    nearbyNpc = null;
     setHUD();
   }
 
@@ -1013,7 +1016,7 @@ const y = rawY - (h - baseH);
     if (player.lives <= 0) {
       if (mode === "campaign") safeJsonSet(RUN_KEY, null);
       animation?.play(player, "player", "defeat");
-      defeatRemaining = animation?.has("player") && reason !== "fall" ? animation.duration("player", "defeat") + 0.1 : 0;
+      defeatRemaining = (robot || animation?.has("player")) && reason !== "fall" ? animation.duration("player", "defeat") + 0.1 : 0;
       postScore(mode === "daily" ? "daily_game_over" : "game_over");
       running = false;
       paused = true;
@@ -1652,16 +1655,19 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
 
   function updateNpcs() {
     if (!level?.npcs?.length) return;
-    if (now() - lastNpcTalkAt < 900) return;
     for (const n of level.npcs) {
       const nx = Number(n.x || 0) * tileSize;
       const ny = Number(n.y || 0) * tileSize;
       if (Math.abs(player.x - nx) < tileSize * 2 && Math.abs(player.y - ny) < tileSize * 2) {
-        addText(objectiveComplete() ? (n.completeMessage || "Gate is open!") : (n.message || level.objective.message), nx, ny - 18, 1.1);
-        lastNpcTalkAt = now();
-        break;
+        if (nearbyNpc !== n) {
+          const text = objectiveComplete() ? (n.completeMessage || "Gate is open!") : (n.message || level.objective.message);
+          floatingTexts.push({ text, x:nx, y:ny, t:0, life:2.6, dialogue:true });
+          nearbyNpc = n;
+        }
+        return;
       }
     }
+    nearbyNpc = null;
   }
 
   function updateFloatingText(dt) {
@@ -1790,7 +1796,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
       const scale = Math.max(viewW / bgImg.width, viewH / bgImg.height);
       const dw = bgImg.width * scale;
       const dh = bgImg.height * scale;
-      const px = -(camX * 0.18) % dw;
+      const px = motionPreference?.matches ? 0 : -(camX * 0.18) % dw;
       for (let x = px - dw; x < viewW + dw; x += dw) ctx.drawImage(bgImg, x, 0, dw, dh);
       return;
     }
@@ -1816,14 +1822,20 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     ctx.strokeStyle = "rgba(56,189,248,0.45)";
     ctx.lineWidth = 2;
     ctx.shadowColor = "rgba(56,189,248,0.18)";
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = rooftops ? 0 : 8;
     iterSolidRects((s) => {
       if (s.door) return;
       const p = worldToScreen(s.x, s.y, camX, camY);
       if (p.x + s.w < -90 || p.x > viewW + 90 || p.y + s.h < -90 || p.y > viewH + 90) return;
       if (s.ref?.type === "collapse" && s.ref.state === "shaking") ctx.globalAlpha = 0.55 + Math.sin(totalRunTime * 40) * 0.25;
-      ctx.fillRect(p.x, p.y, s.w, s.h);
-      ctx.strokeRect(p.x + 0.5, p.y + 0.5, s.w - 1, s.h - 1);
+      if (rooftops) {
+        const ground = !s.obstacle && s.y+s.h === level.height*tileSize;
+        rooftops.roof(p.x,p.y,s.w,s.h,s.ref?.type,viewW,ground ? viewH-p.y-s.h : 0);
+      }
+      else {
+        ctx.fillRect(p.x, p.y, s.w, s.h);
+        ctx.strokeRect(p.x + 0.5, p.y + 0.5, s.w - 1, s.h - 1);
+      }
       ctx.globalAlpha = 1;
     });
     ctx.restore();
@@ -1840,22 +1852,39 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     for (const h of level.hazards) {
       const r = toWorldRect(h);
       const p = worldToScreen(r.x, r.y, camX, camY);
+      if (p.x+r.w<0 || p.x>viewW) continue;
+      const heat = ctx.createLinearGradient(0,p.y,0,p.y+r.h);
+      heat.addColorStop(0,"#fffdec"); heat.addColorStop(.55,"#ffae42"); heat.addColorStop(1,"#f01d54");
+      ctx.fillStyle = heat;
       const count = Math.max(1, Math.floor(r.w / 16));
       for (let i = 0; i < count; i++) {
         const w = r.w / count;
         const x = p.x + i * w;
         ctx.beginPath();
         ctx.moveTo(x, p.y + r.h);
-        ctx.lineTo(x + w / 2, p.y + r.h * 0.22);
+        ctx.lineTo(x + w / 2, p.y);
         ctx.lineTo(x + w, p.y + r.h);
         ctx.closePath();
         ctx.fill();
+        ctx.lineWidth = 1.4; ctx.strokeStyle = "#600c37";ctx.stroke();
+        rooftops?.halo(x+w/2,p.y+4,10,"#ffb74097");
       }
     }
     for (const ob of obstacles) {
       if (!ob.active) continue;
       const p = worldToScreen(ob.x, ob.y, camX, camY);
       if (ob.type === "taxi") {
+        if (p.x+ob.w < -50 || p.x > viewW+50) continue;
+        if (rooftops) {
+          const mid = p.x + ob.w/2;
+          ctx.save();
+          ctx.translate(mid,p.y-10);
+          rooftops.halo(0,0,22,"#ff4170bb");
+          ctx.beginPath();ctx.moveTo(-12,7);ctx.lineTo(0,-12);ctx.lineTo(12,7);ctx.closePath();
+          ctx.fillStyle="#a01141";ctx.fill();ctx.strokeStyle="#ffef9a";ctx.lineWidth=2;ctx.stroke();
+          ctx.fillStyle="#fff";ctx.fillRect(-1.5,-5,3,6);ctx.fillRect(-1.5,3,3,2);
+          ctx.restore();
+        }
         if (!presentation.drawSprite(ctx, imgTaxi, "taxi", { ...p, w: ob.w, h: ob.h }, ob.dir)) {
           ctx.fillStyle = "rgba(250,204,21,.9)";
           ctx.beginPath(); ctx.roundRect(p.x, p.y, ob.w, ob.h, 8); ctx.fill();
@@ -1899,7 +1928,11 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     if (p.x < -60 || p.x > viewW + 60 || p.y < -60 || p.y > viewH + 60) continue;
 
     if (imgCoin) {
+      const shine = motionPreference?.matches ? .5 : .5 + .5*Math.sin(totalRunTime*5+c.x);
+      rooftops?.halo(p.x,p.y,20+shine*5,"#ffad3699");
       presentation.drawSprite(ctx, imgCoin, "coin", { x: p.x - coinDraw / 2, y: p.y - coinDraw / 2, w: coinDraw, h: coinDraw }, 1, "contain");
+      ctx.fillStyle="#ffffdc";
+      ctx.fillRect(p.x-7,p.y-6,6,1.4);ctx.fillRect(p.x-5,p.y-6-shine*4,1.6,2+shine*7);
     } else {
       ctx.fillStyle = "rgba(250,204,21,0.95)";
       ctx.beginPath();
@@ -1949,7 +1982,9 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
       const nearby = Math.abs(player.x - x) < tileSize * 2 && Math.abs(player.y - y) < tileSize * 2;
       const beat = motionPreference?.matches ? 0 : Math.sin(totalRunTime * (nearby ? 6 : 2) + n.x);
       ctx.save();
-      ctx.translate(p.x + 13, p.y + 8);
+      const feet = p.y + tileSize * 2;
+      ctx.translate(p.x + 13, feet);
+      ctx.scale(1.25,1.25);
       ctx.scale(player.x < x ? -1 : 1, 1);
       // Plant both shoes and turn the greeting towards the approaching player.
       ctx.fillStyle = "#233748";
@@ -1968,7 +2003,12 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
       ctx.rotate(nearby ? -1.9 + beat * .28 : -.2 + beat * .06);
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-1, 5); ctx.lineTo(1, 10); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.font = "900 10px system-ui"; ctx.textAlign = "center"; ctx.fillText(n.name || "NPC", p.x + 13, p.y - 36);
+      ctx.save();
+      ctx.fillStyle = "#fff"; ctx.font = "800 " + 12/display.scale + "px system-ui"; ctx.textAlign = "center";
+      ctx.strokeStyle= "#170b36"; ctx.lineWidth=3/display.scale; ctx.textBaseline = "bottom";
+      ctx.strokeText(n.name || "NPC",p.x+13,feet-45);
+      ctx.fillText(n.name || "NPC", p.x+13,feet-45);
+      ctx.restore();
     }
   }
   function drawExit(camX, camY) {
@@ -1976,15 +2016,20 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     if (!ex) return;
     const p = worldToScreen(ex.x, ex.y, camX, camY);
     const open = objectiveComplete();
-    ctx.fillStyle = open ? "rgba(34,197,94,.2)" : "rgba(56,189,248,.10)";
-    ctx.strokeStyle = open ? "rgba(34,197,94,.85)" : "rgba(56,189,248,.45)";
-    ctx.lineWidth = 3;
-    ctx.fillRect(p.x, p.y, ex.w, ex.h);
-    ctx.strokeRect(p.x + 0.5, p.y + 0.5, ex.w - 1, ex.h - 1);
-    ctx.fillStyle = open ? "rgba(134,239,172,.95)" : "rgba(186,230,253,.75)";
-    ctx.font = "900 11px system-ui";
+    if(rooftops) rooftops.gate(p,ex.w,ex.h,open,motionPreference?.matches ? 0 : totalRunTime);
+    else {
+      ctx.fillStyle = open ? "rgba(34,197,94,.2)" : "rgba(56,189,248,.10)";
+      ctx.strokeStyle = open ? "rgba(34,197,94,.85)" : "rgba(56,189,248,.45)";
+      ctx.lineWidth = 3;
+      ctx.fillRect(p.x, p.y, ex.w, ex.h);
+      ctx.strokeRect(p.x + 0.5, p.y + 0.5, ex.w - 1, ex.h - 1);
+    }
+    ctx.fillStyle = open ? "#d4ffb6" : "#ffdf9e";
+    ctx.font = "900 " + 12/display.scale + "px system-ui";
     ctx.textAlign = "center";
-    ctx.fillText(open ? "OPEN" : "LOCKED", p.x + ex.w / 2, p.y - 8);
+    ctx.strokeStyle = "#160829"; ctx.lineWidth = 3/display.scale;
+    ctx.strokeText(open ? "OPEN" : "LOCKED", p.x + ex.w / 2, p.y - 16);
+    ctx.fillText(open ? "OPEN" : "LOCKED", p.x + ex.w / 2, p.y - 16);
   }
   function drawCheckpoints(camX, camY) {
     for (const c of level.checkpoints) {
@@ -2080,7 +2125,12 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     ctx.shadowBlur = 8;
     ctx.shadowColor = "rgba(250,204,21,.65)";
     ctx.fillStyle = "rgba(250,204,21,.95)";
-    for (const b of projectiles) { const p = worldToScreen(b.x, b.y, camX, camY); ctx.fillRect(p.x, p.y, b.w, b.h); }
+    for (const b of projectiles) {
+      const p = worldToScreen(b.x, b.y, camX, camY);
+      ctx.fillStyle = "#ffbd32";
+      ctx.beginPath(); ctx.roundRect(p.x,p.y,b.w,b.h,4); ctx.fill();
+      ctx.fillStyle = "#fffde0"; ctx.fillRect(p.x+3,p.y+b.h*.32,b.w-6,b.h*.36);
+    }
     ctx.shadowColor = "rgba(251,113,133,.65)";
     ctx.fillStyle = "rgba(251,113,133,.95)";
     for (const b of enemyProjectiles) {
@@ -2095,8 +2145,9 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
   function drawPlayer(camX, camY) {
     const p = worldToScreen(player.x, player.y, camX, camY);
     const pose = animation?.snapshot(player, "player");
-    if (player.lives > 0 && player.invuln > 0 && pose?.clip !== "hurt" && Math.floor(totalRunTime * 18) % 2 === 0) return;
-    const animated = animation?.draw(ctx, player, "player", { ...p, w: player.w, h: player.h });
+    const body = { ...p, w: player.w, h: player.h };
+    if (robot) rooftops.runner(body,pose,totalRunTime,!!motionPreference?.matches,player.lives>0 && player.invuln>0,player);
+    const animated = robot || animation?.draw(ctx, player, "player", body);
     const img = Math.abs(player.vx) > 45 && imgPlayerRun ? imgPlayerRun : imgPlayerIdle;
     if (!animated && img) {
       const name = img === imgPlayerRun ? "playerRun" : "playerIdle";
@@ -2124,7 +2175,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     ctx.font = `900 ${14 / display.scale}px system-ui`; ctx.textAlign = "center";
     for (const f of floatingTexts) {
       const p = worldToScreen(f.x, f.y, camX, camY);
-      ctx.globalAlpha = clamp(1 - f.t / f.life, 0, 1);
+      ctx.globalAlpha = clamp((f.life - f.t) / (f.dialogue ? .35 : f.life), 0, 1);
       ctx.fillStyle = "rgba(255,255,255,.95)";
       const maxWidth = Math.min(viewW - 32 / display.scale, 320 / display.scale);
       const lines = [];
@@ -2135,8 +2186,21 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
         else line = next;
       }
       if (line) lines.push(line);
-      const x = clamp(p.x, maxWidth / 2 + 8 / display.scale, viewW - maxWidth / 2 - 8 / display.scale);
-      const y = clamp(p.y, cameraInsets.top / display.scale, (display.height - cameraInsets.bottom - 64) / display.scale);
+      let x = clamp(p.x, maxWidth / 2 + 8 / display.scale, viewW - maxWidth / 2 - 8 / display.scale);
+      let y = clamp(p.y, cameraInsets.top / display.scale, (display.height - cameraInsets.bottom - 64) / display.scale);
+      if (f.dialogue) {
+        // Anchor the greeting to the HUD. Leave the whole jump arc readable.
+        x = viewW - maxWidth/2 - 16/display.scale;
+        y = (cameraInsets.top + (comboCount > 1 && display.width < 480 ? 34 : 4))/display.scale;
+        const height = Math.min(lines.length,4)*17/display.scale;
+        const hero = worldToScreen(player.x,player.y,camX,camY);
+        if (hero.x + player.w > x-maxWidth/2-12 && hero.y < y+height+12 && hero.y+player.h > y-12) continue;
+        ctx.fillStyle = "rgba(9,10,38,.86)";
+        ctx.beginPath();
+        ctx.roundRect(x-maxWidth/2-7/display.scale,y-6/display.scale,maxWidth+14/display.scale,height+12/display.scale,9/display.scale);
+        ctx.fill();
+        ctx.fillStyle = "#f9f7ff";
+      }
       lines.slice(0, 4).forEach((text, i) => {
         ctx.strokeStyle = "rgba(3,8,18,.9)"; ctx.lineWidth = 4 / display.scale;
         ctx.strokeText(text, x, y + i * 17 / display.scale);
@@ -2150,6 +2214,8 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     const { camX, camY } = computeCamera(dt);
     drawBackground(camX);
     if (level) {
+      const still = motionPreference?.matches;
+      rooftops?.skyline(still ? 0 : camX, 15*tileSize-camY, viewW, viewH, still ? 0 : totalRunTime);
       drawWorld(camX, camY);
       drawEnemies(camX, camY);
       drawBosses(camX, camY);
@@ -2276,7 +2342,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     resetInput();
     interrupted = false;
     try {
-      if (animation && ["player", "enemy", "boss"].some(kind => !animation.has(kind))) await animation.load(url => loadImageSafe(url, 15000));
+      if (animation && baseSheets.some(kind => !animation.has(kind))) await animation.load(url => loadImageSafe(url, 15000), baseSheets);
       if (mode !== "daily") await loadLevel(Number.isFinite(Number(currentLevel)) ? Number(currentLevel) : 1);
       else await loadDailyLevel();
       resetLevelState({ resetScore: true });
