@@ -120,6 +120,7 @@
 
   const LEVELS=window.JungleCampaign.levels;
   const art=window.JungleAnimation;
+  const ari=window.JungleAri?.create(document);
   for(const lv of LEVELS){ASSETS.backgrounds[lv.id]=lv.bg;ASSETS.textures[lv.id]=lv.texture;}
   ASSETS.sprites.wasp=ASSETS.sprites.bat;ASSETS.sprites.sentry=ASSETS.sprites.crawler;
 
@@ -296,7 +297,11 @@
       const img=new Image();
       img.onload=()=>{
         if(epoch===assetEpoch){
-          if(atlases.has(url)){art.prepare(img,url,document);assetImages[url]={width:1,height:1,atlas:true};}
+          if(atlases.has(url)){
+            art.prepare(img,url,document);
+            if(url===art.source('player'))ari?.prepare(img);
+            assetImages[url]={width:1,height:1,atlas:true};
+          }
           else{
             const crop=art.original(url)||[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height];
             const bound=url==='./thumb.png'?1536:url.includes('/backgrounds/')?1920:url.includes('/textures/')?256:192;
@@ -838,7 +843,7 @@
     if(!fall&&player.shield>0){player.shield=0;player.invuln=1;game.speech='Shield blocked the danger.';game.speechTimer=2;sfx('power');return;}
     if(game.challenge?.type==='survive')failChallenge('Survival challenge ended. Regroup at the beacon.');
     state.lives=Math.max(0,state.lives-1);state.score=Math.max(0,state.score-120);
-    const c=game.checkpoints[game.checkpointIndex];Object.assign(player,{x:c.x,y:c.y,vx:0,vy:0,onGround:false,invuln:1.6,hurt:.4,dashTimer:0});riding=null;game.darts=[];resetInput();computeCamera(true);
+    const c=game.checkpoints[game.checkpointIndex];Object.assign(player,{x:c.x,y:c.y,vx:0,vy:0,onGround:false,invuln:1.6,hurt:.4,dashTimer:0});landing=stride=0;riding=null;game.darts=[];resetInput();computeCamera(true);
     game.speech=message+' Return to the last checkpoint.';game.speechTimer=3;camera.shake=7;sfx('hit');
     if(state.lives<=0)triggerGameOver(false);syncUI();saveState();postScore('live');
   }
@@ -1345,11 +1350,14 @@
         ctx.fillRect(cx,foot-18-i*12,-player.dir*(42+player.dashTimer*195+15*Math.sin(i*5)),2.5);
       }
     }
-    ctx.translate(cx,foot);
-    ctx.scale(1.14+.07*spring,1.14-.1*spring+bob/player.h);
-    ctx.translate(-cx,-foot);
-    const poseTime=clip==='run'?stride/254:game.time;
-    if(!art.draw(ctx,'player',clip,s.x,s.y,player.w,player.h,player.dir,poseTime))drawImageOrOrb(ASSETS.sprites.player,player.x,player.y,player.w,player.h,'#74f2a8',false,player.dir);ctx.restore();
+    if(!ari?.draw(ctx,cx,foot,player,stride,landing,game.time,motion?.matches)){
+      ctx.translate(cx,foot);
+      ctx.scale(1.14+.07*spring,1.14-.1*spring+bob/player.h);
+      ctx.translate(-cx,-foot);
+      const poseTime=clip==='run'?stride/254:game.time;
+      if(!art.draw(ctx,'player',clip,s.x,s.y,player.w,player.h,player.dir,poseTime))drawImageOrOrb(ASSETS.sprites.player,player.x,player.y,player.w,player.h,'#74f2a8',false,player.dir);
+    }
+    ctx.restore();
     if(player.shield>0){ctx.strokeStyle='#74f2a8cc';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x+player.w/2,s.y+player.h/2,player.w*.8,player.h*.65,0,0,Math.PI*2);ctx.stroke();}
     if(player.torchTimer>0){const flame=ctx.createRadialGradient(s.x+player.w/2,s.y+player.h*.4,4,s.x+player.w/2,s.y+player.h*.4,100);flame.addColorStop(0,'#ffe79988');flame.addColorStop(1,'#ff8b2900');ctx.fillStyle=flame;ctx.fillRect(s.x-80,s.y-70,220,230);}
   }
