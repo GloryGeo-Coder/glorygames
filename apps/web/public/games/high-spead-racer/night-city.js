@@ -257,7 +257,55 @@
       exhaust = [],
       tails = [];
     const roads = [];
+    const travel=app.graphicsDevice.scope?.resolve?.("racerTravel");
+    travel?.setValue(0);
+    let wetStreet=false,trim;
+    const mist=[];
     function attach(player) {
+      // Soft tyre-contact occlusion, shared by all four body selections.
+      const contact=material(texture(128,256,(p,w,h)=>{
+        const fade=p.createRadialGradient(64,128,25,64,128,64);
+        fade.addColorStop(0,"#000000");fade.addColorStop(.7,"#050508de");fade.addColorStop(1,"#00000000");
+        p.scale(1,2);p.translate(0,-64);p.fillStyle=fade;p.fillRect(0,64,w,h/2);
+      }));
+      contact.opacityMap=contact.emissiveMap;contact.opacityMapChannel="a";
+      contact.blendType=pc.BLEND_NORMAL;contact.depthWrite=false;contact.update();
+      panel(player,"Tyre contact",contact,3.45,6.6,0,.009,0);
+      // All four GLBs share the same rear light and exhaust mounting positions.
+      const fascia=material(texture(512,128,(p)=>{
+        const face=p.createLinearGradient(0,0,0,128);
+        for(const [v,col] of [[0,"#657181"],[.06,"#101420"],[.42,"#080c14"],[.5,"#303640"],[1,"#020407"]])face.addColorStop(v,col);
+        p.fillStyle=face;p.fillRect(0,0,512,128);
+        for(let j=0;j<10;j++)for(let i=0;i<54;i++){
+          p.fillStyle="#323849";p.fillRect(i*10+5*(j%2),50+j*8,8,2);
+        }
+        for(const d of [-1,1]){
+          p.save();p.translate(256,0);p.scale(d,1);
+          p.shadowColor="#ff0033";p.shadowBlur=13;
+          line(p,"#ff0026",10,[34,33],[200,33],[241,15]);
+          line(p,"#ffede2",3,[34,32],[200,32],[241,14]);
+          for(let i=0;i<10;i++)line(p,"#ff263e",6,[98+i*12,40],[106+i*12,40],[100+i*12,53]);
+          p.restore();
+          const x=256+109*d;
+          const ring=p.createRadialGradient(x,92,0,x,92,34);
+          for(const [v,col] of [[0,"#060613"],[.68,"#060710"],[.78,"#7e412b"],[.86,"#262937"],[.92,"#cfe8ff"],[1,"#090e15"]])ring.addColorStop(v,col);
+          p.fillStyle=ring;p.beginPath();p.arc(x,92,34,0,Math.PI*2);p.fill();
+        }
+        line(p,"#ebf6ff",6,[237,22],[256,42],[275,22]);
+        p.fillStyle="#bac3d0";p.fillRect(201,68,110,39);
+        p.fillStyle="#091427";p.fillRect(204,71,104,33);
+        p.font="bold 24px sans-serif";p.textAlign="center";p.fillStyle="#f4faff";p.fillText("WGA 01",256,96);
+      }));
+      trim=panel(player,"Circuit rear fascia",fascia,2.18,.55,0,.625,2.462,90);
+      const haze=material(texture(128,128,p=>{
+        p.fillStyle="#000";p.fillRect(0,0,128,128);
+        glow(p,64,70,56,58,"#6e97cc",.32);
+        for(let i=0;i<260;i++){
+          const x=24+rand()*80,y=rand()*110;
+          line(p,"#293d58",.8,[x,y],[x+(x-64)*.18,y+8]);
+        }
+      }),true);
+      for(const side of [-1,1])mist.push(panel(player,"Wet tyre spray",haze,1.1,2.5,side*1.08,.29,3.18,-12));
       car = player;
       for (const s of [-1, 1]) {
         tails.push(
@@ -302,10 +350,16 @@
       m.getShaderChunks().set(
         "emissivePS",
         `
+        uniform float racerTravel;
         void getEmission(){
           dEmission=vec3(0.0);
           #ifdef LIT_NEEDS_NORMAL
             vec3 r=reflect(-normalize(view_position-vPositionW),normalize(dNormalW));
+            vec3 viewDir=normalize(view_position-vPositionW);
+            float rim=pow(1.-clamp(dot(viewDir,normalize(dNormalW)),0.,1.),4.);
+            float lamp=abs(fract((vPositionW.z-racerTravel+r.z*4.)/16.)-.5);
+            float glint=(1.-smoothstep(.008,.046,lamp))*smoothstep(.04,.65,r.y);
+            dEmission+=vec3(.72,.86,1.)*(glint*.38+rim*.11);
             float a=abs(r.x+.61*r.y-.54);
             float b=abs(r.z-.42*r.y+.56);
             float c=abs(r.y+.19*r.x-.76);
@@ -344,11 +398,25 @@
           "skyway",
           "airport",
         ].includes(env);
+        wetStreet=curvedCity;
         city.enabled = active;
         for (const e of roads) e.enabled = active;
         for (const e of tails) e.enabled = active || curvedCity;
       },
       update(dt, state) {
+        trim.enabled=!!car.importedModel;
+        for(const plume of mist){
+          plume.enabled=wetStreet&&!quality.reducedMotion&&state.roadSpeed>17;
+          if(plume.enabled){
+            const speed=Math.min(1,state.roadSpeed/70);
+            plume.setLocalScale(.75+speed*.64,1,1+speed*2.5+.16*Math.sin(state.elapsed*21));
+          }
+        }
+        if(!quality.reducedMotion)travel?.setValue((state.roadS||0)%16);
+        for(let i=0;i<tails.length;i+=2){
+          tails[i].setLocalScale(state.brakeHeld?1.85:1.25,1,state.brakeHeld?.62:.29);
+          tails[i+1].setLocalScale(state.brakeHeld?1.55:1,1,state.brakeHeld?4.8:3.4);
+        }
         if (active && state.mode === "running")
           for (const e of boards) {
             const p = e.getLocalPosition();

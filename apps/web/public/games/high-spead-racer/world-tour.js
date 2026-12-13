@@ -238,13 +238,22 @@
       const facade = (distance, height, width, depth, sign) =>
         window.RacerCityArt.tower(g, x+side*distance, z, side, height, width, depth,
           side<0?"df438e":"50baca", sign);
-      facade(1,12+rand()*22,6,11,block%3===0?block%2:null);
+      facade(1,(block%4===0?4:10)+rand()*(block%4===0?2:19),6,11,block%3===0?block%2:null);
       facade(15,28+rand()*36,10,15,null);
       if (r.landmark === "tunnel" && side===1) {
         // Cut-and-cover sections alternate with open views of the towers.
-        g.box(center+7.8,0,z,.75,9,.9,"526378");
-        g.box(center-7.8,0,z,.75,9,.9,"526378");
-        g.box(center,8.9,z,18,.48,.9,"485164");
+        for(const d of [-1,1]){
+            const pole=center+d*7.8;
+            g.box(pole,0,z,.72,9,.82,"263347");
+            g.box(pole,0,z+.42,.36,9,.06,"0a1421");
+            g.box(pole,0,z+.46,.08,8.9,.04,d<0?"ff599e":"7ecfff");
+            g.box(pole,0,z,1.05,1.2,1.09,"495267");
+            g.beam(pole,6.95,pole-d*2,8.95,z,.23,"394354");
+            g.box(center+d*3.35,8.55,z,2.4,.35,.84,"08142a");
+            g.box(center+d*3.35,8.5,z+.44,2.18,.16,.06,"e0ffff");
+          }
+
+        g.box(center,8.9,z,18,.48,.9,"192739");
         g.box(center,8.83,z+.51,13,.12,.1,"a2f6ff");
         if (j%3===0) g.box(center,9.5,z,22,.65,7.5,"273149");
       }
@@ -549,7 +558,14 @@
             );
           }
         const rail = side * 7;
-        if (!loose)
+        if(city){
+          band(5.73,5.82,.016,"fff7dc");
+          band(6.46,7.1,.008,"283044");
+          const wall=(base,top,a,b)=>g.quad([x+rail,base,z],[X+rail,base,z-2],[X+rail,top,z-2],[x+rail,top,z],a,b);
+          wall(0,.44,"222939","687585");wall(.44,.54,"18202d","313e4b");
+          wall(.54,.63,side<0?"f6549a":"46c8ed","fbfaff");
+          if(k%4===0)g.box(x+side*5.78,.017,z,.12,.02,.23,"ffe09c");
+        }else if (!loose)
           g.quad(
             [x + rail, 0.25, z],
             [X + rail, 0.25, z - 2],
