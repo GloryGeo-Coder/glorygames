@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#12321f" />
   <title>Lost Jungle: Temple of the Sun</title>
-  <link rel="stylesheet" href="./styles.css?v=2.5" />
+  <link rel="stylesheet" href="./styles.css?v=2.9" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body>
@@ -41,11 +41,7 @@
           <p id="missionText">Find the Sun Relics and reach the temple gate.</p>
           <div class="meter"><div id="progressBar"></div></div>
           <span id="powerText">Tool: None</span>
-        </div>
-
-        <div class="floating-card story-card">
-          <div class="card-title">Expedition Log</div>
-          <p id="storyText">A hidden jungle path leads toward the Temple of the Sun.</p>
+          <div class="story-card" role="status"><p id="storyText"></p></div>
         </div>
 
         <div class="overlay active" id="startOverlay">
@@ -166,7 +162,8 @@
   <script src="./jungle-music.js?v=2.5"></script>
   <script src="./jungle-audio.js?v=2.5"></script>
   <script src="/games/_shared/checkpoint-guard.js"></script>
-  <script src="./game.js?v=2.8&passport=2&resume=1"></script>
+  <script src="./jungle-depth.js?v=1"></script>
+  <script src="./game.js?v=2.9&passport=2&resume=1"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

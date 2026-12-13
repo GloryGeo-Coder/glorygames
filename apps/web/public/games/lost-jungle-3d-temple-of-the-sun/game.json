@@ -4,10 +4,10 @@
   "entry": "index.html",
   "thumbnail": "thumb.png",
   "orientation": "any",
-  "category": "2D Adventure",
+  "category": "2.5D Adventure",
   "description": "Follow Ari through 25 long jungle routes, battle a guardian at the end of every level, recover the five Sun Seals and restore the Temple of the Sun.",
   "tags": [
-    "2d",
+    "2.5d",
     "adventure",
     "jungle",
     "temple",
@@ -54,7 +54,7 @@
   ],
   "features": {
     "mobileFirst": true,
-    "gameplay": "2D side-scrolling platform adventure",
+    "gameplay": "2.5D side-scrolling platform adventure",
     "levels": 25,
     "backgrounds": 25,
     "platformTextures": 10,

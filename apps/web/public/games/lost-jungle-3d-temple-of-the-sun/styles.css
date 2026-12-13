@@ -35,3 +35,21 @@ button:focus-visible,canvas:focus-visible{outline:3px solid #78d5ff;outline-offs
     line-height:12px;
   }
 }
+
+/* Keep dialogue off the landing lane, including on short portrait screens. */
+.mission-card .story-card{position:static;transform:none;width:auto;text-align:left;color:#ffe698}
+.mission-card .story-card p{font-size:11px;margin:3px 0 0}
+@media(min-width:601px) and (min-height:501px){
+  #challengeCard{top:74px;bottom:auto;max-width:min(235px,calc(100% - 468px))}
+}
+@media(max-width:600px){
+  #challengeCard{top:calc(max(8px,env(safe-area-inset-top)) + 190px);bottom:auto;max-width:calc(100% - 22px);padding:4px 8px}
+  #challengeCard p{margin:0 0 2px}
+  #challengeCard small{margin-top:2px}
+  .mission-card .story-card p{-webkit-line-clamp:2}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .mission-card .card-title{display:none}
+  .mission-card .story-card p{-webkit-line-clamp:1}
+  #challengeCard{top:64px;max-width:38%}
+}

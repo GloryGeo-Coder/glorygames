@@ -2,8 +2,8 @@
   'use strict';
 
   /*
-    Lost Jungle 2D: Temple of the Sun
-    Version 2.4 — long-form story expedition, animated actors and mobile viewport controls.
+    Lost Jungle 2.5D: Temple of the Sun
+    Version 2.9 — long-form story expedition, animated actors and mobile viewport controls.
     Keeps the existing assets, textures, backgrounds, sprites, items, effects,
     mobile controls, sounds, levels, score bridge, cutscenes, and map system.
   */
@@ -16,6 +16,10 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
+  const depth=window.JungleDepth?.create(ctx,document);
+  const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const sceneTime=()=>motion?.matches ? 0 : game.time;
+  let landing=0, stride=0;
   const AUTO_ADVANCE_SECONDS = 2.8;
   const SHOOT_COOLDOWN = 0.26;
   const MAX_AMMO = 35;
@@ -284,7 +288,7 @@
   async function loadAssets(){
     const epoch=++assetEpoch,lv=currentLevel(),kinds=['player',...lv.enemies,...(lv.boss?[lv.boss]:[])];
     const atlases=new Set(kinds.map(k=>art.source(k)).filter(Boolean));
-    const needed=new Set([lv.bg,lv.texture,...Object.values(ASSETS.items),...Object.values(ASSETS.effects),...kinds.map(k=>ASSETS.sprites[k]).filter(Boolean),...atlases]);
+    const needed=new Set([lv.bg,lv.texture,"./thumb.png",...Object.values(ASSETS.items),...Object.values(ASSETS.effects),...kinds.map(k=>ASSETS.sprites[k]).filter(Boolean),...atlases]);
     for(const url of Object.keys(assetImages))if(!needed.has(url))delete assetImages[url];
     art.retain(atlases);
     const queue=[...needed].filter(url=>!assetImages[url]);
@@ -295,7 +299,7 @@
           if(atlases.has(url)){art.prepare(img,url,document);assetImages[url]={width:1,height:1,atlas:true};}
           else{
             const crop=art.original(url)||[0,0,img.naturalWidth||img.width,img.naturalHeight||img.height];
-            const bound=url.includes('/backgrounds/')?1920:url.includes('/textures/')?256:192;
+            const bound=url==='./thumb.png'?1536:url.includes('/backgrounds/')?1920:url.includes('/textures/')?256:192;
             const scale=Math.min(1,bound/Math.max(crop[2],crop[3]));
             const cached=document.createElement('canvas');cached.width=Math.max(1,Math.round(crop[2]*scale));cached.height=Math.max(1,Math.round(crop[3]*scale));
             const painter=cached.getContext?.('2d');
@@ -439,7 +443,7 @@
     audio.selectTheme(lv.themeId);applyAudioSettings();
     Object.assign(game,world,{darts:[],bullets:[],fallingRocks:[],particles:[],relics:0,keys:0,plateActive:!lv.plateRequired,gateOpen:false,speech:lv.story,speechTimer:5,time:0,levelComplete:false,levelCompleteTimer:0,autoAdvanceQueued:false,challenge:null,challengeCooldown:4,checkpointIndex:0,storyOpen:false,onMap:false});
     Object.assign(player,{x:120,y:484,vx:0,vy:0,dir:1,onGround:false,invuln:0,dashTimer:0,dashCooldown:0,torchTimer:0,shootTimer:0,shootPowerTimer:0,magnetTimer:0,shield:0,ammo:14,canDoubleJump:false,jumpBootsTimer:0,hurt:0});
-    resetInput();riding=null;camera.shake=0;computeCamera(true);
+    resetInput();landing=stride=0;riding=null;camera.shake=0;computeCamera(true);
     document.getElementById('continueCutsceneBtn').disabled=true;game.loading=loadAssets();syncUI();renderMap();
   }
 
@@ -522,6 +526,7 @@
     const speed=player.dashTimer>0?720:player.speed*(player.torchTimer>0?1.06:1);
     if(player.dashTimer>0)player.vx=player.dir*speed;else player.vx=clamp(player.vx,-speed,speed);
     if(riding){player.x+=riding.x-riding.prevX;player.y+=riding.y-riding.prevY;}
+    const descending=player.vy>170;
     const oldX=player.x,oldY=player.y;player.vy+=GRAVITY*dt;player.x+=player.vx*dt;player.y+=player.vy*dt;player.onGround=false;riding=null;
     for(const p of game.platforms){
       if(!rects(player,p))continue;
@@ -535,6 +540,8 @@
     player.x=clamp(player.x,0,currentLevel().length+300);
     if(player.y>900){loseLife('You fell into the jungle depths.',true);return;}
     for(const key of ['invuln','dashTimer','dashCooldown','torchTimer','shootTimer','shootPowerTimer','magnetTimer','jumpBootsTimer','hurt'])player[key]=Math.max(0,player[key]-dt);
+    landing=descending&&player.onGround ? .14 : Math.max(0,landing-dt);
+    if(player.onGround)stride+=Math.abs(player.x-oldX);
     player.anim+=dt*(Math.abs(player.vx)>20?10:2);
     for(let i=game.checkpointIndex+1;i<game.checkpoints.length;i++){
       const c=game.checkpoints[i];if(player.x>=c.x&&Math.abs(player.y-c.y)<155){game.checkpointIndex=i;game.speech='Checkpoint reached';game.speechTimer=2;saveState();sfx('power');}
@@ -799,8 +806,8 @@
 
   function gateMessage() {
     const lv = currentLevel();
-    if (game.relics < lv.relicTarget) return `Find ${lv.relicTarget - game.relics} more Sun Relic(s).`;
-    if (game.keys < lv.keyTarget) return `Find ${lv.keyTarget - game.keys} more Temple Key(s).`;
+    if (game.relics < lv.relicTarget) return `Find ${lv.relicTarget - game.relics} more Sun Relic${lv.relicTarget-game.relics===1?'':'s'}.`;
+    if (game.keys < lv.keyTarget) return `Find ${lv.keyTarget - game.keys} more Temple Key${lv.keyTarget-game.keys===1?'':'s'}.`;
     if (!game.plateActive) return 'Step on the glowing pressure plate first.';
     return 'The gate is opening.';
   }
@@ -893,7 +900,7 @@
       card.style.display = 'none';
       return;
     }
-    card.style.display = state.paused||game.levelComplete?'none':'block';
+    card.style.display = !game.challenge||state.paused||game.levelComplete?'none':'block';
     if (!game.challenge) {
       text.textContent = 'Next jungle challenge incoming...';
       bar.style.width = '0%';
@@ -1085,20 +1092,23 @@
     drawParticles();
     drawForeground();
     drawCheckpoints();
+    drawGuardianStatus();
   }
 
   function drawBackground(){
     const w=getW(),h=getH(),lv=currentLevel(),img=assetImages[lv.bg];
     if(hasAsset(lv.bg)){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ratio=Math.max(w/iw,h/ih),dw=iw*ratio,dh=ih*ratio;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
     else{const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#12351f');g.addColorStop(1,'#335d37');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
+    depth?.scenery(camera,w,h,lv,sceneTime(),motion?.matches,assetImages["./thumb.png"]);
     if(lv.dark){ctx.fillStyle=player.torchTimer>0?'#05080c15':'#05080c35';ctx.fillRect(0,0,w,h);}
   }
 
   function drawPlatforms() {
-    const pattern = createPatternForLevel();
+    const pattern = depth ? null : createPatternForLevel();
     for (const p of game.platforms) {
       if (p.x+p.w < camera.x-120 || p.x > camera.x+getW()+420) continue;
       const s = worldToScreen(p.x,p.y);
+      if(depth){depth.platform(p,s.x,s.y,getW(),getH(),sceneTime());continue;}
       ctx.save();
       if (pattern) {
         ctx.translate(-camera.x*.42,0);
@@ -1131,7 +1141,17 @@
         it.type === 'key' ? ASSETS.items.key :
         it.type === 'plate' ? ASSETS.items.plate :
         ASSETS.items[it.power] || ASSETS.items.dash;
-      drawImageOrOrb(src,it.x,it.y,it.w||54,it.h||54,currentLevel().theme,true);
+      const t=sceneTime(),w=it.w||54,h=it.h||54;
+      const s=worldToScreen(it.x+w/2,it.y+h/2);
+      if(depth && it.type==='relic'){depth.relic(s.x,s.y,t);continue;}
+      if(it.type==='plate'){drawImageOrOrb(src,it.x,it.y,w,h,currentLevel().theme,true);continue;}
+      // Keep a pickup's centre inside its real hit box, even where loot shares a tile.
+      const small=it.type==='coin';
+      const near=small&&game.items.some(o=>!o.taken&&o.type!=='coin'&&Math.abs(o.x-it.x)<52&&Math.abs(o.y-it.y)<48);
+      const size=small?(near?19:31):w;
+      const sway=motion?.matches?0:3*Math.sin(t*3+it.id);
+      const wide=small&&!motion?.matches?size*(.82+.18*Math.cos(t*4+it.id)):size;
+      drawImageOrOrb(src,it.x+(w-wide)/2,it.y+(h-size)/2+sway-(near?19:0),wide,size,currentLevel().theme,!small);
     }
   }
 
@@ -1194,6 +1214,9 @@
         ctx.fill();
         ctx.strokeStyle = '#ffd66f';
         ctx.stroke();
+      } else if(depth&&h.type==='pit'){
+        // Leave the water and the sides of the chasm visible between banks.
+        continue;
       } else {
         ctx.fillStyle = h.type === 'lava' ? 'rgba(255,86,25,.70)' : h.type === 'water' ? 'rgba(87,217,255,.58)' : 'rgba(25,12,6,.70)';
         roundRect(s.x,s.y,h.w,h.h,16);
@@ -1237,7 +1260,13 @@
   function drawEnemies(){
     for(const e of game.enemies){if(e.x+e.w<camera.x-140||e.x>camera.x+getW()+180)continue;
       const s=worldToScreen(e.x,e.y),clip=e.hurt>0?'hurt':e.windup>0?'windup':e.attackTimer>0?'attack':'run';
+      if(!e.dead && !['bat','wasp'].includes(e.type))depth?.shadow(s.x+e.w/2,s.y+e.h,e.w*.48);
       ctx.save();if(e.dead){ctx.globalAlpha=Math.max(0,1-e.deadTime/.55);ctx.translate(0,e.deadTime*30);}
+      if(!motion?.matches && !e.dead){
+        const lean=e.windup>0?.085:e.attackTimer>0?-.07:.025*Math.sin(e.bob*7);
+        const foot=s.y+e.h,cx=s.x+e.w/2;
+        ctx.translate(cx,foot);ctx.scale(1-lean,1+lean);ctx.translate(-cx,-foot);
+      }
       if(!art.draw(ctx,e.type,clip,s.x,s.y,e.w,e.h,e.dir,game.time))drawImageOrOrb(enemySpriteFor(e.type),e.x,e.y,e.w,e.h,enemyTint(e.type),false,e.dir);
       ctx.restore();
       if(e.windup>0){ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(s.x+e.w/2,s.y-12,7+Math.sin(game.time*20)*2,0,Math.PI*2);ctx.fill();}
@@ -1247,25 +1276,48 @@
   function drawBoss(){
     const b=game.boss;if(!b?.alive||b.x>camera.x+getW()+300||b.x+b.w<camera.x-200)return;
     const s=worldToScreen(b.x,b.y),clip=b.hurt>0?'hurt':b.windup>0?'windup':b.shootTimer>1?'attack':'run';
+    depth?.shadow(s.x+b.w/2,s.y+b.h,b.w*.51);
+    if(b.windup>0)depth?.halo(s.x+b.w/2,s.y+b.h*.4,b.w,'#fd7a1680');
     if(!art.draw(ctx,b.name,clip,s.x,s.y,b.w,b.h,b.dir,game.time))drawImageOrOrb(ASSETS.sprites[b.name],b.x,b.y,b.w,b.h,currentLevel().theme,false,b.dir);
-    ctx.fillStyle='#06130cbb';ctx.fillRect(s.x,s.y-26,b.w,10);ctx.fillStyle=b.windup>0?'#ffd66f':'#ff6b6b';ctx.fillRect(s.x,s.y-26,b.w*Math.max(0,b.hp/b.maxHp),10);
-    ctx.fillStyle='#fff8d8';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(b.displayName||b.name,s.x+b.w/2,s.y-34);
-    if(b.windup>0){ctx.strokeStyle='#ffd66f';ctx.lineWidth=3;ctx.strokeRect(s.x-5,s.y-5,b.w+10,b.h+10);}
+  }
+
+  // The torch vignette should darken the cave, never the attack warning.
+  function drawGuardianStatus(){
+    const b=game.boss;
+    if(!b?.alive || b.x>camera.x+getW() || b.x+b.w<camera.x)return;
+    const s=worldToScreen(b.x,b.y);
+    const size=Math.max(14,Math.ceil(12/viewScale));
+    ctx.save();
+    ctx.font='bold '+size+'px system-ui';
+    ctx.textAlign='center';
+    const label=b.displayName||b.name;
+    const width=Math.max(b.w,ctx.measureText(label).width+20);
+    const x=clamp(s.x+(b.w-width)/2,4,getW()-width-4);
+    ctx.fillStyle='#081914ed';
+    roundRect(x,s.y-29-size,width,size+21,7);ctx.fill();
+    ctx.fillStyle='#fff8d8';ctx.fillText(label,x+width/2,s.y-24);
+    ctx.fillStyle=b.windup>0?'#ffd66f':'#ff6b6b';
+    ctx.fillRect(x+5,s.y-19,(width-10)*clamp(b.hp/b.maxHp,0,1),7);
+    ctx.restore();
+    if(b.windup>0){ctx.save();ctx.strokeStyle='#ffd66f';ctx.lineWidth=3;ctx.strokeRect(s.x-5,s.y-5,b.w+10,b.h+10);ctx.restore();}
   }
 
   function drawExitAndGate() {
     if (game.gate && game.gate.locked) {
       const s = worldToScreen(game.gate.x,game.gate.y);
-      ctx.fillStyle = 'rgba(82,58,33,.94)';
-      roundRect(s.x,s.y,game.gate.w,game.gate.h,18);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,214,111,.75)';
-      ctx.lineWidth = 4;
-      ctx.stroke();
+      if(depth)depth.gate(s.x,s.y,game.gate.w,game.gate.h,sceneTime());
+      else {
+        ctx.fillStyle = 'rgba(82,58,33,.94)';
+        roundRect(s.x,s.y,game.gate.w,game.gate.h,18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,214,111,.75)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
       ctx.fillStyle = '#ffd66f';
       ctx.font = '900 20px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('LOCKED', s.x+game.gate.w/2, s.y+game.gate.h/2);
+      ctx.fillText('LOCKED', s.x+game.gate.w/2, s.y+game.gate.h*(depth ? .79 : .5));
     }
     if (game.exit && canOpenGate() && !(game.boss?.alive)) {
       const src = ASSETS.effects.portal;
@@ -1280,8 +1332,24 @@
 
   function drawPlayer(){
     const s=worldToScreen(player.x,player.y),clip=player.hurt>0?'hurt':player.shootTimer>.12||player.dashTimer>0?'shoot':!player.onGround?(player.vy<0?'rise':'fall'):Math.abs(player.vx)>25?'run':'idle';
-    ctx.save();if(player.invuln>0&&Math.floor(game.time*18)%2===0)ctx.globalAlpha=.5;
-    if(!art.draw(ctx,'player',clip,s.x,s.y,player.w,player.h,player.dir,game.time))drawImageOrOrb(ASSETS.sprites.player,player.x,player.y,player.w,player.h,'#74f2a8',false,player.dir);ctx.restore();
+    const cx=s.x+player.w/2,foot=s.y+player.h;
+    const floor=game.platforms.find(p=>player.x+player.w/2>=p.x&&player.x+player.w/2<=p.x+p.w&&p.y>=player.y+player.h-2);
+    if(floor)depth?.shadow(cx,foot+floor.y-player.y-player.h,Math.max(9,27-(floor.y-player.y-player.h)*.1));
+    const spring=motion?.matches?0:Math.sin(Math.PI*landing/.14);
+    const bob=clip==='idle'?Math.sin(sceneTime()*3)*1.4:0;
+    ctx.save();
+    if(player.invuln>0)ctx.globalAlpha=motion?.matches ? .88 : .82+.16*Math.cos(game.time*19);
+    if(player.dashTimer>0&&!motion?.matches){
+      for(let i=0;i<5;i++){
+        ctx.fillStyle=i%2?'#fff3a6':'#66ede4';
+        ctx.fillRect(cx,foot-18-i*12,-player.dir*(42+player.dashTimer*195+15*Math.sin(i*5)),2.5);
+      }
+    }
+    ctx.translate(cx,foot);
+    ctx.scale(1.14+.07*spring,1.14-.1*spring+bob/player.h);
+    ctx.translate(-cx,-foot);
+    const poseTime=clip==='run'?stride/254:game.time;
+    if(!art.draw(ctx,'player',clip,s.x,s.y,player.w,player.h,player.dir,poseTime))drawImageOrOrb(ASSETS.sprites.player,player.x,player.y,player.w,player.h,'#74f2a8',false,player.dir);ctx.restore();
     if(player.shield>0){ctx.strokeStyle='#74f2a8cc';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(s.x+player.w/2,s.y+player.h/2,player.w*.8,player.h*.65,0,0,Math.PI*2);ctx.stroke();}
     if(player.torchTimer>0){const flame=ctx.createRadialGradient(s.x+player.w/2,s.y+player.h*.4,4,s.x+player.w/2,s.y+player.h*.4,100);flame.addColorStop(0,'#ffe79988');flame.addColorStop(1,'#ff8b2900');ctx.fillStyle=flame;ctx.fillRect(s.x-80,s.y-70,220,230);}
   }
@@ -1380,6 +1448,7 @@
     const w = getW(), h = getH();
     ctx.save();
     const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    depth?.canopy(camera,w,h,sceneTime(),reduce);
     for(let i=0;i<12;i++){
       const drift=reduce?0:game.time*5;
       const x=(i*137+drift)%(w+20),y=(i*89+Math.sin(reduce?0:game.time*.4+i)*8)%h;
@@ -1399,7 +1468,7 @@
   }
 
   function drawCheckpoints(){
-    for(let i=1;i<game.checkpoints.length;i++){const c=game.checkpoints[i];if(c.x<camera.x-100||c.x>camera.x+getW()+100)continue;const s=worldToScreen(c.x,c.y);ctx.fillStyle=i<=game.checkpointIndex?'#74f2a8':'#ffd66f';ctx.fillRect(s.x,s.y+18,4,68);ctx.beginPath();ctx.moveTo(s.x+4,s.y+18);ctx.lineTo(s.x+30,s.y+30);ctx.lineTo(s.x+4,s.y+42);ctx.closePath();ctx.fill();}
+    for(let i=1;i<game.checkpoints.length;i++){const c=game.checkpoints[i];if(c.x<camera.x-100||c.x>camera.x+getW()+100)continue;const s=worldToScreen(c.x,c.y);const wave=4*Math.sin(sceneTime()*4+i);depth?.halo(s.x+12,s.y+28,24,i<=game.checkpointIndex?'#4bffc996':'#ffb72f99');ctx.fillStyle=i<=game.checkpointIndex?'#74f2a8':'#ffd66f';ctx.fillRect(s.x,s.y+18,4,68);ctx.beginPath();ctx.moveTo(s.x+4,s.y+18);ctx.lineTo(s.x+30,s.y+30+wave);ctx.lineTo(s.x+4,s.y+42);ctx.closePath();ctx.fill();}
   }
 
   function roundRect(x,y,w,h,r) {
@@ -1435,14 +1504,14 @@
 
     let mission;
     if (lv.id === 1 && !game.relics) mission = 'First Sun Relic: jump right past the first flag, cross the second gap and land on the raised bank.';
-    else if (game.relics < lv.relicTarget) mission = `Collect ${lv.relicTarget - game.relics} more Sun Relic(s).`;
-    else if (game.keys < lv.keyTarget) mission = `Find ${lv.keyTarget - game.keys} more Temple Key(s).`;
+    else if (game.relics < lv.relicTarget) mission = `Collect ${lv.relicTarget - game.relics} more Sun Relic${lv.relicTarget-game.relics===1?'':'s'}.`;
+    else if (game.keys < lv.keyTarget) mission = `Find ${lv.keyTarget - game.keys} more Temple Key${lv.keyTarget-game.keys===1?'':'s'}.`;
     else if (!game.plateActive) mission = 'Step on the glowing pressure plate.';
     else if (game.boss?.alive) mission = `Defeat ${game.boss.displayName||game.boss.name}.`;
     else mission = 'Reach the glowing exit portal.';
     ui.missionText.textContent = mission;
     ui.storyText.textContent = game.speech || lv.discovery;
-    document.querySelector('.story-card').classList.toggle('speaking',game.speechTimer>0&&state.started&&!state.paused);
+    document.querySelector('.story-card').classList.toggle('speaking',game.speechTimer>0&&game.speech!==lv.story&&state.started&&!state.paused);
     ui.muteBtn.textContent = state.muted ? 'Sound Off' : 'Sound On';
     ui.muteBtn.setAttribute('aria-pressed',String(state.muted));
     document.getElementById('musicTrack').textContent=audio.track?.title||'Jungle Adventure';

@@ -98,11 +98,11 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "lost-jungle-3d-temple-of-the-sun": {
     heading: "Collect the first Sun Relic",
     steps: [
-      "Travel right and jump the first gap. Touch the flag on the far side before continuing.",
-      "Cross the second gap and climb the raised bank. Walk into the relic and check the collection counter.",
-      "Reopen at the flag and return to the bank. The collected relic remains in your total and cannot be counted twice.",
+      "Hold right as you jump the first gap. Look for the gold flag to turn green when you cross it.",
+      "Jump again from the end of the short bank. Look for a gold sun with rays beside the snake. Run into it and check that Relics reads 1/6.",
+      "Try closing the game after collecting the sun. Choose Continue Expedition to return at the flag. Your relic stays in the counter, and the bank stays clear of that pickup.",
     ],
-    caption: "The jungle path alternates between low gaps and raised banks carrying collectibles.",
+    caption: "Ari crosses the first gap. The checkpoint flag sits on the middle bank, and the first Sun Relic glows beside the snake on the higher bank.",
   },
   "math-sprint-arena": {
     heading: "Build a number for Pi-Bot",

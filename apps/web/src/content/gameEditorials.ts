@@ -780,27 +780,26 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   },
   "lost-jungle-3d-temple-of-the-sun": {
     "opening": {
-      "objective": "Head right towards the first Sun Relic. Jump the first gap to reach the flag, then cross the second and climb onto the raised bank.",
-      "tip": "Walk into the relic and check the counter before turning back. The expedition map shows which route you are on.",
-      "save": "Reopen at your last flag with collected relics, coins and lives intact. Walking past a collected relic again earns no extra credit."
+      "objective": "Cross the first two gaps in Jungle Entrance. Look for the gold sun beside the snake on the higher bank.",
+      "tip": "The first flag marks a safe return point. Keep moving right as you jump from that short bank and check for 1/6 under Relics when you land.",
+      "save": "Continue Expedition restores your last flag, relics, keys, coins, score and remaining lives in this browser. Clear the portal to open River Crossing."
     },
     "category": "Adventure",
-    "summary": "Follow Ari through 25 long 2D jungle levels and five story chapters to recover the Sun Seals, find a missing mentor and restore the Temple of the Sun.",
+    "summary": "Guide Ari through 25 jungle stages in 2.5D. Follow the trail of a missing mentor across five story chapters and recover the five Sun Seals.",
     "overview": [
-      "Lost Jungle: Temple of the Sun is a side-scrolling jungle expedition presented with richly themed backgrounds and platform challenges. Players travel through 25 long stages, searching for Sun Relics, coins and keys while navigating gaps, water and lava hazards, traps and enemies.",
-      "The exploration is more involved than a straight race to an exit. Locked gates and pressure-plate puzzles make collected items and observation important, while special powers such as dash, shield, torch and healing fruit offer different ways to approach difficult sections."
+      "Ari starts below a rope bridge with a sun staff and a pack of supplies. Follow the pale stone rims above the water. The rope bridge sits behind the trail, and the large suns carved into the walls mark the ruins. The smaller suns floating just above the trail are yours to collect.",
+      "Jungle Entrance has eight Sun Relics. You need six and one Temple Key to open the gate. If a jump carries you past a relic near the spikes, keep going. Check your total before you leave the last bank."
     ],
     "story": [
       "Ari, an apprentice cartographer, follows the trail of their missing mentor Mara. Relic hunter Voss has broken the Sun Lattice, and five chapters take Ari across the jungle to recover its Sun Seals and return daylight to the valley.",
-      "Among the threats are snakes, frogs, spiders, bats, stone monkeys, boars, armored crawlers, sun wasps and stone sentries. Every route ends with a guardian encounter, including the Monkey King, Spider Queen and Sun Guardian. Their corrupted allies challenge Ari throughout the expedition."
+      "At the end of Jungle Entrance, the Canopy Watcher stands between Ari and River Crossing. Free the guardian to wake the portal. Later chapters take the trail through the Mist Aqueduct, the Mossbound Archives and the Eclipse Stair."
     ],
     "howToPlay": [
-      "For the first Sun Relic, head right. Jump the first gap to reach the checkpoint flag. Jump the second gap, land on the raised bank and walk into the relic. The counter should read 1/6.",
-      "Jump over gaps or onto safe ledges; use a dash attack when appropriate.",
-      "Collect coins and Sun Relics, and look for keys needed by locked gates.",
-      "Observe pressure-plate puzzles instead of walking blindly into suspicious temple areas.",
-      "Use shield, torch or healing items when the stage makes them valuable.",
-      "Check the expedition map if you lose track of the route, then prepare for the next boss."
+      "Take a running jump to the first flag. Use the next jump to reach the raised bank and pick up your first Sun Relic.",
+      "Watch the snake for an orange warning. Fire along the bank before it attacks, or dash through it.",
+      "Just past the second relic, jump as you approach the spikes. Tap Dash near the top of your jump to clear the water beyond them.",
+      "Look for the Temple Key beside a relic on the lower bank after the frog. Pass the next checkpoint flag to shorten your return trip.",
+      "Take the last ammo pickup before the gate. Face the Canopy Watcher and keep firing as you dodge its attacks. Enter the glowing portal after it disappears."
     ],
     "desktop": [
       "Use A/Left Arrow to move left and D/Right Arrow to move right.",
@@ -808,45 +807,43 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "mobile": [
       "Hold either direction while tapping Jump or Dash. Hold Shoot for repeated relic bolts while ammunition lasts.",
-      "Refer to the on-screen Map button when available."
+      "Use your left thumb to hold right. Tap Jump with your right thumb, then move it to Dash while Ari is still airborne."
     ],
     "systems": [
       {
-        "title": "Temple collectibles and gates",
-        "body": "Sun Relics, keys and coins help define progress. Keys connect exploration to puzzle-gate access."
+        "title": "Sun Relics and coins",
+        "body": "Coins have a letter C in the middle. A Sun Relic has a face surrounded by rays. Only the suns advance your relic counter."
       },
       {
-        "title": "Traps and movement",
-        "body": "Spikes, lava, water pits, darts, boulders and gaps reward careful timing and route awareness."
+        "title": "Ledges and gaps",
+        "body": "A cyan edge marks a moving ledge. Wait until it comes close and ride it across. The moss hanging down a wall cannot catch a fall."
       },
       {
-        "title": "Enemies and guardian bosses",
-        "body": "Ordinary enemies build combat pressure, and each level ends with a guardian whose attacks grow more demanding through the expedition."
+        "title": "Guardians",
+        "body": "Each stage ends with a guardian. Watch for the orange outline before an attack. Save some ammo for the final approach or use a dash at close range."
       }
     ],
     "progression": [
-      "Explore 25 long jungle stages across five story chapters, with distinctive backgrounds, expedition maps and new challenges. Checkpoint beacons offer safe recovery as you collect the items needed to open gates and restore the five Sun Seals.",
+      "Cross the first five routes to finish the opening chapter. The expedition map records unlocked stages, from Jungle Entrance to the Temple of the Returning Sun.",
       "Close the game and choose Continue Expedition in the same browser to return to your last checkpoint flag, or the trailhead if you have yet to reach one. Your collected relics, keys, coins, score and remaining lives carry over."
     ],
     "tips": [
-      "Look for the landing area before jumping from a narrow platform.",
-      "Collect a key before repeatedly testing a locked gate.",
-      "Avoid using dash without checking what lies just beyond the enemy.",
-      "Watch environmental clues around pressure plates and traps.",
-      "Save recovery or protection items for sections you have not mastered."
+      "Watch where the shadow falls under Ari during a jump. When it reaches the next bank, you are above solid ground.",
+      "If the gate stays closed, check the relic and key counts. On later routes you may also need to step on a glowing pressure plate.",
+      "Read the Dash ready indicator before you attempt a long jump. A second tap during cooldown will leave you short."
     ],
     "faqs": [
       {
         "q": "How many levels or missions can I play?",
-        "a": "There are 25 long 2D levels across five story chapters, with checkpoint beacons, Sun Seals and progressively harder enemies, traps and Guardian encounters."
+        "a": "There are 25 stages across five story chapters. Each stage has its own guardian."
       },
       {
-        "q": "What kind of adventure is Temple of the Sun?",
-        "a": "Temple of the Sun is a side-scrolling jungle platform adventure featuring relics, keys, puzzles, traps and boss encounters."
+        "q": "Why is the sun on the wall still there?",
+        "a": "The stone suns are part of the ruins. Collect the smaller glowing suns above the trail and watch the Relics counter."
       },
       {
         "q": "How do I open the map?",
-        "a": "Press M on desktop or use the in-game map control if shown."
+        "a": "Press M on a keyboard or tap Map beside the movement controls."
       },
       {
         "q": "Are there boss fights?",
