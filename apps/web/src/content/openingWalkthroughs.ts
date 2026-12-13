@@ -117,10 +117,10 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
     heading: "Follow the Skyline Warmup orb trail",
     steps: [
       "Start in the middle lane and look ahead for the first line of gold orbs.",
-      "Move one lane at a time. When the trail splits around a hazard, line up with the next orb before chasing another.",
+      "After two rows of orbs, shift one lane right for two more, then return to the centre. The flying cars above the arch stay off the track.",
       "Gather twelve before the district ends. Reach Metro Surge to put its entrance on your Continue Playing card.",
     ],
-    caption: "Gold orbs appear in single-file trails across the neon lanes.",
+    caption: "The rider banks towards the middle trail between two mines on Skyline Warmup.",
   },
   "neon-orb-defender": {
     heading: "Hold Base Perimeter Breach",

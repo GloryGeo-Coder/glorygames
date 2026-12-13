@@ -191,3 +191,37 @@ button{font:inherit}
   .btnRow { display:flex; margin-top:8px; }
   .btn { width:auto; min-height:44px; }
 }
+
+/* Keep the instruments above the air traffic and out of the rider's path. */
+.hud { gap:5px; }
+.eyebrow,.subcopy,.missionLabel,.gestureHint { display:none }
+.hud .meters { position:static; grid-column:1/-1; grid-template-columns:repeat(3,1fr); width:100%; gap:5px }
+.hud .meterCard { padding:4px 9px; border-radius:10px }
+.hud .meterHead { margin-bottom:3px; font-size:10px; letter-spacing:0 }
+.hud .meter { height:4px }
+@media (min-width:761px) {
+  .hud { grid-template-columns:1fr 1.27fr }
+  .brandCard,.statsCard { padding:8px 12px; border-radius:15px }
+  .brandCard h1 { font-size:18px }
+  .missionBlock { margin-top:2px; gap:3px }
+  #zoneName { font-size:14px; color:var(--cyan) }
+  .statGrid { grid-template-columns:repeat(6,1fr); gap:4px; height:100% }
+  .stat { justify-content:center; align-items:center; padding:3px }
+  .stat .k { font-size:clamp(8px,.84vw,11px); letter-spacing:0 }
+  .stat .v { font-size:clamp(13px,1.4vw,20px) }
+}
+@media(max-width:520px){
+  .hud .meterHead { font-size:9px }
+  .hud .meterCard { padding:4px }
+  .hud .meters { grid-template-columns:1fr 1fr 1.35fr }
+}
+@media(max-height:620px) and (orientation:landscape){
+  .hud { top:4px; gap:3px }
+  .brandCard .brandRow { display:none }
+  .missionBlock { margin:0 }
+  .brandCard,.statsCard { padding:4px 7px }
+  .hud .meterCard { padding:2px 6px }
+  .hud .meterHead { font-size:9px; margin-bottom:1px }
+  .dock { bottom:2px; right:5px; gap:4px }
+  .dockBtn { font-size:11px; padding:4px 7px; min-height:32px }
+}
