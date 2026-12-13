@@ -293,3 +293,44 @@ test('checkpoint loading rejects locked, mismatched and duplicate active entries
   save.checkpoints={workshop:L.fresh('workshop'),lunch:L.fresh('workshop'),[L.missions[2].id]:L.fresh(L.missions[2].id)};
   assert.deepEqual(L.normalize(save).checkpoints,{});
 });
+
+test('Verdale keeps all 450 tasks solvable through every field rule and mid-area resume',()=>{
+  const modes=new Set();
+  assert.equal(L.missions.length,25);
+  for(const mission of L.missions){
+    const layout=L.play.layouts[mission.id];
+    assert.equal(layout.length,3);
+    assert.equal(new Set(layout).size,3);
+    for(let stop=0;stop<3;stop++){
+      assert.equal(mission.sets[stop].length,6);
+      const visited=new Set();
+      function walk(done){
+        const key=[...done].sort().join('')+'-'+done.at(-1);
+        if(visited.has(key)||done.length===6)return;
+        visited.add(key);
+        const session={stop,done,selected:null};
+        const {mode,available,cue}=L.play.field(session,mission,L.items);
+        modes.add(mode);
+        assert.ok(available.length,mission.id);
+        if(!done.length)assert.notEqual(cue,'Finish the remaining items',mission.id);
+        for(const i of available){
+          assert.ok(!done.includes(i)&&i>=0&&i<6);
+          walk([...done,i]);
+        }
+        const held=mission.sets[stop].findIndex((_,i)=>!done.includes(i)&&!available.includes(i));
+        if(held!==-1)assert.ok(L.play.field({...session,selected:held},mission,L.items).available.includes(held));
+      }
+      walk([]);
+    }
+  }
+  assert.equal(modes.size,11);
+});
+test('pairs, stacks, alternating bins and matching loads follow completed moves',()=>{
+  const allowed=(id,stop,done)=>L.play.field({stop,done},L.missions.find(m=>m.id===id),L.items).available;
+  assert.deepEqual(allowed('lunch',0,[1]),[0]);
+  assert.deepEqual(allowed('lunch',0,[1,0]),[2,3]);
+  assert.deepEqual(allowed('workshop',2,[1]),[0,2,4]);
+  assert.deepEqual(allowed('workshop',1,[0]),[1,3,4]);
+  assert.deepEqual(allowed('second-life',2,[2]),[4]);
+  assert.deepEqual(allowed('collection',0,[5]),[0,4]);
+});

@@ -111,3 +111,76 @@ button{touch-action:manipulation}
 
 /* Circuit travels in the reserved left lane, away from item art and labels. */
 #storyRoot .story-circuit{left:1%;width:14%;max-width:150px;height:auto;aspect-ratio:82/94}
+
+/* Verdale: the school wind farm comes back online as Grime retreats. */
+.story-scene {container-type:size}
+.story-scene::before {
+  background:linear-gradient(#00264e0d 25%,#0c394329 62%,#032f2c8c);
+  backdrop-filter:saturate(calc(1.12 + var(--healing) * .42)) contrast(1.06);
+}
+.verdale-horizon,.verdale-grove {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.verdale-horizon {display:none}
+.verdale-school .verdale-horizon {display:block;background:linear-gradient(#0086ff85,transparent 23%)}
+.verdale-haze {position:absolute;inset:0;opacity:var(--smog);background:radial-gradient(ellipse at top right,#180837 0%,#7210c698 22%,transparent 61%);transition:opacity 1s}
+.verdale-grime {position:absolute;top:-2%;right:1%;height:22%;opacity:var(--smog);filter:drop-shadow(0 0 7px #ff39e7);transition:opacity .8s}
+.verdale-wind {position:absolute;top:12%;left:47%;width:21cqh;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(1px 2px 2px #15324f55)}
+.verdale-wind::before {content:"";position:absolute;inset:50% 47% -45%;background:linear-gradient(90deg,#669abc,#fff 62%,#b5edff);clip-path:polygon(26% 0,74% 0,100% 100%,0 100%)}
+.verdale-wind::after {content:"";position:absolute;inset:44%;border-radius:100%;background:radial-gradient(circle at 35% 30%,white,#d4ffff 24%,#3997b2 65%,#00557b)}
+.verdale-wind i {position:absolute;inset:0;background:linear-gradient(100deg,#407899 45%,white 50%,#afddec 54%);clip-path:polygon(48% 51%,47% 38%,51% 1%,53% 0,54% 37%,52% 51%)}
+.verdale-wind i+i{rotate:120deg}.verdale-wind i+i+i{rotate:240deg}
+.verdale-grove i {position:absolute;left:-8%;top:58%;width:3cqh;height:1.6cqh;border-radius:100% 0;background:linear-gradient(155deg,#f4ff86,#93dd17 49%,#39941b 52%,#0c6c37);box-shadow:0 2px 4px #183e114d}
+.verdale-grove i:nth-child(2){top:28%;animation-delay:-4s!important}
+.verdale-grove i:nth-child(3){top:8%;animation-delay:-8s!important}
+.verdale-grove i:nth-child(4){top:72%;animation-delay:-6s!important;filter:blur(1px)}
+.verdale-grove i:nth-child(5){top:41%;animation-delay:-2s!important}
+.verdale-flight {position:fixed;pointer-events:none;z-index:1;object-fit:contain;filter:drop-shadow(0 0 8px #00fff2)}
+#storyRoot .story-object {
+  background:radial-gradient(ellipse at 50% 63%,#0dd9ea73,transparent 64%),linear-gradient(#15678adb,#06283bf7 80%);
+  box-shadow:inset 0 2px 2px #ffffff80,inset 0 -5px 0 #002d4e,0 4px 0 #003447,0 8px 9px #001d3380;
+  border:1px solid #95faff;border-radius:19% 19% 14px 14px;
+}
+#storyRoot .story-object:not(:disabled):is(:hover,[aria-pressed=true]) {background:radial-gradient(ellipse,#39b68d,#05453e 75%);border-color:#c8ff4e}
+#storyRoot .story-object:disabled {opacity:.85;filter:grayscale(.85);border-color:#638b97;box-shadow:inset 0 0 12px #011827}
+#storyRoot .story-object:disabled img {opacity:.45}
+.story-object span {text-shadow:0 1px 2px #000}
+.story-object img {filter:drop-shadow(0 4px 3px #001326b0) drop-shadow(0 0 5px #36ffff77)}
+.story-object.sealed img {visibility:hidden}
+.story-object.sealed::before {content:"?";position:absolute;top:32%;left:50%;translate:-50% -50%;width:min(8cqw,8cqh);aspect-ratio:1;display:grid;place-items:center;color:#45260c;font:bold min(6cqw,6cqh) system-ui;background:linear-gradient(90deg,#ffbe54 38%,#ffefac 38% 62%,#ffbe54 62%);border:2px solid #fff095;box-shadow:0 3px #8a4100;border-radius:5px}
+#storyRoot .story-destination {background:linear-gradient(115deg,color-mix(in srgb,var(--route-color) 32%,#003039),#062c39);box-shadow:inset 0 3px var(--route-color),inset 0 6px #021c2a99,0 3px #031e24}
+#storyRoot .story-destination:disabled {opacity:.77}
+#storyRoot .story-destination:enabled:hover {outline:2px solid var(--route-color)}
+#storyRoot .story-circuit {filter:drop-shadow(0 5px 4px #00132299) drop-shadow(0 0 5px #76fcff)}
+@container (min-height:365px) {
+  .story-object img {width:min(14cqw,13cqh,84px);height:min(14cqw,13cqh,84px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #storyRoot:not(.reduced) .verdale-wind i {animation:windmill 9s linear infinite}
+  #storyRoot:not(.reduced) .verdale-grove i {animation:leaf-fall 10s linear infinite}
+  #storyRoot:not(.reduced) .verdale-grime {animation:grime-hover 3s ease-in-out infinite alternate}
+  #storyRoot:not(.reduced) .story-object:enabled img {animation:sort-hover 2.8s ease-in-out infinite alternate}
+  #storyRoot .story-scene:has(+ *) .story-object:nth-child(even) img {animation-delay:-1.4s}
+  #storyRoot .story-workspace[inert] .story-scene * {animation-play-state:paused!important}
+}
+@keyframes windmill {to{transform:rotate(360deg)}}
+@keyframes leaf-fall {0%{transform:translate(0,0) rotate(0)}45%{transform:translate(52cqw,12cqh) rotate(160deg)}70%{transform:translate(80cqw,6cqh) rotate(240deg)}100%{transform:translate(116cqw,24cqh) rotate(480deg)}}
+@keyframes grime-hover {to{transform:translate(-12%,5%) rotate(-5deg)}}
+@keyframes sort-hover {to{translate:0 -3px;rotate:4deg}}
+.story-objects[data-mode="D"]::before {
+  content:"";position:absolute;inset:-100% -50%;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(107deg,transparent 0 22px,#bfeaff80 23px,transparent 24px 51px);
+  mask-image:repeating-linear-gradient(#000 0 10px,transparent 14px 57px);
+}
+.story-objects:is([data-mode="W"],[data-mode="C"])::before,
+.story-objects[data-mode="L"]::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:repeating-linear-gradient(90deg,#24404e 0 4px,#446478 4px 9px,#1a303c 9px 11px);
+  mask-image:linear-gradient(transparent 18%,black 18% 32%,transparent 32% 68%,black 68% 82%,transparent 82%);
+}
+.story-objects[data-mode="L"]::before {
+  background:repeating-linear-gradient(#24404e 0 4px,#446478 4px 9px,#1a303c 9px 11px);
+  mask-image:linear-gradient(90deg,transparent 10%,black 10% 22%,transparent 22% 44%,black 44% 56%,transparent 56% 78%,black 78% 90%,transparent 90%);
+}
+@media(prefers-reduced-motion:no-preference){
+  #storyRoot:not(.reduced) .story-workspace:not([inert]) .story-objects[data-mode="D"]::before {animation:verdale-rain 1s linear infinite}
+}
+@keyframes verdale-rain {to{transform:translate(-35px,114px)}}
