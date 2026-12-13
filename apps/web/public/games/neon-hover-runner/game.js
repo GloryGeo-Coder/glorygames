@@ -47,7 +47,7 @@
     player: ["./assets/v3/hovercraft.webp", "./assets/sprites/hovercraft.png"],
     riderAtlas: ["./assets/v3/rider.webp"],
     playerBoost: ["./assets/v3/hovercraft.webp", "./assets/sprites/hovercraft.png"],
-    orb: ["./assets/v3/energy-orb.webp", "./assets/sprites/energy-orb.png"], shard: ["./assets/v3/energy-orb.webp", "./assets/sprites/energy-orb.png"],
+    orb: ["./assets/v3/energy-orb.webp", "./assets/sprites/energy-orb.png"],
     boost: ["./assets/v3/boost.webp", "./assets/sprites/boost.png"], shield: ["./assets/v3/shield.webp", "./assets/sprites/shield.png"],
     magnet: ["./assets/v3/magnet.webp", "./assets/sprites/magnet.png"], barrier: ["./assets/v3/barrier.webp", "./assets/sprites/barrier.png"],
     mine: ["./assets/v3/mine.webp", "./assets/sprites/mine.png"], drone: ["./assets/v3/drone.webp"],
@@ -84,12 +84,13 @@
       objective: "Use boost 2 times and keep the delivery core moving.",
       missionType: "boosts",
       target: 2,
-      goal: 1350,
+      goal: 3100,
+      spacing: 1.74, route: [2,2,3,4,3,2,1,0,1,2],
       bg: "bg2",
       speedBonus: 0.12,
       lanes: 5,
       colors: { sky: "#120b24", fog: "rgba(255,84,208,.10)", left: "rgba(78,255,233,.86)", right: "rgba(255,124,210,.80)", track: "#19133b", accent: "#ff54d0" },
-      spawn: { obstacleMin: 0.78, obstacleMax: 1.06, pickupMin: 0.52, pickupMax: 0.76, doubleChance: 0.26 },
+      spawn: { doubleChance: 0.26 },
       music: [185, 247, 294, 370, 294, 247],
     },
     {
@@ -97,12 +98,13 @@
       objective: "Maintain a combo of 8 by chaining perfect pickups.",
       missionType: "combo",
       target: 8,
-      goal: 1500,
+      goal: 2700,
+      spacing: 1.55, route: [2,1,2,3,2,1,0,1,2,3,4,3],
       bg: "bg3",
       speedBonus: 0.22,
       lanes: 5,
       colors: { sky: "#05131f", fog: "rgba(120,255,215,.08)", left: "rgba(103,255,221,.88)", right: "rgba(117,170,255,.80)", track: "#0c2030", accent: "#77ffc8" },
-      spawn: { obstacleMin: 0.72, obstacleMax: 0.98, pickupMin: 0.48, pickupMax: 0.70, doubleChance: 0.32 },
+      spawn: { doubleChance: 0.32 },
       music: [147, 220, 262, 294, 330, 294],
     },
     {
@@ -110,25 +112,27 @@
       objective: "Survive 18 seconds without losing a life.",
       missionType: "survive",
       target: 18,
-      goal: 1750,
+      goal: 6000,
+      spacing: 1.63, route: [2,3,4,4,3,2,1,0,1,1,2,3,2,1],
       bg: "bg4",
       speedBonus: 0.35,
       lanes: 5,
       colors: { sky: "#1b0d10", fog: "rgba(255,176,76,.10)", left: "rgba(255,214,99,.90)", right: "rgba(255,92,132,.76)", track: "#241725", accent: "#ffd76d" },
-      spawn: { obstacleMin: 0.66, obstacleMax: 0.94, pickupMin: 0.45, pickupMax: 0.66, doubleChance: 0.38 },
+      spawn: { doubleChance: 0.38 },
       music: [110, 147, 165, 220, 196, 147],
     },
     {
       name: window.NeonCheckpoint.names[4],
-      objective: "Collect 6 data shards and reach the core uplink.",
+      objective: "Collect 6 cyan data shards and reach the core uplink.",
       missionType: "shards",
       target: 6,
-      goal: 2000,
+      goal: 3400,
+      spacing: 1.48, route: [2,1,0,1,2,3,4,3,4,3,2,1,2,3],
       bg: "bg5",
       speedBonus: 0.50,
       lanes: 5,
       colors: { sky: "#050712", fog: "rgba(154,107,255,.11)", left: "rgba(69,220,255,.92)", right: "rgba(255,84,208,.84)", track: "#0e1230", accent: "#9a6bff" },
-      spawn: { obstacleMin: 0.58, obstacleMax: 0.86, pickupMin: 0.42, pickupMax: 0.62, doubleChance: 0.46 },
+      spawn: { doubleChance: 0.46 },
       music: [196, 262, 330, 392, 330, 262],
     },
   ];
@@ -160,12 +164,10 @@
   let missionProgress = 0;
   let missionComplete = false;
   let zoneIndex = 0;
-  let warmupTrains = 0;
+  let warmupTrains = 0, wave = 0;
   let checkpoint = readCheckpoint();
   let lastEntry = JSON.stringify(checkpoint);
   let zoneDistance = 0;
-  let zoneStartScore = 0;
-  let zoneStartTime = 0;
   let boostUsesInZone = 0;
   let lastSafeLifeCount = 3;
   let lastT = performance.now();
@@ -496,8 +498,7 @@
     missionProgress = 0;
     missionComplete = false;
     boostUsesInZone = 0;
-    zoneStartTime = totalDistance / 100;
-    zoneStartScore = score;
+    wave = 0;
     lastSafeLifeCount = lives;
     updateMissionText();
   }
@@ -536,10 +537,10 @@
     });
   }
 
-  function spawnObstaclePattern() {
+  function spawnObstaclePattern(clearLane) {
     const level = currentLevel();
     const count = Math.random() < level.spawn.doubleChance ? 2 : 1;
-    const used = new Set();
+    const used = new Set(clearLane == null ? [] : [clearLane]);
     if (zoneIndex === 0) {
       used.add(warmupLane(warmupTrains));
       used.add(warmupLane(Math.max(0, warmupTrains - 1)));
@@ -567,16 +568,17 @@
       }
       return;
     }
-    const laneIndex = (Math.random() * level.lanes) | 0;
-    const roll = Math.random();
-    let kind = "orb";
-    if (zoneIndex < 4) kind = roll < 0.48 ? "orb" : roll < 0.65 ? "shard" : roll < 0.80 ? "boost" : roll < 0.92 ? "shield" : "magnet";
-    else kind = roll < 0.42 ? "orb" : roll < 0.68 ? "shard" : roll < 0.82 ? "boost" : roll < 0.92 ? "shield" : "magnet";
-    spawnObject("pickup", kind, laneIndex);
-    if (Math.random() < 0.35) {
-      const side = clamp(laneIndex + choose([-1, 1]), 0, level.lanes - 1);
-      spawnObject("pickup", Math.random() < 0.75 ? "orb" : "shard", side, -0.14);
-    }
+    // Later districts share a beat between supply drops and hazards. A visible
+    // route through every wave makes mission items available on every run.
+    const lane = level.route[wave % level.route.length];
+    spawnObstaclePattern(lane);
+    const item = level.missionType === "boosts" && wave%2 === 0 ? "boost"
+      : level.missionType === "shards" && wave%2 === 0 ? "shard"
+      : level.missionType === "survive" && wave%9 === 5 ? "shield" : "orb";
+    spawnObject("pickup",item,lane);
+    if (item === "boost" || level.missionType === "combo") spawnObject("pickup","orb",lane,-.145);
+    if (wave%4 === 3) spawnObject("pickup",choose(["magnet","shield"]),lane,-.15);
+    wave++;
   }
 
   function completeMission() {
@@ -676,6 +678,9 @@
       rewards += missionComplete ? 1 : 0;
       lives = clamp(lives + 1, 1, 5);
       zoneIndex += 1;
+      state.player.laneIndex = state.player.laneTarget = 2;
+      state.player.x = state.player.tilt = state.player.jump = state.player.vy = 0;
+      state.trails.length = 0;
       musicStep = 0;
       zoneDistance = 0;
       spawnTimer = 0;
@@ -861,7 +866,9 @@
     const level = currentLevel();
     const player = state.player;
 
-    speed = clamp(1 + totalDistance / 1800 + level.speedBonus + (boostTimer > 0 ? 0.82 : 0), 1, 4.2);
+    // Cap cruising independently of boost, including on old high-distance saves.
+    const cruise = Math.min(1 + totalDistance / 1800, 1.83) + level.speedBonus;
+    speed = cruise + (boostTimer > 0 ? .82 : 0);
     const travel = dt * 0.23 * speed;
     distance += dt * 100 * speed;
     totalDistance += dt * 100 * speed;
@@ -895,13 +902,15 @@
 
     spawnTimer -= dt * speed;
     pickupTimer -= dt * speed;
-    if (spawnTimer <= 0) {
+    if (zoneIndex === 0 && spawnTimer <= 0) {
       spawnObstaclePattern();
       spawnTimer = rand(level.spawn.obstacleMin, level.spawn.obstacleMax) / Math.max(1, speed * 0.7);
     }
     if (pickupTimer <= 0) {
       spawnPickupPattern();
-      pickupTimer = rand(level.spawn.pickupMin, level.spawn.pickupMax) / Math.max(1, speed * 0.7);
+      pickupTimer = zoneIndex === 0
+        ? rand(level.spawn.pickupMin, level.spawn.pickupMax) / Math.max(1, speed * 0.7)
+        : level.spacing;
     }
 
     const playerX = centerX() + player.x * lanePixels(1);
@@ -1220,13 +1229,21 @@
       ctx.arc(0, 0, size * 0.45, 0, Math.PI * 2);
       ctx.fill();
     } else if (obj.kind === "shard") {
-      ctx.fillStyle = "rgba(69,220,255,.95)";
+      const crystal=ctx.createLinearGradient(-size*.26,0,size*.26,0);
+      crystal.addColorStop(0,"#188dff");
+      crystal.addColorStop(.48,"#d6ffff");
+      crystal.addColorStop(.5,"#14f7ff");
+      crystal.addColorStop(1,"#2151ff");
+      ctx.fillStyle=crystal;
+      ctx.strokeStyle="#baffff";
+      ctx.lineWidth=1.5;
       ctx.beginPath();
       ctx.moveTo(0, -size * 0.5);
       ctx.lineTo(size * 0.26, 0);
       ctx.lineTo(0, size * 0.5);
       ctx.lineTo(-size * 0.26, 0);
       ctx.closePath();
+      ctx.stroke();
       ctx.fill();
     } else if (obj.kind === "boost") {
       ctx.fillStyle = "rgba(119,255,200,.95)";
@@ -1303,7 +1320,7 @@
       const s = worldToScreen(obj.lane, obj.progress);
       const alpha = clamp((obj.progress + 0.12) * 2, 0, 1);
       if (obj.type === "pickup") {
-        const img = obj.kind === "orb" ? images.orb : obj.kind === "shard" ? images.shard : obj.kind === "boost" ? images.boost : obj.kind === "shield" ? images.shield : images.magnet;
+        const img = obj.kind === "orb" ? images.orb : obj.kind === "shard" ? null : obj.kind === "boost" ? images.boost : obj.kind === "shield" ? images.shield : images.magnet;
         const size = objectSize(obj,s) * (1 + Math.sin(t * 0.008 + obj.progress * 8) * 0.06);
         ctx.save();
         ctx.shadowColor = obj.kind === "orb" ? "rgba(255,215,109,.95)" : obj.kind === "shard" ? "rgba(69,220,255,.95)" : "rgba(119,255,200,.9)";
