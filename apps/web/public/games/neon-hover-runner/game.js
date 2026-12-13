@@ -73,7 +73,6 @@
       target: 12,
       goal: 1100,
       bg: "bg1",
-      surface: "surf1",
       speedBonus: 0.00,
       lanes: 5,
       colors: { sky: "#071426", fog: "rgba(69,220,255,.12)", left: "rgba(69,220,255,.85)", right: "rgba(255,84,208,.75)", track: "#101d3d", accent: "#45dcff" },
@@ -87,7 +86,6 @@
       target: 2,
       goal: 1350,
       bg: "bg2",
-      surface: "surf2",
       speedBonus: 0.12,
       lanes: 5,
       colors: { sky: "#120b24", fog: "rgba(255,84,208,.10)", left: "rgba(78,255,233,.86)", right: "rgba(255,124,210,.80)", track: "#19133b", accent: "#ff54d0" },
@@ -101,7 +99,6 @@
       target: 8,
       goal: 1500,
       bg: "bg3",
-      surface: "surf3",
       speedBonus: 0.22,
       lanes: 5,
       colors: { sky: "#05131f", fog: "rgba(120,255,215,.08)", left: "rgba(103,255,221,.88)", right: "rgba(117,170,255,.80)", track: "#0c2030", accent: "#77ffc8" },
@@ -115,7 +112,6 @@
       target: 18,
       goal: 1750,
       bg: "bg4",
-      surface: "surf4",
       speedBonus: 0.35,
       lanes: 5,
       colors: { sky: "#1b0d10", fog: "rgba(255,176,76,.10)", left: "rgba(255,214,99,.90)", right: "rgba(255,92,132,.76)", track: "#241725", accent: "#ffd76d" },
@@ -129,7 +125,6 @@
       target: 6,
       goal: 2000,
       bg: "bg5",
-      surface: "surf5",
       speedBonus: 0.50,
       lanes: 5,
       colors: { sky: "#050712", fog: "rgba(154,107,255,.11)", left: "rgba(69,220,255,.92)", right: "rgba(255,84,208,.84)", track: "#0e1230", accent: "#9a6bff" },
@@ -154,7 +149,7 @@
   let rewards = 0;
   let distance = 0;
   let totalDistance = 0;
-  let speed = 1;
+  let speed = 1, flyTime = 0;
   let boostMeter = 0;
   let boostTimer = 0;
   let shieldTimer = 0;
@@ -186,7 +181,7 @@
       x: 0,
       jump: 0,
       vy: 0,
-      tilt: 0,
+      tilt: 0, landing: 0,
       bob: 0,
       invuln: 0,
     },
@@ -194,7 +189,6 @@
     particles: [],
     floaters: [],
     trails: [],
-    bgStars: [],
   };
 
   const images = {};
@@ -267,7 +261,7 @@
   }
 
   function horizonY() {
-    return H * 0.30;
+    return H * (H > W ? .42 : .395);
   }
 
   function centerX() {
@@ -275,7 +269,7 @@
   }
 
   function playerBaseY() {
-    return H * 0.84;
+    return H * (H < 500 ? .78 : .84);
   }
 
   function lanePixels(progress) {
@@ -313,23 +307,10 @@
     const rect = canvas.getBoundingClientRect();
     W = Math.max(1, Math.floor(rect.width || window.innerWidth));
     H = Math.max(1, Math.floor(rect.height || window.innerHeight));
+    state.trails.length=0;
     canvas.width = Math.floor(W * DPR);
     canvas.height = Math.floor(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  }
-
-  function makeStars() {
-    state.bgStars.length = 0;
-    for (let i = 0; i < 90; i++) {
-      state.bgStars.push({
-        x: Math.random(),
-        y: Math.random(),
-        s: rand(1, 3.5),
-        a: rand(0.08, 0.55),
-        drift: rand(0.03, 0.16),
-        hue: choose(["69,220,255", "255,84,208", "255,215,109", "119,255,200"]),
-      });
-    }
   }
 
   function loadImage(path) {
@@ -522,7 +503,12 @@
   }
 
   function addFloater(x, y, text, color = "#fff", size = 18) {
-    state.floaters.push({ x, y, text, color, size, age: 0, life: 0.95, vy: rand(-38, -22) });
+    if(text.startsWith("+")){
+      state.floaters=state.floaters.filter(f=>!f.text.startsWith("+"));
+      x+=x>W*.65?-riderSize()*.52:riderSize()*.52;
+      size=Math.min(size,W*.04);
+    }
+    state.floaters.push({ x, y, text, color, size, age: 0, life: .76, vy: -52 });
   }
 
   function addParticles(x, y, color, count = 12, speedAmt = 180) {
@@ -741,7 +727,7 @@
   function jump() {
     if (!running || paused || dead) return;
     if (state.player.jump > 2) return;
-    state.player.vy = 890;
+    state.player.vy = Math.min(890, Math.sqrt(H * 2350 * .46));
     sfx("jump");
   }
 
@@ -766,13 +752,14 @@
     state.player.jump = 0;
     state.player.vy = 0;
     state.player.tilt = 0;
+    state.player.landing = 0;
+    state.player.facing = 1;
     state.player.bob = 0;
     state.player.invuln = 1.1;
     state.objects.length = 0;
     state.particles.length = 0;
     state.floaters.length = 0;
     state.trails.length = 0;
-    makeStars();
     resetMission();
     hidePanel();
     sfx("start");
@@ -847,6 +834,7 @@
     }
   }, { passive: true });
 
+  function cancelPointer() { pointerActive = false; }
   function endPointer() {
     if (!pointerActive) return;
     pointerActive = false;
@@ -856,8 +844,8 @@
     else if (!moved || Math.hypot(totalDx, totalDy) < 20) jump();
   }
   canvas.addEventListener("pointerup", endPointer, { passive: true });
-  canvas.addEventListener("pointercancel", endPointer, { passive: true });
-  canvas.addEventListener("pointerleave", endPointer, { passive: true });
+  canvas.addEventListener("pointercancel", cancelPointer, { passive: true });
+  canvas.addEventListener("pointerleave", cancelPointer, { passive: true });
 
   window.addEventListener("keydown", (ev) => {
     const key = ev.key.toLowerCase();
@@ -891,7 +879,11 @@
 
     player.laneIndex = lerp(player.laneIndex, player.laneTarget, 1 - Math.pow(0.001, dt));
     player.x = lerp(player.x, laneNorm(Math.round(player.laneTarget)), 1 - Math.pow(0.001, dt));
-    player.tilt = lerp(player.tilt, (player.laneTarget - 2) * -0.08, 1 - Math.pow(0.01, dt));
+    flyTime += dt;
+    player.tilt = lerp(player.tilt, clamp(player.laneTarget-player.laneIndex,-1,1)*.48, 1-Math.exp(-14*dt));
+    if (Math.abs(player.tilt)>.035) player.facing=Math.sign(player.tilt);
+    player.landing = Math.max(0,player.landing-dt*5);
+    if(player.jump>0 && player.jump + (player.vy-2350*dt)*dt <= 0) player.landing=1;
     player.bob += dt * (boostTimer > 0 ? 14 : 9);
 
     player.vy -= 2350 * dt;
@@ -914,7 +906,9 @@
 
     const playerX = centerX() + player.x * lanePixels(1);
     const playerY = playerBaseY() - player.jump + Math.sin(player.bob) * 4;
-    const playerRect = { x: playerX - W * 0.06, y: playerY - H * 0.055, w: W * 0.12, h: H * 0.10 };
+    // A wide monitor must not extend collision into the next lane.
+    const body = Math.min(W*.115, riderSize()*.48);
+    const playerRect = {x:playerX-body/2, y:playerY-body/2, w:body, h:body};
 
     for (let i = state.objects.length - 1; i >= 0; i--) {
       const obj = state.objects[i];
@@ -932,13 +926,9 @@
       }
 
       if (obj.progress > 0.74 && obj.progress < 1.05 && !obj.hit) {
-        const size = obj.type === "obstacle" ? (obj.kind === "barrier" ? 0.18 : 0.15) : (obj.kind === "orb" ? 0.12 : 0.14);
-        const rect = {
-          x: s.x - W * size * s.scale * 0.5,
-          y: s.y - W * size * s.scale * 0.5,
-          w: W * size * s.scale,
-          h: W * size * s.scale,
-        };
+        const size = objectSize(obj,s);
+        const reach = size * (obj.type==="pickup" ? .55 : .37);
+        const rect = {x:s.x-reach, y:s.y-reach, w:2*reach, h:2*reach};
         if (rectsOverlap(playerRect, rect)) {
           if (obj.type === "pickup") {
             collect(obj, s.x, s.y);
@@ -994,11 +984,11 @@
       f.y += f.vy * dt;
     }
 
-    state.trails.push({ x: playerX, y: playerY + H * 0.05, age: 0, life: 0.34, boost: boostTimer > 0 });
+    state.trails.push({ x: playerX, y: playerY, age: 0, life: 0.34, boost: boostTimer > 0 });
     for (let i = state.trails.length - 1; i >= 0; i--) {
       const tr = state.trails[i];
       tr.age += dt;
-      if (tr.age > tr.life) state.trails.splice(i, 1);
+      if (tr.age >= tr.life) state.trails.splice(i, 1);
     }
 
     if (zoneDistance >= level.goal) advanceLevel();
@@ -1030,132 +1020,180 @@
     }
   }
 
-  function drawBackground(t) {
-    const level = currentLevel();
-    const bg = images[level.bg];
-    if (bg) {
-      const cover = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
-      const bw = bg.naturalWidth * cover, bh = bg.naturalHeight * cover;
-      ctx.drawImage(bg, (W-bw)/2, (H-bh)/2, bw, bh);
-      ctx.fillStyle = "rgba(4,8,18,.24)";
-      ctx.fillRect(0, 0, W, H);
-    } else {
-      drawFallbackBackground(level, t);
-    }
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const calm = () => reduced?.matches;
+  function beam(x,y,u,v,color,width) {
+    ctx.strokeStyle=color;
+    ctx.lineWidth=width;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(u,v);
+    ctx.stroke();
+  }
 
-    const vignette = ctx.createRadialGradient(W * 0.5, H * 0.45, H * 0.18, W * 0.5, H * 0.55, H * 0.9);
-    vignette.addColorStop(0, "rgba(0,0,0,0)");
-    vignette.addColorStop(1, "rgba(0,0,0,.34)");
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, W, H);
-
-    for (const s of state.bgStars) {
-      const y = ((s.y * H + totalDistance * s.drift) % (H + 50)) - 25;
-      const x = s.x * W + Math.sin(t * 0.001 + s.x * 10) * 11;
-      ctx.fillStyle = `rgba(${s.hue},${s.a})`;
+  // The upper express lanes are scenery. No vehicle crosses the playable road.
+  function drawTraffic(hy) {
+    const clock = calm() ? 0 : flyTime;
+    for (let i=0; i<11; i++) {
+      const side = i%2 ? -1 : 1;
+      const depth = (i*0.618 + clock*(.052 + .009*(i%4)))%1;
+      const x = W*(side===1 ? depth*1.3-.15 : 1.15-depth*1.3);
+      const y = hy*(.88-.29*(i%5)/4) - Math.abs(x-W/2)*.055 + Math.sin(clock*2+i)*2;
+      const size = Math.min(W*.094,H*.097)*(1-(i%5)*.12);
+      const color = ["#48faff","#ff44b8","#ffc45a"][i%3];
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(side*size,size);
+      const jet=ctx.createLinearGradient(-1.8,0,-.32,0);
+      jet.addColorStop(0,"transparent");
+      jet.addColorStop(1,color);
+      beam(-1.8,0,-.35,0,jet,.045);
+      const hull=ctx.createLinearGradient(0,-.19,0,.12);
+      hull.addColorStop(0,"#b9ddff");
+      hull.addColorStop(.5,"#292757");
+      hull.addColorStop(1,"#060628");
+      ctx.fillStyle=hull;
       ctx.beginPath();
-      ctx.arc(x, y, s.s, 0, Math.PI * 2);
+      ctx.moveTo(-.55,-.1);
+      ctx.lineTo(-.26,-.09);
+      ctx.lineTo(-.2,-.2);
+      ctx.lineTo(.12,-.2);
+      ctx.lineTo(.31,-.07);
+      ctx.lineTo(.54,0);
+      ctx.lineTo(.31,.1);
+      ctx.lineTo(-.37,.1);
       ctx.fill();
+      beam(-.16,-.13,.12,-.13,"#15214a",.075);
+      beam(-.45,.055,.28,.055,color,.045);
+      beam(.32,0,.49,0,"white",.047);
+      ctx.restore();
     }
   }
 
-  function drawTrack(t) {
-    const level = currentLevel();
-    const hy = horizonY();
-    const bottom = H * 0.98;
-    const leftH = W * 0.43;
-    const rightH = W * 0.57;
-    const leftB = W * 0.05;
-    const rightB = W * 0.95;
-
+  function drawBackground(t) {
+    const level=currentLevel(), bg=images[level.bg], hy=horizonY();
+    const drift = calm()?0:state.player.x*W*.019;
+    if (bg) {
+      // Align the painted road and all five lanes at the same vanishing point.
+      const cut=bg.naturalHeight*.606;
+      const span=Math.max(W*1.05,hy*2.24);
+      ctx.drawImage(bg,0,0,bg.naturalWidth,cut,(W-span)/2-drift,0,span,hy+1);
+      ctx.drawImage(bg,0,cut,bg.naturalWidth,bg.naturalHeight-cut,0,hy,W,H-hy);
+    } else drawFallbackBackground(level,t);
+    drawTraffic(hy);
+    const radius=Math.min(W*.102,H*.11);
     ctx.save();
-    const trackG = ctx.createLinearGradient(0, hy, 0, bottom);
-    trackG.addColorStop(0, level.colors.track);
-    trackG.addColorStop(1, "rgba(7,11,23,.95)");
-    ctx.fillStyle = trackG;
-    ctx.beginPath();
-    ctx.moveTo(leftH, hy);
-    ctx.lineTo(rightH, hy);
-    ctx.lineTo(rightB, bottom);
-    ctx.lineTo(leftB, bottom);
-    ctx.closePath();
-    ctx.fill();
-
-    // clipped surface texture / procedural grid
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(leftH, hy);
-    ctx.lineTo(rightH, hy);
-    ctx.lineTo(rightB, bottom);
-    ctx.lineTo(leftB, bottom);
-    ctx.closePath();
-    ctx.clip();
-
-    const surf = images[level.surface];
-    if (surf) {
-      for (let y = hy; y < bottom; y += 120) {
-        ctx.globalAlpha = 0.16 + ((y - hy) / (bottom - hy)) * 0.18;
-        ctx.drawImage(surf, 0, y + ((t * 0.02) % 120), W, 120);
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    for (let i = 0; i < 20; i++) {
-      const prog = (i / 20 + (distance * 0.0035) % 1) % 1;
-      const y = lerp(hy, bottom, Math.pow(prog, 1.52));
-      const left = centerX() - lanePixels(prog);
-      const right = centerX() + lanePixels(prog);
-      ctx.strokeStyle = `rgba(255,255,255,${0.04 + prog * 0.17})`;
-      ctx.lineWidth = 1 + prog * 3;
+    ctx.translate(W/2,hy);
+    ctx.shadowColor="#ff32cb";
+    ctx.shadowBlur=12;
+    for(let i=0;i<3;i++){
+      ctx.strokeStyle=i===1?"#fff3fc":i?"#86eeff":"#ff42d4";
+      ctx.lineWidth=radius*(i===0 ? .075:.026);
+      ctx.setLineDash(i===1?[]:[radius*.32,radius*.063]);
+      ctx.lineDashOffset=calm()?0:distance*.07*(i-1);
       ctx.beginPath();
-      ctx.moveTo(left, y);
-      ctx.lineTo(right, y);
+      ctx.arc(0,0,radius*(1-.15*i),Math.PI,2*Math.PI);
       ctx.stroke();
     }
-
     ctx.restore();
+  }
 
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = level.colors.left;
-    ctx.beginPath();
-    ctx.moveTo(leftH, hy);
-    ctx.lineTo(leftB, bottom);
-    ctx.stroke();
-
-    ctx.strokeStyle = level.colors.right;
-    ctx.beginPath();
-    ctx.moveTo(rightH, hy);
-    ctx.lineTo(rightB, bottom);
-    ctx.stroke();
-
-    const laneMarks = [-0.8, -0.4, 0, 0.4, 0.8];
-    for (let i = 0; i < laneMarks.length; i++) {
-      const mark = laneMarks[i];
-      ctx.strokeStyle = i === 2 ? "rgba(255,255,255,.18)" : "rgba(120,220,255,.16)";
-      ctx.lineWidth = i === 2 ? 2 : 1.2;
-      ctx.beginPath();
-      for (let j = 0; j <= 22; j++) {
-        const p = j / 22;
-        const y = lerp(hy, bottom, Math.pow(p, 1.52));
-        const x = centerX() + mark * lanePixels(p);
-        if (j === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+  function drawSigns(hy,colors) {
+    const labels=["SKY","METRO","DATA","CORE","APEX"];
+    for(const side of [-1,1]){
+      const color=side<0?colors.left:colors.right;
+      for(let i=0;i<3;i++){
+        const p=(i/3+(calm()?0:distance*.00082)+(side>0 ? .14:0))%1;
+        const x=W/2+side*W*(.155+p*p*.61);
+        const width=Math.min(W*.27,H*.42)*(.13+p*p);
+        const y=hy+H*.21*p*p;
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.transform(width,-side*width*.21,0,width,0,0);
+        ctx.fillStyle="#090d30";
+        ctx.fillRect(-.55,-3.6,1.1,3.7);
+        ctx.fillStyle="#100f2d";
+        ctx.fillRect(-.22,.1,.44,.36);
+        ctx.fillRect(-.7,.42,1.4,.09);
+        beam(-.52,.08,.52,.08,color,.044);
+        const reflection=ctx.createLinearGradient(0,.51,0,2.4);
+        reflection.addColorStop(0,color);
+        reflection.addColorStop(1,"transparent");
+        ctx.fillStyle=reflection;
+        ctx.globalAlpha=.38;
+        ctx.fillRect(-.24,.51,.52,1.9);
+        ctx.globalAlpha=1;
+        ctx.fillStyle="#1e2050";
+        ctx.fillRect(side>0?-.55:.32,-3.6,.23,3.7);
+        for(let j=0;j<16;j++){
+          beam(-.43,-j*.2,.43,-j*.2,j%4?"#373374":color,.045);
+        }
+        const panel=ctx.createLinearGradient(0,-2,0,-.33);
+        panel.addColorStop(0,"#0b0948");
+        panel.addColorStop(1,side<0?"#00649a":"#921371");
+        ctx.fillStyle=panel;
+        ctx.fillRect(-.45,-2,.9,1.67);
+        ctx.lineWidth=.035;
+        ctx.strokeStyle=color;
+        ctx.strokeRect(-.45,-2,.9,1.67);
+        for(let k=0;k<2;k++){
+          const u=.21*k*side;
+          beam(u,-1.78,u-side*.2,-1.49,"#fafcff",.084);
+          beam(u-side*.2,-1.49,u,-1.2,"#fafcff",.084);
+        }
+        ctx.scale(.01,.01);
+        ctx.fillStyle="#fff";
+        ctx.textAlign="center";
+        ctx.font="900 23px system-ui";
+        ctx.fillText([labels[zoneIndex],"VOLT","RUSH"][i],0,-81,78);
+        ctx.fillStyle=color;
+        ctx.fillText(["0"+(zoneIndex+1),"GRID","LINE"][i],0,-52,78);
+        ctx.restore();
       }
-      ctx.stroke();
     }
+  }
 
-    // decorative rings / gates
-    for (let i = 0; i < 5; i++) {
-      const prog = ((i / 5) + (distance * 0.0009)) % 1;
-      const y = lerp(hy - 40, hy + 60, prog);
-      const radius = lerp(24, 210, prog);
-      ctx.strokeStyle = `rgba(69,220,255,${0.04 - prog * 0.02 + 0.03})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(centerX(), y, radius, Math.PI, Math.PI * 2);
-      ctx.stroke();
+  function drawTrack() {
+    const hy=horizonY(), colors=currentLevel().colors;
+    drawSigns(hy,colors);
+    ctx.save();
+    const shade=ctx.createLinearGradient(0,hy,0,H);
+    shade.addColorStop(0,"rgba(12,8,46,.38)");
+    shade.addColorStop(1,"rgba(3,5,29,.76)");
+    ctx.fillStyle=shade;
+    ctx.fillRect(0,hy,W,H-hy);
+    const far=W*.10, near=lanePixels(1.1);
+    for(let i=0;i<=5;i++){
+      const lane=i*.4-1;
+      const color=i<3?colors.left:colors.right;
+      const rail=i===0||i===5;
+      const x=W/2+far*lane, end=W/2+near*lane;
+      ctx.globalAlpha=rail ? .85:.4;
+      ctx.shadowBlur=rail?12:0;
+      ctx.shadowColor=color;
+      beam(x,hy,end,H,color,rail?5:1.4);
+      ctx.shadowBlur=0;
+      if(rail) beam(x,hy,end,H,"white",1.5);
+      for(let j=0;j<13;j++){
+        const p=(j/13+distance*.00208)%1;
+        const y=hy+(H-hy)*p**1.52;
+        const u=lerp(x,end,(y-hy)/(H-hy));
+        const len=p**2*H*(rail ? .055:.023);
+        ctx.globalAlpha=p*(rail ? .98:.67);
+        beam(u,y,u+(end-x)*len/(H-hy),y+len,rail?"#ffffff":color,1+p*(rail?6:3));
+      }
     }
-
+    if(!calm()){
+      ctx.globalCompositeOperation="lighter";
+      for(let i=0;i<42;i++){
+        const p=(i*.618+distance*.0026)%1;
+        const dx=(i%2?-1:1)*W*(.15+p*.5);
+        const dy=H*((i%11)/10-.35)*p;
+        const length=p*(boostTimer>0 ? .43:.055*speed);
+        ctx.globalAlpha=p*(boostTimer>0 ? .72:.28);
+        beam(W/2+dx,hy+dy,W/2+dx*(1+length),hy+dy*(1+length),i%2?colors.left:colors.right,1+p);
+      }
+    }
     ctx.restore();
   }
 
@@ -1250,6 +1288,15 @@
     ctx.restore();
   }
 
+  function riderSize(){
+    return Math.min(clamp(W*.174,98,204),H*.246,W*.27);
+  }
+
+  function objectSize(obj,s){
+    const base = {barrier:108,mine:74,drone:74,orb:54}[obj.kind] || 60;
+    return Math.min(base*s.scale, lanePixels(s.p)*.42*(obj.type==="pickup" ? .76:1));
+  }
+
   function drawObjects(t) {
     const sorted = [...state.objects].sort((a, b) => a.progress - b.progress);
     for (const obj of sorted) {
@@ -1257,7 +1304,7 @@
       const alpha = clamp((obj.progress + 0.12) * 2, 0, 1);
       if (obj.type === "pickup") {
         const img = obj.kind === "orb" ? images.orb : obj.kind === "shard" ? images.shard : obj.kind === "boost" ? images.boost : obj.kind === "shield" ? images.shield : images.magnet;
-        const size = (obj.kind === "orb" ? 54 : 60) * s.scale * (1 + Math.sin(t * 0.008 + obj.progress * 8) * 0.06);
+        const size = objectSize(obj,s) * (1 + Math.sin(t * 0.008 + obj.progress * 8) * 0.06);
         ctx.save();
         ctx.shadowColor = obj.kind === "orb" ? "rgba(255,215,109,.95)" : obj.kind === "shard" ? "rgba(69,220,255,.95)" : "rgba(119,255,200,.9)";
         ctx.shadowBlur = 20 * s.scale;
@@ -1266,7 +1313,7 @@
         ctx.restore();
       } else {
         const img = obj.kind === "barrier" ? images.barrier : obj.kind === "mine" ? images.mine : images.drone;
-        const size = (obj.kind === "barrier" ? 108 : 74) * s.scale;
+        const size = objectSize(obj,s);
         ctx.save();
         ctx.shadowColor = obj.kind === "drone" ? "rgba(69,220,255,.85)" : "rgba(255,91,136,.9)";
         ctx.shadowBlur = 18 * s.scale;
@@ -1281,28 +1328,38 @@
     const player = state.player;
     const x = centerX() + player.x * lanePixels(1);
     const y = playerBaseY() - player.jump + Math.sin(player.bob) * 4;
-    const scale = clamp(W / 900, 0.78, 1.28);
-    const w = 128 * scale;
-    const h = 128 * scale;
+    const w = riderSize(), h = w;
 
     ctx.save();
     ctx.globalAlpha = 0.26 * (1 - clamp(player.jump / (H * 0.28), 0, 0.7));
     ctx.fillStyle = "black";
     ctx.beginPath();
-    ctx.ellipse(x, H * 0.87, w * 0.44, h * 0.14, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, playerBaseY()+h*.29, w * 0.44, h * 0.14, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    for (const tr of state.trails) {
-      const a = 1 - tr.age / tr.life;
-      ctx.save();
-      ctx.globalAlpha = a * (tr.boost ? 0.7 : 0.35);
-      ctx.fillStyle = tr.boost ? "rgba(119,255,200,.65)" : "rgba(69,220,255,.35)";
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    for (const side of [-1,0,1]) {
       ctx.beginPath();
-      ctx.ellipse(tr.x, tr.y, w * 0.28 * a, h * 0.14 * a, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      const offset=side*w*.083;
+      ctx.moveTo(x+offset,y+h*.28);
+      for(let i=state.trails.length-1;i>=0;i--){
+        const tr=state.trails[i], age=tr.age/tr.life;
+        ctx.lineTo(tr.x+offset*(1+age*1.6),tr.y+h*.29+age*H*(tr.boost ? .45:.26));
+      }
+      const tail=ctx.createLinearGradient(x,y+h*.25,x,y+h*.25+H*.24);
+      const tint=side===1?"#ff31be":"#21eaff";
+      tail.addColorStop(0,"#ffffff");
+      tail.addColorStop(.24,tint);
+      tail.addColorStop(1,"transparent");
+      ctx.shadowColor=tint;
+      ctx.shadowBlur=12;
+      ctx.lineWidth=w*(side ? .024:.055);
+      ctx.strokeStyle=tail;
+      ctx.stroke();
     }
+    ctx.restore();
 
     if (shieldTimer > 0 || player.invuln > 0) {
       ctx.save();
@@ -1318,22 +1375,31 @@
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(player.tilt + Math.sin(player.bob) * 0.03);
+    const facing=player.facing || 1;
+    ctx.rotate(player.tilt - player.vy*.00018*facing + Math.sin(player.bob)*.026);
+    ctx.scale(1+player.landing*.08,1-player.landing*.19+Math.sin(player.bob)*.018);
     if (boostTimer > 0) {
-      const flame = ctx.createRadialGradient(0, h * 0.28, 4, 0, h * 0.56, h * 0.56);
-      flame.addColorStop(0, "rgba(255,255,255,.98)");
-      flame.addColorStop(0.28, "rgba(119,255,200,.88)");
-      flame.addColorStop(1, "rgba(119,255,200,0)");
-      ctx.fillStyle = flame;
-      ctx.beginPath();
-      ctx.ellipse(0, h * 0.46, w * 0.28, h * 0.36, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const tip = h*(.98+Math.sin(t*.026)*.055);
+      const flame = ctx.createLinearGradient(0,h*.25,0,tip);
+      flame.addColorStop(0,"white");
+      flame.addColorStop(.36,"#46ffed");
+      flame.addColorStop(1,"transparent");
+      ctx.fillStyle=flame;
+      for(const side of [-1,1]){
+        ctx.beginPath();
+        ctx.moveTo(0,h*.23);
+        ctx.lineTo(w*.085*side,tip);
+        ctx.lineTo(w*.16*side,h*.23);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = player.invuln > 0 && Math.sin(t * 0.03) > 0 ? 0.52 : 1;
     const img = boostTimer > 0 ? (images.playerBoost || images.player) : images.player;
     if (images.riderAtlas) {
       const atlas = images.riderAtlas;
       const frame = boostTimer > 0 ? 3 : player.jump > 3 ? 2 : Math.abs(player.laneTarget - player.laneIndex) > .18 ? 1 : 0;
+      if (frame===1 ? facing>0 : facing<0) ctx.scale(-1,1);
+      ctx.filter = "brightness(1.33) saturate(1.15)";
       const sw = atlas.naturalWidth / 2, sh = atlas.naturalHeight / 2;
       ctx.drawImage(atlas, (frame % 2) * sw, Math.floor(frame / 2) * sh, sw, sh, -w / 2, -h / 2, w, h);
     } else if (img) {
@@ -1399,7 +1465,7 @@
   }
 
   function draw(t) {
-    const shake = screenShake > 0 ? { x: rand(-screenShake, screenShake), y: rand(-screenShake, screenShake) } : { x: 0, y: 0 };
+    const shake = !calm() && screenShake > 0 ? { x: rand(-screenShake, screenShake), y: rand(-screenShake, screenShake) } : { x: 0, y: 0 };
     ctx.save();
     ctx.translate(shake.x, shake.y);
     drawBackground(t);
@@ -1420,7 +1486,7 @@
     const dt = Math.min(0.033, Math.max(0.001, (t - lastT) / 1000));
     lastT = t;
     update(dt);
-    draw(t);
+    draw(flyTime*1000);
     requestAnimationFrame(loop);
   }
 
@@ -1506,7 +1572,6 @@
 
   async function boot() {
     resize();
-    makeStars();
     await loadAssets();
     applyEntry(checkpoint);
     const returning = checkpoint && new URLSearchParams(location.search).get("resume") === "1";
