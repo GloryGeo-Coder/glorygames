@@ -1660,7 +1660,8 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
       const ny = Number(n.y || 0) * tileSize;
       if (Math.abs(player.x - nx) < tileSize * 2 && Math.abs(player.y - ny) < tileSize * 2) {
         if (nearbyNpc !== n) {
-          addText(objectiveComplete() ? (n.completeMessage || "Gate is open!") : (n.message || level.objective.message), nx, ny - 100, 2.6);
+          const text = objectiveComplete() ? (n.completeMessage || "Gate is open!") : (n.message || level.objective.message);
+          floatingTexts.push({ text, x:nx, y:ny, t:0, life:2.6, dialogue:true });
           nearbyNpc = n;
         }
         return;
@@ -2174,7 +2175,7 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
     ctx.font = `900 ${14 / display.scale}px system-ui`; ctx.textAlign = "center";
     for (const f of floatingTexts) {
       const p = worldToScreen(f.x, f.y, camX, camY);
-      ctx.globalAlpha = clamp(1 - f.t / f.life, 0, 1);
+      ctx.globalAlpha = clamp((f.life - f.t) / (f.dialogue ? .35 : f.life), 0, 1);
       ctx.fillStyle = "rgba(255,255,255,.95)";
       const maxWidth = Math.min(viewW - 32 / display.scale, 320 / display.scale);
       const lines = [];
@@ -2185,8 +2186,21 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
         else line = next;
       }
       if (line) lines.push(line);
-      const x = clamp(p.x, maxWidth / 2 + 8 / display.scale, viewW - maxWidth / 2 - 8 / display.scale);
-      const y = clamp(p.y, cameraInsets.top / display.scale, (display.height - cameraInsets.bottom - 64) / display.scale);
+      let x = clamp(p.x, maxWidth / 2 + 8 / display.scale, viewW - maxWidth / 2 - 8 / display.scale);
+      let y = clamp(p.y, cameraInsets.top / display.scale, (display.height - cameraInsets.bottom - 64) / display.scale);
+      if (f.dialogue) {
+        // Anchor the greeting to the HUD. Leave the whole jump arc readable.
+        x = viewW - maxWidth/2 - 16/display.scale;
+        y = (cameraInsets.top + (comboCount > 1 && display.width < 480 ? 34 : 4))/display.scale;
+        const height = Math.min(lines.length,4)*17/display.scale;
+        const hero = worldToScreen(player.x,player.y,camX,camY);
+        if (hero.x + player.w > x-maxWidth/2-12 && hero.y < y+height+12 && hero.y+player.h > y-12) continue;
+        ctx.fillStyle = "rgba(9,10,38,.86)";
+        ctx.beginPath();
+        ctx.roundRect(x-maxWidth/2-7/display.scale,y-6/display.scale,maxWidth+14/display.scale,height+12/display.scale,9/display.scale);
+        ctx.fill();
+        ctx.fillStyle = "#f9f7ff";
+      }
       lines.slice(0, 4).forEach((text, i) => {
         ctx.strokeStyle = "rgba(3,8,18,.9)"; ctx.lineWidth = 4 / display.scale;
         ctx.strokeText(text, x, y + i * 17 / display.scale);

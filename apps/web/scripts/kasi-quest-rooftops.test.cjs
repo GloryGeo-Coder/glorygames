@@ -2,6 +2,19 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {boot} = require('./helpers/kasi-runtime.cjs');
 
+test('Lebo speaks just below the mission display on portrait phones',async()=>{
+  for(const width of [320,390]){
+    const r=await boot({width,height:width===320?568:844,rooftops:true});
+    await r.startOrRestart();
+    r.player.x=120;
+    r.calls.length=0;
+    r.frame();
+    const prompt=r.calls.find(c=>c[0]==='fillText' && String(c[1]).includes('Help the spaza'));
+    assert.ok(prompt);
+    assert.ok(Math.abs(prompt[3]*r.state.display.scale-(r.state.cameraInsets.top+4))<.01);
+  }
+});
+
 test('the new robot uses the animation state without loading redundant hero sheets',async()=>{
   const r=await boot({rooftops:true});
   await r.startOrRestart();
