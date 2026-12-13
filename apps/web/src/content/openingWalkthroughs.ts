@@ -161,11 +161,11 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "space-pilot-platformer": {
     heading: "Bring the first ORBIT link online",
     steps: [
-      "Cross Asterion’s platforms until you reach the ORBIT device.",
+        "Follow the little drone’s mint arrow across two gaps. Aim for the lower deck under the floating platform.",
       "Stand beside it and hold Fire or E. Keep holding until the interaction ring fills and the link registers.",
       "Check the link counter before leaving. The other two links and Meteor Driller come later in the same mission.",
     ],
-    caption: "The ORBIT devices stand on the landing platforms. Stop beside one to interact.",
+      caption: "The first link sits on the third landing. Once all three are online, ORBIT points to any star cores you still need.",
   },
   "stack-tower": {
     heading: "Harbour Heights · land the first ten floors",

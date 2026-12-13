@@ -495,7 +495,8 @@
     const viewportChanged=view.windowWidth!==window.innerWidth||view.windowHeight!==window.innerHeight;view.windowWidth=window.innerWidth;view.windowHeight=window.innerHeight;
     const box=canvas.parentElement.getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
     const width=Math.max(1,box.width),height=Math.max(1,box.height);
-    view.zoom=Math.min(1,width/640,height/360);view.width=width/view.zoom;view.height=height/view.zoom;view.dpr=dpr;
+    const maxZoom=chapter===window.SpacePilotAsterion?1.24:1;
+    view.zoom=Math.min(maxZoom,width/640,height/360);view.width=width/view.zoom;view.height=height/view.zoom;view.dpr=dpr;
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     canvas.style.width='100%';canvas.style.height='100%';
     ctx.setTransform(dpr*view.zoom,0,0,dpr*view.zoom,0,0);ctx.imageSmoothingEnabled=true;
@@ -1131,7 +1132,7 @@
       }
     }
 
-    if(chapter){const interaction=chapter.interact(w,PLAYER,useHeld,dt,state.time);state.interactionHint=interaction.blocked||(w.enemies.some(e=>e.alive&&e.shielded)?(chapter.shieldHint||'Guardian shield: ground all prism anchors'):'');if(interaction.completed){state.score+=400;dirty=true;audio.power();addParticle(interaction.completed.x,interaction.completed.y,'#64ffb8',14);toast(interaction.completed.label+' secured');persist();}}
+    if(chapter){const interaction=chapter.interact(w,PLAYER,useHeld,dt,state.time);state.interactionHint=interaction.blocked||(w.enemies.some(e=>e.alive&&e.shielded)?(chapter.shieldHint||'Guardian shield: ground all prism anchors'):'');if(interaction.completed){if(interaction.shield)state.shield=Math.min(100,state.shield+interaction.shield);state.score+=400;dirty=true;audio.power();addParticle(interaction.completed.x,interaction.completed.y,'#64ffb8',14);toast(interaction.shield?'Crew rescued · shield restored':interaction.completed.label+' secured');persist();}}
     // Portal.
     w.portal.open = (!chapter||chapter.ready(w)) && state.cores >= w.spec.cores && (!w.spec.boss || w.enemies.every((e) => e.type !== "boss" || !e.alive));
     if (rectsOverlap(playerRect(), { x: w.portal.x, y: w.portal.y, w: w.portal.w, h: w.portal.h })) {
@@ -1700,6 +1701,8 @@
       w.enemies.forEach(drawEnemy);
       w.projectiles.forEach((p) => drawProjectile(p, false));
       w.enemyShots.forEach((p) => drawProjectile(p, true));
+      // Keep particle glow out of the next frame's full-screen horizon.
+      ctx.save();
       for (const p of w.particles) {
         const s = worldToScreen(p.x, p.y);
         ctx.globalAlpha = clamp(p.life * 1.8, 0, 1);
@@ -1710,7 +1713,7 @@
         ctx.arc(s.x, s.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
       drawPilot();
 
       if (state.status === "menu") {
@@ -1785,7 +1788,7 @@
     clearInput();audio.stopMusic();state.status='briefing';
     const spec=activeLevels[state.level],dialog=$('storyDialog');$('storyTitle').textContent=(state.level+1+missionOffset)+'. '+spec.name;
     $('storyLines').replaceChildren(...spec.briefing.map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));
-    $('storyTask').textContent=spec.cores+' star cores · '+spec.objective+(spec.boss?' · Defeat '+spec.bossName:'');
+    $('storyTask').textContent=spec.cores+' star cores · '+spec.objective+(spec.boss?' · Defeat '+spec.bossName:'')+(chapter===window.SpacePilotAsterion?' · '+spec.tip:'');
     dialog.showModal();
   }
   function launchBriefing(){if(state.status!=='briefing')return;$('storyDialog').close();state.status='playing';clearInput();audio.ensure();audio.startMusic(state.level);}

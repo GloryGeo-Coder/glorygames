@@ -48,9 +48,9 @@
       else if(firing)frame=!settings.reducedMotion&&player.shootCd>.09?7:6;
       ctx.save();if(player.invuln>0)ctx.globalAlpha=.75;
       ctx.shadowColor='#3adfff';ctx.shadowBlur=5;
-      const breath=frame===0?Math.sin(t*3)*1.6:0;
-      const rect=pilotFrames[frame],height=82+breath,width=82*rect[2]/rect[3];
-      const lean=dashing && !settings.reducedMotion ? .18*player.dir : 0;
+      const breath=frame===0?Math.sin(t*3)*1.6:running?Math.sin(t*38)*1.9:0;
+      const rect=pilotFrames[frame],height=89+breath,width=89*rect[2]/rect[3];
+      const lean=settings.reducedMotion?0:player.dir*(dashing?.27:running?.09:!player.onGround?Math.min(.16,Math.max(-.12,player.vy*.00025)):0);
       const rendered=sprite(ctx,images.chapterPilot,rect,s.x-player.dir*recoil*3,s.y+29-height/2,width,height,player.dir,lean);
       ctx.restore();if(!rendered)return false;
       // Keep the legs cycling under fire. Time the muzzle flash to an actual shot.
@@ -58,7 +58,6 @@
         ctx.save();ctx.translate(s.x+player.dir*(width/2-4),s.y-15);ctx.scale(player.dir,1);
         ctx.fillStyle='#a9faff';ctx.beginPath();ctx.moveTo(0,-3);ctx.lineTo(10*recoil,0);ctx.lineTo(0,3);ctx.fill();ctx.restore();
       }
-      if(!player.onGround){ctx.save();ctx.strokeStyle='#8bf5ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x-player.dir*14,s.y+3);ctx.lineTo(s.x-player.dir*(24+Math.sin(t*30)*5),s.y+20);ctx.stroke();ctx.restore();}
       if(state.shield>0){ctx.strokeStyle='#6af8ccaa';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y-8,32,45,0,0,Math.PI*2);ctx.stroke();}
       return true;
     }
@@ -83,6 +82,27 @@
         else {lift=Math.sin(t*3+e.phase)*4;angle=Math.sin(t*4+e.phase)*.06;}
       }
       const kind=boss||turret?'boss':crawler?'crawler':'drone';
+      if(crawler||kind==='drone'){
+        ctx.save();ctx.translate(s.x,s.y+lift);
+        for(const side of [-1,1]){
+          if(crawler){
+            for(let i=0;i<2;i++){
+              const step=cycle*1.55+i*Math.PI+side*1.57;
+              const knee=side*(24+i*6),tip=knee+side*6+Math.cos(step)*6;
+              ctx.beginPath();ctx.moveTo(side*12,6);ctx.lineTo(knee,2+i*5);
+              ctx.lineTo(tip,23-Math.max(0,Math.sin(step))*8);
+              ctx.strokeStyle='#291131';ctx.lineWidth=6;ctx.stroke();
+              ctx.strokeStyle='#fa879c';ctx.lineWidth=2;ctx.stroke();
+            }
+          }else{
+            ctx.save();ctx.translate(side*21,0);ctx.rotate(side*cycle);
+            ctx.strokeStyle=warning?'#fff1aa':'#ff38ba';ctx.lineWidth=2;
+            for(let i=0;i<3;i++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.arc(0,0,15,0,1.35);ctx.stroke();}
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
       const drawn=icon(a,kind,s.x,s.y+lift,boss?218:crawler?68:62,boss?172:crawler?48:62,frame,e.vx<0?-1:1,angle);
       if(!drawn){ctx.restore();return false;}
       if(warning){ctx.strokeStyle='#ff83d8';ctx.lineWidth=boss?4:2;ctx.beginPath();ctx.arc(s.x,s.y,boss?85:33,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-e.shoot/.45));ctx.stroke();}
@@ -115,7 +135,20 @@
         ctx.save();ctx.globalAlpha=n.done?.5:1;
         if(n.kind==='rescue')icon(a,'pod',s.x,s.y,48,52);
         else {const rect=devices[n.kind][0];if(!sprite(ctx,images.chapterDevices,rect,s.x,s.y,68,74,1,n.kind==='relay'?Math.sin(t*.6)*.04:0))circle(ctx,s.x,s.y,16,n.done?'#6ef3bc':'#66e8ff');}
-        ctx.fillStyle=n.done?'#90ffd2':'#f0faff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(n.done?'SECURED':n.label,s.x,s.y-47);
+        const side=w.objectives.indexOf(n)%2===0?-1:1;
+        const cue=n.kind==='relay'?(side<0?'◀ Align left':'Align right ▶'):
+          n.kind==='salvage'?(n.hooked?'◀ Pull left':'Hook drive'):
+          n.kind==='anchor'?(n.vented?'Hold again':n.charge>=.4?'Release Fire':'Heat anchor'):n.label;
+        if(!n.done&&(n.kind==='relay'||n.hooked)){
+          const target=s.x+(n.hooked?-48:side*36);
+          ctx.fillStyle='#66fff9';ctx.fillRect(target-16,s.y+31,32,4);
+          if(n.hooked){ctx.strokeStyle='#83ffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(player.x-state.cameraX,player.y-state.cameraY);ctx.stroke();}
+        }
+        const label=n.done?'SECURED':cue;
+        ctx.font='bold 14px system-ui';ctx.textAlign='center';
+        const tag=ctx.measureText(label).width+16;
+        ctx.fillStyle='#050c24e8';ctx.fillRect(s.x-tag/2,s.y-94,tag,22);
+        ctx.fillStyle=n.done?'#90ffd2':'#f0faff';ctx.fillText(label,s.x,s.y-78);
         if(!n.done){ctx.strokeStyle='#92f9e1';ctx.lineWidth=4;ctx.beginPath();ctx.arc(s.x,s.y,32,-Math.PI/2,-Math.PI/2+Math.PI*2*n.charge/.8);ctx.stroke();}
         ctx.restore();
       }

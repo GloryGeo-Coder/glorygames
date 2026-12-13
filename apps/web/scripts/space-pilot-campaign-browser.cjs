@@ -13,7 +13,7 @@ const server=http.createServer((req,res)=>{
  if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
  try{
   let data=fs.readFileSync(file);
-  if(file.endsWith('/space-pilot-platformer/game.js'))data=data.toString().replace('  state.world=buildLevel(profile.current);','  window.pilotQA={state,PLAYER,view,audio,images,chapter,Progress,get profile(){return profile;},get point(){return point;},update,draw,persist,shoot,jump,clearInput};\n  state.world=buildLevel(profile.current);');
+  if(file.split(path.sep).join('/').endsWith('/space-pilot-platformer/game.js'))data=data.toString().replace('  state.world=buildLevel(profile.current);','  window.pilotQA={state,PLAYER,view,audio,images,chapter,Progress,get profile(){return profile;},get point(){return point;},update,draw,persist,shoot,jump,clearInput};\n  state.world=buildLevel(profile.current);');
   res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(data);
  }catch{res.writeHead(404).end();}
 });
@@ -26,7 +26,7 @@ async function shot(page,name){
 async function hold(page,index){
  const result=await page.evaluate(index=>{
   const q=pilotQA,w=q.state.world,n=w.objectives[index];q.clearInput();q.PLAYER.invuln=10000;q.state.keys.KeyE=true;
-  for(let frame=0;frame<1200&&!n.done;frame++){q.PLAYER.x=n.x;q.PLAYER.y=n.y+8;q.PLAYER.vx=q.PLAYER.vy=0;q.update(1/60);}
+  for(let frame=0;frame<1200&&!n.done;frame++){q.PLAYER.x=n.x;if(q.chapter===window.SpacePilotAsterion){if(n.kind==='salvage'&&n.hooked)q.PLAYER.x-=45;if(n.kind==='relay')q.PLAYER.x+=index%2?35:-35;if(n.kind==='anchor')q.state.keys.KeyE=n.charge<.4||n.vented;}q.PLAYER.y=n.y+8;q.PLAYER.vx=q.PLAYER.vy=0;q.update(1/60);}
   q.clearInput();return {done:n.done,hint:q.state.interactionHint};
  },index);assert.equal(result.done,true,JSON.stringify({index,...result}));
 }
