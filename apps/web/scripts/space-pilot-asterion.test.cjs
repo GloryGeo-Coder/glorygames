@@ -7,3 +7,53 @@ test('repair and rescue require a sustained nearby interaction, reset if interru
 test('objective completion and combat state recover together; partial charges cannot bypass the gate',()=>{const w=A.createLevel(4);w.objectives[0].done=true;w.objectives[1].charge=.79;w.cores.forEach(c=>c.taken=true);w.enemies.forEach(e=>e.hp=0);const s={world:w,level:4,score:1234,time:50,health:67,shield:18,lives:2,status:'playing'},saved=P.snapshot(s,P.checkpoint(w,0,80)),next=A.createLevel(4),r=P.restore(saved,next,4);assert.equal(r.score,1234);assert.equal(next.objectives[0].done,true);assert.equal(next.objectives[1].done,false);assert.equal(next.objectives[1].charge,0);assert.equal(next.portal.open,false);saved.objectives=[true,true];P.restore(saved,next,4);assert.equal(next.portal.open,true);});
 test('new chapter saves cannot overwrite original-route progress and malformed storage remains safe',()=>{const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},chapter=P.scope(A.saveKey),original=P.clean(null,8);original.current=0;original.score=988;P.save(storage,original);const n=chapter.clean(null,5);n.completed[0]=true;n.current=1;chapter.save(storage,n);assert.equal(P.load(storage,8).score,988);assert.equal(chapter.load(storage,5).current,1);assert.equal(chapter.load({getItem(){throw Error('blocked');}},5).current,0);assert.equal(chapter.save(null,n),false);assert.equal(values.size,2);});
 test('both entries resolve local scripts and no unbuilt worlds are advertised as playable',()=>{for(const entry of ['index.html','original-route.html']){const h=fs.readFileSync(path.join(root,entry),'utf8');for(const [,ref]of h.matchAll(/(?:src|href)="(\.\/[^"?#]+)"/g))assert.ok(fs.existsSync(path.join(root,ref)),ref);assert.doesNotMatch(h,/demo|prototype|coming soon|30 playable/i);}const h=fs.readFileSync(path.join(root,'index.html'),'utf8');assert.match(h,/storyDialog/);assert.match(h,/original-route.html/);const j=JSON.parse(fs.readFileSync(path.join(root,'game.json')));assert.equal(j.features.levels,5);assert.equal(j.features.originalLevels,8);for(const n of ['pilot','objects','devices','crash','salvage','refuge','relay','gate'])assert.ok(fs.statSync(path.join(root,'assets/asterion/'+n+'.webp')).size>10000);});
+
+test('salvage needs a centred hook and a continuous pull, with no free progress on re-entry',()=>{
+  const w=A.createLevel(1),n=w.objectives[0],p={x:n.x,y:n.y};
+  const pull=(dx,held=true)=>A.interact(w,{...p,x:n.x+dx},held,1);
+  assert.equal(pull(-42).completed,null);
+  assert.equal(pull(0).completed,null);
+  pull(-15,false);
+  assert.equal(pull(-42).completed,null);
+  pull(0);pull(90);assert.equal(pull(-42).completed,null);
+  pull(0);assert.equal(pull(-42).completed,n);
+  assert.equal(pull(-42).completed,null);
+});
+test('relay directions alternate and a capsule restores shield once',()=>{
+  const w=A.createLevel(3);
+  w.objectives.forEach((node,i)=>{
+    const align=dx=>A.interact(w,{x:node.x+dx,y:node.y},true,1);
+    const side=i%2?1:-1;
+    assert.equal(align(-38*side).completed,null);
+    assert.equal(align(38*side).completed,node);
+  });
+  const rescue=A.createLevel(2),p=rescue.objectives[0];
+  assert.equal(A.interact(rescue,p,true,1).shield,25);
+  assert.equal(A.interact(rescue,p,true,1).shield,undefined);
+});
+test('a hot anchor requires release and a second hold, leaving its radius cancels the vent',()=>{
+  const w=A.createLevel(4),n=w.objectives[0];
+  A.interact(w,n,true,1);
+  assert.match(A.interact(w,n,true,1).blocked,/Release/);
+  A.interact(w,n,false,.1);
+  A.interact(w,{x:0,y:0},false,.1);
+  assert.equal(A.interact(w,n,true,1).completed,null);
+  A.interact(w,n,false,.1);
+  assert.equal(A.interact(w,n,true,.45).completed,n);
+});
+
+test('rift rings stay within the portal during negative countdowns and clock wrap',()=>{
+  const SpacePilotArt={draw:()=>true},radii=[];
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(root,'orbit-depth.js'),'utf8'),{SpacePilotArt});
+  const ctx=new Proxy({
+    createRadialGradient:()=>({addColorStop(){}}),
+    arc(x,y,r){radii.push(r);}
+  },{get:(target,key)=>target[key]??(()=>{})});
+  for(const time of [-8,-1,-.01,0,4.0625,120]){
+    radii.length=0;
+    SpacePilotArt.draw('background',{ctx,settings:{},images:{},view:{width:390,height:800},
+      state:{time,cameraX:0,cameraY:0,world:{spec:{kind:'anchor'}}}});
+    assert.equal(radii.length,8);
+    assert.ok(radii.slice(1).every(r=>r>=.15 && r<=.8));
+  }
+});

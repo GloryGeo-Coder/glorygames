@@ -6,23 +6,23 @@
   'use strict';
   const levels = [
     {name:'A Signal in the Dust', zone:'Asterion · Crash Valley', width:4400, cores:8, enemies:8, boss:false, bg:0, hazard:'meteor', objective:'Restore ORBIT links', kind:'link', count:3,
-      tip:'Hold Fire beside a marked link until its ring fills. Double jump crosses the broken moon path.',
+      tip:'Follow ORBIT’s mint arrow. Stop at each link and hold Fire until the ring fills. Jump twice for high platforms.',
       briefing:['The Starfall Gate fractures around the Wayfarer. Nova wakes beneath a shattered moon, with only a damaged radio for company.', 'ORBIT: Navigation is offline. Restore three emergency links and I can trace the crew. Gather eight star cores to power the exit beacon.'],
       report:'ORBIT is back online. A weak rescue signal points beyond a graveyard of ships.'},
     {name:'The Silent Shipyard', zone:'Asterion · Debris Harbour', width:5100, cores:10, enemies:12, boss:false, bg:1, hazard:'laser', objective:'Recover drive parts', kind:'salvage', count:4,
-      tip:'Hold Fire near the cyan salvage markers. Crawler sentries patrol platforms; drones fire from above.',
+      tip:'Hold Fire beside the drive to hook it. Keep holding and pull left past the cyan marker.',
       briefing:['The Wayfarer cannot leave Asterion without a working drive. Its broken parts have scattered through an abandoned orbital shipyard.', 'ORBIT: Four drive assemblies are still transmitting. Recover them while I follow Mira’s signal. Pirate machines have found them too.'],
       report:'The drive has power again. A rescue capsule sends a human heartbeat from the crystal refuge.'},
     {name:'Voices Beneath the Moon', zone:'Asterion · Crystal Refuge', width:5700, cores:11, enemies:15, boss:false, bg:2, hazard:'plasma', objective:'Rescue survivors', kind:'rescue', count:3,
-      tip:'Hold Fire beside each rescue capsule to release its survivor. Cleared capsules remain rescued after refresh.',
+      tip:'Hold Fire at a capsule for a rescue and 25 shield. Save the next one until you need cover.',
       briefing:['Inside a crystal cavern, Nova discovers the expedition’s escape capsules. Their occupants cannot survive another moonquake.', 'Survivor: The gates aren’t collapsing. Someone is moving them. We saw machines hauling star cores towards the old relay.'],
       report:'Three survivors reach the Wayfarer. Mira is still missing, but a relay log records her ship heading for the rift.'},
     {name:'Across the Broken Relay', zone:'Asterion · Sunward Array', width:6400, cores:12, enemies:18, boss:false, bg:3, hazard:'laser', objective:'Align relay dishes', kind:'relay', count:3,
-      tip:'Approach the relay markers and hold Fire. Optional upper paths reward double jumps; stable lower platforms offer checkpoints.',
+      tip:'Stand on the glowing side of each dish and hold Fire to align it. Follow the arrow when the direction changes.',
       briefing:['The last transmissions are buried in a damaged relay. Nova must cross its broken gantries and align three dishes to recover them.', 'Mira, recorded: Nova… the gates aren’t collapsing. Someone is moving them. Find the core extractor before it tears Asterion apart.'],
       report:'The recording names the NOVA-X Commander. The Asteroid Warden is guarding the extractor at the sanctuary.'},
     {name:'The Heart of Asterion', zone:'Asterion · Rift Sanctuary', width:7000, cores:14, enemies:21, boss:true, bossName:'Asteroid Warden', bossHp:32, bossColor:'#fb4bde', bg:4, hazard:'plasma', objective:'Disable rift anchors', kind:'anchor', count:2,
-      tip:'Disable both anchors and gather fourteen cores. The Warden flashes before firing; jump through gaps in its laser fan.',
+      tip:'At each anchor, hold Fire to halfway, release to vent, then hold again. Gather fourteen cores and defeat the Warden.',
       briefing:['A giant machine draws the moon’s star core towards the Rift Engine. Nova has one chance to sever its anchors and stop the extraction.', 'ORBIT: Two anchors hold the gate. The Warden will defend them. Keep moving, watch its reactor and bring our people home.'],
       report:'The Warden falls. Asterion’s core settles and the rescued crew restores the Wayfarer’s navigation. Mira’s signal returns: “Vulcanis. Pirate foundries. I’m alive.” Nova sets a course through the stabilised gate.'}
   ];
@@ -78,10 +78,38 @@
   }
   function interact(world,player,held,dt){
     const near=world.objectives.find(n=>!n.done&&Math.abs(player.x-n.x)<75&&Math.abs(player.y-n.y)<70);
-    for(const node of world.objectives){if(node!==near&&!node.done)node.charge=0;}
+    for(const node of world.objectives){
+      if(node!==near&&!node.done){node.charge=0;node.vented=false;node.hooked=false;}
+    }
     if(!near)return {near:null,completed:null};
-    near.charge=held?Math.min(.8,near.charge+dt):0;
-    if(near.charge>=.8){near.done=true;return {near:null,completed:near};}
+    const wait=blocked=>({near,completed:null,blocked});
+    const offset=player.x-near.x;
+    if(near.kind==='salvage'){
+      if(!held){near.hooked=false;near.charge=0;return wait('Hold Fire at the drive');}
+      if(!near.hooked){
+        if(Math.abs(offset)>24)return wait(offset<0?'Move right to hook':'Move left to hook');
+        near.hooked=true;
+      }
+      near.charge=Math.min(.8,.2+Math.max(0,-offset)*.6/38);
+      if(offset>-38)return wait('Keep firing · pull left');
+      near.charge=.8;
+    }else if(near.kind==='relay'){
+      const side=world.objectives.indexOf(near)%2===0?-1:1;
+      if(side*offset<16){near.charge=0;return wait(side<0?'Move left of dish':'Move right of dish');}
+      near.charge=held?Math.min(.8,near.charge+dt):0;
+    }else if(near.kind==='anchor'&&!near.vented){
+      if(near.charge>=.4){
+        if(held)return wait('Release Fire to vent');
+        near.vented=true;
+      }else near.charge=held?Math.min(.4,near.charge+dt):0;
+      return wait(near.vented?'Hold Fire again':near.charge>=.4?'Release Fire to vent':'Hold Fire to heat');
+    }else if(near.kind==='anchor'){
+      near.charge=held?Math.min(.8,near.charge+dt):.4;
+      if(!held)return wait('Hold Fire again');
+    }else{
+      near.charge=held?Math.min(.8,near.charge+dt):0;
+    }
+    if(near.charge>=.8){near.done=true;return {near:null,completed:near,shield:near.kind==='rescue'?25:0};}
     return {near,completed:null};
   }
   function ready(world){return world.objectives.every(n=>n.done);}
