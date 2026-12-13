@@ -42,3 +42,37 @@ for(const world of WORLDS){
     for(const node of route.nodes)assert.ok(Math.abs(floorAt(node.x,node.y,node.h,.65)?.height-node.h)<.4);
   });
 }
+
+for(const world of WORLDS){
+  test(world+' Zenith route needs three jumps and has a landable summit',async()=>{
+    const base='../apps/web/public/games/sky-temple-3d-rise-of-the-relic-master/preview3d/';
+    const physics=await import(base+(world==='garden'?'':world+'/')+'world-logic.mjs');
+    const {atSummit,hasStar,zenithKey}=await import(base+'star-atlas.mjs');
+    const path=trails[world].islands.slice(1);
+    assert.equal(path.length,4);
+    for(let i=1;i<path.length;i++){
+      const from=path[i-1],to=path[i];
+      const length=Math.hypot(to.x-from.x,to.y-from.y);
+      const gap=length-from.r-to.r;
+      assert.ok(gap>1.4);
+      const start=from.r-.5;
+      let h=from.h,v=physics.JUMP_VELOCITY,d=start,landed=false;
+      for(let frame=0;frame<120;frame++){
+        const prev=h;
+        v=Math.max(-2.6,v-(v<0?5:physics.GRAVITY)/60);
+        h+=v/60;d=Math.min(length,d+physics.RUN_SPEED/60);
+        const floor=physics.floorAt(from.x+(to.x-from.x)*d/length,from.y+(to.y-from.y)*d/length,Math.max(h,prev),.15);
+        if(floor && v<=0 && h<=floor.height && prev>=floor.height-.2){
+          assert.equal(floor.id,to.id);
+          landed=true;break;
+        }
+      }
+      assert.ok(landed);
+    }
+    const summit=path.at(-1);
+    assert.equal(atSummit(world,{...summit,grounded:false}),false);
+    assert.equal(atSummit(world,{...summit,grounded:true}),true);
+    assert.equal(hasStar(world,{getItem:k=>k===zenithKey(world)?'1':null}),true);
+    assert.equal(hasStar(world,null),false);
+  });
+}

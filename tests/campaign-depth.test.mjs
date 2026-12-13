@@ -17,7 +17,7 @@ for (const world of worlds) {
     assert.equal(extra.bridges.length,2);
     assert.equal(extra.relics.length,2);
     assert.equal(level.relics.length,5);
-    assert.equal(level.islands.length,world==='garden'?9:8);
+    assert.equal(level.islands.length,world==='garden'?12:11);
     assert.equal(level.bridges.length,7);
     assert.equal(extra.enemies.length,3);
     assert.equal(new Set(level.islands.map(i=>i.id)).size,level.islands.length);

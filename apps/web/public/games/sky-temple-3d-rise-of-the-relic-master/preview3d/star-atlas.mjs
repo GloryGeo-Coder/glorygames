@@ -15,6 +15,13 @@ function trail(world) {
   const bridges = [{id:world+'-atlas-walk',from:[x-4,y,h],to:[x-12,y+1,h],width:3.3},
     {id:world+'-atlas-ascent',from:[x-17.4,y+3.2,h],to:[x-24,y+8.6,h+1.2],width:3.2}];
   const nodes = [[x-14,y,h],[x-18,y+2.4,h],[x-27,y+11,h+1.2]].map(([x,y,h],i)=>({x,y,h,action:chapter.actions[i]}));
+  // Gaps require committed jumps. The last crossing rewards a glide.
+  const rise={garden:0,crystal:.2,storm:.35,solar:.5}[world];
+  islands.push(
+    {id:world+'-air-step',x:x-27,y:y+20.4,h:h+1.85,r:2},
+    {id:world+'-wind-step',x:x-25.6-rise,y:y+26.3,h:h+2.55,r:1.9-rise*.5},
+    {id:world+'-zenith',x:x-27,y:y+36+rise,h:h+3.3,r:5}
+  );
   return {...chapter,islands,bridges,nodes};
 }
 export const trails = Object.fromEntries(WORLDS.map(world=>[world,trail(world)]));
@@ -45,3 +52,12 @@ export function createTrial(world,storage,onSeal) {
   };
 }
 export function deviceStorage(){try{return window.localStorage;}catch{return null;}}
+
+export function zenithKey(world){return 'wga.sky.zenith.v1.'+world;}
+export function hasStar(world,storage){
+  try{return storage?.getItem(zenithKey(world))==='1';}catch{return false;}
+}
+export function atSummit(world,hero){
+  const top=trails[world].islands.at(-1);
+  return hero.grounded && Math.abs(hero.h-top.h)<.2 && Math.hypot(hero.x-top.x,hero.y-top.y)<1.8;
+}

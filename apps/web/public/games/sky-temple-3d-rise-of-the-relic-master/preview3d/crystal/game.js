@@ -1,3 +1,5 @@
+import {buildCrown,dressCourier,turnCourier} from "../sky-crown.mjs";
+import {trails as crownRoutes} from "../star-atlas.mjs";
 import { createCampaignPlatform } from "../campaign-platform.mjs";
 import { bindCampaignRuntime, describeCampaignLoadError } from "../campaign-runtime.mjs?v=0.13.1";
 import { createCampaignAudio } from "../campaign-audio.mjs";
@@ -70,7 +72,7 @@ let visualPolish = null;
 let guardianMarker = null, activeWave = null, guardianTarget = null;
 let initialized = false;
 let glideSoundActive = false;
-let atlas;
+let atlas, updateCrown, updateMantle;
 let animationClock = 0, lastHudTime = 0, currentMode = "loading", cameraYaw = 0.32;
 let skyTime = 0, checkpoint = checkpoints[0], health = 3, score = 0;
 let relicSet = new Set(), relicObjects = [], enemies = [], bolts = [], enemyShots = [], impacts = [];
@@ -448,6 +450,9 @@ async function loadGame() {
     importedRoot.scaling.setAll(hasRiggedHero ? .62 : .69);
     // Both source characters face +Z; forward movement in Babylon is -Z.
     heroVisual.rotation.y = Math.PI;
+    updateMantle=dressCourier(B,scene,character);
+    updateCrown=buildCrown(B,scene,CAMPAIGN_WORLD,crownRoutes[CAMPAIGN_WORLD],world);
+    updateCrown?.(0,atlas.claimed,hero,cameraYaw,floorAt(hero.x,hero.y,hero.h));
     heroAnimator = createHeroAnimator(hasRiggedHero ? character.animationGroups : [], {
       reduceMotion: REDUCED_MOTION,
       onFailure: err => console.warn("Hero animation failed", err),
@@ -974,7 +979,8 @@ function move(dt) {
   if (hero.h < -16) fallRecovery();
   if (heroRoot) {
     heroRoot.position = pos(hero.x, hero.y, hero.h);
-    heroRoot.rotation.y = -hero.facing;
+    turnCourier(heroRoot,hero,dt,REDUCED_MOTION);
+    if (!REDUCED_MOTION) updateMantle?.(skyTime,hero.moving || !hero.grounded,dt);
     // Procedural bob remains only for the static fallback; the rigged hero
     // uses its GLB animation groups, keeping mobile movement controls intact.
     if (!hasRiggedHero) {
@@ -1174,12 +1180,12 @@ function updatePortal() {
   }
 }
 function updateCamera(dt) {
-  const dist = MOBILE ? 8.1 : 9.6;
-  const desired = pos(hero.x - Math.sin(cameraYaw) * dist, hero.y - Math.cos(cameraYaw) * dist, hero.h + (MOBILE ? 5.1 : 5.75));
+  const dist = MOBILE ? 5.7 : 6.3;
+  const desired = pos(hero.x - Math.sin(cameraYaw) * dist, hero.y - Math.cos(cameraYaw) * dist, hero.h + (MOBILE ? 3.1 : 3.28));
   // Camera behind the hero: invert original horizontal Y; lerp in engine space.
   const alpha = clamp(dt * 5.2, .018, 1);
   camera.position = B.Vector3.Lerp(camera.position, desired, alpha);
-  camera.setTarget(pos(hero.x + Math.sin(cameraYaw) * .9, hero.y + Math.cos(cameraYaw) * .9, hero.h + 1.6));
+  camera.setTarget(pos(hero.x + Math.sin(cameraYaw) * .9, hero.y + Math.cos(cameraYaw) * .9, hero.h + 1.86));
 }
 function update(dt) {
   skyTime += dt;
@@ -1193,6 +1199,7 @@ function update(dt) {
   move(dt);
   if (currentMode !== "playing") return;
   atlas?.update(hero, dt, fired);
+  updateCrown?.(REDUCED_MOTION ? 0 : skyTime,atlas.claimed,hero,cameraYaw,floorAt(hero.x,hero.y,hero.h));
   updateProjectiles(dt);
   updateEnemies(dt);
   updateEnemyShots(dt);
@@ -1216,7 +1223,7 @@ function update(dt) {
 function installInputs() {
   const valid = new Set(["w","a","s","d","arrowup","arrowleft","arrowdown","arrowright","shift"," ","e","p","escape"]);
   window.addEventListener("keydown", event => {
-    if (event.target?.matches("input,textarea,select")) return;
+    if (event.target?.matches?.("input,textarea,select")) return;
     const key = event.key.toLowerCase();
     if (valid.has(key) && currentMode === "playing") event.preventDefault();
     keyboard.add(key);
