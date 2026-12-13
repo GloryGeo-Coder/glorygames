@@ -75,16 +75,20 @@
     t.button.replaceChildren(hit,t.word.slice(t.index));t.button.classList.toggle('locked',locked===t);
     t.button.setAttribute('aria-label',(t.core?'Beacon ':t.word.length===1?'Letter ':'Word ')+t.word+(t.index?' · next '+t.word[t.index]:''));
   }
+  function position(t){
+    // Keep incoming labels clear of the HUD even on short landscape screens.
+    t.button.style.top=art.contactY(t.y)*100+'%';
+  }
   function spawn(lane,core=false){
     const single=!core && sequence%3===0, initials=new Set(targets.map(t=>t.word[0]));
-    const pool=core?[spec().core]:single?[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']:spec().words;
+    const pool=core?[spec().core]:single?[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']:spec().words.filter(w=>w!==spec().core);
     const options=pool.filter(w=>!initials.has(w[0])&&w!==lastWord);
     const word=options.length?options[Math.floor(Math.random()*options.length)]:pool[0];
     const button=document.createElement('button');
-    button.className='contact'+(single?' single':'');button.type='button';
+    button.className='contact'+(single?' single':core?' beacon':'');button.type='button';
     const t={word,button,core,lane,index:0,x:core?.5:(lane===0?.26:.74),y:lane===0?.15:.10};
     sequence++;if(!single)lastWord=word;
-    button.style.left=t.x*100+'%';button.style.top=t.y*100+'%';
+    button.style.left=t.x*100+'%';position(t);
     button.onclick=()=>{if(mode!=='play')return;if(locked && locked!==t){status('Finish '+locked.word+' or press Backspace to release.');return;}if(t.word.length===1){shoot(t.word,t);return;}locked=t;label(t);status('Locked · '+t.word+' · type '+t.word[t.index]);};
     label(t);targets.push(t);$('contacts').append(button);
   }
@@ -167,10 +171,11 @@
       for(const t of [...targets]){
         if(mode!=='play')break;
         t.y+=dt*.68/(spec().seconds*(t.core?1.3:1));
-        t.button.style.top=t.y*100+'%';
+        position(t);
         if(t.y>=.82){erase(t);flight.hull--;status('Shield hit · '+flight.hull+' remaining.');save();sync();if(!flight.hull){report();result();}else fillSky();}
       }
     }
+    if(mode==='paused')targets.forEach(position);
     art.draw(mode==='paused'?0:dt,flight?.sector??0,mode==='intro'||mode==='help',targets);
     requestAnimationFrame(frame);
   }
