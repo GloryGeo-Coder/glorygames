@@ -714,19 +714,18 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Adventure",
     "summary": "Explore 20 longer township campaign levels with animated heroes and enemies, shooting drones, NPC missions, collectibles, upgrades, bosses and a daily challenge.",
     "overview": [
-      "Kasi Quest is a 20-level township campaign with longer side-scrolling routes, animated characters and enemies, ground combat, shooting drones, bosses and NPC missions. Complete levels to unlock the next route, collect rewards for the upgrade shop and return for the separate daily challenge.",
-      "Instead of treating each jump as an isolated obstacle, players are encouraged to think about the wider mission. Coins and collectibles support progression, a shop provides upgrade decisions, and boss encounters test how well you've mastered movement and timing."
+      "On the first roof you can jump for two gold coins or run underneath them to pick up a taxi token. Take the lower route first. You can double back for the coins before the moving taxi reaches you.",
+      "Your scarfed robot has 20 routes to clear. A fast run to the exit can leave you staring at a locked gate. Check the mission strip before you leave a roof full of pickups."
     ],
     "story": [
-      "The word 'kasi' grounds the adventure in a township-inspired setting. The player moves through quests that connect local environments, NPC conversations and challenges.",
-      "Coins, collectible rewards and an upgrade shop provide reasons to explore beyond the shortest route. NPC encounters lead you toward fresh missions, while bosses and daily challenges test the movement and combat skills developed during the adventure."
+      "Lebo needs help recovering supplies for the spaza auntie. Taxi tokens and lunch items are scattered along the rooftops, and Spaza Guard is waiting near the gate.",
+      "Pass close to Lebo to read the request. Once the first flag turns green, you can pick up the search there if you miss a landing."
     ],
     "howToPlay": [
       "On Warm-Up Rooftops, pass Lebo to hear the mission. Collect 18 coins and four kasi items, defeat five foes, then beat Spaza Guard.",
-      "Move through the platform area, time jumps and avoid enemy or environmental hazards.",
-      "Collect coins and other rewards while following the mission route.",
-      "Use the upgrade shop when available to strengthen your options for later stages.",
-      "Approach boss fights patiently and learn their movement or attack patterns.",
+      "Hold Shoot as you run towards the first patrol. Jump over the taxi with the warning triangle. Landing on it costs a life unless you are protected.",
+      "Use a short tap to clear a low obstacle. For the gap beyond the spikes, hold Jump as you leave the high ledge.",
+      "Watch the Boss counter during the fight with Spaza Guard. Keep moving when the guard jumps and fire when you are level with each other.",
       "When the mission counter says Gate open, walk through the exit. If you lose a life, your mission counts carry back to the last flag. Continue campaign on the same browser to pick up there after closing the game."
     ],
     "desktop": [
@@ -739,31 +738,29 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "systems": [
       {
         "title": "Quests and NPCs",
-        "body": "Objectives from in-game characters give the adventure direction beyond simply reaching the far edge of a level."
+        "body": "Check Coins, Items, Foes and Boss separately. If you have 18 coins but only three items, look for a lettered tile before heading to the gate."
       },
       {
         "title": "Collectibles and upgrades",
-        "body": "Coins and an upgrade shop create reasons to explore instead of rushing through every route."
+        "body": "Supply pickups add to your wallet. Faster Shots costs eight for the first upgrade. Save up twelve for Air Control if the gaps give you more trouble."
       },
       {
         "title": "Boss and daily challenges",
-        "body": "Boss encounters test learned skills, while daily challenges provide a reason to return for new score attempts."
+        "body": "The daily route has its own targets and best score. Reopen the campaign to return to your saved flag."
       },
       {
-        "title": "Animated combat and responsive controls",
-        "body": "Animated heroes, enemies and bosses respond to movement and attacks. Multi-touch movement and action controls adapt to portrait and landscape screens while keeping the township backgrounds."
+        "title": "Reading the rooftop lights",
+        "body": "A blue outline around the robot marks brief protection after a restart. Orange spikes still block the route ahead. Jump from the last high ledge while you have room to build speed."
       }
     ],
     "progression": [
-      "Complete 20 campaign levels in order, with later routes locked until earned. Longer routes add more ground enemies, shooting drones and boss encounters, while saved coins, upgrades and level results support repeat play.",
-      "Follow NPC instructions and level objectives as the adventure opens up. Collecting coins, exploring routes and preparing for boss encounters can make later challenges easier."
+      "Walking through the open gate unlocks the next campaign stage. Pick an unlocked stage to start a fresh attempt, or choose Continue campaign to keep your current mission counts.",
+      "A flag marks your return point. Closing the game halfway across the next roof keeps the pickups you collected but brings you back to the flag."
     ],
     "tips": [
-      "Read what an NPC asks you to do before leaving the area.",
-      "Learn how far your character can jump before tackling narrow platforms.",
-      "Collect coins on safe routes so the shop becomes useful without risking a promising run.",
-      "Observe boss attack patterns before moving in.",
-      "For daily challenges, focus on completing the objective consistently before chasing complex combos."
+      "Look for the yellow T after the first flag. It is an easy pickup to miss if you jump straight onto the next ledge.",
+      "Land on a patrol from above to clear it. Leave space for the bounce before you aim for a narrow platform.",
+      "If a long jump falls short on a phone, hold the direction with one thumb and keep Jump pressed with the other."
     ],
     "faqs": [
       {
@@ -779,8 +776,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "a": "Yes. The upgrade shop lets you turn collected rewards into improvements for later challenges."
       },
       {
-        "q": "Are the keyboard controls the same as other platformers?",
-        "a": "Read the control prompts within Kasi Quest. Movement, jumping and interaction actions are introduced through the game's own interface."
+        "q": "Can I get past the moving taxi by shooting it?",
+        "a": "No. The taxi is a moving hazard. Wait for it to approach, jump over it and land before you jump the gap."
       }
     ]
   },
