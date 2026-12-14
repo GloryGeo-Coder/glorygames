@@ -55,7 +55,7 @@
    const family=level().bossFamily||'core',ground=family==='goliath'||family==='weaver',hp=level().bossHealth||800;
    state.boss={x:W-203*U,y:ground?groundY()-175*U:H*.35,baseY:H*.35,w:185*U,h:175*U,health:hp,maxHealth:hp,phase:1,family,ground,fire:2,warning:0,stun:0,open:0,age:0};
    if(state.levelIndex===24){state.enemyBullets.length=0;p.health=Math.min(100,p.health+15);state.orb.health=Math.min(100,state.orb.health+10);}
-   note(level().boss+' ONLINE',W*.5,H*.25,'#ff5b7c');emit('sfx',{name:'boss'});
+   emit('sfx',{name:'boss'});
   }
   function collectItem(it){
    state.mission.collected[it.kind]=(state.mission.collected[it.kind]||0)+1;state.score+=90;
@@ -100,7 +100,7 @@
   function step(dt){
    if(!state.started||state.paused||state.failed||state.won)return;
    if(state.mission.complete){state.transition=Math.max(0,state.transition-dt);if(!state.transition&&state.started){state.started=false;emit('complete',{stars:state.revives?1:p.health>=80&&(!level().orb||state.orb.health>=80)?3:p.health>=50&&(!level().orb||state.orb.health>=50)?2:1});}return;}
-   state.time+=dt;state.levelTime+=dt;state.attackClock=Math.max(0,state.attackClock-dt);state.orbStrikeCd=Math.max(0,state.orbStrikeCd-dt);state.orb.invuln=Math.max(0,state.orb.invuln-dt);const wave=Math.min(3,1+Math.floor(state.levelTime/(level().minDuration/3)));if(wave!==state.wave){state.wave=wave;p.health=Math.min(100,p.health+6);state.orb.health=Math.min(100,state.orb.health+6);note(`WAVE ${wave}`,W*.5,H*.25);emit('sfx',{name:'level'});}
+   state.time+=dt;state.levelTime+=dt;state.attackClock=Math.max(0,state.attackClock-dt);state.orbStrikeCd=Math.max(0,state.orbStrikeCd-dt);state.orb.invuln=Math.max(0,state.orb.invuln-dt);const wave=Math.min(3,1+Math.floor(state.levelTime/(level().minDuration/3)));if(wave!==state.wave){state.wave=wave;p.health=Math.min(100,p.health+6);state.orb.health=Math.min(100,state.orb.health+6);if(wave!==3||!level().boss)note(`WAVE ${wave}`,W*.5,H*.25);emit('sfx',{name:'level'});}
    for(const k of['fireCd','dashCd','dashT','shield','empCd','invuln','muzzle','landT','pulseT','hitT'])p[k]=Math.max(0,p[k]-dt);p.anim+=dt;
    const dir=Number(!!state.keys.right)-Number(!!state.keys.left);if(dir)p.facing=dir;
    p.vx=(p.dashT>0?p.dashDir*2.3:dir)*Math.max(W*.34,290*U);
@@ -110,8 +110,17 @@
    if((state.spawnClock-=dt)<=0){
     const pool=level().enemies,air=pool.filter(t=>defs[t].fly),ground=pool.filter(t=>!defs[t].fly),f=state.formation++;
     // Alternating cohorts guarantee both kinds in every mission, including the opening wave.
-    const group=f%2?air:ground,lead=group[Math.floor(f/2)%group.length];spawnEnemy(lead);
-    if((f%3===2||state.wave>1)&&!(state.boss&&state.levelIndex===24)){const extra=pool[(f*3+state.wave)%pool.length];spawnEnemy(extra,state.levelIndex>=6&&f%4===3?-1:1);}
+    const group=f%2?air:ground,lead=group[Math.floor(f/2)%group.length];const leader=spawnEnemy(lead);
+    if((f%3===2||state.wave>1)&&!(state.boss&&state.levelIndex===24)){const extra=pool[(f*3+state.wave)%pool.length];const wing=spawnEnemy(extra,state.levelIndex>=6&&f%4===3?-1:1);
+     if(leader&&wing&&leader.side===wing.side){
+      // Stagger same-lane arrivals so silhouettes and warnings stay separate.
+      if(wing.fly===leader.fly)wing.x+=wing.side*wing.w*.84;
+      if(wing.fly&&leader.fly){
+       const gap=Math.min(H*.18,wing.h*1.35);
+       wing.baseY=leader.baseY+(leader.baseY<H*.39?gap:-gap);
+       wing.y=wing.baseY;
+      }
+     }}
     if(state.levelIndex>=16&&state.wave===3&&f%4===0&&!(state.boss&&state.levelIndex===24))spawnEnemy(air[f%air.length]);
     state.spawnClock=level().spawnRate*(state.wave===1?1.1:state.wave===2?.95:.85)*(state.boss?(state.levelIndex===24?2.6:1.6):state.bossDefeated?1.35:1);
    }
@@ -132,7 +141,7 @@
    }
    const boss=state.boss;if(boss){boss.age+=dt;boss.open=Math.max(0,(boss.open||0)-dt);boss.charge=Math.max(0,(boss.charge||0)-dt);boss.stun=Math.max(0,boss.stun-dt);boss.phase=boss.health/boss.maxHealth<.33?3:boss.health/boss.maxHealth<.66?2:1;boss.y=boss.ground?groundY()-boss.h:clamp(boss.baseY+Math.sin(boss.age*(boss.family==='manta'?1.3:.8))*35*U,40*U,groundY()-boss.h);if(boss.charge>0){boss.x=clamp(boss.x-100*U*dt,p.w*2,W-boss.w);}else boss.x+=(W-boss.w-18*U-boss.x)*dt;attack(boss,dt,true);if(rect(boss,p))damagePlayer(13);}
    for(let i=state.bullets.length-1;i>=0;i--){const b=state.bullets[i],nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;b.life-=dt;const target=[...state.enemies,...(state.boss?[state.boss]:[])].filter(e=>segmentRect(b.x,b.y,nx,ny,e,b.r)).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];
-    if(target){const bossHit=target===state.boss,damage=b.damage*(target.shield?.6:1)*(bossHit&&target.family==='core'&&target.open<=0&&target.warning>0?.5:1);if(bossHit){target.health-=damage;particles(nx,ny,'#e879f9',4);if(target.health<=0){state.boss=null;state.bossDefeated=true;p.health=Math.min(100,p.health+20);state.orb.health=Math.min(100,state.orb.health+12);state.score+=2000;state.enemyBullets.length=0;note(level().boss+' DISABLED',W*.5,H*.35,'#ffd76d');emit('sfx',{name:'boom'});}}else{target.hp-=damage;if(target.hp<=0)enemyDefeated(target);}state.bullets.splice(i,1);}
+    if(target){const bossHit=target===state.boss,damage=b.damage*(target.shield?.6:1)*(bossHit&&target.family==='core'&&target.open<=0&&target.warning>0?.5:1);if(bossHit){target.health-=damage;particles(nx,ny,'#e879f9',4);if(target.health<=0){effect('collapse',target.x+target.w/2,target.y+target.h/2,target.w*1.5);state.boss=null;state.bossDefeated=true;p.health=Math.min(100,p.health+20);state.orb.health=Math.min(100,state.orb.health+12);state.score+=2000;state.enemyBullets.length=0;note(level().boss+' DISABLED',W*.5,H*.35,'#ffd76d');emit('sfx',{name:'boom'});}}else{target.hp-=damage;if(target.hp<=0)enemyDefeated(target);}state.bullets.splice(i,1);}
     else{b.x=nx;b.y=ny;if(b.life<=0||b.x<-30||b.x>W+30||b.y<-30||b.y>H+30)state.bullets.splice(i,1);}
    }
    for(let i=state.enemyBullets.length-1;i>=0;i--){const b=state.enemyBullets[i];if(!b)continue;const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;b.life-=dt;if(b.gravity)b.vy+=b.gravity*dt;if(segmentRect(b.x,b.y,nx,ny,p,b.r)){
