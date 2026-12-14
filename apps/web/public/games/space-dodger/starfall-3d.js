@@ -93,7 +93,8 @@
       void attach(flagship,'boss');
       const light=B.MeshBuilder.CreatePlane('Carrier heart',{size:4.5},scene);
       light.material=corona;light.parent=flagship;light.isPickable=false;
-      light.position.set(0,.16,3.16);
+      // Centre on the GLB reactor face at z=2.44, including oblique views.
+      light.position.set(0,.03,2.46);
       for(let i=0;i<(quality.compact?4:6);i++){
         const wing=new B.TransformNode('Vanguard '+i,scene);
         wing.metadata={fleet:i};decor.push(wing);
