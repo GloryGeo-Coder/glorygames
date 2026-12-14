@@ -177,3 +177,31 @@ test('hangar, compatibility and WebGL use the original swept-wing courier',()=>{
    assert.ok(fs.statSync(path.join(root,name)).size>1000);
  }
 });
+
+test('carrier and split flybys stay outside combat, freeze with flight and retire between sectors',async()=>{
+ for(const [width,height] of [[1280,720],[390,844]]){
+  const r=boot({width,height});
+  try{
+   r.startGame();await wait();
+   const squad=()=>r.scene.transformNodes.filter(n=>n.name.startsWith('Vanguard '));
+   const ships=squad(),carrier=r.scene.getTransformNodeByName('Horizon carrier');
+   assert.equal(ships.length,r.quality.compact?4:6);
+   assert.equal(r.scene.getMeshByName('Carrier heart').parent,carrier);
+   const positions=()=>ships.map(s=>s.position.asArray());
+   const before=positions();
+   r.updateWorld(.5);assert.notDeepEqual(positions(),before);
+   for(const ship of [...ships,carrier]){
+    assert.ok(ship.position.z>20);
+    assert.ok(!r.pools.objects.some(o=>o.mesh===ship));
+   }
+   const frozen=positions();
+   r.quality.reducedMotion=true;r.updateWorld(.5);assert.deepEqual(positions(),frozen);
+   r.quality.reducedMotion=false;r.elements.get('pauseBtn').click();r.step(.5);
+   assert.deepEqual(positions(),frozen);
+   r.beginLevel(7);await wait();
+   assert.ok(carrier.isDisposed()&&ships.every(s=>s.isDisposed()));
+   assert.equal(squad().length,ships.length);
+   assert.equal(r.scene.meshes.filter(m=>m.name==='Carrier heart').length,1);
+  }finally{await close(r);}
+ }
+});

@@ -41,7 +41,14 @@
       float extent=1.11;
       vec2 uv=(rotated*(.89+.04*viewDrift.w)/extent+viewDrift.xy)*crop+.5;
       gl_FragColor=vec4(texture2D(skyTexture,uv).rgb,1.);
-      gl_FragColor.rgb*=.84;
+      // Keep the base panorama legible behind the ship and the HUD.
+      vec3 sky=gl_FragColor.rgb;
+      vec2 ray=rotated*vec2(screenAspect,1.);
+      float aurora=smoothstep(.025,.34,sky.g*sky.b)*smoothstep(.0,.55,ray.x+ray.y+.25);
+      vec3 violet=vec3(sky.g*.84,sky.g*.32,sky.b*1.23);
+      sky=mix(sky,violet,aurora*.93);
+      sky+=vec3(.08,.014,.13)*exp(-5.*length(ray-vec2(.43,.23)));
+      gl_FragColor.rgb=sky*(.91-.29*smoothstep(.33,1.05,length(ray)));
       vec2 screen=vec2(rotated.x+.5,.5-rotated.y);
       gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,farPose,tileOpacity.x,tileOpacity.y);
       gl_FragColor.rgb=atmosphere(gl_FragColor.rgb,screen,nearPose,tileOpacity.z,tileOpacity.w);
