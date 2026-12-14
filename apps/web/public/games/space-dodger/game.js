@@ -2320,15 +2320,15 @@
     bank+=((calm?0:-dx*.065)-bank)*blend;
     surge+=((!calm&&boost?1:0)-surge)*blend;
     playerRoot.rotation.z=bank;
-    playerRoot.rotation.y=-bank*.26;
+    playerRoot.rotation.y=-bank*.38;
     playerRoot.rotation.x+=((calm?-.26:-.26-dy*.024)-playerRoot.rotation.x)*blend;
-    camera.fov=(portrait?1.04:.94)+surge*.13;
+    camera.fov=(portrait?1.04:.94)+surge*.17;
     const follow=(now,target,lag)=>clamp(now+(target-now)*(calm?1:blend),target-lag,target+lag);
     camera.position.set(follow(camera.position.x,p.x*.77,portrait?.75:1.55),
       follow(camera.position.y,(portrait?2.85:quality.compact?2.12:2.82)+p.y*.88,.44),
       (portrait?-16.8:-10.9)-surge*.65);
     camera.setTarget(new BABYLON.Vector3(p.x*.86-bank*2,p.y*.88+(quality.compact?.86:1.35),42));
-    camera.rotation.z=bank*.09;
+    camera.rotation.z=bank*.135;
     sight.position.set(p.x,p.y,24);
     sight.setEnabled(true);
   }
