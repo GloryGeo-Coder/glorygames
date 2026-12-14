@@ -54,3 +54,32 @@ for(const [name,w,h]of[['portrait',390,580],['landscape',844,235]])test('touch-o
     return Map.prototype.set.call(this,key,value);
   };
   const r=boot({width:w,height:h,seed:120,saved}),out=require('./helpers/orb-campaign-driver.cjs').drive(r);assert.deepEqual(invalid.slice(0,4),[],'All campaign checkpoints must reopen');assert.equal(out.result.length,25,JSON.stringify(out));assert.ok(r.probe.state.won);assert.equal(r.probe.progress.unlocked,25);assert.ok(r.probe.progress.stars.every(n=>n>0));assert.ok(out.result.some(v=>v.health<80||v.revives));t.diagnostic(JSON.stringify({viewport:name,retries:out.retries,missions:out.result.map(v=>({id:v.mission,health:Math.round(v.health),orb:Math.round(v.orb),spawned:v.stats.spawned,peak:v.stats.peakEnemies,damage:Math.round(v.stats.damageTaken),revives:v.revives}))}));});
+
+test('same-side patrols enter staggered, and the third wave leaves the boss banner clear',()=>{
+ const e=simulation(),s=e.state;
+ s.levelTime=e.level().minDuration/3;s.spawnClock=0;
+ e.step(1/120);
+ const [a,b]=s.enemies;
+ assert.ok(a&&b);
+ if(a.fly===b.fly)assert.ok(b.x-a.x>b.w*.7);
+ else assert.notEqual(a.y,b.y);
+ s.levelTime=e.level().minDuration*.7;
+ e.step(1/120);
+ assert.ok(s.boss);
+ assert.ok(!s.floaters.some(f=>f.text==='WAVE 3'));
+ const age=s.boss.age;
+ e.pause(true);tick(e,.25);assert.equal(s.boss.age,age);
+ e.pause(false);tick(e,.25);assert.ok(s.boss.age>age);
+});
+
+test('boss shutdown emits a bounded collapse while saving only gameplay',()=>{
+ const e=simulation(8),s=e.state;
+ e.spawnBoss();
+ const b=s.boss;b.health=1;
+ s.bullets.push({x:b.x+b.w/2,y:b.y+b.h/2,vx:5,vy:0,life:1,r:2,damage:10});
+ e.step(1/120);
+ assert.equal(s.boss,null);assert.equal(s.bossDefeated,true);
+ assert.ok(s.effects.some(f=>f.kind==='collapse'));
+ assert.equal(e.snapshot().run.effects,undefined);
+ tick(e,1);assert.ok(!s.effects.some(f=>f.kind==='collapse'));
+});

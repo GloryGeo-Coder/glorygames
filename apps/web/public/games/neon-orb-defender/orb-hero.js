@@ -29,7 +29,10 @@
   function draw(c,p,quiet){
     const q=pose(p,quiet),u=p.h/96,dash=q.action==='dash',air=!p.onGround;
     const pulse=q.action==='pulse',moving=Math.abs(p.vx)>2&&!quiet;
-    const hip=-40+q.bob,phase=p.stepPhase||0;
+    const phase=p.stepPhase||0;
+    const twist=moving&&!air&&!dash?Math.cos(phase)*.082:0;
+    const hip=-40+q.bob+(quiet?0:p.pulseT*9);
+    const tuck=quiet?0:Math.max(-1,Math.min(1,p.vy/440));
     const lit=p.muzzle>0,angle=Math.max(-Math.PI/2,Math.min(Math.PI/2,q.angle));
     const recoil=quiet?0:(p.muzzle||0)*43;
     function plate(id,x,y,w,h){
@@ -42,7 +45,7 @@
       }
     }
     function segment(id,x,y,tx,ty,width,top,bottom,horizontal=false){
-      const length=Math.hypot(tx-x,ty);
+      const length=Math.hypot(tx-x,ty-y);
       c.save();c.translate(x,y);c.rotate(Math.atan2(ty-y,tx-x)-(horizontal?0:Math.PI/2));
       if(horizontal)plate(id,-top,-width/2,length+top+bottom,width);
       else plate(id,-width/2,-top,width,length+top+bottom);
@@ -53,6 +56,23 @@
     glow(c,0,-53,64,p.hitT>0?'#ff456aaa':'#387ff299');
     glow(c,-14,-67,32,'#ee36c766');
     glow(c,13,-59,34,'#00eaff66');
+    // Flexible luminous ribbons hang at rest and trail the shoulder in motion.
+    const drag=quiet?0:dash?1:Math.min(1,Math.abs(p.vx)*.0025);
+    for(let j=0;j<2;j++){
+      c.save();c.translate(-7,hip-25);c.rotate(q.lean);
+      const xs=-12-drag*(25+8*j),ys=19-drag*21+j*6;
+      const flick=quiet?0:Math.sin(p.anim*8+j)*4;
+      c.fillStyle=j?'#7542f1':'#ed269b';
+      c.beginPath();c.moveTo(0,0);
+      c.bezierCurveTo(-14,0,xs+12,ys+flick,xs,ys+flick-3);
+      c.lineTo(xs+5,ys+flick+3);
+      c.bezierCurveTo(xs+8,ys+6,-14,7,0,5);c.fill();c.restore();
+    }
+    if(!quiet&&p.landT>0){
+      c.save();c.strokeStyle='#6af4ff';c.globalAlpha*=Math.min(1,p.landT*6);
+      c.beginPath();c.ellipse(0,0,48-p.landT*195,4,0,0,Math.PI*2);c.stroke();
+      c.restore();
+    }
     if(dash){
       for(let i=0;i<4;i++){
         c.fillStyle=i%2?'#ff23b9':'#41ffff';
@@ -63,8 +83,8 @@
     // Plant the sole during the support beat. A flexing knee absorbs landings.
     function leg(near){
       const side=near?-1:1,step=q.stride*side,hipX=side*6;
-      const ankleX=dash?(near?-32:11):air?(near?-22:16):moving?step*22:side*13;
-      const lift=dash?(near?15:4):air?(near?11:p.vy<0?21:9):
+      const ankleX=dash?(near?-32:11):air?(near?-22+tuck*7:16-tuck*6):moving?step*22:side*13;
+      const lift=dash?(near?15:4):air?(near?12+6*tuck:14-7*tuck):
         moving?Math.max(0,-side*Math.cos(phase))*15:0;
       const ankleY=-5-lift,dx=ankleX-hipX,dy=ankleY-hip,len=Math.max(1,Math.hypot(dx,dy));
       const bend=Math.sqrt(Math.max(4,18.7**2-(len/2)**2));
@@ -75,24 +95,25 @@
       plate('boot',-6.8,-5,19,Math.hypot(ankleX-kneeX,ankleY-kneeY)+9);
       c.restore();
     }
-    leg(false);leg(true);
-    c.translate(0,hip);c.rotate(q.lean);
+    c.save();c.globalAlpha*=.75;leg(false);c.restore();leg(true);
+    c.translate(0,hip);c.rotate(q.lean+twist);
     // Far arm extends underneath the lead hand. Pulse opens the stance.
-    const a=angle-q.lean,dx=Math.cos(a),dy=Math.sin(a);
+    const a=angle-q.lean-twist,dx=Math.cos(a),dy=Math.sin(a);
     const reach=Math.max(0,-dy);
     const handX=9+reach*18+dx*(22-recoil),handY=-14+dy*(25-recoil);
     const elbowX=handX-dx*24,elbowY=handY-dy*24;
     segment('shoulder',8,-22,12,-6,13,6,4);
     segment('glove',12,-6,pulse?39:handX-1,pulse?-5:handY+4,10,4,4,true);
     if(pulse)glow(c,39,-5,17,'#60ffffee');
-    plate('chest',-15.5,-31,31,36);
+    plate('chest',-15.5+twist*21,-31,31,36);
+    if(!quiet&&p.pulseT>0)glow(c,3,-12,25,'#35ffffbb');
     // Look toward the action while the torso leans into acceleration.
-    c.save();c.translate(1,-26);c.rotate(Math.max(-.47,Math.min(.22,a*.32)));
+    c.save();c.translate(1,-26);c.rotate(Math.max(-.47,Math.min(.22,a*.32-twist*.6+tuck*.1)));
     plate('helmet',-18,-37,36,42);
     glow(c,8,-13,13,lit?'#31e8ff77':'#28cfff33');
     c.restore();
     // Reach around the visor when aiming up so it stays readable.
-    const ex=elbowX-reach*5,ey=elbowY+Math.abs(dx)*3;
+    const ex=elbowX-reach*5,ey=elbowY+Math.abs(dx)*3+twist*30+recoil;
     segment('shoulder',-10,-21,ex,ey,14,6,4);
     segment('glove',ex,ey,handX,handY,12,4,4,true);
     // A floating shard of the Fort Nova orb lights the glove as it charges.
