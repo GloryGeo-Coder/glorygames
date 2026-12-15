@@ -61,7 +61,8 @@
     `<div style="width:min(92vw,420px);padding:24px;border-radius:24px;background:rgba(8,14,28,.9);border:1px solid rgba(120,180,255,.25);box-shadow:0 16px 40px rgba(0,0,0,.4)">
        <div style="color:#77b8ff;text-transform:uppercase;font-size:12px;letter-spacing:.14em;font-weight:900">Race Paused</div>
        <h2 style="margin:8px 0 10px;font-size:36px">High Speed Racer</h2>
-       <p style="margin:0 0 16px;color:#d4e6ff">Press P / Esc or tap Resume to continue.</p>
+       <p style="margin:0 0 16px;color:#d4e6ff">Press Start, P or Esc to resume.</p>
+       <button class="padSetup" type="button">Set up controller</button>
        <button id="resumeBtn" style="border:0;border-radius:16px;padding:14px 18px;width:100%;font-size:16px;font-weight:900;color:white;background:linear-gradient(135deg,#28a8ff,#6d4dff);box-shadow:0 10px 24px rgba(70,110,255,.35)">Resume</button>
      </div>`
   );
@@ -2003,6 +2004,7 @@
     particles.forEach((p) => p.el?.remove?.());
     particles.length = 0;
 
+    clearPedals();
     state.mode = "countdown";
     state.elapsed = 0;
     state.careerJob=job;
@@ -2166,7 +2168,7 @@
     state.mode = shouldPause ? "paused" : pausedMode === "countdown" ? "countdown" : "running";
     pauseOverlay.style.display = shouldPause ? "grid" : "none";
     pauseBtn.textContent = shouldPause ? "▶" : "Ⅱ";
-    if (shouldPause) audio.pause();
+    if (shouldPause) { clearPedals(); audio.pause(); }
     else audio.resume();
     if (shouldPause) { pointerBrake = false; pointerNitro = false; state.brakeHeld = false; state.nitroHeld = false; }
   }
@@ -2183,6 +2185,48 @@
     audio.sfxLane();
   }
 
+  // One stick excursion changes one lane, just like the keyboard and swipe controls.
+  const wheel = {lane:0,manual:false,gas:0,brake:0,boost:false,armed:false};
+  function clearPedals(){
+    Object.assign(wheel,{lane:0,manual:false,gas:0,brake:0,boost:false,armed:false});
+  }
+  function raceMenu(){
+    for(const id of ["helpPanel","careerPanel","garagePanel"]){
+      if(!$(id).classList.contains("hidden"))return $(id);
+    }
+    return state.mode==="paused"?pauseOverlay:state.mode==="ended"?ui.gameOverOverlay:ui.startOverlay;
+  }
+  const racePad=window.MovementPad?.({
+    storageKey:"wga_racer_controller_v1",steer:"Flick once per lane",
+    south:"Accelerate · or RT",east:"Brake · or LT",west:"Hold for Nitro",north:"Toggle sound",
+    instructions:"Auto throttle until you use RT or A. Release to coast. Keyboard or touch driving restores auto throttle.",
+    activePlay:()=>state.mode==="running"||state.mode==="countdown",
+    menu:raceMenu,preferred:menu=>$( {startOverlay:"startBtn",pauseOverlay:"resumeBtn",careerPanel:"careerStartBtn",gameOverOverlay:"restartBtn"}[menu.id]||"helpCloseBtn"),
+    allowed:b=>!b.closest("#garagePanel")||b.id==="garageCloseBtn",
+    back(menu,key){
+      if(menu===pauseOverlay && (key==="start"||key==="east"))togglePause(false);
+      else if(key==="east")menu.querySelector("#careerCloseBtn,#garageCloseBtn,#helpCloseBtn,#changeStreetBtn")?.click();
+    },
+    setPaused:togglePause,release:clearPedals,openMap:()=>muteBtn.click(),
+    jump(){},dash(){},fire(){},
+    move(x){
+      if(Math.abs(x)<.19)wheel.lane=0;
+      const direction=Math.sign(x);
+      if(wheel.armed && Math.abs(x)>=.48 && direction!==wheel.lane){
+        wheel.lane=direction;
+        direction<0?moveLeft():moveRight();
+      }
+    },
+    pedals(down,lt,rt,swapped){
+      const gas=down("south")?1:rt>=.08?rt:0;
+      const brake=down(swapped?"west":"east")?1:lt>=.08?lt:0;
+      const boost=down(swapped?"east":"west");
+      // A held over from Play or Resume must not take over acceleration.
+      if(!wheel.armed){wheel.armed=!gas&&!brake&&!boost;return;}
+      if(gas)wheel.manual=true;
+      wheel.gas=gas;wheel.brake=brake;wheel.boost=boost;
+    }
+  });
   let pointerNitro = false;
   let pointerBrake = false;
   function setNitro(on) {
@@ -2212,6 +2256,8 @@
     btn.addEventListener("pointerleave", up);
   }
 
+  for(const control of [ui.leftBtn,ui.rightBtn,ui.nitroBtn,$("brakeBtn"),canvas])
+    control?.addEventListener("pointerdown",()=>{wheel.manual=false;});
   bindPress(ui.leftBtn, moveLeft);
   bindPress(ui.rightBtn, moveRight);
   bindPress(ui.nitroBtn, () => setNitro(true), () => setNitro(false));
@@ -2260,8 +2306,12 @@
   function handleKeyboard() {
     if (app.keyboard.wasPressed(pc.KEY_LEFT) || app.keyboard.wasPressed(pc.KEY_A)) moveLeft();
     if (app.keyboard.wasPressed(pc.KEY_RIGHT) || app.keyboard.wasPressed(pc.KEY_D)) moveRight();
-    state.nitroHeld = pointerNitro || app.keyboard.isPressed(pc.KEY_SPACE) || app.keyboard.isPressed(pc.KEY_SHIFT);
-    state.brakeHeld = pointerBrake || app.keyboard.isPressed(pc.KEY_DOWN) || app.keyboard.isPressed(pc.KEY_S);
+    const braking = pointerBrake || app.keyboard.isPressed(pc.KEY_DOWN) || app.keyboard.isPressed(pc.KEY_S);
+    const boosting = pointerNitro || app.keyboard.isPressed(pc.KEY_SPACE) || app.keyboard.isPressed(pc.KEY_SHIFT);
+    if(braking||boosting||[pc.KEY_LEFT,pc.KEY_RIGHT,pc.KEY_A,pc.KEY_D].some(k=>app.keyboard.isPressed(k)))wheel.manual=false;
+    state.brakePressure = braking?1:wheel.brake;
+    state.brakeHeld = state.brakePressure>0;
+    state.nitroHeld = !state.brakeHeld && (boosting || wheel.boost);
   }
 
   function rectHit(ax, az, aw, al, bx, bz, bw, bl) {
@@ -2451,8 +2501,13 @@
     }
 
     state.nitro = pc.math.clamp(state.nitro, 0, 100);
-    const targetSpeed = state.baseSpeed * (state.corner?.factor??1) * state.boostFactor * (state.slingshot>0?1.14:1) * state.impactFactor * (state.brakeHeld ? (wet ? .56 : .43) : 1);
-    state.roadSpeed = driving.approachSpeed(state.roadSpeed, targetSpeed, dt, state.brakeHeld ? (wet ? 24 : 36) : 23);
+    const throttle = wheel.manual ? .60+.40*wheel.gas : 1;
+    const pedalFactor = state.brakeHeld
+      ? throttle + ((wet ? .56 : .43) - throttle) * (state.brakePressure || 1)
+      : state.boostFactor > 1 ? 1 : throttle;
+    const targetSpeed = state.baseSpeed * (state.corner?.factor??1) * state.boostFactor * (state.slingshot>0?1.14:1) * state.impactFactor * pedalFactor;
+    const desiredSpeed = state.brakeHeld ? Math.min(state.roadSpeed,targetSpeed) : targetSpeed;
+    state.roadSpeed = driving.approachSpeed(state.roadSpeed, desiredSpeed, dt, state.brakeHeld ? (wet ? 24 : 36) : 23);
     if (Math.abs(pos.x - targetX) < 0.24) state.laneIndex = state.targetLaneIndex;
   }
 
@@ -2929,6 +2984,7 @@
   // Keep the starting lights on wall time on slow GPUs, without increasing
   // the collision step or letting a suspended tab skip the whole countdown.
   app.on("update", (dt) => {
+    racePad?.poll();
     const covered = state.mode === "menu" && ["careerPanel","garagePanel"].some(
       id => $(id) && !$(id).classList.contains("hidden")
     );
