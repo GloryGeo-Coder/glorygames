@@ -227,15 +227,15 @@
     time+=dt;player.landing=Math.max(0,player.landing-dt);player.cheer=Math.max(0,player.cheer-dt);player.flash=Math.max(0,player.flash-dt);const move=Number(keys.right.size>0)-Number(keys.left.size>0),target=move*265;
     player.vx+=(target-player.vx)*Math.min(1,dt*13);if(move)player.facing=move;
     const barrier=cp.solved.length<3?stationX[[0,1,2].find(i=>!cp.solved.includes(i))]+100:length-55;
-    player.x=A.clamp(player.x+player.vx*dt,45,barrier);const previousY=player.y;player.vy+=1250*dt;player.y+=player.vy*dt;
+    player.x=A.clamp(player.x+player.vx*dt,45,barrier);if(player.x===barrier&&player.vx>0)player.vx=0;const previousY=player.y;player.vy+=1250*dt;player.y+=player.vy*dt;
     const floor=A.landingFloor(terrain,player.x,previousY,player.y,player.vy);
     player.ground=player.y>=floor;if(player.ground&&!wasGround)player.landing=.18;if(player.ground){player.y=floor;player.vy=0;}
     player.animation+=Math.abs(player.vx)*dt*.04;
     // Malfunctioning maintenance drones patrol a predictable lane; contact costs momentum only.
     for(let i=0;i<(terrain.platforms.length?4:3);i++){const x=droneX(i);if(Math.abs(player.x-x)<35&&player.y>395&&player.flash===0){player.x=Math.max(45,player.x-28);player.vx=-80;player.flash=1.5;patrolBumps[i]=.34;sprites?.patrols[i].set('bump',true);audio.effect('bump');notice('Drone contact slowed you down. Jump over its patrol lane.');}}
     for(let i=0;i<12;i++){const {x,y}=A.cell(m,i);if(!cp.cells.includes(i)&&Math.abs(player.x-x)<29&&Math.abs(player.y-35-y)<50){cp.cells.push(i);audio.effect('cell');hud();checkpoint();}}
-    nearest=null;for(let i=0;i<3;i++)if(Math.abs(player.x-stationX[i])<95&&!cp.solved.includes(i))nearest={kind:'station',index:i};
-    if(Math.abs(player.x-endX)<100)nearest={kind:'exit'};
+    nearest=null;for(let i=0;i<3;i++)if(player.x>=stationX[i]-95&&player.x<=stationX[i]+100&&!cp.solved.includes(i))nearest={kind:'station',index:i};
+    if(player.x>=endX-100&&player.x<=length-55)nearest={kind:'exit'};
     $('prompt').textContent=nearest?nearest.kind==='station'?`E / Interact • ${m.stations[nearest.index].name}`:cp.solved.length===3?'E / Interact • Restore district relay':'Three repairs needed':'';
     $('interactAdventure').disabled=!nearest;
     camera+=(A.clamp(player.x-width*.36,0,Math.max(0,length-width))-camera)*Math.min(1,dt*9);
@@ -334,11 +334,25 @@
     }
     ctx.restore();
   }
+  const equipmentArt=novaWorkshop(ctx,rect,ellipse);
+  $('askPip').onclick=()=>{
+    if(!running||modal())return;
+    const next=stationX.findIndex((_,i)=>!cp.solved.includes(i));
+    const dest=next<0?endX:stationX[next];
+    $('pipTitle').textContent=next<0?'District relay':("Station "+(next+1)+" � "+m.stations[next].name);
+    $('pipDirections').textContent=nearest
+      ? next<0?'Use Interact to bring the district back online.':'Use Interact to open the bench. Make a prediction, run a test and check your reading.'
+      : "Move "+(dest>player.x?'right':'left')+" until Interact lights up. Jump over patrolling drones. "+(next<0?'All three stations are ready.':'Look for the glowing number on the console.');
+    open('pipDialog');
+  };
+  $('pipBack').onclick=()=>close('pipDialog');
   function draw(){
     ctx.clearRect(0,0,width,height);const bg=images[m.bg];
     if(worldArt)worldArt.background(ctx,m.bg,width,height,time,profile.settings.reduced);
     else if(bg){const factor=Math.max(width/bg.width,height/bg.height),bw=bg.width*factor,bh=bg.height*factor;ctx.drawImage(bg,(width-bw)/2,(height-bh)/2,bw,bh);}else{const g=ctx.createLinearGradient(0,0,0,height);g.addColorStop(0,'#21475b');g.addColorStop(1,'#122739');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);}
     if(!worldArt){ctx.fillStyle='#071a2a77';ctx.fillRect(0,0,width,height);}
+    const clock=profile.settings.reduced?0:time;
+    equipmentArt.rails(width,height,camera,clock);
     ctx.save();ctx.translate(-camera,height-460);
     // Foreground architecture gives the painted background a coherent, traversable scale.
     for(let x=0;x<length;x+=160){if(worldArt){worldArt.platform(ctx,x,420,160,42,m.color);continue;}rect(x,420,156,42,'#28495a',2);rect(x,420,156,5,'#82b7b2',1);rect(x+14,437,128,7,'#1c3546',2);}
@@ -349,10 +363,14 @@
     rect(20,wallTop-13,260,377-wallTop,'#132e40',9);rect(33,wallTop,234,363-wallTop,'#275367',4);
     const done=Object.values(profile.completed).filter(Boolean).length;
     for(let i=0;i<A.missions.length;i++){const x=43+(i%5)*43,y=wallTop+7+Math.floor(i/5)*27;rect(x,y,32,24,i<done?'#ddc9a0':'#1e4052',2);if(profile.completed[A.missions[i].id]){rect(x+4,y+3,24,16,A.missions[i].color,1);ellipse(x+16,y+11,5,5,'#275367');}}
+    if(!done&&camera<285)equipmentArt.blueprint(clock);
     rect(30,379,240,10,'#b08762',3);rect(42,390,12,30,'#466171',2);rect(242,390,12,30,'#466171',2);if(profile.completed.cargo)scientist(200,420,'professor');
-    for(let i=0;i<12;i++){if(cp?.cells.includes(i))continue;const {x,y}=A.cell(m,i);const bob=profile.settings.reduced?0:Math.sin(time*3+i)*4;ctx.save();ctx.translate(x,y+bob);ctx.rotate(Math.PI/4);rect(-7,-7,14,14,m.color,3);ctx.restore();}
-    for(let i=0;i<3;i++){const x=stationX[i],solved=cp?.solved.includes(i);apparatus(x,i);rect(x-37,346,74,74,'#b1c4c6',8);rect(x-29,354,58,38,solved?'#3b947a':'#163e54',5);ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillStyle=solved?'#a5ffcf':m.color;ctx.fillText(solved?'✓':String(i+1),x,381);rect(x-18,401,36,7,solved?'#69f2c4':'#f2b575',3);
-      if(!solved){rect(x+93,305,8,115,'#9b6670',3);for(let j=0;j<5;j++)rect(x+93,316+j*21,8,10,'#ffd58d',1);}
+    for(let i=0;i<12;i++){if(cp?.cells.includes(i))continue;const {x,y}=A.cell(m,i);const bob=profile.settings.reduced?0:Math.sin(time*3+i)*4;equipmentArt.energy(x,y+bob,clock);}
+    for(let i=0;i<3;i++){
+      const x=stationX[i];
+      if(x<camera-200||x>camera+width+200)continue;
+      apparatus(x,i);
+      equipmentArt.terminal(x,i,cp?.solved.includes(i),clock,nearest?.index===i);
     }
     for(let i=0;i<(terrain.platforms.length?4:3);i++)robot(droneX(i),390,true,i);
     rect(endX-28,300,56,120,'#254459',8);ellipse(endX,327,20,20,cp?.solved.length===3?m.color:'#476572');
@@ -375,7 +393,7 @@
   $('startBtn').onclick=()=>launch(profile.current);$('chooseMission').onclick=missionMap;$('missionsBtn').onclick=missionMap;
   $('storyContinue').onclick=()=>{close('storyDialog');if(ending){ending=false;if(profile.current<A.missions.length-1)launch(profile.current+1);else missionMap();}};
   $('pauseAdventure').onclick=pause;$('resumeAdventure').onclick=()=>close('pauseDialog');$('retryMission').onclick=()=>{if(window.confirm('Restart this district? Its station work, position and collected cells will reset. Notebook entries, best records and unlocked districts stay saved.'))launch(profile.current,true);};$('pauseMap').onclick=()=>{close('pauseDialog');missionMap();};
-  $('leaveLab').onclick=()=>{checkpoint();close('labDialog');};$('runTest').onclick=runTest;$('hintBtn').onclick=()=>{const l=labState();l.hint=true;l.hintLevel=Math.min(2,(l.hintLevel||0)+1);renderHint();checkpoint();};$('finishLab').onclick=applyRepair;
+  $('leaveLab').onclick=()=>{checkpoint();close('labDialog');};$('runTest').onclick=runTest;$('hintBtn').onclick=()=>{const l=labState();l.hint=true;l.hintLevel=Math.min(2,(l.hintLevel||0)+1);renderHint();$("labHint").scrollIntoView?.({block:"nearest"});checkpoint();};$('finishLab').onclick=applyRepair;
   $('settingsBtn').onclick=()=>open('settingsDialog');$('pauseNotebook').onclick=showNotebook;$('settingsNotebook').onclick=showNotebook;
   ['music','effects'].forEach(k=>{const input=$(k+'Volume');input.value=profile.settings[k]*100;$(k+'Output').textContent=input.value+'%';input.oninput=()=>{profile.settings[k]=Number(input.value)/100;$(k+'Output').textContent=input.value+'%';audio.unlock();audio.volumes();checkpoint();};});
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;profile.settings.reduced||=reduced;$('reduceMotion').checked=profile.settings.reduced;document.body.classList.toggle('reduce-motion',profile.settings.reduced);
