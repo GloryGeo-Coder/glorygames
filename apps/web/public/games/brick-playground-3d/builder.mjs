@@ -1,13 +1,13 @@
 import { surface } from './builder-geometry.mjs';
 import { builderFace } from './builder-face.mjs';
 
-const SKIN = '#a25f3b',
+const SKIN = '#b8673d',
   HAIR = '#322521',
-  DENIM = '#146f72',
+  DENIM = '#0b8881',
   DEEP = '#13595d',
   THREAD = '#e4ae46',
   CREAM = '#f3dfb4',
-  YELLOW = '#ffbd21',
+  YELLOW = '#ffc32a',
   GOLD = '#f6bc32',
   WHITE = '#ffffff';
 const tau = Math.PI * 2;
@@ -197,6 +197,15 @@ function headModel(B, scene, bone, material) {
     '#cf8d12'
   );
   g.oval(0.045, 0.393, -0.242, 0.018, 0.014, 0.009, GOLD);
+  // Embroidered sun badge and punched vents follow the crown.
+  g.oval(0, .482, .199, .057, .055, .017, '#e8910a');
+  g.oval(0, .484, .212, .046, .044, .014, '#087674');
+  g.oval(0, .485, .226, .024, .023, .005, '#fff1af');
+  for (const side of [-1,1]) {
+    for (const z of [-.084,-.035,.014]) {
+      g.oval(.245*side, .469, z,.009,.011,.011,'#bd7013');
+    }
+  }
   g.mesh('Cap, hairline and features', bone, material);
   return { tails, texture: portrait.diffuseTexture };
 }
@@ -273,6 +282,10 @@ function overalls(g) {
     const edge = (dx) => strap.map(([x, y, z]) => [x + dx, y, z]);
     g.panel(edge(-0.027), edge(0.027), DENIM);
     g.cord(edge(s * 0.018), 0.0025, THREAD, 5);
+    for(let j=0;j<7;j++) {
+      const x=s*(.01+j*.016);
+      g.oval(x,.324,.17-.033*(x/.11)**2,.005,.0025,.003,THREAD,6,4);
+    }
     g.oval(s * 0.119, 0.337, 0.135, 0.023, 0.023, 0.009, GOLD);
     g.cord(
       [
@@ -444,6 +457,9 @@ function limb(B, scene, root, torso, s, material) {
       6
     );
   hand.oval(-s * 0.026, -0.185, 0.051, 0.023, 0.041, 0.024, '#a6623e');
+  // Woven work bands.
+  hand.profile(0,0,[[-.158,.047,.052],[-.124,.053,.057]],s>0?DENIM:GOLD);
+  hand.profile(0,0,[[-.151,.05,.054],[-.145,.051,.055]],CREAM);
   hand.mesh('Forearm and hand', elbow, material);
   return { hip, knee, shoulder, elbow, side: s };
 }
@@ -460,24 +476,41 @@ export function builder(B, scene) {
   suit.mesh('Shirt and stitched overalls', torso, material);
   const { tails, texture } = headModel(B, scene, head, material);
   const limbs = [-1, 1].map((s) => limb(B, scene, root, torso, s, material));
-  function pose(walking, seated, carrySide, airborne, t) {
+  let lastAir=false, landed=-2, greeting=-2, wasPlaying=false;
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+  function pose(walking, seated, carrySide, airborne, t, playing) {
+    if (!airborne && lastAir) landed=t;
+    if (playing && !wasPlaying) greeting=t;
+    wasPlaying=playing;
+    lastAir=airborne;
+    const rest=quiet.matches?0:1;
+    const dip=t-landed<.24 ? rest*Math.sin((t-landed)/.24*Math.PI) : 0;
+    const wave=playing&&!walking&&!carrySide&&!airborne&&!seated
+      ? rest*Math.sin(Math.min(1,(t-greeting)/1.45)*Math.PI)**2:0;
     const carrying = carrySide !== 0;
     const moving = walking && !seated && !airborne;
     const gait = moving ? Math.sin(t * 11) : 0;
-    torso.position.y = 0.585 + (moving ? 0.014 * Math.abs(gait) : 0.004 * Math.sin(t * 2.3));
-    torso.rotation.y = gait * 0.055;
+    torso.position.y = 0.585 - dip*.042 + (moving ? 0.024 * Math.abs(gait) : rest*.005 * Math.sin(t * 2.3));
+    torso.rotation.y = gait * .105;
+    torso.rotation.x = seated?0:dip*.16+(moving?.095:0);
+    torso.rotation.z = moving?.045*gait:0;
     head.rotation.z = seated ? 0.018 : Math.sin(t * 2) * 0.018;
-    head.rotation.x = carrying ? 0.045 : 0;
-    head.rotation.y = seated ? 0 : gait * -0.032 + Math.sin(t * 0.9) * 0.045;
+    head.rotation.x = carrying ? .035 : seated?0:-.042-(moving?.105:0)-wave*.015;
+    head.rotation.y = seated ? 0 : gait * -0.032 + rest*Math.sin(t * .9) * .052 + wave*.08;
     texture.vOffset = t % 4.37 > 4.21 ? 0 : 0.5;
-    tails.rotation.x = moving ? 0.034 * Math.sin(t * 11 - 0.35) : 0;
+    tails.rotation.x = airborne ? .22 : moving ? .105 * Math.sin(t * 11 - .35) : dip*.16;
+    tails.rotation.z = rest*(moving?.12*Math.sin(t*11-.8):.022*Math.sin(t*2.5));
     for (const { hip, knee, shoulder, elbow, side } of limbs) {
       const phase = side * gait;
-      hip.rotation.x = seated ? -1.43 : airborne ? -0.34 : phase * 0.52;
-      knee.rotation.x = seated ? 1.25 : airborne ? 0.67 : Math.max(0, -phase) * 0.58;
-      shoulder.rotation.x = seated ? -0.74 : airborne ? -0.32 : -phase * 0.42;
-      shoulder.rotation.z = side * 0.11;
-      elbow.rotation.x = seated ? -0.74 : -0.22;
+      hip.rotation.x = seated ? -1.43 : airborne ? -.36+side*.57 : phase*.62-dip*.27;
+      knee.rotation.x = seated ? 1.25 : airborne ? .92+side*.21 : Math.max(0, -phase)*.78+dip*.54;
+      shoulder.rotation.x = seated ? -0.74 : airborne ? -.78-side*.64 : -phase*.57;
+      shoulder.rotation.z = side * (airborne?.82:.14+dip*.34);
+      elbow.rotation.x = seated ? -.74 : moving?-.56:-.22;
+      if (side===1 && wave>0) {
+        shoulder.rotation.z+=wave*(2.31+.2*Math.sin(t*16));
+        elbow.rotation.z=wave*.43;
+      } else elbow.rotation.z=0;
       if (carrying) {
         const supporting = carrySide === side;
         shoulder.rotation.x = supporting ? -0.23 : -0.65;

@@ -59,6 +59,29 @@ async function inspect(browser, mobile) {
       (process.env.GAME_ORIGIN || 'http://127.0.0.1:3000') + '/play/brick-playground-3d'
     );
     await p.locator('#tray button').first().waitFor();
+    // Use real crew controls to pick a brick, then verify the independent free plot.
+    await tap('callCrew');
+    assert.match(await p.innerText('#crewLine'), /Place brick/);
+    await tap('askSipho');
+    assert.match(await p.innerText('#crewLine'), /bus stop/);
+    await tap('crewTool');
+    assert.equal(await p.getAttribute('[data-type="pillar"]', 'aria-pressed'), 'true');
+    await tap('callCrew');
+    await tap('crewTool');
+    assert.equal(await p.getAttribute('[data-type="beam"]', 'aria-pressed'), 'true');
+    await tap('place');
+    const placedBricks = () => p.evaluate(() =>
+      JSON.parse(localStorage.getItem('wga.brick-playground.v1.free')).pieces
+    );
+    const placed = await placedBricks();
+    assert.equal(placed.length, 1);
+    assert.equal(placed[0].type, 'beam');
+    await p.reload();
+    await p.locator('#tray button').first().waitFor();
+    assert.deepEqual(await placedBricks(), placed);
+    await tap('callCrew');
+    assert.match(await p.innerText('#crewLine'), /window sill/);
+    await tap('crewBack');
     await tap('play');
     await shot('braids');
     await walkTo(-7.7, -1);

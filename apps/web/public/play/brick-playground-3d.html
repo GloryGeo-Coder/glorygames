@@ -13,9 +13,22 @@
   </head>
   <body>
     <canvas id="plot" aria-label="3D construction plot" tabindex="0"></canvas>
+    <dialog id="crewRadio" aria-labelledby="crewJob">
+      <img src="thumb.webp" width="640" height="360" alt="Brick Playground 3D" />
+      <div class="crew-card">
+        <h2 id="crewJob">Building crew</h2>
+        <div class="crew-voices">
+          <button id="askZola" type="button">Zola · Builder</button>
+          <button id="askSipho" type="button">Sipho · Driver</button>
+        </div>
+        <p id="crewLine" aria-live="polite"></p>
+        <button type="button" id="crewTool" hidden></button>
+        <button class="primary" type="button" id="crewBack">Back to my world</button>
+      </div>
+    </dialog>
     <header>
       <div class="wordmark">
-        <i aria-hidden="true">▦</i><span>BRICK<br />PLAYGROUND <small>3D</small></span>
+        <button type="button" id="callCrew" aria-label="Ask the building crew" aria-haspopup="dialog">?</button><span>BRICK<br />PLAYGROUND <small>3D</small></span>
       </div>
       <button id="worlds" aria-haspopup="dialog">
         <small>WORLD</small><span id="worldName">My corner plot</span> ▾

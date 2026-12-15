@@ -1,3 +1,4 @@
+import { highStreet } from './high-street.mjs';
 import { transportPoint, transportCargo, transportStops } from './transport.mjs';
 import { residentFigure } from './resident-figure.mjs';
 import { townLighting } from './town-lighting.mjs';
@@ -470,7 +471,30 @@ export function studio(canvas) {
       block(x, 3, z, 5.15, 0.25, 4.4, '#626e74');
       for (let i = -2; i < 2.5; i += 0.35) block(x + i, 3.16, z, 0.06, 0.07, 4.28, '#83908e');
       block(x - 0.9, 1, z - 2.015, 1.05, 2, 0.07, '#356465');
-      block(x + 0.95, 1.65, z - 2.04, 1.36, 1, 0.09, '#d5f2ef');
+      for(const sign of [-1,1]){
+        const front=z+sign*2.06;
+        block(x+.95,1.68,front,1.56,1.23,.12,'#fff1bb');
+        for(const side of [-1,1])block(x+.95+side*.35,1.68,front+sign*.08,.63,.98,.08,'#356465');
+        block(x+.95,1.08,front+sign*.13,1.77,.15,.38,'#fff1bb');
+        block(x+.95,2.38,front+sign*.13,1.77,.15,.52,'#d9805d');
+        block(x-.9,1.05,front,1.01,2.1,.12,'#356465');
+        block(x-.9,1.59,front+sign*.09,.7,.69,.08,'#71a8ab');
+        block(x-.55,.89,front+sign*.09,.11,.11,.12,'#f4cb55');
+        block(x-.9,.09,front+sign*.26,1.5,.2,.71,'#dec9a8');
+        for(const dx of [-1.48,-.32])block(x+dx,1.11,front,.12,2.22,.14,'#fff1bb');
+      }
+      for(let j=-2;j<=2;j++)round(x+j,3.22,z,.29,.16,color);
+    }
+    for(const x of [-12,-4,4,12]){
+      block(x,1.96,16.8,.11,4,.11,'#356465');
+      block(x,3.9,16.35,.14,.12,1.03,'#356465');
+      block(x,3.8,15.9,.31,.11,.48,'#fff1bb');
+      for(const dx of [-1.3,-.7,0,.7,1.3]){
+        const h=.55+.21*Math.cos(dx*3);
+        block(x+dx,h/2,17.3,.67,h,.78,'#49896b');
+        block(x+dx,h,17.3,.68,.17,.79,'#72a35e');
+        round(x+dx,h+.14,17.3,.17,.12,'#98bb76');
+      }
     }
     // A painted delivery bay marks the shop's unloading point on the east bank.
     if (hasChannel(kind)) {
@@ -482,6 +506,13 @@ export function studio(canvas) {
     block(13, 3.18, 0.1, 4.6, 0.28, 5, '#e1a34b');
     for (let i = 0; i < 8; i++)
       block(11.0, 2.17, -1.75 + i * 0.5, 1.65, 0.18, 0.48, i % 2 ? '#f4cb55' : '#faf0be');
+    block(10.98,1.38,0,.1,1.43,3.6,'#174c4b');
+    block(10.76,.85,0,.57,.16,3.8,'#faf0be');
+    for(let i=0;i<8;i++){
+      const z=-1.75+i*.5;
+      block(10.21,2.03,z,.12,.31,.48,i%2?'#f4cb55':'#faf0be');
+      block(10.8,1.08,z,.33,.31,.42,['#d9805d','#72a35e','#f4cb55'][i%3]);
+    }
     const sign = label(kind === 'upstairs' ? 'PARCELS' : 'SPAZA', 13, 2.5, -2.2, 3.5);
     sign.metadata = { sign: true };
     worldNodes.push(sign);
@@ -497,8 +528,14 @@ export function studio(canvas) {
       [-16, -13]
     ]) {
       round(x, 1.2, z, 0.29, 2.4, '#956849');
-      round(x, 2.65, z, 1.45, 2.4, '#49896b', null, 7, 0.74);
-      round(x + 0.56, 3.4, z, 1.1, 1.7, '#72a35e', null, 7, 0.5);
+      for(const side of [-1,1]){
+        block(x+side*.53,2.13,z,.26,1.64,.28,'#956849').rotation.z=-side*.75;
+        block(x+side*.93,2.93,z,1.98,.78,2.2,'#49896b');
+        block(x+side*.92,3.32,z,1.8,.42,1.98,'#72a35e');
+        for(const offset of [-.53,.53])round(x+side*1.43,3.58,z+offset,.25,.15,'#98bb76');
+      }
+      block(x,3.75,z,2.1,.62,1.87,'#72a35e');
+      for(const dx of [-.57,.57])for(const dz of [-.5,.5])round(x+dx,4.12,z+dz,.26,.15,'#98bb76');
     }
     for (const x of [-1, 5]) {
       block(x, 0.62, -12.5, 2.4, 0.24, 0.85, '#bc7951');
@@ -892,7 +929,15 @@ export function studio(canvas) {
       id: hit.pickedMesh.metadata.id
     };
   }
+  let inPlot=false, greeting=false, turnStart=-1;
+  const street=highStreet(B,scene,box,cyl);
   function actors(mode, a, c, walk, t, seat, deliveryStage = 0) {
+    street(kind,t);
+    const onFoot=kind==='free' && mode==='play';
+    if(onFoot&&!inPlot)greeting=true;
+    inPlot=onFoot;
+    if(!onFoot) {greeting=false;turnStart=-1;}
+    if(greeting&&(walk||!a.grounded)){greeting=false;turnStart=t;}
     const shop = kind === 'upstairs';
     parcel.setEnabled(!shop && (deliveryStage === 2 || deliveryStage === 3));
     shopParcel.setEnabled(shop && deliveryStage === 2);
@@ -913,7 +958,10 @@ export function studio(canvas) {
       person.rotation.y = (-seat.r * Math.PI) / 2;
     } else {
       person.position.set(a.x, a.y, a.z);
-      person.rotation.y = a.heading;
+      const facing=chase.yaw+Math.PI;
+      const difference=facing-a.heading;
+      const turn=greeting?1:Math.max(0,1-(t-turnStart)/.17);
+      person.rotation.y=a.heading+Math.atan2(Math.sin(difference),Math.cos(difference))*turn;
     }
     explorer.pose(
       walk,
@@ -924,7 +972,8 @@ export function studio(canvas) {
           ? -1
           : 0,
       !a.grounded,
-      t
+      t,
+      mode === "play"
     );
     car.setEnabled(hasChannel(kind));
     car.position.set(c.x, c.y + (c.state === 'fell' ? -0.48 : 0), c.z);

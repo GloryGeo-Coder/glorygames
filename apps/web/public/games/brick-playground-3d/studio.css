@@ -1450,3 +1450,35 @@ dialog p {
 #marketOpening, #marketDailyPause { min-height:44px; }
 #marketDailyReport { color:#176456; }
 #marketHistory { padding-left:20px; }
+#callCrew {
+  position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #ffc134;
+  background:#186762 url(thumb.webp) 95% 16% / 350% auto;
+  box-shadow:0 2px 0 #143935;color:transparent;
+}
+#callCrew::after {
+  content:"?";position:absolute;bottom:-4px;right:-5px;color:#133c39;background:#ffce36;
+  border-radius:50%;font:900 15px/19px system-ui;width:19px;
+}
+#crewRadio {padding:0;width:min(94vw,440px);overflow:auto;overscroll-behavior:contain}
+#crewRadio img {display:block;width:100%;height:auto}
+.crew-card {padding:16px}
+.crew-voices {display:flex;gap:6px}
+.crew-voices button {flex:1;font-size:14px;min-height:44px}
+.crew-voices [aria-pressed=true] {background:#096863;color:white}
+#crewLine {font-size:16px;line-height:1.42;min-height:5.6em;border-left:4px solid #ffbb32;padding-left:12px}
+#crewRadio.driver #crewLine {border-color:#107470}
+#crewBack {width:100%;min-height:44px}
+@media(max-height:480px){#crewRadio img{display:none}#crewLine{min-height:0}}
+@media(max-width:440px){.wordmark span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #crewRadio[open] #crewLine {animation:crew-speak .25s ease-out}
+ @keyframes crew-speak {from{opacity:.5;transform:translateY(6px)}}
+}
+
+#crewTool {width:100%;margin-bottom:6px;min-height:44px;background:#e2f5dc}
+#crewRadio .crew-voices button::before {
+  display:block;content:'';width:40px;height:40px;border-radius:50%;
+  margin:0 auto 5px;background:#ffe195 url(thumb.webp) 95% 16% / 350% auto;
+}
+#crewRadio #askSipho::before {background-position:33.3% 54.25%;background-size:2150% auto}
+@media(max-height:480px){#crewRadio .crew-voices button::before{display:none}}

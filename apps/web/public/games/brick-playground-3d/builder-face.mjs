@@ -31,12 +31,12 @@ export function builderFace(B, scene) {
   for (const closed of [false, true]) {
     c.save();
     c.translate(0, closed ? 384 : 0);
-    c.fillStyle = '#a55d39';
+    c.fillStyle = '#b96439';
     c.fillRect(0, 0, 512, 384);
     glow(255, 186, 105, 176, 'rgba(255,176,113,0.42)');
     for (const sign of [-1, 1]) {
       const x = 256 + sign * 51;
-      glow(x, 229, 28, 38, 'rgba(182,76,57,0.32)');
+      glow(x, 226, 30, 35, 'rgba(244,95,65,0.39)');
       for (const [ox, oy, r] of [
         [-9, 1, 1.15],
         [-3, 6, 1.2],
@@ -67,16 +67,16 @@ export function builderFace(B, scene) {
           )
         );
         c.translate(sign * 2, 0);
-        disc(32, 174, 17, 24, '#482717');
-        disc(32, 177, 14, 20, '#956536');
-        disc(31, 172, 10.5, 16.5, '#241b19');
-        disc(27, 164, 4.5, 6.2, '#fff9e8');
+        disc(33, 171, 19, 29, '#402015');
+        disc(33, 176, 16, 23, '#a36732');
+        disc(32, 170, 12, 19, '#241b19');
+        disc(26, 158, 5.8, 8.3, '#fff9e8');
         disc(37, 182, 2, 2.8, '#f3cfa9');
         c.restore();
         shape('M 56 150 Q 65 158 70 149 Q 68 162 61 165 Z', '#422622');
       }
       shape(
-        'M 10 123 C 23 110 37 108 49 113 Q 60 119 63 132 Q 65 137 61 136 C 46 122 29 120 15 134 Q 9 135 10 123 Z',
+        'M 11 105 Q 37 86 56 111 Q 64 120 64 127 Q 62 130 59 126 Q 41 98 15 118 Q 7 119 11 105 Z',
         '#472b24'
       );
       c.restore();
@@ -100,7 +100,7 @@ export function builderFace(B, scene) {
   texture.vOffset = 0.5;
   const m = new B.StandardMaterial('Builder skin and expression', scene);
   m.diffuseTexture = texture;
-  m.emissiveColor = new B.Color3(0.074, 0.035, 0.015);
+  m.emissiveColor = new B.Color3(0.20, 0.10, 0.054);
   m.specularColor = new B.Color3(0.06, 0.045, 0.04);
   return m;
 }
