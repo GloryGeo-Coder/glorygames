@@ -20,7 +20,7 @@ async function run(browser,width,height){
     const raf=window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame=f=>f.name==='loop'?0:raf(f);
     window.pad={connected:true,mapping:'standard',buttons:Array.from({length:16},()=>({pressed:false})),axes:[0,0]};
-    Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+    Object.defineProperty(navigator,'getGamepads',{writable:true,value:()=>[pad]});
     window.tick=(buttons=[],axis=0,steps=1)=>{
       pad.buttons.forEach((b,i)=>b.pressed=buttons.includes(i));
       pad.axes[0]=axis;
@@ -33,6 +33,33 @@ async function run(browser,width,height){
   const wait=()=>page.waitForFunction(()=>window.qa&&!document.querySelector('#playBtn').disabled);
   await wait();
   const hit=selector=>page.locator(selector)[phone?'tap':'click']();
+  await hit('#startOverlay .padSetup');
+  await page.evaluate(()=>{
+    const idle=pad;
+    window.pad={connected:true,mapping:'',buttons:Array.from({length:12},()=>({pressed:false})),axes:[0,0]};
+    navigator.getGamepads=()=>[idle,null,pad];
+    tick();press(3);tick();
+  });
+  assert.match(await page.innerText('#padStatus'),/Map buttons/);
+  await hit('#padMap');
+  await page.evaluate(()=>{tick();press(3);press(3);press(1);press(0);press(2);press(7);tick();press(3)});
+  assert.match(await page.innerText('#padStatus'),/Custom buttons/);
+  assert.match(await page.innerText('#padTest'),/Cross/);
+  await page.evaluate(()=>{press(7);press(3)});
+  assert.equal(await page.evaluate(()=>qa.game.storyOpen),true);
+  await page.reload();await wait();
+  await hit('#startOverlay .padSetup');
+  await page.evaluate(()=>{
+    pad.mapping='';pad.buttons.length=12;
+    tick();tick();press(0);
+  });
+  assert.match(await page.innerText('#padTest'),/Square/);
+  await page.evaluate(()=>{
+    navigator.getGamepads=()=>{throw Error('blocked')};
+    tick();
+  });
+  assert.match(await page.innerText('#padStatus'),/blocked/);
+  await page.reload();await wait();
   await page.evaluate(()=>{tick();press(13);press(13);press(0)});
   assert.equal(await page.evaluate(()=>document.querySelector('#padPanel').open),true);
   await page.evaluate(()=>{tick([0]);tick();press(2)});

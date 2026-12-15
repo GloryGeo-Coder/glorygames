@@ -1,4 +1,4 @@
-/* Standard-layout gamepads only. Poll from a game's own frame loop.
+/* Standard layout by default. Games can opt in to a custom layout.
    No device names, persistent identifiers, storage or telemetry. */
 (function(root){
  'use strict';
@@ -14,31 +14,43 @@
   }
   function poll(){
    const doc=win.document;
-   if(doc?.hidden||doc?.hasFocus?.()===false){reset();return;}
+   if(doc?.hidden||doc?.hasFocus?.()===false){reset();handlers.issue?.('focus');return;}
    let pads;
    try{pads=win.navigator?.getGamepads?.();}
-   catch{reset();return;}
-   if(!pads){reset();return;}
-   const valid=p=>p?.connected&&p.mapping==='standard';
+   catch{reset();handlers.issue?.('blocked');return;}
+   if(!pads){reset();handlers.issue?.('unsupported');return;}
+   const valid=p=>p?.connected&&(p.mapping==='standard'||
+     (handlers.layout&&!p.mapping&&p.buttons?.length));
+   if(handlers.select){
+    const next=handlers.select(Array.from(pads,p=>valid(p)?p:null),index);
+    if(next!==null&&next!==index)reset();
+    if(index===null&&next!==null){index=next;handlers.connected();}
+   }
    let pad=index===null?null:pads[index];
    if(index!==null&&!valid(pad)){reset();return;}
    if(!pad){
     for(let i=0;i<pads.length;i++){
      if(valid(pads[i])){pad=pads[i];index=i;break;}
     }
-    if(!pad)return;
+    if(!pad){handlers.issue?.('waiting');return;}
     handlers.connected();
    }
+   const layout=handlers.layout?.(pad);
+   if(layout===false){neutral=false;previous=0;return;}
    let held=0;
-   for(let i=0;i<buttons.length;i++)if(pad.buttons[i]?.pressed)held|=1<<i;
+   for(let i=0;i<buttons.length;i++){
+    const b=pad.buttons[layout?.[i]??i];
+    if(b?.pressed||b?.value>.55)held|=1<<i;
+   }
    function axis(i,negative,positive){
     const digital=Number(!!(held&(1<<positive)))-Number(!!(held&(1<<negative)));
-    const v=pad.axes[i]||0;
+    const v=pad.axes?.[i]||0;
     return digital||Math.sign(v)*Math.min(1,Math.max(0,Math.abs(v)-.24)/.76);
    }
    const x=axis(0,14,15),y=axis(1,12,13);
    if(!neutral){
-    neutral=held===0&&!x&&!y;
+    // Ignore unused triggers and stick clicks that some drivers report as held.
+    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y;
     return;
    }
    const presses=held&~previous;

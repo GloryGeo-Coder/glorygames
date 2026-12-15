@@ -147,8 +147,11 @@
         <dialog id="padPanel" aria-labelledby="padTitle">
           <h2 id="padTitle">Set up controller</h2>
           <p id="padStatus" role="status"></p>
-          <p>Connect via USB or Bluetooth in your device settings. Press and release a button with this game in focus.</p>
+          <p>Pair in Bluetooth settings or plug in via USB. Tap this panel, then press and release a button on the controller you want to use.</p>
           <div id="padTest">Try the left stick or a face button</div>
+          <details><summary>Paired but no input?</summary>
+            <p>Use your controller’s standard gamepad mode. On Android, GamePadPlus V3 models that support X + Home use that combination to pair in standard mode. Reopen the game in your browser, then press and release a face button.</p>
+          </details>
           <div class="padKeys">
             <b>Left stick / D-pad</b><span>Move</span>
             <b>A / Cross</b><span>Jump</span>
@@ -161,6 +164,7 @@
           <div class="action-row">
             <button id="padSensitivity"></button>
             <button id="padSwap">Swap Dash and Shoot</button>
+            <button id="padMap" disabled>Map buttons</button>
             <button id="padClose" class="primary">Done</button>
           </div>
         </dialog>
@@ -185,8 +189,8 @@
   <script src="/games/_shared/checkpoint-guard.js"></script>
   <script src="./jungle-depth.js?v=1"></script>
   <script src="./jungle-ari.js?v=1"></script>
-  <script src="/games/_shared/gamepad.js?v=2"></script>
-  <script src="./jungle-pad.js?v=1"></script>
+  <script src="/games/_shared/gamepad.js?v=3"></script>
+  <script src="./jungle-pad.js?v=2"></script>
   <script src="./game.js?v=3.1&passport=2&resume=1"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
