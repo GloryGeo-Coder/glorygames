@@ -8,6 +8,7 @@
  <link rel="stylesheet" href="./styles.css?v=5.7.0" />
  <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
  <link rel="stylesheet" href="./pathway.css?v=2" />
+ <link rel="stylesheet" href="./expedition.css?v=1" />
 </head>
 <body>
  <main class="app-shell">
@@ -59,7 +60,7 @@
    </section>
   </section>
   <nav class="action-dock" aria-label="Expedition actions">
-   <button id="hintBtn"><span aria-hidden="true">✧</span>Hint</button>
+   <button id="hintBtn" title="Ask your guide for a hint. This counts as supported practice."><span class="scout" aria-hidden="true"></span>Hint</button>
    <button id="keyBtn"><span aria-hidden="true">▧</span>Map key</button>
    <button id="findBtn" disabled><span aria-hidden="true">⌕</span>Find</button>
    <button id="journalBtn"><span aria-hidden="true">◇</span>Journal</button>
@@ -67,7 +68,14 @@
   </nav>
  </main>
  <section id="menu" class="scrim" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-  <div class="sheet menu-sheet"><div class="eyebrow">YOUR ATLAS. YOUR EXPEDITION.</div><h2 id="menuTitle">A world worth exploring.</h2><p>Join a young mapping team. Build geography skills through Grades 4–10 learning paths, then explore South African provinces and the world.</p>
+  <div class="sheet menu-sheet"><div class="expedition-cover">
+    <h2 id="menuTitle"><img src="./thumb.png" alt="Map Master Africa &middot; Explorer Missions" fetchpriority="high"></h2>
+    <svg viewBox="0 0 660 372" aria-hidden="true">
+     <path class="trail" d="M362 64L365 108 403 139 424 148 436 183 406 203 433 249"/>
+     <circle cx="424" cy="148" r="10"/><circle cx="433" cy="249" r="9"/><circle cx="362" cy="64" r="7"/>
+    </svg>
+   </div>
+   <p class="intro-line">Start with a street map, trace South Africa&#8217;s provinces or explore the world.</p>
    <div class="launch-actions"><button id="startBtn" class="primary" disabled>Start expedition</button><button id="exploreBtn" disabled>Explore the world</button><button id="provinceExploreBtn" disabled>Explore South Africa</button></div>
    <button hidden id="geoOpen">My geography pathway <span id="geoCount"></span></button>
    <p id="loadStatus" role="status">Preparing your atlas…</p>
@@ -95,7 +103,7 @@
    <details><summary>Sound and scores</summary><label for="musicVolume">Music</label><input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.35" /><label for="effectsVolume">Sound effects</label><input id="effectsVolume" type="range" min="0" max="1" step="0.05" value="0.7" /><div class="inline-actions"><button id="muteBtn">Sound on</button><button id="submitBtn">Submit score</button><button id="chatBtn">Scores &amp; chat</button><button id="restartBtn">Replay this expedition</button></div><p id="bestText"></p></details>
   </div>
  </section>
- <section id="brief" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="briefTitle"><div class="sheet brief-sheet"><div class="eyebrow" id="briefTag"></div><h2 id="briefTitle"></h2><p id="briefStory"></p><div class="lesson-card"><strong>Your field note</strong><p id="briefLesson"></p></div><div class="inline-actions"><button id="beginBtn" class="primary">Begin mission</button><button id="briefMenuBtn">Back to atlas</button></div></div></section>
+ <section id="brief" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="briefTitle"><div class="sheet brief-sheet"><div class="field-banner"><span class="scout" aria-hidden="true"></span><div><div class="eyebrow" id="briefTag"></div><h2 id="briefTitle"></h2></div></div><p id="briefStory"></p><div class="lesson-card"><strong>Your field note</strong><p id="briefLesson"></p></div><div class="inline-actions"><button id="beginBtn" class="primary">Begin mission</button><button id="briefMenuBtn">Back to atlas</button></div></div></section>
  <section id="summary" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="summaryTitle"><div class="sheet summary-sheet"><div class="badge-emblem" aria-hidden="true">✦</div><div class="eyebrow" id="badgeTitle"></div><h2 id="summaryTitle">Expedition complete</h2><p id="summaryText"></p><div class="inline-actions"><button id="nextMissionBtn" class="primary">Next expedition</button><button id="replayBtn">Practise again</button><button id="exploreAfterBtn">Explore the world</button><button id="homeBtn">Atlas journal</button><button hidden id="geoSummary">My geography pathway</button></div></div></section>
  <section id="keyPanel" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="keyTitle"><div class="sheet compact-sheet"><h2 id="keyTitle">Map key</h2><div id="keyItems" class="key-items"></div><p id="keyNote"></p><button id="closeKeyBtn" class="primary">Return to map</button></div></section>
  <section id="searchPanel" class="scrim" hidden role="dialog" aria-modal="true" aria-labelledby="searchTitle"><div class="sheet compact-sheet"><h2 id="searchTitle">Find a place</h2><p id="searchNote">Choose a place to open its close-up.</p><label for="countrySearch">Search countries and territories</label><input id="countrySearch" type="search" placeholder="Search by place name" autocomplete="off" /><div id="searchResults" class="search-results"></div><label for="countrySelect">Or choose from the full atlas</label><select id="countrySelect"></select><div class="inline-actions"><button id="locateBtn" class="primary">Show on map</button><button id="selectCountryBtn">Select this place</button><button id="closeSearchBtn">Back</button></div></div></section>
@@ -123,7 +131,7 @@
  <script defer src="./learning-tools.js?v=5.8.0"></script>
  <script defer src="./learning-report.js?v=5.7.0"></script>
  <script defer src="./academy-engine.js?v=5.8.0"></script>
- <script defer src="./atlas-view.js?v=5.7.1"></script>
+ <script defer src="./atlas-view.js?v=5.7.2"></script>
  <script defer src="./academy-audio.js?v=5.7.0"></script>
  <script defer src="./field-notes.js?v=5.7.0"></script>
  <dialog id="geoBook" aria-label="My geography pathway">
@@ -138,7 +146,7 @@
  </dialog>
  <article class="geoPaper" id="geoPrint" aria-hidden="true"></article>
  <script defer src="/games/_shared/founder.js?v=2"></script><script defer src="./pathway.js?v=2"></script>
- <script defer src="./game.js?v=5.9.0&passport=2"></script>
+ <script defer src="./game.js?v=5.9.1&passport=2"></script>
  <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
