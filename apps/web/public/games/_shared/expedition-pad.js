@@ -39,7 +39,7 @@ window.ExpeditionPad = actions => {
   } catch {}
   const west=actions.west || 'Hold to shoot', east=actions.east || 'Dash';
   function labels(save) {
-    sensitivity.textContent = (actions.pedals?'Steering sensitivity: ':'Stick response: ') + ['Gentle','Normal','Quick'][speed];
+    sensitivity.textContent = (actions.steer?'Steering sensitivity: ':'Stick response: ') + ['Gentle','Normal','Quick'][speed];
     byId('padWest').textContent = swapped ? east : west;
     byId('padEast').textContent = swapped ? west : east;
     swap.setAttribute('aria-pressed',String(swapped));
@@ -89,7 +89,8 @@ window.ExpeditionPad = actions => {
   function navigate(direction) {
     const list = buttons();
     if (!list.length) return;
-    const index = Math.max(0,list.indexOf(document.activeElement));
+    const current=list.includes(document.activeElement)?document.activeElement:actions.preferred?.(menu);
+    const index = Math.max(0,list.indexOf(current));
     focus(list[(index+direction+list.length)%list.length]);
   }
   const names = {south:'A / Cross',east:'B / Circle',west:'X / Square',north:'Y / Triangle',
@@ -203,7 +204,8 @@ window.ExpeditionPad = actions => {
         locked=true;
         if (key==='south') {
           const list=buttons();
-          (list.includes(document.activeElement)?document.activeElement:list[0])?.click();
+          const preferred=actions.preferred?.(menu);
+          (list.includes(document.activeElement)?document.activeElement:list.includes(preferred)?preferred:list[0])?.click();
         } else if (actions.back && ['east','start','north'].includes(key)) {
           actions.back(menu,key);
         } else if (key==='east'||key==='start'||(key==='north'&&menu.id==='mapOverlay')) {
