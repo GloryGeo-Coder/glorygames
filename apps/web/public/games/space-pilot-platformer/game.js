@@ -879,7 +879,7 @@
 
     const left = state.keys.ArrowLeft || state.keys.KeyA || state.touch.left;
     const right = state.keys.ArrowRight || state.keys.KeyD || state.touch.right;
-    const shootHeld = state.keys.KeyJ || state.touch.shoot;
+    const shootHeld = controllerFire || state.keys.KeyJ || state.touch.shoot;
     const useHeld = shootHeld || state.keys.KeyE;
     const dashHeld = state.keys.KeyK || state.keys.ShiftLeft || state.keys.ShiftRight || state.touch.dash;
 
@@ -893,7 +893,10 @@
       PLAYER.vx += accel * dt;
       PLAYER.dir = 1;
     }
-    if (!left && !right) {
+    if (!left && !right && controllerAxis) {
+      PLAYER.vx += controllerAxis * accel * dt;
+      PLAYER.dir = Math.sign(controllerAxis);
+    } else if (!left && !right) {
       PLAYER.vx *= Math.pow(chapter?.groundDrag?.(w,PLAYER)??0.0009, dt);
     }
 
@@ -1729,7 +1732,18 @@
   }
 
   let last = performance.now();
+  let controllerAxis=0,controllerFire=false;
+  const expedition = window.MovementPad?.({
+    storageKey:'wga_pilot_pad_v1',west:'Fire / hold to use',east:'Shield dash',north:'Pause',
+    activePlay:()=>state.status==='playing',
+    selectable:()=>state.status==='menu',
+    menu:()=>document.querySelector('dialog[open], .overlay:not(.hidden)'),
+    back:menu=>{if(menu.id==='menuDialog')resume();},
+    move:x=>controllerAxis=x,fire:v=>controllerFire=v,
+    jump,dash,openMap:pause,setPaused:pause
+  });
   function loop(now) {
+    expedition?.poll();
     const dt = Math.min(0.033, (now - last) / 1000 || 0);
     last = now;
     update(dt);
@@ -1737,7 +1751,9 @@
     requestAnimationFrame(loop);
   }
 
+
   function clearInput(){
+    controllerAxis=0;controllerFire=false;
     state.keys=Object.create(null);for(const key of Object.keys(state.touch))state.touch[key]=false;
     for(const [id,item]of held){try{item.button.releasePointerCapture(id);}catch{}}held.clear();
     document.querySelectorAll('[data-held]').forEach(b=>delete b.dataset.held);

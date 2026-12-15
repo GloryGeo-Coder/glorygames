@@ -519,7 +519,7 @@
     return !!(
       keys['ArrowLeft'] || keys['KeyA'] ||
       keys['ArrowRight'] || keys['KeyD'] ||
-      touchDir !== 0
+      touchDir !== 0 || controllerAxis !== 0
     );
   }
 
@@ -694,7 +694,9 @@
     });
   }
 
+  let controllerAxis=0, controllerFire=false;
   function resetInput() {
+    controllerAxis=0;controllerFire=false;
     for(const key of Object.keys(keys))delete keys[key];
     touchDir=0;shootHeld=false;jumpBuffer=0;pointers.clear();
     for(const id of ['leftBtn','rightBtn','jumpBtn','shootBtn'])document.getElementById(id)?.classList.remove('held');
@@ -1074,7 +1076,7 @@
   function update(dt) {
     if (!state.started || state.paused || state.onMap || game.levelComplete || game.gameOver) return;
     simulationTime+=dt;jumpBuffer=Math.max(0,jumpBuffer-dt);
-    if(shootHeld||keys.KeyJ||keys.ControlLeft||keys.ControlRight)shoot();
+    if(controllerFire||shootHeld||keys.KeyJ||keys.ControlLeft||keys.ControlRight)shoot();
     if (player.invuln > 0) player.invuln -= dt;
     if (player.shootCooldown > 0) player.shootCooldown -= dt;
     if (player.blasterTimer > 0) player.blasterTimer = Math.max(0, player.blasterTimer - dt);
@@ -1085,7 +1087,7 @@
     player.castTime=Math.max(0,player.castTime-dt);
 
     const move = (keys['ArrowLeft'] || keys['KeyA'] ? -1 : 0) + (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0) + touchDir;
-    const horizontalInput = clamp(move, -1, 1);
+    const horizontalInput = clamp(move || controllerAxis, -1, 1);
     movePlayer(horizontalInput);
     if (horizontalInput === 0) player.vx = 0;
 
@@ -1297,7 +1299,15 @@
     ctx.restore();
   }
 
+  const expedition = window.MovementPad?.({
+    storageKey:'wga_city_pad_v1', east:'Action',
+    activePlay:()=>state.started && !state.paused && !game.levelComplete && !game.gameOver && !state.onMap,
+    preferred:menu=>menu.id==='pauseOverlay' ? document.getElementById('resumeBtn') : null,
+    move:x=>controllerAxis=x,fire:v=>controllerFire=v,
+    jump,dash:tryAction,openMap,setPaused
+  });
   function loop(now) {
+    expedition?.poll();
     const dt = Math.min(0.05, Math.max(0, (now-last)/1000));
     last = now;
     let remaining=dt;while(remaining>0){const step=Math.min(1/120,remaining);update(step);remaining-=step;}

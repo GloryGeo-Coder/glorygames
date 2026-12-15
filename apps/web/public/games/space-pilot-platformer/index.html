@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
   <link rel="stylesheet" href="./pilot-shell.css" />
+<link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
 </head>
 <body>
   <main class="game-shell">
@@ -22,7 +23,7 @@
         </p>
         <div class="button-row">
           <button id="startBtn">Start Mission</button>
-          <button id="howBtn" class="secondary">Controls</button>
+          <button type="button" class="padSetup">Set up controller</button><button id="howBtn" class="secondary">Controls</button>
           <button id="newBtn" class="secondary" hidden>New expedition</button>
         </div>
         <p><a class="route-link" href="./original-route.html">Play the original eight missions</a></p>
@@ -77,7 +78,7 @@
 
   <dialog id="menuDialog" aria-labelledby="menuTitle"><article>
     <h2 id="menuTitle">Flight paused</h2><p id="checkpointStatus" role="status"></p>
-    <div class="button-row"><button id="resumeBtn">Resume</button><button id="checkpointBtn" class="secondary">Return to checkpoint</button><button id="menuRetryBtn" class="secondary">Restart mission (−300)</button><button id="homeBtn" class="secondary">Mission screen</button><button id="readStoryBtn" class="secondary">Read mission briefing</button><button data-pilot-fullscreen class="secondary">Enter Fullscreen</button></div>
+    <div class="button-row"><button id="resumeBtn">Resume</button><button type="button" class="padSetup">Set up controller</button><button id="checkpointBtn" class="secondary">Return to checkpoint</button><button id="menuRetryBtn" class="secondary">Restart mission (−300)</button><button id="homeBtn" class="secondary">Mission screen</button><button id="readStoryBtn" class="secondary">Read mission briefing</button><button data-pilot-fullscreen class="secondary">Enter Fullscreen</button></div>
     <p data-pilot-display-status role="status"></p>
     <label for="musicVolume">Music <output id="musicValue"></output></label><input id="musicVolume" type="range" min="0" max="100" step="1">
     <label for="effectsVolume">Sound effects <output id="effectsValue"></output></label><input id="effectsVolume" type="range" min="0" max="100" step="1">
@@ -96,7 +97,9 @@
   <script src="./asterion-audio.js"></script>
   <script src="./campaign-bosses.js?v=1"></script>
   <script src="./orbit-depth.js"></script>
-  <script src="./game.js?returns=1&v=1.14&passport=2"></script>
+  <script src="/games/_shared/gamepad.js?v=3"></script>
+<script src="/games/_shared/expedition-pad.js?v=1"></script>
+<script src="./game.js?pad=1&returns=1&v=1.14&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
