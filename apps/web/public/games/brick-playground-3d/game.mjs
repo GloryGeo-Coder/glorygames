@@ -1,3 +1,4 @@
+import { crewRadio } from './crew.mjs';
 import { rememberEdit,requestedWorld } from './returns.mjs';
 import { keeperStation, keeperStatus } from './shopkeeper.mjs';
 import { shopStock } from './shop-stock.mjs';
@@ -1184,6 +1185,7 @@ function start() {
     $('test').textContent = car.state === 'ready' ? 'Test buggy' : 'Retry';
   }
   $('build').onclick = () => switchMode('build');
+  crewRadio(()=>({kind,data,mode}),clearInputs);
   $('play').onclick = () => switchMode('play');
   $('test').onclick = () => {
     if (car.state !== 'ready') {
@@ -1784,6 +1786,7 @@ function start() {
   };
   window.addEventListener('keydown', (e) => {
     if (
+      $('crewRadio').open ||
       menu.open ||
       $('cityMap').open ||
       $('planBook').open ||
@@ -1860,6 +1863,7 @@ function start() {
     elapsed += dt;
     let walking = false;
     if (
+      !$('crewRadio').open &&
       !menu.open &&
       !$('cityMap').open &&
       !$('residentSetup').open &&
