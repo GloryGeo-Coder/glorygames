@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#060917" />
   <title>Neon Hover Runner • WebGameArena</title>
   <meta name="description" content="A neon cyber-runner with missions, levels, animated sprites, synth sound effects and responsive controls." />
-  <link rel="stylesheet" href="./styles.css?v=skyway" />
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1" />
+  <link rel="stylesheet" href="./styles.css?v=skyway-pad" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body>
@@ -91,6 +92,7 @@ Complete missions, earn rewards, and master each district before the blackout re
           <div class="btnRow">
             <button class="btn primary" id="btnStart">Start Run</button>
             <button class="btn" id="btnOverlay">How to Play</button>
+            <button class="btn padSetup" type="button">Set up controller</button>
             <button class="btn" id="restartCampaign" hidden>Restart campaign</button>
           </div>
 
@@ -109,7 +111,9 @@ Complete missions, earn rewards, and master each district before the blackout re
   <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./checkpoint.js"></script>
-  <script src="./game.js?v=6&passport=2"></script>
+  <script src="/games/_shared/gamepad.js?v=4"></script>
+  <script src="/games/_shared/expedition-pad.js?v=3"></script>
+  <script src="./game.js?v=7&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

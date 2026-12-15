@@ -475,6 +475,11 @@
     if (refs.zoneNumber) refs.zoneNumber.textContent = `Zone ${Math.min(zoneIndex + 1, LEVELS.length)} / ${LEVELS.length}`;
   }
 
+  // Never show a ready charge before the player can actually spend it.
+  function chargePercent(value) {
+    return value < .34 ? Math.min(33, Math.round(value * 100)) : Math.round(value * 100);
+  }
+
   function updateHUD() {
     if (refs.score) refs.score.textContent = String(Math.floor(score));
     if (refs.best) refs.best.textContent = String(Math.floor(best));
@@ -482,8 +487,8 @@
     if (refs.lives) refs.lives.textContent = String(lives);
     if (refs.rewards) refs.rewards.textContent = String(rewards);
     if (refs.combo) refs.combo.textContent = `x${Math.max(1, combo)}`;
-    if (refs.boostFill) refs.boostFill.style.width = `${Math.round(boostMeter * 100)}%`;
-    if (refs.boostLabel) refs.boostLabel.textContent = boostTimer > 0 ? "ACTIVE" : `${Math.round(boostMeter * 100)}%`;
+    if (refs.boostFill) refs.boostFill.style.width = `${chargePercent(boostMeter)}%`;
+    if (refs.boostLabel) refs.boostLabel.textContent = boostTimer > 0 ? "ACTIVE" : `${chargePercent(boostMeter)}%`;
     const shieldRatio = clamp(shieldTimer / 7, 0, 1);
     if (refs.shieldFill) refs.shieldFill.style.width = `${Math.round(shieldRatio * 100)}%`;
     if (refs.shieldLabel) refs.shieldLabel.textContent = shieldTimer > 0 ? `${shieldTimer.toFixed(1)}s` : "OFF";
@@ -717,7 +722,11 @@
   }
 
   function activateBoost() {
-    if (!running || paused || dead || boostTimer > 0 || boostMeter < 0.34) return;
+    if (!running || paused || dead || boostTimer > 0) return;
+    if (boostMeter < 0.34) {
+      addFloater(W * .5, H * .34, "Boost needs 34% charge", "#84ecff", 17);
+      return;
+    }
     ensureAudio();
     boostTimer = 2.5 + boostMeter * 1.8;
     boostMeter = 0;
@@ -857,7 +866,7 @@
     if (key === "arrowleft" || key === "a") changeLane(-1);
     if (key === "arrowright" || key === "d") changeLane(1);
     if (key === " " || key === "arrowup" || key === "w") jump();
-    if (key === "shift" || key === "b") activateBoost();
+    if (!ev.repeat && (key === "shift" || key === "b")) activateBoost();
     if (key === "p") togglePause();
   });
 
@@ -1499,7 +1508,34 @@
     drawPaused();
   }
 
+  let steering = 0;
+  const riding = () => running && !paused && !dead;
+  const controller = window.MovementPad?.({
+    storageKey: "wga_hover_controller_v1",
+    steer: "Flick once per lane", south: "Jump", west: "Boost at 34% charge",
+    east: "Pause", north: "Toggle sound",
+    instructions: "Centre the stick between turns. Quick needs a smaller tilt. Follow the gold orbs to charge Boost.",
+    activePlay: riding,
+    menu: () => refs.panel,
+    preferred: () => refs.btnStart,
+    allowed: button => button.id !== "restartCampaign",
+    back(menu, key) {
+      if (running && paused && !dead && (key === "start" || key === "east")) refs.btnStart.click();
+    },
+    move(x) {
+      // Change one lane per tilt, including quick reversals across the five lanes.
+      if (Math.abs(x) < .19) steering = 0;
+      if (Math.abs(x) < .48 || Math.sign(x) === steering) return;
+      steering = Math.sign(x);
+      changeLane(steering);
+    },
+    jump, use: activateBoost, dash: togglePause, fire() {},
+    openMap: () => refs.uiMute?.click(),
+    setPaused(value) { if (value && riding()) togglePause(); },
+  });
+
   function loop(t) {
+    controller?.poll();
     const dt = Math.min(0.033, Math.max(0.001, (t - lastT) / 1000));
     lastT = t;
     update(dt);
@@ -1511,6 +1547,7 @@
     if (!running || dead) return;
     paused = !paused;
     if (paused) {
+      cancelPointer();
       stopMusic();
       setPanel("Paused", "Choose Continue to keep riding from here. Reopening the game takes you back to the start of your latest district.", true);
     } else {
@@ -1534,7 +1571,7 @@
   refs.btnOverlay?.addEventListener("click", () => {
     paused = running && !dead ? true : paused;
     stopMusic();
-    setPanel("How to Play", "Follow the gold trail in Skyline Warmup. Collect 12 orbs for the mission reward before the distance bar fills.\n\nUse Left/Right or A/D to steer and Space to jump. On touch, swipe sideways to steer and tap to jump. Swipe up or press Shift to boost at 34% charge.\n\nEach new district saves a checkpoint in this browser. Restart clears it.", true);
+    setPanel("How to Play", "Follow the gold trail in Skyline Warmup. Collect 12 orbs for the mission reward before the distance bar fills.\n\nUse Left/Right or A/D to steer and Space to jump. On touch, swipe sideways to steer and tap to jump. Swipe up or press Shift to boost at 34% charge.\n\nController defaults: flick the stick or tap the D-pad to steer. A jumps, X boosts and Start pauses or resumes.\n\nEach new district saves a checkpoint in this browser. Restart clears it.", true);
   });
 
   refs.uiPause?.addEventListener("click", togglePause);
@@ -1593,7 +1630,7 @@
     applyEntry(checkpoint);
     const returning = checkpoint && new URLSearchParams(location.search).get("resume") === "1";
     setPanel(returning ? "Continue " + currentLevel().name : "Neon Hover Runner", checkpoint
-      ? "District "+(checkpoint.zone+1)+" of "+LEVELS.length+" starts at the entrance. "+Math.floor(checkpoint.score)+" points, "+checkpoint.lives+(checkpoint.lives===1?" life":" lives")+", "+checkpoint.rewards+" rewards and "+Math.round(checkpoint.charge*100)+"% charge.\n\n"+currentLevel().objective
+      ? "District "+(checkpoint.zone+1)+" of "+LEVELS.length+" starts at the entrance. "+Math.floor(checkpoint.score)+" points, "+checkpoint.lives+(checkpoint.lives===1?" life":" lives")+", "+checkpoint.rewards+" rewards and "+chargePercent(checkpoint.charge)+"% charge.\n\n"+currentLevel().objective
       : STORY[0] + "\n\nFollow the gold trail and collect 12 orbs before the first distance bar fills. Each new district saves a checkpoint.\n\nTap Start Run to begin.", true);
     updateHUD();
     try { window.GG?.setSlug?.(GAME_SLUG); } catch {}
