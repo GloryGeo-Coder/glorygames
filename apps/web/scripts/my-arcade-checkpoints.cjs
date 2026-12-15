@@ -105,7 +105,9 @@ module.exports = async function checkpoints(browser, base) {
         if (touch) {
           // A briefing or run-over panel may appear between reading the save and tapping.
           try {
-            await g.locator("#c").tap({ timeout: 800 });
+            // Software rendering can take over a second to dispatch a touch.
+            // Keep the overall district deadline and checkpoint assertions unchanged.
+            await g.locator("#c").tap({ timeout: 3000 });
           } catch (e) {
             if (!(await g.locator("#panel").isVisible())) throw e;
           }
