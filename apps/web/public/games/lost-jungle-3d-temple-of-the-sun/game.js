@@ -126,6 +126,7 @@
 
   const assetImages = {};
   let assetEpoch=0,viewScale=1,pixelRatio=1,cssWidth=1280,cssHeight=720;
+  let padAxis=0,padFire=false;
   let jumpBuffer=0,coyote=0,riding=null,shootHeld=false,mapReturn='play',accumulator=0;
   const pointers=new Map();
 
@@ -526,9 +527,10 @@
   function updatePlayer(dt){
     jumpBuffer=Math.max(0,jumpBuffer-dt);coyote=Math.max(0,coyote-dt);
     const left=keys.ArrowLeft||keys.KeyA||touch.left||touch.back,right=keys.ArrowRight||keys.KeyD||touch.right||touch.forward;
-    const dir=(right?1:0)-(left?1:0),accel=player.onGround?3000:2100;
+    const intent=left||right?Number(!!right)-Number(!!left):padAxis;
+    const dir=Math.sign(intent),accel=player.onGround?3000:2100;
     if(dir){player.vx+=dir*accel*dt;player.dir=dir;}else player.vx*=Math.pow(player.onGround?.015:.2,dt);
-    const speed=player.dashTimer>0?720:player.speed*(player.torchTimer>0?1.06:1);
+    const speed=player.dashTimer>0?720:player.speed*(player.torchTimer>0?1.06:1)*(Math.abs(intent)||1);
     if(player.dashTimer>0)player.vx=player.dir*speed;else player.vx=clamp(player.vx,-speed,speed);
     if(riding){player.x+=riding.x-riding.prevX;player.y+=riding.y-riding.prevY;}
     const descending=player.vy>170;
@@ -553,7 +555,7 @@
     }
     for(const note of game.storyMarks)if(!note.read&&player.x>=note.x){note.read=true;game.speech=note.text;game.speechTimer=5;}
     computeCamera(false,dt);camera.shake=Math.max(0,camera.shake-dt*28);
-    if(shootHeld)shoot();
+    if(shootHeld||padFire)shoot();
   }
 
   function updateWorld(dt){
@@ -1561,7 +1563,7 @@
   }
 
 
-  function resetInput(){for(const key of Object.keys(keys))delete keys[key];for(const key of Object.keys(touch))touch[key]=false;shootHeld=false;pointers.clear();jumpBuffer=0;coyote=0;for(const id of ['leftBtn','rightBtn','jumpBtn','dashBtn','shootBtn'])document.getElementById(id)?.classList.remove('held');}
+  function resetInput(){padAxis=0;padFire=false;for(const key of Object.keys(keys))delete keys[key];for(const key of Object.keys(touch))touch[key]=false;shootHeld=false;pointers.clear();jumpBuffer=0;coyote=0;for(const id of ['leftBtn','rightBtn','jumpBtn','dashBtn','shootBtn'])document.getElementById(id)?.classList.remove('held');}
   function setPaused(value){
     if(!state.started||game.storyOpen||game.onMap||state.gameOver||state.completed||game.levelComplete)return;
     state.paused=!!value;resetInput();document.getElementById('pauseOverlay').classList.toggle('active',state.paused);
@@ -1604,13 +1606,14 @@
       const release=e=>{e.preventDefault();pointers.delete(e.pointerId);refresh();};for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,release);
     }
     window.addEventListener('keydown',e=>{
+      if(document.getElementById('padPanel')?.open)return;
       if(e.target?.tagName==='INPUT'||e.target?.tagName==='TEXTAREA'||e.target?.isContentEditable)return;
       if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat){if(game.onMap)closeMap();else setPaused(!state.paused);}e.preventDefault();return;}
       if(!activePlay())return;startMusic();if(['ArrowLeft','ArrowRight','ArrowUp','Space'].includes(e.code))e.preventDefault();keys[e.code]=true;
       if(!e.repeat&&['Space','ArrowUp','KeyW'].includes(e.code))jump();if(!e.repeat&&['ShiftLeft','ShiftRight','KeyJ'].includes(e.code))dash();if(!e.repeat&&['KeyK','KeyF'].includes(e.code))shoot();if(!e.repeat&&e.code==='KeyM')openMap();
     });
     window.addEventListener('keyup',e=>{delete keys[e.code];});
-    const interrupt=()=>{resetInput();stopMusic();setPaused(true);last=performance.now();accumulator=0;};
+    const interrupt=()=>{controller?.reset();resetInput();stopMusic();setPaused(true);last=performance.now();accumulator=0;};
     window.addEventListener('blur',interrupt);document.addEventListener('visibilitychange',()=>{if(document.hidden){interrupt();if(state.started)saveState();}});window.addEventListener('pagehide',()=>{interrupt();if(state.started)saveState();});
     window.addEventListener('resize',resizeCanvas);window.visualViewport?.addEventListener('resize',resizeCanvas);
     window.addEventListener('message',ev=>{
@@ -1621,7 +1624,14 @@
     });
   }
 
+  const controller=window.JunglePad?.({
+    activePlay, jump, dash, openMap, setPaused,
+    move(value){padAxis=value;if(value && player.dashTimer<=0)player.dir=Math.sign(value);},
+    fire(value){padFire=value;}
+  });
+
   function loop(now){
+    controller?.poll();
     accumulator+=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     while(accumulator>=1/120){update(1/120);accumulator-=1/120;}draw();requestAnimationFrame(loop);
   }
