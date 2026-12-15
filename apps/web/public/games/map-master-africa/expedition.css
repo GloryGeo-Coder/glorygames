@@ -1,0 +1,57 @@
+/* Keep the moving scenery outside the geographical coordinate system. */
+.menu-sheet,.brief-sheet {--edge:32px;border-color:#efc477;box-shadow:0 20px 65px #001a30aa}
+#menu,#brief {background:radial-gradient(ellipse at 70% 15%,#137a83ad,#021e32f2),repeating-radial-gradient(ellipse at 0 100%,transparent 0 27px,#8efaff55 28px 29px)}
+.expedition-cover,.field-banner {position:relative;overflow:hidden;margin:calc(-1 * var(--edge)) calc(-1 * var(--edge)) 18px;background:#072638;border-bottom:3px solid #dca244}
+.expedition-cover {isolation:isolate;aspect-ratio:660/372}
+.expedition-cover #menuTitle {margin:0;font-size:24px;color:#ffdf7a}
+.expedition-cover img,.expedition-cover svg {position:absolute;inset:0;width:100%;height:100%;display:block}
+.expedition-cover svg {fill:none;stroke:#f9ffbe;stroke-width:2;filter:drop-shadow(0 0 4px #00eaff);pointer-events:none}
+.expedition-cover circle {transform-box:fill-box;transform-origin:center}
+.trail {stroke-dasharray:2 10;stroke-linecap:round;stroke-width:3}
+.menu-sheet .intro-line {font-size:15px;margin:0 0 16px;color:#284c50;font-weight:600}
+#startBtn,#beginBtn {background:linear-gradient(#ffe994,#edb343);color:#34230f;border-color:#b47922;box-shadow:inset 0 -3px #c58b35}
+#startBtn:hover,#beginBtn:hover {filter:brightness(1.06)}
+.field-banner {display:flex;align-items:center;gap:18px;padding:22px var(--edge);background:linear-gradient(110deg,#03253c 12%,#045259e8),url('./thumb.png') center 30%/cover}
+.field-banner .eyebrow {color:#ffd788}
+.field-banner #briefTitle {color:#fff9e9;margin:6px 0 0;font-size:clamp(24px,4vw,38px)}
+.scout,.hint-text::before {display:inline-block;flex:none;width:90px;aspect-ratio:1;border:2px solid #ffd16e;border-radius:50%;background:#045259 url('./thumb.png') 86.8% 57%/455% auto;box-shadow:0 2px 6px #052f3a55}
+#hintBtn .scout {width:29px}
+#hintBtn:not(:disabled) {color:white;background:#0c5358;border-color:#198988}
+.hint-text::before {content:"";float:left;width:36px;margin:0 10px 4px 0}
+.hint-text {display:flow-root}
+.topbar {background:linear-gradient(110deg,#061f34,#094850);border-bottom:2px solid #dfa949}
+.brand-mark {color:#ffda78}
+.town-mode {background:radial-gradient(ellipse,#7cccc4,#14767f);isolation:isolate}
+.town-mode::after {content:"";position:absolute;inset:-60px;pointer-events:none;z-index:-1;background:repeating-radial-gradient(ellipse at center,transparent 0 8px,#befdf838 9px 10px,transparent 11px 18px);background-size:82px 29px}
+.town-mode #atlas {position:relative}
+.island {rx:.22;filter:drop-shadow(0 .055px 0 #b68a51) drop-shadow(0 .06px .06px #052f3a75)}
+.town-mode .cell-tile {fill:#fff4d6;stroke:#c5a56d}
+.town-mode .town-cell.origin .cell-tile {fill:#b0e6ca;stroke:#147865}
+.town-mode .town-cell.hinted .cell-tile,.town-mode .town-cell.selected .cell-tile {fill:#ffda78;stroke:#a65818}
+.pin-tree circle {transform-box:fill-box;transform-origin:bottom center}
+@media (prefers-reduced-motion:no-preference) {
+ .trail {animation:route-track 3s linear infinite}
+ .expedition-cover circle {animation:pinpoint 3.6s ease-out infinite}
+ .expedition-cover circle:nth-of-type(2) {animation-delay:1.2s}
+ .expedition-cover circle:nth-of-type(3) {animation-delay:2.4s}
+ .town-mode::after {animation:coast 18s linear infinite}
+ .pin-tree circle {animation:canopy 3s ease-in-out infinite alternate}
+ .pin-water path {animation:waves 2s ease-in-out infinite alternate}
+ .pin-train circle {animation:lamp 2.5s ease-in-out infinite alternate}
+ .field-banner .scout,#hintBtn:not(:disabled) .scout {animation:scout 5s ease-in-out infinite}
+ .hint-text:not([hidden]) {animation:note .3s ease-out}
+ .brand-mark {animation:needle 8s ease-in-out infinite}
+ body:has(.scrim:not([hidden])) .app-shell * {animation-play-state:paused}
+}
+@keyframes route-track {to{stroke-dashoffset:-60}}
+@keyframes pinpoint {0%{transform:scale(.45);opacity:0}12%{opacity:1}55%,100%{transform:scale(2.4);opacity:0}}
+@keyframes coast {to{background-position:82px 29px}}
+@keyframes canopy {from{transform:skewX(-6deg)}to{transform:skewX(8deg)}}
+@keyframes waves {to{transform:translateY(2px);stroke:#179a9b}}
+@keyframes lamp {to{fill:#fff}}
+@keyframes scout {0%,65%,100%{transform:none}75%{transform:translateY(-2px) rotate(-5deg)}84%{transform:rotate(3deg)}}
+@keyframes needle {35%{transform:rotate(28deg)}70%{transform:rotate(-12deg)}}
+@keyframes note {from{opacity:.2;transform:translateY(5px)}}
+@media(max-width:720px){.menu-sheet,.brief-sheet{--edge:22px}.field-banner{gap:10px}.field-banner .scout{width:58px}#hintBtn .scout{width:21px}}
+@media(max-height:570px){.menu-sheet,.brief-sheet{--edge:18px}.menu-sheet .intro-line{font-size:13px;margin-bottom:9px}.expedition-cover{margin-bottom:10px}}
+@media(orientation:landscape) and (max-height:520px){.expedition-cover{float:left;width:40%;margin:0 12px 8px 0;border-radius:12px}.menu-sheet .launch-actions{display:grid;grid-template-columns:1fr 1fr}.menu-sheet .launch-actions button{min-width:0;font-size:12px;padding:5px}.menu-sheet .intro-line{font-size:13px}}
