@@ -92,7 +92,16 @@ async function setup(b, phone) {
         for (let id of ['harbour', 'frostline']) {
           if ((await state()).courseId !== id) await tap('other');
           await p.evaluate(() => draw());
+          const briefing = await p.locator('#copy').innerText();
+          assert.match(await p.locator('#radio').innerText(), id === 'harbour' ? /Kai/ : /Mara/);
+          await tap('radio');
+          assert.match(await p.locator('#copy').innerText(), id === 'harbour' ? /185 m/ : /172 m/);
+          await tap('radio');
+          assert.match(await p.locator('#copy').innerText(), id === 'harbour' ? /310 m/ : /304 m/);
+          await tap('radio');
+          assert.equal(await p.locator('#copy').innerText(), briefing);
           await tap('btnStart');
+          assert.equal(await p.locator('#radio').isVisible(), false);
           if (!phone) {
             await p.keyboard.press('Escape');
             assert.equal((await state()).mode, 'pause', 'pause during countdown');
