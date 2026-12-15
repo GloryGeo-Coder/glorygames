@@ -11,7 +11,7 @@ const errors = [];
 const server = http.createServer((req,res) => {
  const file = path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
  if (!file.startsWith(root+path.sep)) return res.writeHead(403).end();
- try { res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.webp')?'image/webp':'application/octet-stream'); res.end(fs.readFileSync(file)); }
+ try { res.setHeader('Content-Type',file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.webp')?'image/webp':'application/octet-stream'); res.end(fs.readFileSync(file)); }
  catch {res.writeHead(404).end();}
 });
 let browser;
@@ -59,6 +59,16 @@ async function shot(page,name) {
      assert.ok(Math.abs(bounds.width/bounds.height-(name==='nala'?.75:1))<.01,`${name} frame is distorted`);
     }
     await shot(page,`art-${id}-${width}`);
+    assert.equal(await page.locator('.scene-image').evaluate(e=>getComputedStyle(e).animationName),'look-around');
+    const speak = async name => {
+      const label = page.locator('#ask-'+name+' .talk');
+      if (width < 1000) await label.tap(); else await label.click();
+      return page.locator('#partner-reply').innerText();
+    };
+    assert.match(await speak('Nala'),/^Nala: .+/);
+    assert.match(await speak('Pip'),/^Pip: .+/);
+    await speak('Pip');
+    assert.equal(await page.locator('#partner-reply').isVisible(),false);
     if(width===390) {
       await page.locator('#survey-site').click();
       const stage=page.locator('#survey-stage');
@@ -72,6 +82,7 @@ async function shot(page,name) {
       await page.locator('#exit-survey').click();
     }
     await page.locator('#start').click();await loaded(page);
+    assert.equal(await speak('Pip'),await page.locator('#hint-text').innerText());
     await page.locator('#hint').click();assert.equal(await page.locator('#hint-text').isVisible(),true);
     if(i===0)await shot(page,`art-task-grade${grade}-${width}`);
     await page.locator('#back').click();
@@ -83,7 +94,7 @@ async function shot(page,name) {
  }
  const reduced=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
  const rp=await reduced.newPage();await rp.goto(url);await rp.locator('#continue').click();await loaded(rp);
- for(const selector of ['.sprite.nala','.sprite.pip','.scene-glow'])assert.equal(await rp.locator(selector).evaluate(e=>getComputedStyle(e).animationName),'none');
+ for(const selector of ['.sprite.nala','.sprite.pip','.scene-glow','.scene-image','.monarch','.canopy'])assert.equal(await rp.locator(selector).evaluate(e=>getComputedStyle(e).animationName),'none');
  await reduced.close();
  const offline=await browser.newContext({viewport:{width:320,height:568}});
  await offline.route('**/*.webp',route=>route.abort());
