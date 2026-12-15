@@ -67,8 +67,27 @@ function results(won){
   if(unlocked)$('#raceScore').textContent+=' · '+unlocked+' new medal'+(unlocked===1?'':'s');
 }
 function otherId(){return courseId==='harbour'?'frostline':'harbour';}
+let tipIndex = 0;
+const radioTips = {
+  harbour: [
+    'Stay in the middle for the first gate at 125 m. Move out before the car at 185 m.',
+    'Take the left gate at 310 m. Cut back to the centre before the traffic at 370 m.'
+  ],
+  frostline: [
+    'Go left for the first gate. Return to the centre before 172 m for a clear run onto the ice.',
+    'Hold the centre from 230 to 304 m. Wait for dry road before you spend your Boost.'
+  ]
+};
+$('#radio').onclick = () => {
+  tipIndex = (tipIndex + 1) % 3;
+  $('#copy').textContent = tipIndex ? radioTips[courseId][tipIndex-1] : course.briefing;
+  $('#talk').textContent = ['Ask '+course.rival+' for a tip', 'Next tip', 'Back to briefing'][tipIndex];
+};
 function showCourse(id){
+  tipIndex = 0;
   courseId=id;course=courses[id];({finish,gates,traffic}=course);
+  $('#talk').textContent='Ask '+course.rival+' for a tip';
+  $('#radio').style.color=course.paint;
   const saved=timing.records(storage,course),session=book[id];
   if(session){
     saved.best=session.best;
@@ -102,6 +121,7 @@ function resize(){
 function setMode(value) {
   const enteringTrack = mode !== 'count' && mode !== 'race';
   mode=value; drag=null;
+  $('#radio').hidden=value!=='intro';
   const driving=value==='race'||value==='count';
   $('.overlay').hidden=driving;$('.hud').hidden=!driving;$('.strip').hidden=!driving;$('.controls').hidden=!driving;
   $('#records').hidden=true;$('#records').open=false;
@@ -304,12 +324,15 @@ function drawGate(d,lane){
   for(const s of [-1,1]){
     const x=p.x+s*p.w*.27;
     line('#253737',x,p.y,x,p.y-h,Math.max(1,p.w*.035));
-    line('#ffdc53',x,p.y-h*.44,x,p.y-h,Math.max(2,p.w*.054));
+    line('#ffbf28',x,p.y-h*.44,x,p.y-h,Math.max(2,p.w*.054));
+    line('#fffac1',x-s*h*.05,p.y-h*.48,x-s*h*.05,p.y-h*.98,Math.max(1,h*.08));
+    const z=h*(.54+.36*(ambience*1.7%1));
+    line('#fff',x-h*.1,p.y-z,x+h*.1,p.y-z,Math.max(1,h*.06));
   }
   poly('#ffe077',[p.x-p.w*.14,p.y-1,p.x,p.y-p.w*.064,p.x+p.w*.14,p.y-1,p.x,p.y-p.w*.025]);
 }
 function draw(){
-  background();drawRoad();roadLight();
+  background();animateVista();drawRoad();roadLight();
   const objects=[];
   for(let marker=Math.ceil(race.dist/36)*36;marker<race.dist+410;marker+=36)objects.push({d:marker-race.dist,type:'beacon',l:0});
   if(courseId==='frostline'){
@@ -331,7 +354,9 @@ function draw(){
       ctx.fillStyle='#5e5956';ctx.fillRect(x-h*.035,y-h*.24,h*.07,h*.24);
       for(let tier=0;tier<3;tier++){
         const base=y-h*(.12+.22*tier),tip=base-h*(.54-.055*tier),half=h*(.28-.065*tier);
+        poly('#183b55',[x,tip,x+half*1.08,base+h*.045,x,base,x-half,base+h*.035]);
         poly('#365763',[x,tip,x+half,base,x,base-h*.045,x-half,base]);
+        poly('#96b8df',[x,tip,x+half,base,x+half*.34,base-h*.06,x+half*.14,base-h*.03,x-half*.5,base-h*.09]);
         poly('#e5f0fb',[x,tip,x+half*.8,base-h*.12,x-half*.24,base-h*.185,x-half*.60,base-h*.13]);
       }
       continue;
@@ -361,9 +386,11 @@ function draw(){
 // Integrate identical handling at different display refresh rates. Discard
 // long stalls rather than advancing the car through unseen traffic.
 let carry=0;
+let ambience=0;
 function frame(now){
   const dt=Math.max(0,Math.min(.1,(now-previousFrame)/1000));
   previousFrame=now;
+  if(mode!=='pause' && !motionPreference?.matches) ambience+=dt;
   if(mode==='race'||mode==='count'){
     carry+=dt;
     while(carry>=1/120){step(1/120);carry-=1/120;}

@@ -57,3 +57,20 @@ body .arcadeStampNotice{top:100px;max-width:min(86vw,390px);font-size:13px}
 button{touch-action:manipulation}
 @media(max-width:350px){.controls button{padding:9px 12px}.metric{min-width:0}.hud{gap:5px}}
 @media(max-height:480px){.overlay[data-mode=result] section{padding:12px}.overlay[data-mode=result] h1{font-size:32px}}
+
+#radio:not([hidden]){display:flex;align-items:center;gap:10px;padding:0 14px 0 0;border-radius:12px;background:linear-gradient(115deg,#1c364a,#0a1525);overflow:hidden}
+#radio svg{width:60px;background:linear-gradient(135deg,currentColor,transparent 75%)}
+#radio span{color:#fff;font-size:15px}
+#radio span:last-child{font-size:22px;color:#ffd972}
+#radio:hover{border-color:#ffdd80}
+@media(prefers-reduced-motion:no-preference){
+ .helmet{transform-origin:50% 85%;animation:nod 3s infinite ease-in-out}
+ .eyes{transform-origin:70% 47%;animation:blink 3.7s infinite}
+ @keyframes nod{50%{transform:rotate(4deg) translateY(2px)}}
+ @keyframes blink{0%,90%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+}
+@media(max-width:500px){
+ .overlay[data-mode=intro] h1{font-size:clamp(36px,10.7vw,51px);margin:8px 0}
+ .overlay[data-mode=intro] p{margin:10px 0}
+ #radio svg{width:48px}
+}

@@ -10,13 +10,13 @@ function game(storage = new Map()) {
   const ui = new Map();
   const scores = [];
   function element(key) {
-    if (!ui.has(key)) ui.set(key, { style: {}, focus() {}, addEventListener() {},
+    if (!ui.has(key)) ui.set(key, { style: {}, dataset: {}, replaceChildren() {}, append() {}, setAttribute() {}, focus() {}, addEventListener() {},
       getBoundingClientRect: () => ({ width: 390, height: 844 }), getContext: () => ({setTransform() {}}) });
     return ui.get(key);
   }
   const context = vm.createContext({
-    document: {querySelector: element, addEventListener() {}},
-    window: {addEventListener() {}, GG: {endRound: value => scores.push(value)}},
+    document: {createElement: () => element(Symbol()), querySelector: element, addEventListener() {}},
+    window: {DuelTiming: require("../public/games/swipe-racer/timing.js"), addEventListener() {}, GG: {endRound: value => scores.push(value)}},
     localStorage: {getItem: key => storage.get(key), setItem: (key,value) => storage.set(key,value)},
     Image: class {}, devicePixelRatio: 1, requestAnimationFrame() {}
   });
@@ -28,7 +28,7 @@ test('both courses are available on first visit and keep independent records', (
   const storage = new Map([['wga_swipe_racer_horizon_v1','legacy campaign']]);
   const {run, scores} = game(storage);
   for (const [id,time] of [['harbour',31],['frostline',34]]) {
-    run(`showCourse('${id}'); begin(); race.time=${time}; done()`);
+    run(`showCourse('${id}'); begin(); race.time=${time}; race.splits=[10,11,${time}-21]; done()`);
     assert.equal(run('best'),time);
   }
   assert.equal(scores.length,2);

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#172b31">
 <meta name="description" content="Race Kai through Harbour Duel or chase Mara up Frostline Pass. Steer through gold gates, coast across ice to earn Boost, and beat your best time on each course.">
 <title>Swipe Racer: Harbour Duel &amp; Frostline Pass</title>
-<link rel="stylesheet" href="./styles.css?v=5">
+<link rel="stylesheet" href="./styles.css?v=6">
 <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1">
 </head>
 <body>
@@ -16,15 +16,36 @@
 <div class="telemetry" hidden><b id="speed"></b><span id="sectorClock"></span></div><div id="splitNotice" role="status" hidden></div>
 <div class="strip" hidden><i></i></div><div class="flash" role="status"></div>
 <div class="controls" hidden><button id="left" aria-label="Steer left">◀</button><button id="right" aria-label="Steer right">▶</button><button id="boost" class="primary"></button></div>
-<div class="overlay"><section><div class="kicker" id="eyebrow"></div><h1 id="title"></h1><p id="copy"></p><p id="hint" class="muted"></p><p id="raceScore" hidden></p><div id="board" hidden><table aria-label="Sector times"><thead><tr><th>Sector</th><th>Run</th><th>Best</th><th>Change</th></tr></thead><tbody id="times"></tbody></table><p id="coach"></p></div>
+<div class="overlay"><section><div class="kicker" id="eyebrow"></div><h1 id="title"></h1><button id="radio" type="button" aria-controls="copy">
+<svg viewBox="0 0 100 96" aria-hidden="true">
+ <defs>
+  <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".18" stop-color="currentColor"/><stop offset=".8" stop-color="#241b38"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#92f0ff"/><stop offset=".36" stop-color="#143858"/><stop offset="1" stop-color="#08172c"/></linearGradient>
+ </defs>
+ <path fill="url(#shell)" stroke="#080f21" stroke-width="3" d="M2 97Q5 73 39 71H62Q87 73 98 97"/>
+ <path fill="#131b31" d="M18 84L25 96H39L30 77M81 84L77 96H64L70 77"/>
+ <g class="helmet">
+ <path fill="url(#shell)" stroke="#0b1220" stroke-width="3" d="M15 52Q7 5 51 4Q88 4 89 46L83 72L63 85L35 78Z"/>
+ <path fill="#fff5d5" d="M45 6L54 6L74 29L61 28ZM25 17L39 25L17 31Z"/>
+ <path fill="url(#glass)" stroke="#060d23" stroke-width="4" d="M27 33Q52 25 90 32L87 56L43 61L26 52Z"/>
+ <path fill="#e4faff" opacity=".55" d="M34 35L55 32L43 52L30 47ZM60 32L65 32L52 51Z"/>
+ <path class="eyes" fill="#acffff" d="M54 41L65 44V48H54ZM77 44L84 41V48H77Z"/>
+ <path fill="#0a1426" d="M45 65L79 62L70 75H55Z"/>
+ <path fill="currentColor" d="M54 68L73 66L69 70H57Z"/>
+ <circle cx="20" cy="46" r="13" fill="#101c34" stroke="currentColor" stroke-width="3"/>
+ <path stroke="#d4e9ff" stroke-width="3" fill="none" d="M20 46Q19 70 49 68"/>
+ <rect x="40" y="63" width="14" height="9" rx="4" fill="#071827"/>
+ </g>
+</svg>
+<span id="talk"></span><span aria-hidden="true">&rsaquo;</span></button><p id="copy" aria-live="polite"></p><p id="hint" class="muted"></p><p id="raceScore" hidden></p><div id="board" hidden><table aria-label="Sector times"><thead><tr><th>Sector</th><th>Run</th><th>Best</th><th>Change</th></tr></thead><tbody id="times"></tbody></table><p id="coach"></p></div>
 <details id="records" hidden><summary>Best sector times</summary><p id="recordList"></p></details>
 <div id="medals" aria-label="Course medals"></div><button class="primary" id="btnStart" disabled>Loading race...</button><button id="other" disabled></button><button id="restart" hidden>Restart race</button></section></div>
 </main>
 <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./timing.js?v=1"></script>
-<script src="./scenery.js?v=1"></script>
-<script src="./game.js?v=6&passport=2&resume=1"></script>
+<script src="./scenery.js?v=2"></script>
+<script src="./game.js?v=7&passport=2&resume=1"></script>
 <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

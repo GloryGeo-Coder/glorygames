@@ -146,6 +146,19 @@ function car(x, y, w, body, role, lean = 0) {
   if (!quiet) ctx.rotate(lean);
   if (player && race.slow > 0) ctx.globalAlpha = 0.88;
   ctx.drawImage(liveries.get(key), -120, -134, 240, 144);
+  if (player) {
+    // A narrow reflection moves across the glass as the car turns.
+    const x = 29*Math.sin(centreAt(race.dist)*.025)+lean*56;
+    poly(courseId==='harbour'?'#ffe6ac88':'#c2f2ff99',[x-14,-101,x+4,-101,x+18,-91,x,-91]);
+    const tint=courseId==='harbour'?'#fff6c0':'#affaff';
+    for(const side of [-1,1]) {
+      for(let k=0;k<4;k++) {
+        const y=-11+((race.dist*6+k*3)%12);
+        line('#66758d99',side*68,y,side*94,y-1,1);
+      }
+      line(tint,side*62,-69,side*84,-74,1.4);
+    }
+  }
   for (const s of [-1, 1]) {
     const a = s * 66;
     const glow = ctx.createLinearGradient(0, 0, 0, 53);
@@ -176,7 +189,7 @@ function roadLight() {
   if (motionPreference?.matches) return;
   if (snow)
     for (let i = 0; i < 64; i++) {
-      const t = (i * 0.618 + race.dist * 0.0008) % 1;
+      const t = (i * 0.618 + ambience * .061 + race.dist * 0.0008) % 1;
       ctx.fillStyle = '#ffffffab';
       ctx.fillRect((i * 137 + t * 61) % width, t * height, 1 + t * 1.6, 1 + t * 1.6);
     }
@@ -257,6 +270,8 @@ function drawLandmark(o) {
         const a = 15 - y * 0.092;
         poly(red, [-a, -y, a, -y, a - 1.3, -y - 14, 1.3 - a, -y - 14]);
       }
+      poly('#38174155',[3,0,15,0,8,-76,4,-76]);
+      for(let j=0;j<3;j++) box(-5,-62+j*23,3,6,dark);
       box(-13, -79, 26, 5, dark);
       box(-8, -95, 16, 16, gold);
       box(-6, -93, 12, 12, white);
@@ -264,9 +279,16 @@ function drawLandmark(o) {
       box(-1, -115, 2, 9, dark);
       break;
     case 'sail':
+      ctx.translate(0, 1.3*Math.sin(ambience*2+n));
+      ctx.rotate(.048*Math.sin(ambience*1.6+n));
+      for(let j=1;j<=6;j++){
+        const drift = 3*Math.sin(j*1.3+ambience*3);
+        box(-15+j+drift,j*1.6,30-j*2,.8,j%2?'#fff7cda1':'#42345152');
+      }
       poly(dark, [-22, -6, 22, -6, 15, 0, -15, 0]);
       box(-1, -56, 1, 50, dark);
       poly(n % 3 ? white : gold, [-3, -51, -3, -9, -21, -9]);
+      poly('#dca16888',[-3,-51,-3,-9,-10,-9]);
       poly('#e68c57', [2, -40, 18, -10, 2, -10]);
       break;
     case 'cargo':
@@ -348,4 +370,68 @@ function drawLandmark(o) {
       break;
   }
   ctx.restore();
+}
+
+// Distant motion stays above or behind the road. The same clock freezes
+// during pause and stays still for reduced-motion players.
+function animateVista() {
+  const t = ambience;
+  if (courseId === 'frostline') {
+    const cable = u => horizon * (.33 + .27*u + .077*Math.sin(Math.PI*u));
+    for(let i=0;i<24;i++)
+      line('#283952ad',width*i/24,cable(i/24),width*(i+1)/24,cable((i+1)/24),1.5);
+    for(let j=0;j<3;j++){
+      const u=((t*.033+j/3+.17)%1)*1.14-.07;
+      ctx.save();
+      ctx.translate(u*width,cable(u));
+      const scale=Math.min(1.4,horizon/235);
+      ctx.scale(scale,scale);
+      ctx.rotate(.045*Math.sin(2*t+j));
+      line('#15263c',0,0,0,11,2);
+      poly('#132842',[-12,10,12,10,15,24,10,32,-10,32,-15,24]);
+      poly('#ec4135',[-13,24,13,24,9,30,-9,30]);
+      poly('#b6edff',[-10,12,-2,12,-2,21,-12,21]);
+      poly('#5896c3',[0,12,9,12,11,21,0,21]);
+      ctx.restore();
+    }
+    for(let layer=0;layer<2;layer++){
+      for(let n=0;n<68;n++){
+        const u=(n+.34*Math.sin(n*31))/68, x=u*width-centreAt(race.dist)*(.1+layer*.2);
+        if(Math.abs(u-.5)<.085) continue;
+        const y=horizon+height*(.01+layer*.024+.006*Math.cos(n*3));
+        const h=height*(.013+.067*Math.abs(u-.5))*(.85+.4*Math.sin(n*75+layer));
+        for(let tier=0;tier<3;tier++){
+          const b=y-h*tier*.23, w=h*(.29-tier*.067);
+          poly(layer?'#42638aa6':'#6c89ab99',[x-w,b,x,b-h*.55,x+w,b,x,b-h*.06]);
+          poly('#d4ecffcc',[x-w,b-h*.04,x,b-h*.55,x+w*.5,b-h*.18,x,b-h*.23]);
+        }
+      }
+    }
+    return;
+  }
+  // Reflect the harbour in broken strips, including the near container walls.
+  ctx.save();
+  const panorama=Math.max(width*1.13,horizon*2.2);
+  const left=(width-panorama)/2-centreAt(race.dist)*width*.00055;
+  for(let i=0;i<56;i++){
+    const u=i/56, y=horizon+u*u*height*.4;
+    const sway=Math.sin(i*8+t*2.7)*(.8+u*8);
+    ctx.globalAlpha=(1-u)*.47;
+    if(backdrop.naturalWidth) ctx.drawImage(backdrop,0,
+      Math.max(0,backdrop.height*.424-(y-horizon)*.76*backdrop.width/panorama),
+      backdrop.width,2,left+sway,y,panorama,1+u*height*.8/56);
+    ctx.globalAlpha=(1-u)*.72;
+    const x=width*(.48-centreAt(race.dist)*.00055)+sway*3;
+    line('#fff7b2',x-width*.027,y,x+width*(.025+.02*Math.cos(i+t)),y,1.4);
+  }
+  ctx.restore();
+  for(let j=0;j<6;j++){
+    const x=width*((t*.034+.24+j*.043)%1), y=horizon*(.49+.067*Math.sin(j*8+t*.68));
+    const wing=Math.min(10,width*.015)*(1-.08*j);
+    const lift=wing*(.24+.46*Math.sin(4*t+j));
+    for(const side of [-1,1]){
+      line('#392f40',x,y,x+side*wing*.55,y-lift,1.6);
+      line('#392f40',x+side*wing*.55,y-lift,x+side*wing,y-lift+1,1);
+    }
+  }
 }
