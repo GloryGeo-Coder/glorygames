@@ -667,7 +667,9 @@ function stopAtCheckpoint() {
   waitingForRunRelease = held("left") || held("right");
   g.buffer = 0;
 }
+const padHeld=new Set();
 function release() {
+  padHeld.clear();
   waitingForRunRelease = false;
   keys.clear();
   pointers.clear();
@@ -2359,6 +2361,7 @@ addEventListener("keyup", (e) => {
   releaseCheckpointHold();
 });
 function held(k) {
+  if(padHeld.has(k))return true;
   return (
     [...keys].some((code) => bindings[code] === k) ||
     [...pointers.values()].includes(k)
@@ -3093,7 +3096,29 @@ function ui() {
   label("use", action);
   $("use").classList.toggle("unavailable", !action);
 }
+function holdPad(key,value){
+  if(value)padHeld.add(key);
+  else if(padHeld.delete(key) && (key==='left'||key==='right'))releaseCheckpointHold();
+}
+const expedition = window.MovementPad?.({
+  storageKey:'wga_signal_pad_v1', south:'Jump / hold to Glide',west:'Interact / Echo Hold',east:'Dash / stage ability',north:'Listen',
+  activePlay:()=>screen==='play',
+  selectable:()=>screen==='intro',
+  menu:()=>overlay.hidden ? null : overlay,
+  preferred:()=>$('primary'),
+  back:()=>{if(screen==='pause')panel('play');},
+  setPaused:()=>panel('pause'),
+  move(x){
+    const left=x<-.16, right=x>.16;
+    if(left&&!padHeld.has('left'))press('left');
+    if(right&&!padHeld.has('right'))press('right');
+    holdPad('left',left);holdPad('right',right);
+  },
+  jumpHeld:v=>holdPad('jump',v), fire:v=>holdPad('use',v),
+  jump:()=>press('jump'),dash:()=>press('dash'),use:()=>press('use'),openMap:()=>press('listen')
+});
 function frame(ms) {
+  expedition?.poll();
   let dt = Math.min(0.1, (ms - last) / 1000 || 0);
   last = ms;
   if (screen === "play") {

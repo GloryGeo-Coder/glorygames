@@ -16,7 +16,8 @@
     />
     <link rel="stylesheet" href="./styles.css?v=3.3" />
     <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
-  </head>
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+</head>
 
   <body>
     <div id="wrap" class="gameShell">
@@ -73,7 +74,7 @@
               <button class="primary" id="btnStart" type="button" disabled>Start</button>
               <button id="btnDaily" type="button" title="Play today's generated challenge">Daily</button>
               <button id="btnPause" type="button" title="Resume your current run" hidden>Resume</button>
-              <button id="btnMute" type="button" title="Mute or unmute">Mute</button>
+              <button type="button" class="padSetup">Set up controller</button><button id="btnMute" type="button" title="Mute or unmute">Mute</button>
               <button id="btnMusic" type="button" title="Background music">Music</button>
             </div>
           </div>
@@ -125,7 +126,9 @@
     <script src="/games/_shared/arcade-passport.js?v=2" defer></script>
     <script src="./campaign-progress.js" defer></script>
     <script src="/games/_shared/checkpoint-guard.js" defer></script>
-  <script src="./game.js?v=3.7&passport=2&resume=1" defer></script>
+  <script src="/games/_shared/gamepad.js?v=3"></script>
+<script src="/games/_shared/expedition-pad.js?v=1"></script>
+<script src="./game.js?pad=1&v=3.7&passport=2&resume=1" defer></script>
     <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
   </body>
 </html>

@@ -7,6 +7,7 @@
   <title>City Quest: Rise of the Guardian</title>
   <link rel="stylesheet" href="./styles.css?v=2.5" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
+<link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
 </head>
 <body>
   <div class="app-shell">
@@ -59,7 +60,7 @@
               </div>
               <div class="action-row">
                 <button class="primary" id="playBtn" disabled>Loading guardian…</button>
-                <button id="howBtn">How to Play</button>
+                <button type="button" class="padSetup">Set up controller</button><button id="howBtn">How to Play</button>
               </div>
             </div>
           </div>
@@ -85,7 +86,7 @@
             <p class="small" id="skinHint">Unlock skins by collecting coins.</p>
           </div>
 
-<div class="action-row"><button id="resumeBtn" class="primary">Resume Mission</button><button id="submitScoreBtn">Submit Score</button><button id="pauseMapBtn">City Map</button></div></div>
+<div class="action-row"><button id="resumeBtn" class="primary">Resume Mission</button><button type="button" class="padSetup">Set up controller</button><button id="submitScoreBtn">Submit Score</button><button id="pauseMapBtn">City Map</button></div></div>
           </div>
           <div class="overlay" id="helpOverlay">
             <div class="overlay-card">
@@ -160,7 +161,9 @@
   <script src="./city-audio.js?v=2.3"></script>
   <script src="/games/_shared/checkpoint-guard.js"></script>
   <script src="./city-depth.js?v=1"></script>
-  <script src="./game.js?v=2.5&passport=2&resume=1"></script>
+  <script src="/games/_shared/gamepad.js?v=3"></script>
+<script src="/games/_shared/expedition-pad.js?v=1"></script>
+<script src="./game.js?pad=1&v=2.5&passport=2&resume=1"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

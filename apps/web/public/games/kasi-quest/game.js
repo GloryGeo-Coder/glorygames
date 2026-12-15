@@ -379,19 +379,26 @@ const SCALE = {
   const input = { left: false, right: false, jump: false, action: false };
   const prevInput = { jump: false, action: false };
   const pressedEdges = { jump: false, action: false };
+  const controllerInput = { axis:0, jump:false, action:false };
+  function padHold(name, value) {
+    if(controllerInput[name]===value)return;
+    controllerInput[name]=value;
+    syncInput();
+  }
   const keyboard = new Set();
   const padPointers = new Map();
   const padButtons = new Map([["left", btnLeft], ["right", btnRight], ["jump", btnJump], ["action", btnAction]]);
   const keyActions = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowup: "jump", w: "jump", " ": "jump", e: "action", enter: "action", shift: "action" };
   function syncInput() {
     for (const name of Object.keys(input)) {
-      const pressed = [...keyboard].some((key) => keyActions[key] === name) || [...padPointers.values()].includes(name);
+      const pressed = controllerInput[name] || [...keyboard].some((key) => keyActions[key] === name) || [...padPointers.values()].includes(name);
       if (pressed && !input[name] && name in pressedEdges) pressedEdges[name] = true;
       input[name] = pressed;
       padButtons.get(name)?.classList.toggle("active", pressed);
     }
   }
   function resetInput() {
+    controllerInput.axis=0;controllerInput.jump=controllerInput.action=false;
     keyboard.clear();
     for (const [pointerId, name] of padPointers) {
       const el = padButtons.get(name);
@@ -1234,10 +1241,10 @@ projectiles.push({
   // ----------------------------
   function updatePlayer(dt) {
     const wasGrounded = player.onGround;
-    const target = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const target = input.left || input.right ? Number(input.right)-Number(input.left) : controllerInput.axis;
     if (target) {
       player.vx += target * MOVE_ACC * dt;
-      player.face = target;
+      player.face = Math.sign(target);
     } else {
       const sign = Math.sign(player.vx);
       player.vx = sign * Math.max(0, Math.abs(player.vx) - FRICTION * dt);
@@ -2405,7 +2412,20 @@ for (let i = level.powerups.length - 1; i >= 0; i--) {
   });
 
   let tPrev = performance.now();
+  const expedition = window.MovementPad?.({
+    storageKey:'wga_kasi_pad_v1', east:'Short jump', north:'Pause',
+    activePlay:()=>running && !paused && panel.hidden && !loading,
+    selectable:()=>!running,
+    menu:()=>panel.hidden || loading ? null : panel,
+    preferred:()=>paused && running ? btnPause : btnStart,
+    back:()=>{if(running && paused)setPaused(false);},
+    move:x=>controllerInput.axis=x,
+    jumpHeld:v=>padHold('jump',v),
+    jump(){}, dash(){pressedEdges.jump=true;}, fire:v=>padHold('action',v),
+    openMap:()=>setPaused(true),setPaused
+  });
   function loop() {
+    expedition?.poll();
     const t = performance.now();
     const dt = clamp((t - tPrev) / 1000, 0, 0.033);
     tPrev = t;
