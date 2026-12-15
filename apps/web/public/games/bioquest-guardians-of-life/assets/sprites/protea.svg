@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 160">
+ <defs>
+  <linearGradient id="leaf" x2=".85" y2=".3"><stop stop-color="#163915"/><stop offset=".42" stop-color="#58941a"/><stop offset=".48" stop-color="#bfdd39"/><stop offset="1" stop-color="#27570e"/></linearGradient>
+  <linearGradient id="rose" x2=".17" y2="1"><stop stop-color="#fffcd0"/><stop offset=".25" stop-color="#ff96a3"/><stop offset=".69" stop-color="#d92848"/><stop offset="1" stop-color="#6c131e"/></linearGradient>
+  <g id="l"><path d="M0 0Q-46 -55 0 -123Q44 -72 0 0" fill="url(#leaf)" stroke="#b7cc40"/><path d="M0 0L-1 -112M0 -52L-16 -76M0 -40L15 -69" stroke="#daef83" stroke-width="1.6" fill="none"/></g>
+  <g id="p"><path d="M0 0Q-29 -33 0 -90Q22 -44 0 0" fill="url(#rose)" stroke="#ffb39b"/><path d="M0 -76Q-8 -53 -3 -19" stroke="#ffe4cd" fill="none" opacity=".65"/></g>
+  <g id="fan"><use xlink:href="#p" transform="rotate(-65)"/><use xlink:href="#p" transform="rotate(63)"/><use xlink:href="#p" transform="rotate(-41)"/><use xlink:href="#p" transform="rotate(40)"/><use xlink:href="#p" transform="rotate(-19)"/><use xlink:href="#p" transform="rotate(18)"/><use xlink:href="#p"/></g>
+ </defs>
+ <g transform="translate(232 176)">
+  <use xlink:href="#l" transform="rotate(-74) scale(1.8 1.81)"/><use xlink:href="#l" transform="rotate(46) scale(1.7 1.6)"/><use xlink:href="#l" transform="rotate(17) scale(1.2 1.3)"/><use xlink:href="#l" transform="rotate(-30) scale(1.3 1.16)"/>
+  <g transform="translate(-57 -17) rotate(-11)"><use xlink:href="#fan" transform="scale(1 1.28)"/><ellipse cy="-57" rx="34" ry="28" fill="#fff5b6" stroke="#f75167" stroke-width="9" stroke-dasharray="2 3"/><use xlink:href="#fan" transform="scale(1 .74)"/></g>
+  <use xlink:href="#l" transform="rotate(69)"/><use xlink:href="#l" transform="rotate(-66) scale(1 .8)"/>
+ </g>
+</svg>

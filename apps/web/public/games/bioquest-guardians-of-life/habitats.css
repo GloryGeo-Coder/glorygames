@@ -1,0 +1,73 @@
+/* Keep the survey's measured photo coordinates independent of the stage camera. */
+.scene .scene-image { filter:saturate(1.14) contrast(1.04); transform:scale(1.04) }
+.habitat,.habitat > span { position:absolute; pointer-events:none; display:block }
+.habitat { inset:0; overflow:hidden }
+.sunshafts { inset:-35%; background:linear-gradient(118deg,transparent 32%,#fffbb459 36%,transparent 43%,#fffabc33 45%,transparent 50%); mix-blend-mode:screen }
+.motes { inset:0; background:radial-gradient(circle at 15% 21%,#fffcc4 1px,transparent 2px),radial-gradient(circle at 55% 53%,#fffa92 1px,transparent 3px),radial-gradient(circle at 75% 15%,#fffbe5 1px,transparent 1.6px); background-size:46% 68%; opacity:.65 }
+.canopy { bottom:-4%;right:-3%;width:46%;aspect-ratio:2; background:url('assets/sprites/protea.svg') center bottom/contain no-repeat;transform-origin:bottom right;filter:drop-shadow(0 3px 6px #31470e77) }
+.monarch { left:52%;top:48%;width:clamp(35px,13cqw,80px);aspect-ratio:1.35;perspective:100px;filter:drop-shadow(1px 3px 2px #271d0a66); transform:rotate(-24deg) }
+.monarch i { background:url('assets/sprites/wing.svg') center/contain no-repeat;position:absolute;inset:0 50% 0 0;transform-origin:right center }
+.monarch i+i { scale:-1 1;transform-origin:right center; }
+.monarch:after { content:"";position:absolute;left:47%;top:27%;height:62%;width:6%;border-radius:50%;background:#201421 }
+.scope { width:28%;aspect-ratio:1;left:40%;top:8%;border:1px solid #dbffffaa; background:radial-gradient(circle at 30% 24%,#ffffffab,transparent 18%),radial-gradient(circle,#02575633,#13b3ac55 64%,#c2fff8b0 69%,#2a535c 70%);border-radius:50%;box-shadow:0 0 0 3px #003e4880,inset 0 0 12px #bbfffe }
+.scope i {position:absolute;width:36%;height:32%;border-radius:46% 59% 52% 47%;border:1px solid #efffb9;background:radial-gradient(circle at 58% 52%,#2d535f 12%,#90ed7b 19%,#48985688 55%,#e0ff97);top:15%;left:27%}
+.scope i:nth-child(2){top:45%;left:52%;animation-delay:-1s}
+.scope i:nth-child(3){top:52%;left:16%;width:29%;animation-delay:-2s}
+.scene button.partner {position:absolute;inset:0 50% 0 0;width:50%;padding:0;margin:0;border:0;box-shadow:none;border-radius:0;background:none;transform:none;cursor:pointer;touch-action:manipulation}
+.scene button.ask-Pip {left:50%;right:0}
+.partner .sprite.nala {height:min(96%,64cqw);left:50%;translate:-50% 0}
+.partner .sprite.pip {height:min(34%,29cqw);bottom:41%;right:43%;translate:50% 0}
+.partner .pip:after {content:"";position:absolute;bottom:-40%;height:57%;inset-inline:19%;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);background:linear-gradient(#67faffbd,transparent);mix-blend-mode:screen}
+.partner .talk {position:absolute;left:50%;bottom:8px;translate:-50% 0;padding:6px 14px;white-space:nowrap;font:800 14px/1.2 system-ui;color:#fff6d2;background:#10352cf2;border:1px solid #ffffaa;border-radius:30px;box-shadow:0 3px 10px #06241d77}
+.partner:is(:hover,:focus-visible,[aria-expanded=true]) .talk {color:#10352c;background:#efffa2}
+.partner:focus-visible {outline:3px solid #ffde5e;outline-offset:-4px}
+.partner[aria-expanded=true] .sprite {filter:drop-shadow(0 0 8px #ffff7d)}
+.scene-glow {pointer-events:none}
+.scene .reply {position:absolute;z-index:2;bottom:50px;left:5%;right:5%;max-height:calc(100% - 58px);overflow:auto;border-radius:15px;padding:10px 14px;background:#fffbe9f7;box-shadow:0 4px 22px #071f21aa;font:650 15px/1.4 system-ui;color:#173b31;text-align:left}
+.field-scene .reply {font-size:14px;left:2%;right:2%;padding:7px 10px}
+@keyframes look-around {from{transform:scale(1.09) translate(-3%,1%)}to{transform:scale(1.13) translate(4%,-2%)}}
+@keyframes sun-drift {to{transform:translateX(18%);opacity:.42}}
+@keyframes dust {to{transform:translate(5%,-10%);opacity:.27}}
+@keyframes breeze {to{transform:rotate(4deg) translateY(-4%)}}
+@keyframes pollinate {0%,100%{transform:translate(62%,152%) rotate(24deg)}30%{transform:translate(-55%,-86%) rotate(-24deg)}54%{transform:translate(12%,-135%) rotate(15deg)}82%{transform:translate(100%,84%) rotate(33deg)}}
+@keyframes beat {to{transform:rotateY(69deg)}}
+@keyframes float-cell {to{transform:translate(9%,-13%) rotate(24deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .scene .scene-image {animation:look-around 15s ease-in-out infinite alternate}
+ .sunshafts {animation:sun-drift 7s ease-in-out infinite alternate}
+ .motes {animation:dust 5s ease-in-out infinite alternate}
+ .canopy {animation:breeze 3s ease-in-out infinite alternate}
+ .monarch {animation:pollinate 10s ease-in-out infinite}
+ .monarch i {animation:beat .23s ease-in-out infinite alternate}
+ .scope i {animation:float-cell 3s ease-in-out infinite alternate}
+ .scope {animation:dust 9s ease-in-out infinite alternate-reverse}
+}
+@media(max-width:600px){
+ .scene.field-scene {height:176px}
+ .scene.brief-art {height:240px}
+}
+
+.partner .talk::after { content:' +'; }
+.partner[aria-expanded=true] .talk::after { content:' −'; }
+@keyframes hop { 45% {translate:-50% -5%;rotate:-3deg} }
+@keyframes suggest { 50% { box-shadow:0 0 0 6px #fff9a47d; background:#fff693;color:#173c34 } }
+@media(prefers-reduced-motion:no-preference){
+ .partner[data-reaction=cheer] .nala {animation:nala-frames 3.6s steps(1,end) infinite,hop .55s ease-out}
+ .ask-Pip[data-reaction=clue] .talk {animation:suggest .7s ease-in-out 2}
+}
+.scene button.partner { -webkit-tap-highlight-color:transparent }
+.scene .partner:active .talk { transform:scale(.94) }
+.field-scene .monarch { width:clamp(32px,11cqw,49px);top:37%;left:49% }
+.field-scene .canopy { max-width:190px }
+.hero-art { overflow:hidden }
+.hero-art::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 5% 2% at 38% 55%,#8dffffad,transparent),
+    radial-gradient(circle at 65% 52%,#ffffe2 1px,transparent 3px),
+    radial-gradient(circle at 32% 68%,#fffabc 1px,transparent 3px);
+  mix-blend-mode:screen;
+}
+@keyframes glint { 0%,100% {opacity:.2} 50% {opacity:1} }
+@media(prefers-reduced-motion:no-preference){
+  .hero-art::after { animation:glint 3s ease-in-out infinite }
+}

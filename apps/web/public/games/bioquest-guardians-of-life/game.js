@@ -68,9 +68,44 @@
   }
   // Artwork is decorative. The learning flow and save schema never depend on image loading.
   const artPath = m => `assets/backgrounds/${m.id}.webp`;
-  const companions = () => '<span class="sprite nala" aria-hidden="true"></span><span class="sprite pip" aria-hidden="true"></span>';
+  function habitat(id) {
+    const garden = /^(living|plants|growth|habitats|shelters|g5-(?!skeletons)|g6-(photosynthesis|ecosystems|foodwebs)|g7-(animals|plants|reproduction)|g8-(photosynthesis|ecology|interactions))/.test(id);
+    const layers = garden
+      ? '<span class="sunshafts"></span><span class="monarch"><i></i><i></i></span><span class="canopy"></span>'
+      : '<span class="scope"><i></i><i></i><i></i></span>';
+    return '<span class="habitat" aria-hidden="true">'+layers+'<span class="motes"></span></span>';
+  }
+  function companion(name, interactive) {
+    const art = `<span class="sprite ${name.toLowerCase()}" aria-hidden="true"></span>`;
+    return interactive ? `<button type="button" class="partner ask-${name}" id="ask-${name}" aria-label="Ask ${name}" aria-controls="partner-reply" aria-expanded="false">${art}<span class="talk">${name}</span></button>` : art;
+  }
   function scene(m, kind = 'mission-scene') {
-    return `<div class="scene ${kind}" data-scene="${m.id}" aria-hidden="true"><img class="scene-image" src="${artPath(m)}" alt="" decoding="async" width="960" height="640">${companions()}<span class="scene-glow"></span></div>`;
+    const interactive = kind === 'brief-art' || kind === 'field-scene';
+    return `<div class="scene ${kind}" data-scene="${m.id}"><img class="scene-image" src="${artPath(m)}" alt="" decoding="async" width="960" height="640">${habitat(m.id)}${companion('Nala',interactive)}${companion('Pip',interactive)}<span class="scene-glow"></span>${interactive?'<div class="reply" id="partner-reply" role="status" hidden></div>':''}</div>`;
+  }
+  function meetPartners(m, token, investigation) {
+    const reply = document.getElementById('partner-reply');
+    const site = fieldwork.entries[m.id];
+    const partners = ['Nala','Pip'].map(name => document.getElementById('ask-'+name));
+    partners.forEach((button, i) => {
+      button.onclick = () => {
+        if (viewToken !== token) return;
+        const close = button.getAttribute('aria-expanded') === 'true';
+        partners.forEach(other => other.setAttribute('aria-expanded', String(!close && other === button)));
+        reply.hidden = close;
+        if (close) return;
+        const recorded = state.observations.includes(m.id);
+        if (i && investigation && !reviewPending && !document.getElementById('task-survey').disabled) {
+          document.getElementById('hint').click();
+        }
+        const pip = investigation ? (reviewPending ? investigation.explain : investigation.hint)
+          : recorded ? site.note : 'Choose Survey with Pip. Move the lens or use my guide, then press Scan here.';
+        const nala = recorded && investigation ? site.note : site.clue;
+        reply.textContent = i ? 'Pip: '+pip : 'Nala: '+nala;
+        reply.scrollTop = 0;
+        tone(i ? 784 : 523,.12,.04);
+      };
+    });
   }
   function survey(id, place, returnTo, doneLabel='Return with field note →') {
     ++viewToken;
@@ -158,6 +193,8 @@
     const m = missions[index];
     app.innerHTML = `<section class="mission-shell"><button class="back" id="back">← Field journal</button><div class="brief ${m.theme}">${scene(m, 'brief-art')}<div><p class="eyebrow">GRADE ${grade} · MISSION ${index+1} · ${m.place.toUpperCase()}</p><h1>${m.title}</h1><p>${m.intro}</p><div class="dialogue"><img src="assets/portraits/nala.webp" alt=""><p><strong>Nala says</strong><br>${m.learn}</p></div><div class="brief-actions"><button class="primary" id="survey-site">${state.observations.includes(m.id)?'Revisit survey':'Survey with Pip'} →</button><button class="secondary" id="start">Begin investigation →</button></div></div></div></section>`;
     document.getElementById('back').onclick = () => { if (token === viewToken) home(); };
+    meetPartners(m, token);
+    window.scrollTo?.(0,0);
     document.getElementById('survey-site').onclick=()=>{if(token===viewToken)survey(m.id,m.place,found=>found?renderTask():intro(),'Begin investigation →');};
     document.getElementById('start').onclick = () => { if (token !== viewToken) return; checkpoint(); renderTask(); };
     app.focus({preventScroll:true});
@@ -181,6 +218,8 @@
     app.innerHTML = `<section class="mission-shell"><div class="mission-nav"><button class="back" id="back">← Field journal</button><span>GRADE ${grade} · MISSION ${index+1} / ${missions.length}</span></div><div class="task-layout"><aside class="field-card ${m.theme}">${scene(m, 'field-scene')}<p class="eyebrow">${m.place}</p><h2>${m.title}</h2><p>${m.learn}</p><button class="secondary field-scan" id="task-survey">Open field scanner</button><div class="steps">${m.tasks.map((_,i)=>`<span class="${i<task?'done':i===task?'active':''}">${i<task?'✓':i+1}</span>`).join('')}</div></aside><div class="question-card"><div class="question-top"><span>INVESTIGATION ${task+1} / ${m.tasks.length}</span><span>${sorted ? `DISCOVERY ${item+1} / ${t.items.length}` : sequence ? `STEP ${item+1} / ${t.order.length}` : 'THINK IT THROUGH'}</span></div><h1>${t.prompt}</h1>${sorted ? `${specimenCard(current.name)}<p class="choose-label">Drag the sample to a group, or tap a group.</p>` : sequence ? `<div class="sequence-trail" aria-live="polite">${item ? t.order.slice(0,item).join(' → ') : 'Begin your sequence'}<div class="sequence-slots" aria-hidden="true">${t.order.map((_,i)=>'<i class="'+(i<item?'filled':i===item?'current':'')+'"></i>').join('')}</div></div><p class="choose-label">Choose the next step</p>` : ''}<div class="choices" id="choices"></div><button class="hint" id="hint"><img class="pip-badge" src="assets/portraits/pip.webp" alt="">Ask Pip for a hint</button><p class="hint-text" id="hint-text" hidden></p><div id="feedback" class="feedback" aria-live="polite"></div></div></div></section>`;
     document.getElementById('back').onclick = () => { if (token === viewToken) home(); };
     document.getElementById('task-survey').onclick=()=>{if(token===viewToken && !answered)survey(m.id,m.place,renderTask,'Return to investigation →');};
+    meetPartners(m, token, t);
+    if (!reviewPending && !task && !item) window.scrollTo?.(0,0);
     const choices = sorted ? t.groups : t.options;
     choices.forEach((label, n) => { const b = document.createElement('button'); b.className = 'choice'; b.type='button'; b.textContent=label; if(sequence && t.order.slice(0,item).includes(label) && !t.order.slice(item).includes(label)) b.disabled=true; b.onclick=()=>{ if (token !== viewToken || answered) return; const correct = sorted ? label === current.group : sequence ? label === t.order[item] : n === t.answer; if (correct) answered = true; answer(correct); }; document.getElementById('choices').append(b); });
     if (sorted && !answered) bindSample(document.getElementById('specimen'),token);
@@ -225,6 +264,12 @@
     let advanced = false;
     const once = fn => () => { if (token !== viewToken || advanced) return; advanced = true; fn(); };
     const t = missions[index].tasks[task], feedback = document.getElementById('feedback');
+    document.getElementById('partner-reply').hidden = true;
+    for (const name of ['Nala','Pip']) {
+      const partner = document.getElementById('ask-'+name);
+      partner.setAttribute('aria-expanded','false');
+      partner.setAttribute('data-reaction',correct ? 'cheer' : 'clue');
+    }
     if (!correct) { mistakes++; checkpoint(); tone(180,.16,.04,'triangle'); feedback.className='feedback retry'; feedback.textContent='Not quite. Pip’s clue: '+t.hint; return; }
     hintShown=false;
     tone(660,.16,.05); setTimeout(()=>tone(880,.22,.04),120);
