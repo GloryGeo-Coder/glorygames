@@ -387,7 +387,37 @@ function draw(){
 // long stalls rather than advancing the car through unseen traffic.
 let carry=0;
 let ambience=0;
+// Tell the driver where to line up without changing the course or spending a charge.
+function routeCue(){
+  if(mode!=='race')return;
+  if(race.onIce){message('ICE · COAST');return;}
+  const gate=gates.find(([at])=>at>race.dist);
+  const strip=course.ice.find(([at])=>at>race.dist);
+  const ice=strip && (!gate || strip[0]<gate[0]);
+  const next=ice?strip:gate;
+  if(!next){message('Finish · '+Math.ceil(finish-race.dist)+' m');return;}
+  const lane=ice?next[2]:next[1];
+  message((ice?'Ice':'Gate')+' · '+['left','centre','right'][lane+1]+' · '+Math.ceil(next[0]-race.dist)+' m');
+}
+let stickDirection=0;
+const racePad=window.MovementPad?.({
+  storageKey:'wga_swipe_controller_v1',steer:'One flick per lane',
+  south:'Boost',west:'Boost',east:'Pause',north:'Next gate or ice strip',
+  instructions:'Centre the stick between turns. Quick steering needs a smaller tilt. On Frostline, save Boost for dry road.',
+  activePlay:()=>mode==='race'||mode==='count',
+  menu:()=>$('.overlay'),preferred:()=>$('#btnStart'),
+  back(menu,key){if(mode==='pause'&&(key==='start'||key==='east'))$('#btnStart').click();},
+  setPaused:pause,jump:boost,use:boost,dash:pause,openMap:routeCue,fire(){},
+  move(x){
+    // Latch each tilt until the stick returns near centre or reverses.
+    if(Math.abs(x)<.19)stickDirection=0;
+    if(mode!=='race'||Math.abs(x)<.48||Math.sign(x)===stickDirection)return;
+    stickDirection=Math.sign(x);
+    steer(stickDirection);
+  }
+});
 function frame(now){
+  racePad?.poll();
   const dt=Math.max(0,Math.min(.1,(now-previousFrame)/1000));
   previousFrame=now;
   if(mode!=='pause' && !motionPreference?.matches) ambience+=dt;

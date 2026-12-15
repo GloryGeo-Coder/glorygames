@@ -8,6 +8,17 @@
 #splitNotice{left:50%;transform:translateX(-50%);top:96px;width:max-content;max-width:94%;text-align:center;border:1px solid #77efdf;color:#bffff3}
 .overlay{overflow-y:auto;pointer-events:auto;overscroll-behavior:contain;align-items:safe center}
 .overlay section{max-width:480px;min-width:0}
+.overlay .padSetup{display:block;margin-top:9px;min-height:44px;border-radius:7px;background:#10272efa;color:#fff3c2;border-color:#ffdc827d}
+#padPanel{background:linear-gradient(150deg,#163542,#07151c);border-color:#8ebfca}
+#padPanel .padKeys b,#padStatus{color:#98e5f4}
+#padPanel button{background:#163b48;border-color:#81b8c5}
+#padPanel #padClose{background:#f9d45f;color:#132429}
+#padPanel #padSensitivity{flex-basis:100%}
+@media(max-height:500px) and (min-width:640px){
+  #padPanel #padSensitivity{flex-basis:auto}
+  #padPanel .padKeys{grid-row:1/7}
+  .overlay .padSetup{display:inline-block}
+}
 .overlay[data-mode=result] section{width:100%;background:linear-gradient(145deg,#15283afa,#07131cf7);border:1px solid #9cd6df50;border-radius:20px;padding:clamp(14px,2vw,28px);box-shadow:0 16px 60px #0006}
 .overlay[data-mode=result] h1{font-size:clamp(32px,5vw,62px);margin:8px 0;letter-spacing:-.045em}
 .overlay[data-mode=result] p{max-width:none;margin:7px 0;font-size:14px}

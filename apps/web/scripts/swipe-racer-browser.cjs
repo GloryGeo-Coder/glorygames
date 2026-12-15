@@ -4,6 +4,7 @@
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const path = require('node:path'),
   assert = require('node:assert/strict');
+const controller = process.argv.includes('--controller');
 const base = 'https://arcade.test',
   pub = path.resolve(__dirname, '../public');
 async function setup(b, phone) {
@@ -28,13 +29,23 @@ async function setup(b, phone) {
   let b = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   try {
     await Promise.all(
-      [1440, 390, 320].map(async (w) => {
-        const phone = w < 500,
+      (controller ? [1440,390,844,320] : [1440,390,320]).map(async (w) => {
+        const phone = w < 1000,
           p = await setup(b, phone, 'swipe-racer'),
           errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
         p.setDefaultTimeout(45000);
         if (w === 320) await p.setViewportSize({ width: 320, height: 568 });
+        if (w===844) await p.setViewportSize({width:844,height:390});
+        if(controller)await p.addInitScript(raw=>{
+          window.pad={connected:true,index:1,mapping:raw?'':'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+          Object.defineProperty(navigator,'getGamepads',{value:()=>[null,pad]});
+          window.sendPad=(button=-1,x=0,connected=true)=>{
+            pad.connected=connected;pad.axes[0]=x;
+            pad.buttons.forEach((b,i)=>b.pressed=i===button);
+            frame(previousFrame);
+          };
+        },phone);
         await p.addInitScript(() => {
           const raf = requestAnimationFrame.bind(window);
           window.requestAnimationFrame = (f) => (f.name === 'frame' ? 0 : raf(f));
@@ -62,6 +73,16 @@ async function setup(b, phone) {
             gates: race.gates,
             won: race.rivalFinish === null,
           }));
+        const press=i=>p.evaluate(i=>{sendPad(i);sendPad();},i);
+        if(controller){
+          await p.evaluate(()=>{sendPad();sendPad()});
+          await p.locator('.padSetup')[phone?'tap':'click']();
+          assert.match(await p.innerText('#padStatus'),/ready/);
+          assert.ok(await p.locator('#padPanel').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+          await p.locator('#padSensitivity')[phone?'tap':'click']();
+          assert.match(await p.innerText('#padSensitivity'),/Quick/);
+          await press(9);
+        }
         async function drive(d) {
           await p.evaluate((d) => {
             for (let i = 0; race.dist < d && i < 5000 && ['race', 'count'].includes(mode); i++) step(1 / 120);
@@ -72,7 +93,8 @@ async function setup(b, phone) {
           let from = (await state()).lane;
           while (from !== to) {
             let sign = Math.sign(to - from);
-            if (!phone) await p.keyboard.press(sign > 0 ? 'ArrowRight' : 'ArrowLeft');
+            if(controller)await press(sign>0?15:14);
+            else if (!phone) await p.keyboard.press(sign > 0 ? 'ArrowRight' : 'ArrowLeft');
             else if (swipe) {
               for (let [type, x] of [
                 ['touchStart', 160],
@@ -86,11 +108,17 @@ async function setup(b, phone) {
           assert.equal((await state()).lane, to);
         }
         async function boost() {
-          if (phone) await tap('boost');
+          if(controller)await press(2);
+          else if (phone) await tap('boost');
           else await p.keyboard.press('Space');
         }
         for (let id of ['harbour', 'frostline']) {
-          if ((await state()).courseId !== id) await tap('other');
+          if(controller)await p.evaluate(()=>{sendPad();sendPad()});
+          if ((await state()).courseId !== id) {
+            if(controller){await press(13);await press(0);}
+            else await tap('other');
+          }
+          assert.equal((await state()).courseId,id);
           await p.evaluate(() => draw());
           const briefing = await p.locator('#copy').innerText();
           assert.match(await p.locator('#radio').innerText(), id === 'harbour' ? /Kai/ : /Mara/);
@@ -100,7 +128,13 @@ async function setup(b, phone) {
           assert.match(await p.locator('#copy').innerText(), id === 'harbour' ? /310 m/ : /304 m/);
           await tap('radio');
           assert.equal(await p.locator('#copy').innerText(), briefing);
-          await tap('btnStart');
+          if(controller){
+            // After asking the rival for tips, navigate down to Race.
+            if(await p.evaluate(()=>document.activeElement.id==='radio'))await press(13);
+            await press(0);
+            await press(9);assert.equal((await state()).mode,'pause');
+            await press(9);assert.equal((await state()).mode,'count');
+          }else await tap('btnStart');
           assert.equal(await p.locator('#radio').isVisible(), false);
           if (!phone) {
             await p.keyboard.press('Escape');
@@ -118,7 +152,32 @@ async function setup(b, phone) {
             await p.keyboard.press('Escape');
             assert.equal((await state()).mode, 'race');
           }
-          await boost();
+          if(controller){
+            await press(3);
+            assert.match(await p.evaluate(()=>race.message),id==='harbour'?/Gate · centre/:/Gate · left/);
+            const lanes=await p.evaluate(()=>{
+              const seen=[];
+              for(const x of [.12,-.54,0,1,1,1,0]){sendPad(-1,x);seen.push(race.lane);}
+              return seen;
+            });
+            assert.deepEqual(lanes,[0,-1,-1,0,0,0,0]);
+            await p.evaluate(()=>{sendPad(-1,0,false);sendPad(9);sendPad(9)});
+            assert.equal((await state()).mode,'pause');
+            await p.evaluate(()=>{sendPad();sendPad()});
+            await p.locator('.padSetup')[phone?'tap':'click']();
+            await p.locator('#padSensitivity')[phone?'tap':'click']();
+            await press(9);await press(9);
+            await p.evaluate(()=>{sendPad(-1,.54);sendPad()});
+            assert.equal((await state()).lane,0);
+            await press(1);
+            await p.locator('.padSetup')[phone?'tap':'click']();
+            await p.locator('#padSensitivity')[phone?'tap':'click']();
+            await p.locator('#padSensitivity')[phone?'tap':'click']();
+            await press(9);await press(9);
+          }
+          if(controller)await press(0);
+          else await boost();
+          if(controller)assert.equal(await p.evaluate(()=>race.charges),0);
           if (id === 'frostline') await steer(-1, true);
           await drive(82);
           await tap('pause');
@@ -154,6 +213,10 @@ async function setup(b, phone) {
           let captured = false;
           for (let [at, l, power] of plan) {
             await drive(at);
+            if(controller && id==='frostline' && at===128){
+              await press(3);
+              assert.match(await p.evaluate(()=>race.message),/Ice · centre/);
+            }
             if (!captured && (await state()).splits.length) {
               assert.ok(await p.locator('#splitNotice').isVisible());
               captured = true;
@@ -165,6 +228,11 @@ async function setup(b, phone) {
           let first = await state();
           console.log(w, id, JSON.stringify(first));
           assert.equal(first.mode, 'result');
+          assert.equal(first.hits,0);
+          assert.equal(first.skids,0);
+          assert.equal(first.gates,id==='harbour'?8:3);
+          assert.equal(first.clean,id==='harbour'?0:6);
+          assert.equal(first.won,true);
           assert.equal(first.splits.length, 3);
           assert.equal(await p.locator('#times tr').count(), 3);
           assert.ok(first.medals.every(Boolean));
@@ -181,6 +249,7 @@ async function setup(b, phone) {
           assert.match(await p.locator('#times').innerText(), /slower/);
           assert.match(await p.locator('#coach').innerText(), /Beat/);
           await p.reload();
+          if(controller)assert.match(await p.textContent('#padSensitivity'),/Quick/);
           assert.equal((await state()).courseId, id);
           assert.deepEqual((await state()).secs, second.secs);
           assert.deepEqual((await state()).medals, first.medals);
