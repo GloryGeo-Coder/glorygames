@@ -54,7 +54,9 @@ jobs:
           PLAYWRIGHT_PATH: ${{ runner.temp }}/jungle-browser/node_modules/playwright
           CHROME_BIN: /usr/bin/google-chrome
           JUNGLE_SCREENSHOTS: ${{ runner.temp }}/jungle-boss-screenshots
-        run: node apps/web/scripts/lost-jungle-boss-browser.cjs
+        run: |
+          node apps/web/scripts/lost-jungle-boss-browser.cjs
+          node apps/web/scripts/lost-jungle-pad-browser.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

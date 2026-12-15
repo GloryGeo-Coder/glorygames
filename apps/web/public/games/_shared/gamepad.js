@@ -45,6 +45,7 @@
    previous=held;
    if(x||y||presses)used=true;
    handlers.move(x,y);
+   handlers.held?.(name=>!!(held & (1<<buttons.indexOf(name))));
    // Start owns a frame so a simultaneous face button cannot resume or spend a power.
    if(presses&(1<<9)){handlers.press('start');return;}
    for(let i=0;i<buttons.length;i++)if(presses&(1<<i))handlers.press(buttons[i]);

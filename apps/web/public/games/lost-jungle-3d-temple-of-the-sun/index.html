@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#12321f" />
   <title>Lost Jungle: Temple of the Sun</title>
-  <link rel="stylesheet" href="./styles.css?v=2.9" />
+  <link rel="stylesheet" href="./styles.css?v=3.0" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body>
@@ -62,6 +62,7 @@
             <div class="action-row">
               <button class="primary" id="playBtn" disabled>Loading expedition…</button>
               <button id="howBtn">How to Play</button>
+              <button class="padSetup">Set up controller</button>
             </div>
           </div>
         </div>
@@ -76,7 +77,7 @@
               <label for="effectsVolume">Sound effects <output id="effectsVolumeValue" for="effectsVolume">80%</output></label>
               <input id="effectsVolume" type="range" min="0" max="100" step="1" value="80" />
             </fieldset>
-            <div class="action-row"><button id="resumeBtn" class="primary">Resume Expedition</button><button id="pauseMapBtn">Expedition Map</button><button id="submitScoreBtn">Submit Score</button></div>
+            <div class="action-row"><button id="resumeBtn" class="primary">Resume Expedition</button><button id="pauseMapBtn">Expedition Map</button><button class="padSetup">Set up controller</button><button id="submitScoreBtn">Submit Score</button></div>
           </div>
         </div>
         <div class="challenge-card-v2" id="challengeCard"><strong>Expedition Challenge</strong><p id="challengeText"></p><div class="bar"><span id="challengeBar"></span></div><small id="challengeMeta"></small></div>
@@ -143,6 +144,26 @@
             </div>
           </div>
         </div>
+        <dialog id="padPanel" aria-labelledby="padTitle">
+          <h2 id="padTitle">Set up controller</h2>
+          <p id="padStatus" role="status"></p>
+          <p>Connect via USB or Bluetooth in your device settings. Press and release a button with this game in focus.</p>
+          <div id="padTest">Try the left stick or a face button</div>
+          <div class="padKeys">
+            <b>Left stick / D-pad</b><span>Move</span>
+            <b>A / Cross</b><span>Jump</span>
+            <b>X / Square</b><span id="padWest"></span>
+            <b>B / Circle</b><span id="padEast"></span>
+            <b>Y / Triangle</b><span>Map</span>
+            <b>Start / Options</b><span>Pause or resume</span>
+          </div>
+          <p>Menus: move to highlight, A to choose, B to go back. In setup, use LB / RB to highlight a setting, A to change it and Start to finish.</p>
+          <div class="action-row">
+            <button id="padSensitivity"></button>
+            <button id="padSwap">Swap Dash and Shoot</button>
+            <button id="padClose" class="primary">Done</button>
+          </div>
+        </dialog>
         <nav class="controls" aria-label="Touch controls">
           <div class="move-pad"><button id="leftBtn" aria-label="Move back">◀</button><button id="rightBtn" aria-label="Move forward">▶</button></div>
           <div class="utility-pad"><button id="mapBtn">Map</button></div>
@@ -164,7 +185,9 @@
   <script src="/games/_shared/checkpoint-guard.js"></script>
   <script src="./jungle-depth.js?v=1"></script>
   <script src="./jungle-ari.js?v=1"></script>
-  <script src="./game.js?v=3.0&passport=2&resume=1"></script>
+  <script src="/games/_shared/gamepad.js?v=2"></script>
+  <script src="./jungle-pad.js?v=1"></script>
+  <script src="./game.js?v=3.1&passport=2&resume=1"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
