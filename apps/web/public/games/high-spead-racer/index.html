@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="./racer-3d.css?v=2.2" />
   <link rel="stylesheet" href="./racer-career.css?v=2.2" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+  <link rel="stylesheet" href="./racer-pad.css?v=1">
   <style>
     #pursuitCue{position:absolute;top:clamp(82px,16vh,148px);left:50%;transform:translateX(-50%);width:max-content;max-width:94%;background:#09172bf5;color:#fff;border:1px solid #ffc754;border-radius:10px;padding:6px 12px;text-align:center;font:bold clamp(12px,2vw,16px)/1.35 system-ui;pointer-events:none}
     #pursuitCue[data-kind="chase"]{border-color:#53d9ff;box-shadow:-4px 0 #ec4965,4px 0 #278cff}
@@ -100,6 +102,7 @@
         <p id="loadingStatus" role="status">Preparing your car and track…</p>
         <div class="menu-actions">
           <button id="careerBtn" type="button">City of Legends</button>
+          <button class="padSetup" type="button">Set up controller</button>
           <button id="garageBtn" type="button"><span>🏎️</span> Garage</button>
           <button id="menuAudioBtn" type="button" aria-pressed="true"><span>🔊</span> Audio on</button>
           <button id="helpBtn" type="button"><span>?</span> Help</button>
@@ -244,6 +247,7 @@
       <p><b>Desktop:</b> A/D or arrow keys to steer. Hold S or Down to brake. Hold Space or Shift for Nitro. P or Escape pauses; M toggles audio.</p>
       <p><b>Mobile:</b> use the steering buttons or swipe. Hold BRAKE to slow down or NITRO to boost. Landscape gives a wider view.</p>
       <p>Race rewards buy cars and upgrades in your garage. Progress is saved on this device.</p>
+      <p><b>Controller:</b> Flick the left stick or tap the D-pad once per lane. RT or A takes over acceleration. Release to coast, brake with LT or B and hold X for Nitro. Start pauses. Adjust steering in Set up controller.</p>
       <button id="helpCloseBtn" type="button">Back to garage</button>
     </section>
   </div>
@@ -258,7 +262,9 @@
   <script src="./showroom.js?v=1"></script>
   <script src="./racer-career.js?v=4"></script>
   <script src="./racer-league.js?v=1"></script>
-  <script src="./game.js?v=7&passport=2"></script>
+  <script src="/games/_shared/gamepad.js?v=4"></script>
+  <script src="/games/_shared/expedition-pad.js?v=2"></script>
+  <script src="./game.js?v=8&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

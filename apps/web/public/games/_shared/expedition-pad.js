@@ -6,7 +6,7 @@ window.ExpeditionPad = actions => {
   const storageKey = actions.storageKey || 'wga_jungle_controller_v1';
   const mapButton = byId('padMap');
   const slots = [0,1,2,3,9];
-  const prompts = ['A / Cross (confirm and jump)','B / Circle (back)','X / Square','Y / Triangle (map)','Start / Options (pause)'];
+  const prompts = ['A / Cross (confirm)','B / Circle (back)','X / Square','Y / Triangle','Start / Options (pause)'];
   const issues = {
     waiting:'No controller detected yet. Press a button here or try another browser.',
     focus:'Tap the game to activate controller input.',
@@ -39,7 +39,7 @@ window.ExpeditionPad = actions => {
   } catch {}
   const west=actions.west || 'Hold to shoot', east=actions.east || 'Dash';
   function labels(save) {
-    sensitivity.textContent = 'Stick response: ' + ['Gentle','Normal','Quick'][speed];
+    sensitivity.textContent = (actions.pedals?'Steering sensitivity: ':'Stick response: ') + ['Gentle','Normal','Quick'][speed];
     byId('padWest').textContent = swapped ? east : west;
     byId('padEast').textContent = swapped ? west : east;
     swap.setAttribute('aria-pressed',String(swapped));
@@ -84,7 +84,7 @@ window.ExpeditionPad = actions => {
   function buttons() {
     // Score submission and resetting the entire expedition require explicit pointer or keyboard input.
     return [...menu.querySelectorAll('button:not(:disabled):not(#submitScoreBtn):not(#resetRunBtn):not(#newBtn):not(#restartGame):not(#leaveRun):not(#hint):not(#paintHint)')]
-      .filter(b => b.getClientRects().length);
+      .filter(b => b.getClientRects().length && (!actions.allowed || menu===panel || actions.allowed(b)));
   }
   function navigate(direction) {
     const list = buttons();
@@ -95,6 +95,7 @@ window.ExpeditionPad = actions => {
   const names = {south:'A / Cross',east:'B / Circle',west:'X / Square',north:'Y / Triangle',
     up:'Up',down:'Down',left:'Left',right:'Right',lt:'Left trigger',rt:'Right trigger'};
   const adapter = window.WgaGamepad?.create(window, {
+    pedals:actions.pedals,
     issue(code){if(issue!==code){issue=code;refresh();}},
     select(pads,current){
       // A Bluetooth controller can appear after an idle virtual pad. Only switch
@@ -151,6 +152,7 @@ window.ExpeditionPad = actions => {
     connected(){ connected=true;refresh(); },
     disconnected(used) {
       cancelMapping();
+      actions.release?.();
       ready=false;connected=false; fireBlocked=true;lastDirection=0;
       actions.fire(false);actions.jumpHeld?.(false);jumpBlocked=true;clearFocus();refresh();
       if (used && actions.activePlay()) actions.setPaused(true);
@@ -173,7 +175,12 @@ window.ExpeditionPad = actions => {
         navigate(lastDirection);
       }
     },
-    held(down) {
+    held(down,lt,rt) {
+      if(actions.pedals){
+        if(panel.open && (lt>=.08 || rt>=.08))test.textContent='Brake '+Math.round(lt*100)+'% · Throttle '+Math.round(rt*100)+'%';
+        if(actions.activePlay()&&!panel.open)actions.pedals(down,lt,rt,swapped);
+        return;
+      }
       if(!actions.activePlay())jumpBlocked=true;
       else if(!down('south'))jumpBlocked=false;
       actions.jumpHeld?.(actions.activePlay() && !jumpBlocked && down('south'));
@@ -247,13 +254,14 @@ window.MovementPad = options => {
     <p>Connect in Bluetooth settings or plug in via USB. Press and release a button here to choose your controller.</p>
     <div id="padTest" aria-live="off"></div>
     <div class="padKeys">
-      <b>Stick / D-pad</b><span>Move</span>
+      <b>Stick / D-pad</b><span>${options.steer || 'Move'}</span>
       <b>A / Cross</b><span>${options.south || 'Jump'}</span>
       <b>X / Square</b><span id="padWest"></span>
       <b>B / Circle</b><span id="padEast"></span>
       <b>Y / Triangle</b><span>${options.north || 'Map'}</span>
       <b>Start / Options</b><span>Pause or resume</span>
     </div>
+    ${options.instructions ? '<p>'+options.instructions+'</p>' : ''}
     <p>A selects, B goes back. Use LB and RB to pick a setting, A to change it and Start to finish.</p>
     <div class="action-row">
       <button id="padSensitivity"></button>

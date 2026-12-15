@@ -1,0 +1,21 @@
+#startOverlay .menu-actions .padSetup,#pauseOverlay .padSetup {
+  flex-basis:100%; grid-column:1/-1; width:100%; min-height:44px;
+  background:linear-gradient(115deg,#113051,#161d3a); border:1px solid #489adb;
+  color:#c6eeff; letter-spacing:.04em;
+}
+#pauseOverlay .padSetup {margin-top:10px}
+#pauseOverlay {overflow:auto;touch-action:pan-y}
+#padPanel {background:linear-gradient(150deg,#11294a,#070d1d);color:#ebf6ff;border-color:#539cdf}
+#padPanel .padKeys b,#padStatus {color:#81dcff}
+#padPanel h2 {color:white;font-style:italic}
+#padTest {color:#9ef5ff;background:#030b18}
+#padPanel button {background:#193454;border-color:#5895c8}
+#padPanel #padClose {color:white;background:#c21a40}
+#padPanel .action-row {display:flex;flex-wrap:wrap}
+#padPanel #padSensitivity {flex-basis:100%}
+@media(max-height:500px) {
+  #pauseOverlay>div {padding:12px!important}
+  #pauseOverlay h2 {font-size:22px!important}
+  #padPanel #padSensitivity {flex-basis:auto}
+  #padPanel .padKeys {grid-row:1/7}
+}

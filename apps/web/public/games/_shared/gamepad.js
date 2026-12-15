@@ -48,16 +48,21 @@
     return digital||Math.sign(v)*Math.min(1,Math.max(0,Math.abs(v)-.24)/.76);
    }
    const x=axis(0,14,15),y=axis(1,12,13);
+   function pressure(i){
+    const b=pad.buttons[layout?.[i]??i];
+    return b?.value>0?Math.min(1,b.value):b?.pressed?1:0;
+   }
+   const lt=handlers.pedals?pressure(6):0,rt=handlers.pedals?pressure(7):0;
    if(!neutral){
     // Ignore unused triggers and stick clicks that some drivers report as held.
-    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y;
+    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y&&lt<.08&&rt<.08;
     return;
    }
    const presses=held&~previous;
    previous=held;
-   if(x||y||presses)used=true;
+   if(x||y||presses||lt>=.08||rt>=.08)used=true;
    handlers.move(x,y);
-   handlers.held?.(name=>!!(held & (1<<buttons.indexOf(name))));
+   handlers.held?.(name=>!!(held & (1<<buttons.indexOf(name))),lt,rt);
    // Start owns a frame so a simultaneous face button cannot resume or spend a power.
    if(presses&(1<<9)){handlers.press('start');return;}
    for(let i=0;i<buttons.length;i++)if(presses&(1<<i))handlers.press(buttons[i]);
