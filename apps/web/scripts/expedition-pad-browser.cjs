@@ -44,6 +44,11 @@ async function test(browser,[slug,actor,playing,paused,primary],width){
   const tap=i=>page.evaluate(i=>tapKey(i),i);
   await setup();
   await page.waitForFunction(()=>document.querySelector('#padStatus').textContent.includes('ready'));
+  if(slug==='kasi-quest-2'){
+    const labels=await page.innerText('#padPanel');
+    assert.match(labels,/Pulse/);
+    assert.match(labels,/Jump twice/);
+  }
   await tap(2);
   assert.match(await page.innerText('#padTest'),/Square/);
   await hit('#padSensitivity');

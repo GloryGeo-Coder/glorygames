@@ -3101,7 +3101,7 @@ function holdPad(key,value){
   else if(padHeld.delete(key) && (key==='left'||key==='right'))releaseCheckpointHold();
 }
 const expedition = window.MovementPad?.({
-  storageKey:'wga_signal_pad_v1', south:'Jump / hold to Glide',west:'Interact / Echo Hold',east:'Dash / stage ability',north:'Listen',
+  storageKey:'wga_signal_pad_v1', south:'Jump twice / hold to Glide',west:'Pulse / interact / Echo Hold',east:'Dash or ability when unlocked',north:'Listen when available',
   activePlay:()=>screen==='play',
   selectable:()=>screen==='intro',
   menu:()=>overlay.hidden ? null : overlay,
@@ -3115,7 +3115,7 @@ const expedition = window.MovementPad?.({
     holdPad('left',left);holdPad('right',right);
   },
   jumpHeld:v=>holdPad('jump',v), fire:v=>holdPad('use',v),
-  jump:()=>press('jump'),dash:()=>press('dash'),use:()=>press('use'),openMap:()=>press('listen')
+  jump:()=>press('jump'),dash:()=>{if(!g.run)press('dash');},use:()=>press('use'),openMap:()=>press('listen')
 });
 function frame(ms) {
   expedition?.poll();
