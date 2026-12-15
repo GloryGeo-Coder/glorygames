@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Cyber Shield Academy: Terminal Ops</title>
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=3.2" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <main class="app" id="app" inert>
@@ -36,6 +36,7 @@
     <section class="desktop">
       <aside class="window mission-window" id="panel-mission" role="tabpanel" aria-labelledby="tab-mission" tabindex="0">
         <div class="win-title"><span></span> Mission Briefing</div>
+        <div class="ops-scene" aria-hidden="true"></div>
         <h2 id="missionTitle" class="mission-title"></h2>
         <div id="missionText" class="mission-text"></div>
         <div class="objectives">
@@ -65,6 +66,31 @@
           <b>secure-terminal</b>
           <em id="connectionBadge">local</em>
         </div>
+        <aside class="relay" id="relay" aria-label="Objective tracker">
+          <svg viewBox="0 0 96 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <defs>
+              <linearGradient id="alloy" x2=".65" y2="1">
+                <stop stop-color="#dcffff"/><stop offset=".28" stop-color="#27d6ff"/>
+                <stop offset=".6" stop-color="#115692"/><stop offset="1" stop-color="#031531"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="48" cy="81" rx="32" ry="5" opacity=".5"/>
+            <ellipse cx="48" cy="81" rx="19" ry="3"/>
+            <g class="bit">
+              <path d="M21 68Q20 48 48 48T75 68L48 79Z" fill="url(#alloy)"/>
+              <path d="M29 55L48 76 67 55M48 65V76"/>
+              <g class="visor">
+                <path d="M12 24H84V43H12Z" fill="#0c5079"/>
+                <rect x="17" y="6" width="62" height="54" rx="18" fill="url(#alloy)"/>
+                <rect x="21" y="10" width="53" height="45" rx="15" fill="#02152b"/>
+                <path d="M27 24Q27 14 42 15" opacity=".65"/>
+                <path class="eyes" d="M36 24V30M59 24V30" stroke-width="6" stroke-linecap="round"/>
+                <path d="M37 39Q48 50 59 39" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+          <div><b id="relayTitle"></b><div id="relayTask"></div></div>
+        </aside>
         <div class="terminal-output" id="terminalOutput" tabindex="0" role="log" aria-label="Terminal output" aria-live="polite"></div>
         <form id="terminalForm" class="terminal-input">
           <label id="promptLabel" for="cmdInput">cadet@shield:~$</label>
@@ -125,7 +151,7 @@
 
   <div class="overlay active" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
     <div class="overlay-card">
-      <img src="assets/sprites/bit-ai.png" alt="" />
+      <div class="ops-scene" aria-hidden="true"></div>
       <h1 id="welcomeTitle">Cyber Shield Academy</h1>
       <h2>Terminal Ops</h2>
       <p id="resumeSummary" class="resume-summary" role="status">Checking for a saved investigation…</p>
@@ -148,7 +174,7 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="cyber-campaign.js?v=3.2"></script>
   <script src="cyber-progress.js?v=3.3"></script>
-  <script src="game.js?v=3.5&passport=2"></script>
+  <script src="game.js?v=4&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

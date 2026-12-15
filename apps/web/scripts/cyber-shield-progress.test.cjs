@@ -168,3 +168,17 @@ test('permission, restoration and segmentation actions change the simulated file
   assert.match(game.output, /kiosk-net -> internal-net: blocked/);
   assert.match(game.output, /clinic-net -> appointments: authorised/);
 });
+
+test('Bit tracks the next unfinished objective across reloads without double credit', () => {
+  const saved = new Map();
+  const game = boot({ saved });
+  assert.match(game.el('relayTask').textContent, /Use ls/);
+  game.command('ls');
+  game.command('ls');
+  assert.match(game.el('relayTitle').textContent, /1 OF 3/);
+  assert.match(game.el('relayTask').textContent, /briefing.txt/);
+  game.command('cat briefing.txt');
+  const resumed = boot({ saved });
+  assert.match(resumed.el('relayTitle').textContent, /2 OF 3/);
+  assert.match(resumed.el('relayTask').textContent, /case_bit.txt/);
+});

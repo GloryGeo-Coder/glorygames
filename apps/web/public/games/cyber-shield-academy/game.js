@@ -1102,6 +1102,27 @@
     return `cadet@${host}:${leaf}$`;
   }
 
+  function updateRelay(ch) {
+    const relay = $('#relay');
+    const pending = ch.objectives.filter(([key]) => !state.completed[key]);
+    const total = ch.objectives.length;
+    const count = total - pending.length;
+    const complete = state.practiceComplete || state.academyClosed || !pending.length;
+    const task = state.gameOver ? 'Open Case controls to retry this chapter.' :
+      complete ? 'Investigation complete. Open Learning Review in Case controls.' : pending[0][1];
+    if ($('#relayTask').textContent !== task) {
+      $('#relayTask').textContent = task;
+      relay.dataset.nod = 'yes';
+    }
+    relay.dataset.state = state.gameOver ? 'retry' : complete ? 'done' : 'active';
+    $('#relayTitle').textContent = `BIT  /  ${count} OF ${total} OBJECTIVES`;
+    relay.style.setProperty('--progress', String(count / total));
+  }
+
+  $('#relay').addEventListener('animationend', event => {
+    if (event.animationName === 'bitNod') $('#relay').dataset.nod = 'no';
+  });
+
   function syncUI() {
     ui.score.textContent = String(Math.floor(state.score));
     ui.trust.textContent = String(Math.floor(state.trust));
@@ -1115,6 +1136,7 @@
     ui.startBtn.textContent = state.started ? 'Briefing' : 'Start Training';
     ui.mission.textContent = ch.mission;
     ui.principle.textContent = ch.principle;
+    updateRelay(ch);
 
     ui.objectives.innerHTML = '';
     ch.objectives.forEach(([key, text]) => {

@@ -129,7 +129,7 @@ body {
 .objectives li.done { color: var(--green); text-decoration: line-through; }
 .principle p { margin: 0; line-height: 1.45; color: var(--muted); }
 
-.terminal-window { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.terminal-window { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
 .terminal-output {
   min-height: 0;
   overflow: auto;
@@ -429,3 +429,107 @@ html[data-wga-tab="cyber-shield-academy"] .case-menu .wga-tab-fullscreen { width
   .overlay-card h2 { margin-bottom: 6px; }
   .overlay-card p { font-size: 13px; margin-bottom: 8px; }
 }
+
+/* The same control room appears on the case cover and inside each briefing. */
+.ops-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(130px, 22vh, 240px);
+  background: #001725;
+  border-bottom: 1px solid #1ab9cb;
+}
+.ops-scene::before, .ops-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.ops-scene::before {
+  background: url(thumb.png) 100% 10% / 209% auto no-repeat;
+}
+.ops-scene::after {
+  background: linear-gradient(transparent 49%, #58efff35 50%, transparent 54%) 0 0 / 100% 200%,
+              repeating-linear-gradient(#03132622 0 1px, transparent 1px 4px);
+}
+.overlay-card { background: #041420; border-color: #27848c; }
+.overlay-card .ops-scene { border-radius: 16px; height: clamp(100px, 29vh, 280px); }
+.overlay-card h1 { font: 900 clamp(26px,4vw,48px)/1.08 system-ui; letter-spacing: -.045em; }
+.overlay-card h2 { color: #ffce5c; letter-spacing: .13em; text-transform: uppercase; font-size: 15px; margin: 8px 0; }
+.overlay-card .ops-scene::before { background-position: right 6%; }
+.win-title { background: linear-gradient(110deg,#103448,#041623 75%); }
+.window { border-color: #175766; border-radius: 14px; }
+.terminal-output {
+  background: linear-gradient(90deg,#06121dfa,#041822e8),
+              url(thumb.png) right center / auto 100% no-repeat;
+}
+.relay {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-bottom: 1px solid #197484;
+  background: radial-gradient(ellipse at 8% 60%,#08678466,transparent 55%),#041927;
+  overflow: hidden;
+  color: #65edff;
+  font: 700 11px/1.35 system-ui;
+}
+.relay::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: repeating-linear-gradient(90deg,#34deff14 0 1px,transparent 1px 32px),
+              repeating-linear-gradient(#34deff14 0 1px,transparent 1px 32px);
+  transform: perspective(100px) rotateX(50deg) scale(1.9);
+}
+.relay::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #51ffc3;
+  transform-origin: left;
+  transform: scaleX(var(--progress,0));
+  transition: transform .35s;
+}
+.relay svg { width: 84px; flex: none; filter: drop-shadow(0 0 6px #19baffaa); }
+.relay > div { position: relative; overflow-wrap: anywhere; }
+#relayTitle { letter-spacing: .12em; }
+#relayTask { color: #f2ffff; font-size: 14px; margin-top: 3px; }
+.relay[data-state="done"] { color: #67ffc0; }
+.relay[data-state="retry"] { color: #ffce5c; }
+.eyes { transform-origin: 48px 27px; }
+.visor { transform-origin: 48px 55px; }
+@keyframes bitFloat { 50% { transform: translateY(-4px); } }
+@keyframes bitBlink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.06); } }
+@keyframes bitNod { 45% { transform: translateY(4px) rotate(9deg); } }
+@keyframes roomPan { to { transform: scale(1.075) translateX(-1%); } }
+@keyframes scan { from { background-position: 0 110%,0 0; } to { background-position: 0 -10%,0 0; } }
+@keyframes gridTravel { to { background-position: 0 32px,0 32px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bit { animation: bitFloat 3s ease-in-out infinite; }
+  .eyes { animation: bitBlink 4.2s infinite; }
+  .relay[data-nod="yes"] .visor { animation: bitNod .48s ease-out; }
+  .relay::before { animation: gridTravel 4s linear infinite; }
+  .ops-scene::before { animation: roomPan 12s ease-in-out alternate infinite; }
+  .ops-scene::after { animation: scan 6s linear infinite; }
+}
+@media (max-width: 1160px) {
+  .relay { padding: 6px 8px; gap: 6px; }
+  .relay svg { width: 54px; }
+  #relayTask { font-size: 13px; }
+  .mission-window .ops-scene { height: min(40vw,190px); }
+}
+@media (max-height: 740px) {
+  .overlay-card .ops-scene { height: min(30vw, 145px); }
+  .relay svg { width: 44px; }
+}
+@media (max-height: 620px) {
+  .relay { display: none; }
+  .terminal-window { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+}
+@media (max-height: 540px) {
+  .overlay-card .ops-scene { display: none; }
+}
+html[data-short-viewport="true"] .relay { display: none; }
+html[data-short-viewport="true"] .terminal-window { grid-template-rows: auto minmax(0, 1fr) auto auto; }
