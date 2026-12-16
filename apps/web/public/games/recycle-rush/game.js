@@ -819,6 +819,7 @@
     drawBins();
     visuals.feedback(state.time);
     drawCatchLine();
+    controller?.draw(ctx);
     if(!state.running && !ui.overlay.classList.contains('active')){
       ctx.save(); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,0,state.W,state.H); ctx.restore();
     }
@@ -855,6 +856,10 @@
   function handlePointer(e){
     if(!state.running || state.paused) return;
     const p = pointerPos(e);
+    hitAt(p);
+  }
+
+  function hitAt(p, grimeOnly=false){
     for(let i=state.hazards.length-1;i>=0;i--){
       const h=state.hazards[i];
       if(hit(p.x,p.y,h)){
@@ -868,7 +873,7 @@
       }
     }
     for(let i=state.items.length-1;i>=0;i--){
-      const it=state.items[i]; if(!hit(p.x,p.y,it)) continue;
+      const it=state.items[i]; if((grimeOnly && it.kind!=='grime') || !hit(p.x,p.y,it)) continue;
       if(it.kind==='grime'){removeItem(it);state.score+=30;damageBoss(3,it.x,it.y);sfx('bossHit');return;}
       state.selectedItem=it;visuals.emit('collect',{},state.time);return;
     }
@@ -957,6 +962,7 @@
   window.RecycleArcade={preferences:()=>({...save.settings}),setPreferences(patch){Object.assign(save.settings,patch);persist();applySettings();}};
   document.addEventListener('recycle:story-open',()=>{state.running=false;state.paused=true;stopMusic();cancelPointer();clearTimeout(state.rebootTimer);});
   document.addEventListener('recycle:story-exit',renderMap);
+  const controller = window.RecyclePad?.({state, handleCatch, hitAt, togglePause, usePower});
   loadAssets().then(() => {
     document.body.classList.toggle('sprite-art-ready',!!img('assets/animated/circuit-atlas.webp'));
     applySettings(); initEvents(); resize(); renderMap(); requestAnimationFrame(loop);
