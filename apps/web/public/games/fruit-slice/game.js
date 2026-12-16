@@ -52,7 +52,7 @@
   try{window.dispatchEvent(new CustomEvent('gg:score',{detail:{slug:GAME_SLUG,score:value}}));}catch{}
  }
  function ggSubmitFinalScore(value){try{window.GG?.submitScore?.(value,{gameSlug:GAME_SLUG,board:'global'});}catch{}ggPostLiveScore(value);}
- function resetInput(){const ids=[...game.blades.keys()];game.blades.clear();for(const id of ids)try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
+ function resetInput(){releaseBlade();const ids=[...game.blades.keys()];game.blades.clear();for(const id of ids)try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
  function radius(base=36){return clamp(base,Math.max(24,24/scale),70);}
  function resize(){
   const oldW=W,oldWidth=cssWidth,oldHeight=cssHeight;
@@ -60,6 +60,7 @@
   document.documentElement.style.setProperty('--viewport-height',cssHeight+'px');scale=cssHeight/H;W=cssWidth/scale;
   DPR=Math.min(2,window.devicePixelRatio||1,Math.sqrt(3e6/(cssWidth*cssHeight)));
   canvas.width=Math.max(1,Math.floor(cssWidth*DPR));canvas.height=Math.max(1,Math.floor(cssHeight*DPR));ctx.setTransform(DPR*scale,0,0,DPR*scale,0,0);
+  if(oldW>0)aim.x*=W/oldW;
   if(oldW>0)for(const o of game.objects){o.x*=W/oldW;o.vx*=W/oldW;o.r=radius(o.baseR);}
   game.halves.length=0;game.particles.length=0;game.splashes.length=0;game.floaters.length=0;resetInput();
   if(game.running&&!game.paused&&(Math.abs(cssWidth-oldWidth)>20||Math.abs(cssHeight-oldHeight)>oldHeight*.18))setPaused(true);
@@ -69,7 +70,7 @@
   if(!game.loaded)return;
   game.levelIndex=clamp(integer(index,0,24),0,progress.unlocked-1);game.mode=mode==='endless'?'endless':'campaign';progress.mode=game.mode;progress.selected=game.levelIndex;
   Object.assign(game,{running:true,paused:false,phase:'countdown',panel:'play',score:0,lives:game.mode==='campaign'?currentLevel().lives:3,combo:0,lastCut:-Infinity,elapsed:0,countdown:2.4,nextWave:0,wave:0,frenzyMeter:0,frenzyTimer:0,finalSubmitted:false,seed:game.mode==='campaign'?2100+currentLevel().id:Math.floor(performance.now())+2159,uiTime:0,stats:{sliced:0,missed:0,golden:0,frenzies:0,bestCombo:0,byFruit:{}}});
-  clearRound();accumulator=0;lastTs=performance.now();ggLastLiveScore=-1;audio.selectLevel(game.mode==='campaign'?currentLevel().id:1);configureAudio();audio.unlock();musicStart();sfx('start');$('panel').style.display='none';updateHUD();save();canvas.focus();
+  clearRound();centerBlade(false);accumulator=0;lastTs=performance.now();ggLastLiveScore=-1;audio.selectLevel(game.mode==='campaign'?currentLevel().id:1);configureAudio();audio.unlock();musicStart();sfx('start');$('panel').style.display='none';updateHUD();save();canvas.focus();
  }
  function goMenu(){
   best=Math.max(best,game.score);game.running=false;game.paused=false;game.phase='menu';audio.pause();clearRound();game.mode=progress.mode;game.levelIndex=progress.selected;renderPanel('start');updateHUD();save();
@@ -77,32 +78,32 @@
  function setPaused(value){
   if(!game.running||!['play','countdown'].includes(game.phase))return;
   game.paused=!!value;resetInput();accumulator=0;lastTs=performance.now();
-  if(game.paused){audio.pause();renderPanel('pause');$('btnStart').focus();}
+  if(game.paused){controller?.reset();audio.pause();renderPanel('pause');$('btnStart').focus();}
   else{game.panel='play';$('panel').style.display='none';musicStart();canvas.focus();}updateHUD();
  }
  function renderPanel(mode){
   game.panel=mode;$('panel').style.display='flex';$('modeSelect').hidden=mode!=='start';$('levelMap').hidden=mode!=='map';$('audioSettings').hidden=!['pause','gameover','complete','win'].includes(mode);
   $('btnHow').hidden=['help','map'].includes(mode);$('btnLevels').hidden=['help','map'].includes(mode);$('btnRestart').hidden=!['pause','gameover','complete'].includes(mode);$('btnSubmit').hidden=!['pause','gameover','complete','win'].includes(mode);$('btnMenu').hidden=!['pause','gameover','complete','win'].includes(mode);$('tips').hidden=!['start','help'].includes(mode);$('roundSummary').hidden=!['gameover','complete','win'].includes(mode);
   const lv=currentLevel(),selected=LEVELS[progress.selected];let title,text,button;
-  if(mode==='start'){title='Fruit Slice';text=progress.mode==='campaign'?`${selected.id}. ${selected.title}\n${selected.chapter} · ${selected.duration} seconds · ${selected.lives} lives\nReach every target before time runs out. Bombs end the round.`:'Endless Arcade\nThree lives, golden fruit, fast combos and seven-second frenzy. A bomb ends the run. Chase your best score.';button=progress.mode==='campaign'?'Play Level '+selected.id:'Play Endless';}
+  if(mode==='start'){title='Fruit Slice';text=progress.mode==='campaign'?`${selected.id}. ${selected.title}\n${selected.chapter} Â· ${selected.duration} seconds Â· ${selected.lives} lives\nReach every target before time runs out. Bombs end the round.`:'Endless Arcade\nThree lives, golden fruit, fast combos and seven-second frenzy. A bomb ends the run. Chase your best score.';button=progress.mode==='campaign'?'Play Level '+selected.id:'Play Endless';}
   if(mode==='pause'){title='Round Paused';text='Take a breath. Your fruit, timer and combo wait here.\nAdjust the soundtrack and effects before you resume.';button='Resume';}
-  if(mode==='help'){title='How to Play';text='Hold and drag the mouse, or swipe a finger through fruit. Two fingers can make separate safe cuts.\n\nMissed fruit costs one life. A bomb ends the round, so use short swipes near hazards. Golden fruit carries a star and gives bonus points. Chain cuts within one second for combos; fill the meter to trigger seven seconds of frenzy.\n\nCampaign has 25 trials with score, fruit and special targets. Complete a trial to unlock the next. Endless keeps its original three-life rules.\n\nP or Escape pauses. Pause also contains music, effects, restart and score controls. Switching tabs pauses the round. Return to the open tab and choose Resume to keep playing. Closing the tab ends the round. Completed trials and their stars stay on this browser.';button='Back';}
+  if(mode==='help'){title='How to Play';text='Hold and drag the mouse, or swipe a finger through fruit. Two fingers can make separate safe cuts. Controller: aim with the stick, hold A to slice and release to move safely.\n\nMissed fruit costs one life. A bomb ends the round, so use short swipes near hazards. Golden fruit carries a star and gives bonus points. Chain cuts within one second for combos; fill the meter to trigger seven seconds of frenzy.\n\nCampaign has 25 trials with score, fruit and special targets. Complete a trial to unlock the next. Endless keeps its original three-life rules.\n\nP or Escape pauses. Pause also contains music, effects, restart and score controls. Switching tabs pauses the round. Return to the open tab and choose Resume to keep playing. Closing the tab ends the round. Completed trials and their stars stay on this browser.';button='Back';}
   if(mode==='map'){title='Sunset Trials';text='Complete each trial to unlock the next. Replay unlocked stages to improve your stars.';button='Back';renderMap();}
   if(mode==='complete'||mode==='win'){title=mode==='win'?'Sunset Champion!':lv.title+' Complete';text=mode==='win'?'All 25 trials are complete. Your timing, control and calm have earned the sunset crown.':'The next sunset trial is unlocked. Keep your blade precise and your eyes on the fuse.';button=mode==='win'?'View Campaign':'Next Level';}
-  if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} · Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
+  if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} Â· Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
   if(mode==='start'&&progress.mode==='campaign'&&Campaign.destination(progress)?.level.id===selected.id){
    text+='\nStars and trial unlocks stay saved. Each attempt starts with a full timer.';
   }
-  $('panelTitle').textContent=title||'Fruit Slice';$('panelText').textContent=text||'';$('btnStart').textContent=game.loaded?button:'Preparing dojo…';$('btnStart').disabled=!game.loaded;$('panelEyebrow').textContent=mode==='start'?(progress.mode==='campaign'?selected.chapter:'Endless Arcade'):game.mode==='campaign'?lv.chapter:'Endless Arcade';
+  $('panelTitle').textContent=title||'Fruit Slice';$('panelText').textContent=text||'';$('btnStart').textContent=game.loaded?button:'Preparing dojoâ€¦';$('btnStart').disabled=!game.loaded;$('panelEyebrow').textContent=mode==='start'?(progress.mode==='campaign'?selected.chapter:'Endless Arcade'):game.mode==='campaign'?lv.chapter:'Endless Arcade';
   $('btnCampaign').setAttribute('aria-pressed',String(progress.mode==='campaign'));$('btnEndless').setAttribute('aria-pressed',String(progress.mode==='endless'));
   const accuracy=game.stats.sliced+game.stats.missed?Math.round(game.stats.sliced/(game.stats.sliced+game.stats.missed)*100):0;
-  $('roundSummary').textContent=`${game.score} points · ${game.stats.sliced} fruit · ${accuracy}% accuracy · Best combo ${game.stats.bestCombo}`;
+  $('roundSummary').textContent=`${game.score} points Â· ${game.stats.sliced} fruit Â· ${accuracy}% accuracy Â· Best combo ${game.stats.bestCombo}`;
   updateAudioUI();
  }
  function openAux(mode){if(game.running&&!game.paused)setPaused(true);game.backPanel=game.panel;renderPanel(mode);}
  function renderMap(){
   const grid=$('levelMap');grid.innerHTML='';for(const lv of LEVELS){const button=document.createElement('button'),unlocked=lv.id<=progress.unlocked;button.type='button';button.className='mapNode'+(lv.id-1===progress.selected?' current':'');button.disabled=!unlocked;
-   button.innerHTML=`<strong>${lv.id}. ${lv.title}</strong><small>${unlocked?lv.chapter:'Locked'} · ${lv.duration}s</small><span class="stars">${unlocked?'★'.repeat(progress.stars[lv.id])||'☆':'🔒'}</span>`;
+   button.innerHTML=`<strong>${lv.id}. ${lv.title}</strong><small>${unlocked?lv.chapter:'Locked'} Â· ${lv.duration}s</small><span class="stars">${unlocked?'â˜…'.repeat(progress.stars[lv.id])||'â˜†':'ðŸ”’'}</span>`;
    button.addEventListener('click',()=>{if(lv.id>progress.unlocked)return;progress.selected=lv.id-1;progress.mode='campaign';startRound(lv.id-1,'campaign');});grid.appendChild(button);
   }
  }
@@ -111,7 +112,10 @@
   if(won&&game.mode==='campaign'){const lv=currentLevel(),accuracy=game.stats.sliced/Math.max(1,game.stats.sliced+game.stats.missed),stars=game.lives===lv.lives&&accuracy>=.98?3:game.lives>=2&&accuracy>=.85?2:1;
    progress.unlocked=Math.max(progress.unlocked,Math.min(25,lv.id+1));progress.stars[lv.id]=Math.max(progress.stars[lv.id],stars);progress.scores[lv.id]=Math.max(progress.scores[lv.id],game.score);progress.selected=Math.min(24,lv.id);
   }
+  // A final swipe must not scroll the results menu or confirm the next round.
+  controller?.reset();
   save();renderPanel(won?(currentLevel().id===25?'win':'complete'):'gameover');sfx(won?'level':reason==='Bomb hit'?'boom':'gameover');
+  if(aim.visible)$('btnStart').focus();
   if(!game.finalSubmitted){game.finalSubmitted=true;ggSubmitFinalScore(game.score);}updateHUD();
  }
  function updateAudioUI(){
@@ -121,9 +125,9 @@
  }
  function updateHUD(){
   const lv=currentLevel();$('score').textContent=game.score;$('lives').textContent=game.lives;$('combo').textContent=game.combo;$('best').textContent=best;
-  $('timeLeft').textContent=game.mode==='endless'?'∞':Math.ceil(Math.max(0,lv.duration-game.elapsed));$('stageLabel').textContent=game.mode==='endless'?'Endless Arcade':`${lv.id}/25 · ${lv.title}`;
-  $('mission').textContent=game.mode==='endless'?'Slice fruit · Avoid bombs · Chase your best':Campaign.goals(lv,game.stats,game.score).map(g=>`${g.label} ${Math.min(g.value,g.target)}/${g.target}`).join(' · ');
-  $('progressLabel').textContent=`· ${progress.unlocked} / 25 levels unlocked`;$('btnPause').disabled=!game.running;$('btnPause').textContent=game.paused?'Resume':'Pause';
+  $('timeLeft').textContent=game.mode==='endless'?'âˆž':Math.ceil(Math.max(0,lv.duration-game.elapsed));$('stageLabel').textContent=game.mode==='endless'?'Endless Arcade':`${lv.id}/25 Â· ${lv.title}`;
+  $('mission').textContent=game.mode==='endless'?'Slice fruit Â· Avoid bombs Â· Chase your best':Campaign.goals(lv,game.stats,game.score).map(g=>`${g.label} ${Math.min(g.value,g.target)}/${g.target}`).join(' Â· ');
+  $('progressLabel').textContent=`Â· ${progress.unlocked} / 25 levels unlocked`;$('btnPause').disabled=!game.running;$('btnPause').textContent=game.paused?'Resume':'Pause';
   $('frenzyFill').style.width=Math.round(clamp(game.frenzyTimer>0?game.frenzyTimer/7:game.frenzyMeter,0,1)*100)+'%';$('frenzyLabel').textContent=game.frenzyTimer>0?'FRENZY '+Math.ceil(game.frenzyTimer)+'s':'Frenzy';
   if(ggLastLiveScore!==game.score){ggLastLiveScore=game.score;ggPostLiveScore(game.score);}updateAudioUI();
  }
@@ -197,7 +201,7 @@
  }
  function posFromEvent(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
  function pointerStart(e){
-  if(e.button!==0||!game.running||game.paused||game.phase!=='play'||game.blades.size>=4&&!game.blades.has(e.pointerId))return;e.preventDefault();musicStart();const p=posFromEvent(e);game.blades.set(e.pointerId,{down:true,last:p,trail:[{...p,t:game.elapsed}]});canvas.setPointerCapture(e.pointerId);
+  if(e.button!==0||!game.running||game.paused||game.phase!=='play'||game.blades.size>=4&&!game.blades.has(e.pointerId))return;e.preventDefault();releaseBlade();aim.visible=false;musicStart();const p=posFromEvent(e);game.blades.set(e.pointerId,{down:true,last:p,trail:[{...p,t:game.elapsed}]});canvas.setPointerCapture(e.pointerId);
  }
  function pointerMove(e){
   const blade=game.blades.get(e.pointerId);if(!blade?.down||!game.running||game.paused||game.phase!=='play')return;e.preventDefault();const samples=e.getCoalescedEvents?.()||[];for(const sample of samples.length?samples:[e]){const p=posFromEvent(sample);if(Math.hypot(p.x-blade.last.x,p.y-blade.last.y)*scale<2)continue;p.tint=trySliceSegment(blade.last.x,blade.last.y,p.x,p.y);if(!game.running||game.paused)break;blade.last=p;boundedPush(blade.trail,{...p,t:game.elapsed},24);}
@@ -240,8 +244,74 @@
   });
   window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==window.location.origin)return;const d=e.data||{},type=d.type||d.event;if(type==='GG_PAUSE')setPaused(!!(d.payload?.paused??d.paused));if(type==='GG_MUTE'){progress.muted=!!(d.payload?.muted??d.muted);configureAudio();if(!progress.muted)musicStart();save();updateAudioUI();}if(type==='GG_RESTART')startRound(game.levelIndex,game.mode);});
  }
- function draw(){renderer.draw(ctx,game,viewport());}
- function loop(ts){accumulator+=Math.min(.05,Math.max(0,(ts-lastTs)/1000));lastTs=ts;while(accumulator>=1/120){update(1/120);accumulator-=1/120;}draw();requestAnimationFrame(loop);}
+ // Controller strokes use the same world coordinates and collision rules as a swipe.
+ const padId='controller';
+ const aim={x:W/2,y:H/2,dx:0,dy:0,visible:false,cut:false,precise:false};
+ function releaseBlade(){
+  aim.dx=aim.dy=0;
+  aim.cut=aim.precise=false;
+  game.blades.delete(padId);
+ }
+ function centerBlade(visible=true){
+  releaseBlade();
+  aim.x=W/2;aim.y=H/2;aim.visible=visible;
+ }
+ function activePlay(){return game.running&&!game.paused&&!document.hidden;}
+ function moveBlade(dt){
+  if(!activePlay())return;
+  for(const [id,blade] of game.blades)if(id!==padId&&blade.down)return;
+  const cutting=(aim.cut||aim.precise)&&game.phase==='play';
+  let stroke=game.blades.get(padId);
+  if(stroke&&!cutting)stroke.down=false;
+  if(!aim.dx&&!aim.dy&&!cutting)return;
+  aim.visible=true;
+  const x=aim.x,y=aim.y;
+  const speed=clamp(Math.max(W,H)*1.55,1080,2650)*(aim.precise?.42:1);
+  const distance=speed*dt/Math.max(1,Math.hypot(aim.dx,aim.dy));
+  aim.x=clamp(x+aim.dx*distance,0,W);
+  aim.y=clamp(y+aim.dy*distance,0,H);
+  if(!cutting||x===aim.x&&y===aim.y)return;
+  if(!stroke?.down){
+   stroke={down:true,trail:[{x,y,t:game.elapsed}]};
+   game.blades.set(padId,stroke);
+  }
+  const tint=trySliceSegment(x,y,aim.x,aim.y);
+  if(game.running)boundedPush(stroke.trail,{x:aim.x,y:aim.y,t:game.elapsed,tint},24);
+ }
+ const controller=window.MovementPad?.({
+  storageKey:'wga_fruit_controller_v1',
+  steer:'Aim blade',south:'Hold to slice',west:'Hold for precise cuts',east:'Centre blade',north:'Toggle sound',
+  instructions:'Move while holding a slice button. Release to avoid bombs. Cut again within 1 second in Campaign or 0.9 in Endless to build a combo.',
+  activePlay,selectable:()=>!game.running||game.paused,
+  menu:()=>game.panel!=='play'&&!document.hidden?$('panel'):null,
+  preferred:()=>$('btnStart'),
+  allowed:b=>!['btnSubmit','btnRestart'].includes(b.id),
+  back(_,key){
+   if(key!=='east'&&key!=='start')return;
+   if(['map','help'].includes(game.panel)){$('btnStart').click();$('btnStart').focus();}
+   else if(game.paused)setPaused(false);
+  },
+  setPaused,release:releaseBlade,
+  move(x,y){aim.dx=x;aim.dy=y;},
+  jump(){}, // The held state is gated until the menu confirmation is released.
+  jumpHeld(down){aim.cut=down;},
+  fire(down){aim.precise=down;},
+  dash(){centerBlade();},
+  openMap(){$('btnMute').click();}
+ });
+ function draw(){
+  renderer.draw(ctx,game,viewport());
+  if(!aim.visible||!activePlay())return;
+  ctx.save();
+  ctx.translate(aim.x,aim.y);ctx.scale(1/scale,1/scale);
+  const armed=(aim.cut||aim.precise)&&game.phase==='play';
+  ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);
+  ctx.moveTo(-7,7);ctx.lineTo(7,-7);
+  ctx.lineWidth=6;ctx.strokeStyle='#36150d';ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle=armed?(aim.precise?'#8bfdeb':'#ffca41'):'#fff';ctx.stroke();
+  ctx.restore();
+ }
+ function loop(ts){const menu=!activePlay();controller?.poll();if(menu&&activePlay())aim.visible=true;accumulator+=Math.min(.05,Math.max(0,(ts-lastTs)/1000));lastTs=ts;while(accumulator>=1/120){moveBlade(1/120);update(1/120);accumulator-=1/120;}draw();requestAnimationFrame(loop);}
  async function boot(){try{window.GG?.setSlug?.(GAME_SLUG);}catch{}configureAudio();bindEvents();resize();renderPanel('start');updateHUD();await renderer.load();game.loaded=true;renderPanel('start');lastTs=performance.now();requestAnimationFrame(loop);}
  boot();
 })();
