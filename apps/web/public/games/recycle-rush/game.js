@@ -488,8 +488,10 @@
     const lv = level();
     const cats = lv.cats;
     const s = itemSize();
-    const isPower = forcePower || (lv.power && Math.random() < .085 && !state.loop);
-    const isGrime = !isPower && Math.random() < (lv.hazardDense ? .14 : lv.kind === 'boss' || lv.kind === 'finale' ? .12 : .075);
+    // Start each boss with a visible material before Grime can obscure it on short screens.
+    const opening = state.boss && visualSerial === 0 && !forcePower;
+    const isPower = forcePower || (!opening && lv.power && Math.random() < .085 && !state.loop);
+    const isGrime = !opening && !isPower && Math.random() < (lv.hazardDense ? .14 : lv.kind === 'boss' || lv.kind === 'finale' ? .12 : .075);
     const cat = isPower ? null : isGrime ? 'grime' : choose(cats);
     const binIndex = cat && cat !== 'grime' ? correctBinFor(cat) : Math.floor(rand(0,state.bins.length));
     const bin = state.bins[clamp(binIndex,0,state.bins.length-1)] || state.bins[0];
@@ -511,7 +513,8 @@
     } else if(isGrime){
       state.items.push({ kind:'grime', cat:'grime', x, y:-s-30, w:s*1.1, h:s*1.1, vx:vx*.7, vy:baseV*.9, spin:0, age:0, tapped:false });
     } else {
-      state.items.push({ kind:'item', cat, art:AR.itemArt(cat,visualSerial++), x, y:-s-30, w:s, h:s, vx, vy:baseV, spin:0, age:0 });
+      if (opening) { x=bin.x+(bin.w-s)/2; vx=0; }
+      state.items.push({ kind:'item', cat, art:AR.itemArt(cat,visualSerial++), x, y:opening ? -s : -s-30, w:s, h:s, vx, vy:baseV, spin:0, age:0 });
     }
   }
 
@@ -685,7 +688,7 @@
       const loopBoost = state.loop ? Math.min(.22, state.time/420) : 0;
       state.spawnTimer = Math.max(.24, lv.spawn - loopBoost + rand(-.08,.08));
     }
-    if(lv.power && Math.random() < dt*.035 && !state.power) spawnItem(true);
+    if(lv.power && (!state.boss || visualSerial>0) && Math.random() < dt*.035 && !state.power) spawnItem(true);
     if(state.boss && state.boss.hp>0){
       state.bossTimer -= dt;
       if(state.bossTimer <= 0){ spawnBossHazards(); state.bossTimer = Math.max(1.7, 4.6 - level().chapter*.28 - (1-state.boss.hp/state.boss.max)*1.4); }
