@@ -6,7 +6,8 @@
   <title>Space Dodger 3D: Starfall Odyssey</title>
   <meta name="description" content="A 3D space adventure with asteroid fields, enemy ships, bosses, power-ups and story missions." />
   <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="./starfall-polish.css?v=7" />
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1" />
+  <link rel="stylesheet" href="./starfall-polish.css?v=8" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
 <body>
@@ -56,6 +57,7 @@
           <div class="launch-actions">
             <button id="startBtn" class="primary" disabled>Preparing flight</button>
             <button id="howBtn" class="secondary">Controls</button>
+            <button class="secondary padSetup" type="button">Set up controller</button>
           </div>
           <p id="campaignStatus" class="campaign-status">1/18 sectors unlocked</p>
           <p id="flightSummary" class="campaign-status"></p>
@@ -67,7 +69,7 @@
           </details>
           <p id="loadingStatus" role="status">Preparing spacecraft detail…</p>
           <p id="controlsHelp" class="controls-help">
-            WASD / Arrow keys fly. Space or hold the canvas to fire. Shift boosts. E launches a stored plasma burst. P/Escape pauses; M mutes. Mobile: drag to fly or use thrusters, FIRE, BOOST and PLASMA. The large arches mark your route. Cyan brackets show alignment in 3D. Gold cores advance objectives and green pods carry survivors. Flight progress saves every two seconds on this device and whenever you pause.
+            Controller defaults: left stick or D-pad to fly, A to fire, X to boost, B for plasma, Y for sound and Start to pause. WASD / Arrow keys fly. Space or hold the canvas to fire. Shift boosts. E launches a stored plasma burst. P/Escape pauses; M mutes. Mobile: drag to fly or use thrusters, FIRE, BOOST and PLASMA. The large arches mark your route. Cyan brackets show alignment in 3D. Gold cores advance objectives and green pods carry survivors. Flight progress saves every two seconds on this device and whenever you pause.
           </p>
         </div>
       </div>
@@ -86,7 +88,7 @@
       </div>
     </section>
 
-    <section id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="end-card"><p class="eyebrow">Flight suspended</p><h2 id="pauseTitle">Take a breath, pilot.</h2><p>Movement, threats and sector transitions are paused.</p><div class="launch-actions"><button id="resumeBtn" class="primary">Resume flight</button><button id="pauseHangarBtn" class="secondary">Flight plan</button></div></div></section>
+    <section id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="end-card"><p class="eyebrow">Flight suspended</p><h2 id="pauseTitle">Take a breath, pilot.</h2><p>Movement, threats and sector transitions are paused.</p><div class="launch-actions"><button id="resumeBtn" class="primary">Resume flight</button><button class="secondary padSetup" type="button">Set up controller</button><button id="pauseHangarBtn" class="secondary">Flight plan</button></div></div></section>
 
     <section id="mobileControls" aria-label="Mobile controls">
       <div class="pad">
@@ -111,11 +113,13 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./vendor/babylon-9.31.0.js"></script>
   <script src="./vendor/babylon-loaders-9.31.0.min.js"></script>
-  <script src="./starfall-systems.js?v=7"></script>
+  <script src="./starfall-systems.js?v=8"></script>
   <script src="./starfall-scenery.js?v=1"></script>
   <script src="./starfall-space.js?v=8"></script>
   <script src="./starfall-3d.js?v=8"></script>
-  <script src="./game.js?v=8&passport=2"></script>
+  <script src="/games/_shared/gamepad.js?v=4"></script>
+  <script src="/games/_shared/expedition-pad.js?v=4"></script>
+  <script src="./game.js?v=9&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
