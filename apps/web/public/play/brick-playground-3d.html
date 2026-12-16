@@ -9,7 +9,10 @@
     <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script defer src="/games/space-dodger/vendor/babylon-9.31.0.js"></script>
-    <script type="module" src="game.mjs?passport=2&returns=1"></script>
+    <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1" />
+    <script src="/games/_shared/gamepad.js?v=6"></script>
+    <script src="/games/_shared/expedition-pad.js?v=6"></script>
+    <script type="module" src="game.mjs?passport=2&returns=1&pad=1"></script>
   </head>
   <body>
     <canvas id="plot" aria-label="3D construction plot" tabindex="0"></canvas>
@@ -262,6 +265,7 @@
         <h2>Your worlds</h2>
         <button value="close" aria-label="Close menu">×</button>
       </form>
+      <button type="button" class="padSetup" aria-haspopup="dialog">Set up controller</button>
       <label for="name">World name</label><input id="name" maxlength="40" autocomplete="off" />
       <p id="stored">Autosaves on this device.</p>
       <div class="worldlist">

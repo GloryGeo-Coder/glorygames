@@ -354,6 +354,14 @@ input {
   border: 1px solid var(--edge);
   border-radius: 8px;
 }
+#menu .padSetup {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+#menu .padFocus { outline-color: #007466 !important; }
+#padPanel p { color: inherit; }
+#padPanel .padFocus { outline-offset: -3px; }
 dialog p {
   font-size: 13px;
 }

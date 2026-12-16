@@ -532,7 +532,15 @@ function start() {
     adjustHeight();
     refresh();
   }
+  const controller = { x: 0, z: 0, brake: false };
+  let direction = '', repeatAt = 0, shoulder = 0;
+  function resetPad() {
+    controller.x = controller.z = shoulder = 0;
+    direction = '';
+    controller.brake = false;
+  }
   function clearInputs() {
+    resetPad();
     vec.x = vec.z = 0;
     jump = false;
     activeStick = null;
@@ -1843,6 +1851,64 @@ function start() {
   window.addEventListener('pagehide', () => {
     if (kind === 'city' && (data.market?.daily || householdsFor(data).some(({ key }) => data?.[key]))) save();
   });
+  const playing = () => !document.querySelector('dialog[open]');
+  const pad = window.MovementPad?.({
+    storageKey: 'wga_brick_playground_controller_v1',
+    south: 'Place / jump / brake', west: 'Rotate brick',
+    east: 'Undo last build', north: 'Build / play or drive',
+    instructions: 'Move the preview with the left stick or D-pad. Tilt further to move faster. LB and RB cycle brick shapes. Press A once per brick. In Play, tilt to walk or run. In Drive, steer left or right and push up or down for forward or reverse. Start opens Worlds.',
+    activePlay: playing,
+    menu: () => menu.open ? menu : null,
+    selectable: () => menu.open,
+    preferred: () => menu.querySelector('.padSetup'),
+    back: () => menu.close(),
+    setPaused: () => $('worlds').click(),
+    release: resetPad,
+    fire() {},
+    jumpHeld(held) { controller.brake = mode === 'drive' && held; },
+    jump() {
+      if (mode === 'build') {
+        if ($('place').disabled && editorAvailable())
+          announce(tool === 'select' ? 'Choose Add or Move first' : 'Move the preview to a free stud');
+        else $('place').click();
+      }
+      else if (mode === 'play') jump = true;
+    },
+    use() { if (mode === 'build') $('rotate').click(); },
+    dash() { if (mode === 'build') $('undo').click(); },
+    openMap() { $(mode === 'build' ? 'play' : 'build').click(); },
+    look(value) {
+      if (Math.abs(value) < .4) { shoulder = 0; return; }
+      const step = Math.sign(value);
+      if (step === shoulder) return;
+      shoulder = step;
+      if (!editorAvailable() || $('tray').hidden) return;
+      const pieces = [...$('tray').querySelectorAll('button:not(:disabled)')];
+      const index = pieces.findIndex(b => b.dataset.type === draft.type);
+      const next = pieces[(index + step + pieces.length) % pieces.length];
+      next?.click();
+      next?.scrollIntoView({block:'nearest',inline:'nearest'});
+    },
+    move(x, y) {
+      if (mode !== 'build') {
+        controller.x = x;
+        controller.z = -y;
+        return;
+      }
+      const horizontal = Math.abs(x) > Math.abs(y);
+      const axis = horizontal ? x : -y;
+      if (Math.abs(axis) < .16 || !editorAvailable() || tool === 'select') {
+        direction = '';
+        return;
+      }
+      const step = Math.sign(axis), key = (horizontal ? 'x' : 'z') + step;
+      const now = performance.now();
+      if (direction === key && now < repeatAt) return;
+      repeatAt = now + (direction === key ? 85 + 270 * (1 - Math.abs(axis)) : 360);
+      direction = key;
+      aim(draft.x + (horizontal ? step : 0), draft.z + (horizontal ? 0 : step));
+    }
+  });
   let first = 'free';
   try {
     const last = localStorage.getItem('wga.brick.active');
@@ -1854,10 +1920,12 @@ function start() {
     announce(
       first === 'garage'
         ? 'Build on the chassis, then choose Drive'
-        : 'Tap a stud, then Place brick'
+        : 'Tap a stud or move the stick, then Place brick or A'
     );
   window.addEventListener('resize', () => s.engine.resize());
   s.engine.runRenderLoop(() => {
+    pad?.poll();
+    if (!playing()) resetPad();
     if (document.hidden) return;
     const dt = Math.min(0.1, s.engine.getDeltaTime() / 1000);
     elapsed += dt;
@@ -1879,11 +1947,11 @@ function start() {
         }
         if (mode === 'play') {
           const x =
-            vec.x +
+            vec.x + controller.x +
             Number(keys.has('d') || keys.has('arrowright')) -
             Number(keys.has('a') || keys.has('arrowleft'));
           const z =
-            vec.z +
+            vec.z + controller.z +
             Number(keys.has('w') || keys.has('arrowup')) -
             Number(keys.has('s') || keys.has('arrowdown'));
           walking = !!(x || z);
@@ -1902,17 +1970,17 @@ function start() {
         }
         if (mode === 'drive') {
           const gas =
-            vec.z +
+            vec.z + controller.z +
             Number(keys.has('w') || keys.has('arrowup')) -
             Number(keys.has('s') || keys.has('arrowdown'));
           const steer =
-            vec.x +
+            vec.x + controller.x +
             Number(keys.has('d') || keys.has('arrowright')) -
             Number(keys.has('a') || keys.has('arrowleft'));
           const controls = [
             Math.max(-1, Math.min(1, gas)),
             Math.max(-1, Math.min(1, steer)),
-            braking || keys.has(' '),
+            braking || controller.brake || keys.has(' '),
             delta
           ];
           if (townVehicle) {
