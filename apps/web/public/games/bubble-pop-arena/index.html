@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#06101f" />
 <title>Bubble Pop Arena</title>
-<link rel="stylesheet" href="./styles.css?v=2.4" />
+<link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1" />
+<link rel="stylesheet" href="./styles.css?v=2.5" />
 <link rel="stylesheet" href="/sdk/gg-sdk.css" />
 <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
 </head>
@@ -35,8 +36,8 @@
 <section class="panelInner"><div class="panelGrid">
   <div><div class="eyebrow">Endless bubble adventure</div><h1 class="panelTitle" id="panelTitle">Bubble Pop Arena</h1>
     <p class="panelText" id="panelText">Pop five safe bubbles before time runs out. Chain four quick pops, reach 25 and make Wave 3 to clear all four goals. Gold clocks extend your 45 seconds.</p>
-    <div class="panelButtons"><button class="btn primary" id="btnStart" type="button" disabled>Loading arena…</button><button class="btn" id="btnOverlay" type="button">Scoreboard</button></div>
-    <p class="panelHint">Tap or drag to pop. On a keyboard, use arrows to select, N to cycle, Enter to pop and Space to pause.</p>
+    <div class="panelButtons"><button class="btn primary" id="btnStart" type="button" disabled>Loading arena…</button><button class="btn" id="btnOverlay" type="button">Scoreboard</button><button type="button" class="btn padSetup">Set up controller</button></div>
+    <p class="panelHint">Tap or drag to pop. Controller: aim with the stick and press A to shoot. On a keyboard, use arrows to select, N to cycle, Enter to pop and Space to pause.</p>
     <p class="panelHint">Blue: points · Gold clock: +2.4s · Ice: slow bubbles · Purple star: bonus · Red bomb: −30 points</p>
     <p class="bestLine" id="roundSummary">20 pops or 25 seconds bring the next wave.</p>
     <p class="panelHint">Pause to keep this round open. Your best score and sound settings stay on this browser when you leave.</p>
@@ -51,7 +52,9 @@
 <link rel="stylesheet" href="/games/_shared/arcade-passport.css?v=2">
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="/sdk/gg-sdk.js"></script><script src="/games/_shared/gg-sdk.js"></script>
-<script src="./bubble-rules.js?v=2.5"></script><script src="./bubble-music.js?v=2.1"></script><script src="./bubble-audio.js?v=2.1"></script><script src="./game.js?v=2.5&passport=2"></script>
+<script src="/games/_shared/gamepad.js?v=5"></script>
+<script src="/games/_shared/expedition-pad.js?v=5"></script>
+<script src="./bubble-rules.js?v=2.5"></script><script src="./bubble-music.js?v=2.1"></script><script src="./bubble-audio.js?v=2.1"></script><script src="./game.js?v=2.6&passport=2"></script>
 <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>
