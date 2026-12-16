@@ -1026,6 +1026,7 @@
   }
 
   function tickTrace() {
+    if ($('#padPanel')?.open) return;
     if (!state.started || state.gameOver || document.hidden || mode === 'practice') return;
     const active = state.connected === 'orchid-relay' && !state.completed.lock_token || state.connected === 'beacon-response' && !state.completed.beacon_decision;
     if (!active) return;

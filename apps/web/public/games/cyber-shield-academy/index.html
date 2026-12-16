@@ -135,6 +135,7 @@
       <details class="case-actions" id="caseActions">
         <summary>Case controls</summary>
         <div class="case-menu" id="caseMenu">
+          <button class="padSetup" type="button" aria-haspopup="dialog" hidden>Set up controller</button>
           <button id="muteBtn">Sound On</button>
           <button id="retryBtn">Retry Chapter</button>
           <label for="practiceSelect">Untimed practice chapter</label>
@@ -167,6 +168,7 @@
       </div>
       <button id="overlayStartBtn" disabled>Loading investigation…</button>
       <button id="overlayPracticeBtn" disabled>Untimed Practice</button>
+      <button class="padSetup" type="button" aria-haspopup="dialog" hidden>Set up controller</button>
     </div>
   </div>
 
@@ -174,7 +176,12 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="cyber-campaign.js?v=3.2"></script>
   <script src="cyber-progress.js?v=3.3"></script>
-  <script src="game.js?v=4&passport=2"></script>
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+  <link rel="stylesheet" href="academy-pad.css">
+  <script src="/games/_shared/gamepad.js?v=6"></script>
+  <script src="/games/_shared/expedition-pad.js?v=6"></script>
+  <script src="game.js?v=5&passport=2"></script>
+  <script src="academy-pad.js"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

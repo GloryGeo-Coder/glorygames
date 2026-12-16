@@ -1,0 +1,35 @@
+.academy-focus {
+  outline: 3px solid #ffde78 !important;
+  outline-offset: -3px;
+  scroll-margin-block: 48px 8px;
+}
+.padSetup, #padPanel .action-row button { min-height: 44px; }
+#academyKeys {
+  width: min(96vw, 530px);
+  max-height: 94dvh;
+  overflow: auto;
+  margin: auto;
+  background: #061b2b;
+  border: 1px solid #42d7ed;
+  border-radius: 16px;
+  padding: 10px;
+  color: white;
+}
+#academyKeys::backdrop { background: #001421df; }
+#academyKeys output {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  background: #020c16;
+  color: #67ffcc;
+  font: bold 16px monospace;
+}
+#academyKeys p { font: 13px/1.4 system-ui; margin: 6px 0; }
+#academyKeys div { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 3px; }
+#academyKeys button { min-width: 0; min-height: 40px; padding: 3px; font: bold 15px monospace; }
+#academyKeys button:nth-last-child(-n+4) { grid-column: span 2; font-size: 13px; }
+@media(max-height:440px) {
+  #academyKeys button { min-height: 31px; }
+  #academyKeys { padding: 6px; }
+}
