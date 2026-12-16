@@ -202,7 +202,8 @@
    if(target?.revision)startRevision('focus',true);
    else if(target)startMission(target.mission);
   }
-  return {engine,view,audio,startMission,beginExplore,openMenu,render,postScore,get paused(){return paused;},get exploring(){return exploring;},get pointers(){return pointers.size;},dispose(){stop();disposed=true;for(const remove of handlers)remove();audio.dispose();}};
+  const controller=win.AtlasPad?.({view,engine,active,selectMap,openMenu,closePanels,exploring:()=>exploring});
+  return {engine,view,audio,startMission,beginExplore,openMenu,render,postScore,get paused(){return paused;},get exploring(){return exploring;},get pointers(){return pointers.size;},dispose(){controller?.dispose();stop();disposed=true;for(const remove of handlers)remove();audio.dispose();}};
  }
  const api={create};if(typeof module==='object'&&module.exports)module.exports=api;else if(root.document)create(root,root.document);
 })(typeof window!=='undefined'?window:globalThis);
