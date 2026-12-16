@@ -211,3 +211,14 @@ button:disabled{opacity:.48;cursor:not-allowed}
   #analysis{grid-column:2;grid-row:1/4;margin:0;font-size:12px;padding:8px}
   #collection,.setup,.panelHint{grid-column:1/-1}
 }
+
+.panelButtons .padSetup{color:#b6fff2;background:#113d4d;border-color:#62ffda88}
+#padPanel{background:linear-gradient(145deg,#152e49,#081624);border-color:#62ffda;color:#fff5df}
+#padPanel h2,#padPanel .padKeys b,#padStatus{color:#62ffda}
+#padTest{background:#061529}
+#padPanel button{background:#164359;border-color:#73dfeb}
+#padPanel #padClose{background:#ffd65b;color:#17232b}
+#padPanel #padSensitivity{display:none}
+@media(min-width:640px) and (max-height:500px){
+  #padPanel .padKeys{grid-row:1/7}
+}

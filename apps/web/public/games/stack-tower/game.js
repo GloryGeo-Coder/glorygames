@@ -424,6 +424,7 @@
     state.paused = value;
     updateHUD();
     if (state.paused) {
+      controller?.reset();
       stopMusic();
       setup.hidden=true;
       btnPause.textContent = 'Resume';
@@ -443,6 +444,7 @@
     state.running = false;
     state.paused = false;
     stopMusic();
+    controller?.reset();
     if(won && state.goal){
       if(state.mode==='daily'&&!challengeProfile.dates.includes(state.goal.day))challengeProfile.dates.push(state.goal.day);
       if(state.mode==='timed')challengeProfile.timedWins++;
@@ -657,7 +659,7 @@
     state.paused = state.running && !state.gameOver ? true : state.paused;
     stopMusic();
     review(state.gameOver ? lastLanding : null);setup.hidden=state.running;
-    showPanel('How to play', 'Match the gold pointers. They turn mint when the block is centred. Tap the play area or Drop, or press Space, Enter or ↓.\n\n• Overhangs fall away. A complete miss ends the run.\n• Three perfect drops in a stage earn a contract bonus. Four earn a repair. Perfect drops also charge Focus to slow the next blocks.\n• Reach floor 10 for Cloud Gardens and floor 20 for Aurora Summit.\n• Pause keeps this tower in the open tab. Closing starts a fresh tower. Your best height, perfect streak medals, styles and completed challenges stay here when browser storage is available.');
+    showPanel('How to play', 'Controller: hold the timing guide button and tap A in the mint band. Match the gold pointers. They turn mint when the block is centred. Tap the play area or Drop, or press Space, Enter or ↓.\n\n• Overhangs fall away. A complete miss ends the run.\n• Three perfect drops in a stage earn a contract bonus. Four earn a repair. Perfect drops also charge Focus to slow the next blocks.\n• Reach floor 10 for Cloud Gardens and floor 20 for Aurora Summit.\n• Pause keeps this tower in the open tab. Closing starts a fresh tower. Your best height, perfect streak medals, styles and completed challenges stay here when browser storage is available.');
   };
   btnPause.onclick = togglePause;
   btnDrop.onclick = (e) => handleDropInteraction(e);
@@ -684,7 +686,59 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
 
   let last = performance.now();
+  let timingGuide = false;
+  const playing = () => state.running && !state.paused && !state.gameOver && !document.hidden;
+  const controller = window.MovementPad?.({
+    storageKey: 'wga_stack_controller_v1',
+    steer: 'Navigate menus', south: 'Place one block', west: 'Hold for timing guide',
+    east: 'Use earned repair', north: 'Toggle music',
+    instructions: 'Hold the timing guide button and tap A when the diamond enters the mint band. Release A before the next floor. After a miss, select Practise this drop to rehearse without scoring.',
+    activePlay: playing,
+    selectable: () => !state.running || state.paused,
+    menu: () => panel.style.display !== 'none' && !document.hidden ? panel : null,
+    preferred: () => btnStart,
+    back(_,key) {
+      if (state.paused && (key === 'start' || key === 'east')) setPaused(false);
+    },
+    setPaused,
+    move() {},
+    fire(held) { timingGuide = held; },
+    release() { timingGuide = false; },
+    jump: dropBlock,
+    dash() { if (!btnRepair.disabled) btnRepair.click(); },
+    openMap() { btnMusic.click(); }
+  });
+
+  // Magnify the same centre offset used by dropBlock. Outside the range,
+  // the diamond waits at the edge until the moving slab comes into view.
+  function drawTimingGuide() {
+    if (!timingGuide || !playing() || !state.current) return;
+    const offset = state.current.x - state.stack.at(-1).x;
+    const half = Math.min(125, cw() * .35);
+    const zoom = half / 80;
+    const band = perfectTolerance() * zoom;
+    const x = Math.max(-half, Math.min(half, offset * zoom));
+    ctx.save();
+    ctx.translate(cw()/2, ch()-24);
+    ctx.fillStyle = '#061529ee';
+    ctx.fillRect(-half-12,-16,half*2+24,32);
+    ctx.fillStyle = '#638399';
+    ctx.fillRect(-half,-2,half*2,4);
+    ctx.fillStyle = '#62ffda';
+    ctx.fillRect(-band,-9,band*2,18);
+    ctx.translate(x,0);
+    ctx.rotate(Math.PI/4);
+    ctx.strokeStyle = '#061529';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-5,-5,10,10);
+    ctx.fillStyle = isPerfectAlignment(offset) ? '#fff' : '#ffd65b';
+    ctx.fillRect(-5,-5,10,10);
+    ctx.restore();
+  }
+
   function loop(now) {
+    // Judge the last visible position before advancing the next frame.
+    controller?.poll();
     const elapsed = Math.max(0, (now - last) / 1000);
     const dt = Math.min(0.033, elapsed);
     last = now;
@@ -780,6 +834,7 @@
 
     ctx.restore();
 
+    drawTimingGuide();
     if (state.paused && state.running) {
       ctx.save();
       ctx.fillStyle = 'rgba(0,0,0,.28)';
