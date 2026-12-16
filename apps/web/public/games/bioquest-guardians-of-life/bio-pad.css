@@ -1,0 +1,14 @@
+.topbar { flex-wrap: wrap; }
+.topbar .top-actions { margin-left: auto; }
+.topbar .padSetup, #padPanel .action-row button { min-height: 44px; border-color: #67c7a8; }
+#app .bio-focus {
+  outline: 3px solid #ffde78;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #10362f;
+  scroll-margin: 12px;
+}
+#padPanel button { white-space: normal; }
+@media (max-width: 600px) {
+  .topbar .padSetup { width: 100%; }
+  .topbar { gap: 6px; }
+}
