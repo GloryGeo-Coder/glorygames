@@ -659,6 +659,13 @@
     if(["d","arrowright"].includes(k)) setKey("right",false);
   });
 
+  window.PhysicsPad?.({
+    playing:()=>state.started&&!state.paused,
+    walk(x){setKey('left',x<-.25,'pad');setKey('right',x>.25,'pad');},
+    jump, interact:useTool, blast:forceBlast, pause:togglePause,
+    canResume:()=>state.started&&state.paused
+  });
+
   function bindHold(btn,on,off){
     btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);ensureAudio();on(e.pointerId);});
     const release=e=>off?.(e.pointerId);btn.addEventListener('pointerup',release);btn.addEventListener('pointercancel',release);btn.addEventListener('lostpointercapture',release);

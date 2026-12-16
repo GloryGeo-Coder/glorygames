@@ -19,7 +19,8 @@
   let terrain=A.route(m),stationX=terrain.stations,endX=terrain.end,length=terrain.length;
   const dialogs=[...document.querySelectorAll('dialog')];
   const modal=()=>dialogs.some(d=>d.open);
-  const clearInput=()=>{keys.left.clear();keys.right.clear();player.vx=0;};
+  let padAxis=0;
+  const clearInput=()=>{padAxis=0;keys.left.clear();keys.right.clear();player.vx=0;};
   function checkpoint(){if(cp){cp.x=player.x;profile.checkpoints[m.id]=cp;if(cp.cells.length)profile.records[m.id]=Math.max(profile.records[m.id]||0,cp.cells.length);}saveAvailable=A.save(adventureStore,profile);if(!saveAvailable&&!storageWarned){storageWarned=true;notice(conflict?'Another tab changed your save. Reopen the game for the newer checkpoint.':'Saving is unavailable in this browser. Keep this tab open to retain progress.');}}
   function notice(text){$('notice').textContent=text;clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('notice').textContent='',3800);}
   function open(id){checkpoint();if(id==='pauseDialog')document.querySelector('#pauseDialog .eyebrow').textContent=saveAvailable?'CHECKPOINT SAVED':'PAUSED • SAVING UNAVAILABLE';clearInput();audio.stop();$(id).showModal();$(id).scrollTop=0;}
@@ -224,7 +225,7 @@
   function update(dt){
     if(!running||modal()||document.hidden)return;
     const wasGround=player.ground;
-    time+=dt;player.landing=Math.max(0,player.landing-dt);player.cheer=Math.max(0,player.cheer-dt);player.flash=Math.max(0,player.flash-dt);const move=Number(keys.right.size>0)-Number(keys.left.size>0),target=move*265;
+    time+=dt;player.landing=Math.max(0,player.landing-dt);player.cheer=Math.max(0,player.cheer-dt);player.flash=Math.max(0,player.flash-dt);const move=Number(keys.right.size>0)-Number(keys.left.size>0),target=(move||padAxis)*265;
     player.vx+=(target-player.vx)*Math.min(1,dt*13);if(move)player.facing=move;
     const barrier=cp.solved.length<3?stationX[[0,1,2].find(i=>!cp.solved.includes(i))]+100:length-55;
     player.x=A.clamp(player.x+player.vx*dt,45,barrier);if(player.x===barrier&&player.vx>0)player.vx=0;const previousY=player.y;player.vy+=1250*dt;player.y+=player.vy*dt;
@@ -339,7 +340,7 @@
     if(!running||modal())return;
     const next=stationX.findIndex((_,i)=>!cp.solved.includes(i));
     const dest=next<0?endX:stationX[next];
-    $('pipTitle').textContent=next<0?'District relay':("Station "+(next+1)+" � "+m.stations[next].name);
+    $('pipTitle').textContent=next<0?'District relay':("Station "+(next+1)+" · "+m.stations[next].name);
     $('pipDirections').textContent=nearest
       ? next<0?'Use Interact to bring the district back online.':'Use Interact to open the bench. Make a prediction, run a test and check your reading.'
       : "Move "+(dest>player.x?'right':'left')+" until Interact lights up. Jump over patrolling drones. "+(next<0?'All three stations are ready.':'Look for the glowing number on the console.');
@@ -411,5 +412,9 @@
   resize();
   if(point&&new URLSearchParams(location.search).get('resume')==='1')launch(point.index,false,true);
   else open('homeDialog');
+  window.PhysicsPad?.({
+    playing:()=>running&&!modal(), walk:x=>{padAxis=x;},
+    jump, interact, pause, map:missionMap
+  });
   requestAnimationFrame(loop);
 })();
