@@ -117,6 +117,15 @@ async function run(browser,width,height){
     await hit('.padSetup');
     assert.match(await page.innerText('#padSensitivity'),/Gentle/);
     await tap(9);
+    // Reopen a starred campaign from storage and check the actual map glyphs.
+    await page.evaluate(()=>localStorage.setItem('gg_fruit_slice_progress_v1',
+      JSON.stringify({mode:'campaign',selected:1,unlocked:2,stars:{1:2},scores:{1:450}})));
+    await page.reload();
+    await page.waitForSelector('#btnStart:enabled');
+    await hit('#btnLevels');
+    assert.deepEqual(await page.locator('#levelMap .stars').evaluateAll(
+      nodes=>nodes.slice(0,3).map(n=>n.textContent)),['\u2605\u2605','\u2606','\u{1f512}']);
+    await hit('#btnStart');
     await hit('#btnEndless');
     await hit('#btnStart');
     await page.waitForFunction(()=>observe().phase==='play');

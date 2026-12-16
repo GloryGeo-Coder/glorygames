@@ -85,25 +85,25 @@
   game.panel=mode;$('panel').style.display='flex';$('modeSelect').hidden=mode!=='start';$('levelMap').hidden=mode!=='map';$('audioSettings').hidden=!['pause','gameover','complete','win'].includes(mode);
   $('btnHow').hidden=['help','map'].includes(mode);$('btnLevels').hidden=['help','map'].includes(mode);$('btnRestart').hidden=!['pause','gameover','complete'].includes(mode);$('btnSubmit').hidden=!['pause','gameover','complete','win'].includes(mode);$('btnMenu').hidden=!['pause','gameover','complete','win'].includes(mode);$('tips').hidden=!['start','help'].includes(mode);$('roundSummary').hidden=!['gameover','complete','win'].includes(mode);
   const lv=currentLevel(),selected=LEVELS[progress.selected];let title,text,button;
-  if(mode==='start'){title='Fruit Slice';text=progress.mode==='campaign'?`${selected.id}. ${selected.title}\n${selected.chapter} Â· ${selected.duration} seconds Â· ${selected.lives} lives\nReach every target before time runs out. Bombs end the round.`:'Endless Arcade\nThree lives, golden fruit, fast combos and seven-second frenzy. A bomb ends the run. Chase your best score.';button=progress.mode==='campaign'?'Play Level '+selected.id:'Play Endless';}
+  if(mode==='start'){title='Fruit Slice';text=progress.mode==='campaign'?`${selected.id}. ${selected.title}\n${selected.chapter} · ${selected.duration} seconds · ${selected.lives} lives\nReach every target before time runs out. Bombs end the round.`:'Endless Arcade\nThree lives, golden fruit, fast combos and seven-second frenzy. A bomb ends the run. Chase your best score.';button=progress.mode==='campaign'?'Play Level '+selected.id:'Play Endless';}
   if(mode==='pause'){title='Round Paused';text='Take a breath. Your fruit, timer and combo wait here.\nAdjust the soundtrack and effects before you resume.';button='Resume';}
   if(mode==='help'){title='How to Play';text='Hold and drag the mouse, or swipe a finger through fruit. Two fingers can make separate safe cuts. Controller: aim with the stick, hold A to slice and release to move safely.\n\nMissed fruit costs one life. A bomb ends the round, so use short swipes near hazards. Golden fruit carries a star and gives bonus points. Chain cuts within one second for combos; fill the meter to trigger seven seconds of frenzy.\n\nCampaign has 25 trials with score, fruit and special targets. Complete a trial to unlock the next. Endless keeps its original three-life rules.\n\nP or Escape pauses. Pause also contains music, effects, restart and score controls. Switching tabs pauses the round. Return to the open tab and choose Resume to keep playing. Closing the tab ends the round. Completed trials and their stars stay on this browser.';button='Back';}
   if(mode==='map'){title='Sunset Trials';text='Complete each trial to unlock the next. Replay unlocked stages to improve your stars.';button='Back';renderMap();}
   if(mode==='complete'||mode==='win'){title=mode==='win'?'Sunset Champion!':lv.title+' Complete';text=mode==='win'?'All 25 trials are complete. Your timing, control and calm have earned the sunset crown.':'The next sunset trial is unlocked. Keep your blade precise and your eyes on the fuse.';button=mode==='win'?'View Campaign':'Next Level';}
-  if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} Â· Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
+  if(mode==='gameover'){title=game.endReason||'Round Over';text=`Score ${game.score} · Best ${best}\n${game.mode==='campaign'?'Try the same trial again. Your unlocked levels stay saved.':'Every clean swipe builds your next great run.'}`;button='Try Again';}
   if(mode==='start'&&progress.mode==='campaign'&&Campaign.destination(progress)?.level.id===selected.id){
    text+='\nStars and trial unlocks stay saved. Each attempt starts with a full timer.';
   }
-  $('panelTitle').textContent=title||'Fruit Slice';$('panelText').textContent=text||'';$('btnStart').textContent=game.loaded?button:'Preparing dojoâ€¦';$('btnStart').disabled=!game.loaded;$('panelEyebrow').textContent=mode==='start'?(progress.mode==='campaign'?selected.chapter:'Endless Arcade'):game.mode==='campaign'?lv.chapter:'Endless Arcade';
+  $('panelTitle').textContent=title||'Fruit Slice';$('panelText').textContent=text||'';$('btnStart').textContent=game.loaded?button:'Preparing dojo…';$('btnStart').disabled=!game.loaded;$('panelEyebrow').textContent=mode==='start'?(progress.mode==='campaign'?selected.chapter:'Endless Arcade'):game.mode==='campaign'?lv.chapter:'Endless Arcade';
   $('btnCampaign').setAttribute('aria-pressed',String(progress.mode==='campaign'));$('btnEndless').setAttribute('aria-pressed',String(progress.mode==='endless'));
   const accuracy=game.stats.sliced+game.stats.missed?Math.round(game.stats.sliced/(game.stats.sliced+game.stats.missed)*100):0;
-  $('roundSummary').textContent=`${game.score} points Â· ${game.stats.sliced} fruit Â· ${accuracy}% accuracy Â· Best combo ${game.stats.bestCombo}`;
+  $('roundSummary').textContent=`${game.score} points · ${game.stats.sliced} fruit · ${accuracy}% accuracy · Best combo ${game.stats.bestCombo}`;
   updateAudioUI();
  }
  function openAux(mode){if(game.running&&!game.paused)setPaused(true);game.backPanel=game.panel;renderPanel(mode);}
  function renderMap(){
   const grid=$('levelMap');grid.innerHTML='';for(const lv of LEVELS){const button=document.createElement('button'),unlocked=lv.id<=progress.unlocked;button.type='button';button.className='mapNode'+(lv.id-1===progress.selected?' current':'');button.disabled=!unlocked;
-   button.innerHTML=`<strong>${lv.id}. ${lv.title}</strong><small>${unlocked?lv.chapter:'Locked'} Â· ${lv.duration}s</small><span class="stars">${unlocked?'â˜…'.repeat(progress.stars[lv.id])||'â˜†':'ðŸ”’'}</span>`;
+   button.innerHTML=`<strong>${lv.id}. ${lv.title}</strong><small>${unlocked?lv.chapter:'Locked'} · ${lv.duration}s</small><span class="stars">${unlocked?'★'.repeat(progress.stars[lv.id])||'☆':'🔒'}</span>`;
    button.addEventListener('click',()=>{if(lv.id>progress.unlocked)return;progress.selected=lv.id-1;progress.mode='campaign';startRound(lv.id-1,'campaign');});grid.appendChild(button);
   }
  }
@@ -125,9 +125,9 @@
  }
  function updateHUD(){
   const lv=currentLevel();$('score').textContent=game.score;$('lives').textContent=game.lives;$('combo').textContent=game.combo;$('best').textContent=best;
-  $('timeLeft').textContent=game.mode==='endless'?'âˆž':Math.ceil(Math.max(0,lv.duration-game.elapsed));$('stageLabel').textContent=game.mode==='endless'?'Endless Arcade':`${lv.id}/25 Â· ${lv.title}`;
-  $('mission').textContent=game.mode==='endless'?'Slice fruit Â· Avoid bombs Â· Chase your best':Campaign.goals(lv,game.stats,game.score).map(g=>`${g.label} ${Math.min(g.value,g.target)}/${g.target}`).join(' Â· ');
-  $('progressLabel').textContent=`Â· ${progress.unlocked} / 25 levels unlocked`;$('btnPause').disabled=!game.running;$('btnPause').textContent=game.paused?'Resume':'Pause';
+  $('timeLeft').textContent=game.mode==='endless'?'∞':Math.ceil(Math.max(0,lv.duration-game.elapsed));$('stageLabel').textContent=game.mode==='endless'?'Endless Arcade':`${lv.id}/25 · ${lv.title}`;
+  $('mission').textContent=game.mode==='endless'?'Slice fruit · Avoid bombs · Chase your best':Campaign.goals(lv,game.stats,game.score).map(g=>`${g.label} ${Math.min(g.value,g.target)}/${g.target}`).join(' · ');
+  $('progressLabel').textContent=`· ${progress.unlocked} / 25 levels unlocked`;$('btnPause').disabled=!game.running;$('btnPause').textContent=game.paused?'Resume':'Pause';
   $('frenzyFill').style.width=Math.round(clamp(game.frenzyTimer>0?game.frenzyTimer/7:game.frenzyMeter,0,1)*100)+'%';$('frenzyLabel').textContent=game.frenzyTimer>0?'FRENZY '+Math.ceil(game.frenzyTimer)+'s':'Frenzy';
   if(ggLastLiveScore!==game.score){ggLastLiveScore=game.score;ggPostLiveScore(game.score);}updateAudioUI();
  }
