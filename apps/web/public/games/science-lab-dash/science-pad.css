@@ -1,0 +1,6 @@
+#padPanel .padKeys{grid-template-columns:1fr 1fr}
+.padSetup,.labCycle{background:#104462;color:white;border:1px solid #53ddff;border-radius:12px;padding:10px}
+.labCycle{margin:6px 0}
+#padPanel{background:linear-gradient(145deg,#12385a,#051228);color:white}
+#padPanel button{background:#124964}
+#padPanel .padKeys b{color:#9af2ff}

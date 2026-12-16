@@ -2509,6 +2509,12 @@
     initBadges();
   }
 
+  window.SciencePad?.({
+    playing:()=>game.mode==='play'&&!game.pausedForQuestion&&!audioDialog.open,
+    lane:moveLane, shoot, shield:useShield, pause:pauseMission,
+    map:()=>els.btnMap.click(), paused:()=>game.mode==='paused'
+  });
+
   function moveLane(dir){
     if(game.mode !== 'play' || game.pausedForQuestion) return;
     const previous=game.player.targetLane;
