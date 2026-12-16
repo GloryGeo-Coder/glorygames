@@ -386,6 +386,10 @@
     baseImage.onerror = missing;
     if (baseImage.complete && !baseImage.naturalWidth) missing();
     let pointer = null;
+    // Share the lens bounds and scan target across touch, keyboard and controller.
+    stage.moveLens = (dx, dy) => {
+      if (active() && !finished && pointer === null) position(x + dx, y + dy);
+    };
     function aim(event) {
       if (finished) return;
       const r = stage.getBoundingClientRect();
