@@ -37,8 +37,9 @@
   function shoot(forceUp=false,assist=false){
    if(!active()||p.fireCd>0)return false;
    const up=forceUp||state.keys.up,weapon=p.weapon,spd=Math.max(W*.95,880*U),damage=weapon==='Plasma'?30:weapon==='Pulse'?26:weapon==='Laser'?20:weapon==='Spread'?17:16;
-   let angle=up?-Math.PI/2:p.facing>0?0:Math.PI;
-   if(assist&&!up){const targets=[...state.enemies.filter(e=>e.x+e.w>0&&e.x<W),...(state.boss?[state.boss]:[])];const t=targets.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(t){angle=Math.atan2(t.y+t.h*.5-(p.y+p.h*.4),t.x+t.w*.5-(p.x+p.w*.5));p.facing=Math.cos(angle)<0?-1:1;}}
+   const directed=Number.isFinite(state.keys.aim);
+   let angle=directed?state.keys.aim:up?-Math.PI/2:p.facing>0?0:Math.PI;
+   if(assist&&!directed&&!up){const targets=[...state.enemies.filter(e=>e.x+e.w>0&&e.x<W),...(state.boss?[state.boss]:[])];const t=targets.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(t){angle=Math.atan2(t.y+t.h*.5-(p.y+p.h*.4),t.x+t.w*.5-(p.x+p.w*.5));p.facing=Math.cos(angle)<0?-1:1;}}
    const color=weapon==='Plasma'?'#ff4dbd':weapon==='Pulse'?'#74ffc1':weapon==='Spread'?'#ffd76d':'#45dcff';
    for(const offset of weapon==='Spread'?[-.14,0,.14]:[0]){if(state.bullets.length>=80)state.bullets.shift();state.bullets.push({x:p.x+p.w*.5,y:p.y+p.h*.4,vx:Math.cos(angle+offset)*spd,vy:Math.sin(angle+offset)*spd,r:Math.max(2.5,5*U),damage:damage*(assist?.9:1),color,life:2.4});}
    p.aimAngle=angle;
@@ -104,6 +105,10 @@
    for(const k of['fireCd','dashCd','dashT','shield','empCd','invuln','muzzle','landT','pulseT','hitT'])p[k]=Math.max(0,p[k]-dt);p.anim+=dt;
    const dir=Number(!!state.keys.right)-Number(!!state.keys.left);if(dir)p.facing=dir;
    p.vx=(p.dashT>0?p.dashDir*2.3:dir)*Math.max(W*.34,290*U);
+   if(Number.isFinite(state.keys.aim)){
+    p.aimAngle=state.keys.aim;
+    if(Math.abs(Math.cos(p.aimAngle))>.01)p.facing=Math.sign(Math.cos(p.aimAngle));
+   }
    if(state.keys.shoot||state.keys.upFire||state.autoFire)shoot(state.keys.upFire, state.autoFire&&!state.keys.shoot&&!state.keys.upFire);
    if(p.onGround)p.stepPhase+=Math.abs(p.vx)*dt/(18*U);
    p.vy+=1500*U*dt;p.x=clamp(p.x+p.vx*dt,8,W-p.w-8);p.y+=p.vy*dt;if(p.y+p.h>=groundY()){if(!p.onGround&&p.vy>120*U)p.landT=.16;p.y=groundY()-p.h;p.vy=0;p.onGround=true;p.jumps=0;}else p.onGround=false;

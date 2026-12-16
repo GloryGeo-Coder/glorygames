@@ -39,7 +39,7 @@ window.ExpeditionPad = actions => {
   } catch {}
   const west=actions.west || 'Hold to shoot', east=actions.east || 'Dash';
   function labels(save) {
-    sensitivity.textContent = (actions.steer?'Steering sensitivity: ':'Stick response: ') + ['Gentle','Normal','Quick'][speed];
+    sensitivity.textContent = (actions.aim?'Aim sensitivity: ':actions.steer?'Steering sensitivity: ':'Stick response: ') + ['Gentle','Normal','Quick'][speed];
     byId('padWest').textContent = swapped ? east : west;
     byId('padEast').textContent = swapped ? west : east;
     swap.setAttribute('aria-pressed',String(swapped));
@@ -97,6 +97,11 @@ window.ExpeditionPad = actions => {
     up:'Up',down:'Down',left:'Left',right:'Right',lt:'Left trigger',rt:'Right trigger'};
   const adapter = window.WgaGamepad?.create(window, {
     pedals:actions.pedals,
+    aim:actions.aim ? (x,y,lb,rt)=>{
+      if(panel.open){
+        if(x||y)test.textContent='Aim  '+Math.round(x*100)+'% horizontal / '+Math.round(y*100)+'% vertical';
+      }else if(actions.activePlay())actions.aim(x,y,lb,rt,speed);
+    } : undefined,
     look:actions.look ? value=>actions.look(!panel.open&&actions.activePlay()?value:0) : undefined,
     issue(code){if(issue!==code){issue=code;refresh();}},
     select(pads,current){

@@ -19,3 +19,11 @@
 #startBtn{background:linear-gradient(120deg,#0b6981,#5047bf);border-color:#64f9ea}
 @media(max-width:420px){#pilot{width:33%}.intro .phaseTip{font-size:12px}}
 @media(max-height:440px){#pilot{display:none}}
+
+/* Fort Nova controller console */
+#padPanel{background:linear-gradient(145deg,#11294a,#090d22);border-color:#50ebff;color:#e8faff}
+#padPanel h2,#padStatus{color:#83fcff}
+#padPanel button,.padSetup{background:#142e50;border-color:#4184aa}
+#padPanel #padClose{background:#79f6ff;color:#06172a}
+#padTest{background:#050c1b;color:#ffe18f}
+.padFocus{outline:3px solid #83fcff;outline-offset:2px}
