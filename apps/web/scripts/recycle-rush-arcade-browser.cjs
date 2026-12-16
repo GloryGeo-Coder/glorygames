@@ -46,7 +46,8 @@ for(const[width,height,touch]of [[320,568,true],[390,844,true],[844,390,true],[7
   await page.waitForFunction(({sheet,row})=>window.__arcadePaints?.some(p=>p.src.endsWith(sheet)&&p.sy===row*256),{sheet:boss.sheet,row:boss.row});
   const drawn=await page.evaluate(({sheet,row})=>window.__arcadePaints.find(p=>p.src.endsWith(sheet)&&p.sy===row*256),{sheet:boss.sheet,row:boss.row});assert.ok(drawn.x-drawn.w/2>=0&&drawn.x+drawn.w/2<=area.width+1&&drawn.y-drawn.h/2>=0&&drawn.y+drawn.h/2<=area.height+1);
   const mapping=Object.fromEntries(Object.entries(A.variants).flatMap(([cat,list])=>list.map(id=>[id+'.webp',cat]))),binArt=Object.fromEntries(Object.entries(A.variants).map(([cat,list])=>[cat,list[0]+'.webp']));
-  await page.waitForFunction(readSortTarget,{mapping,binArt});
+  // Start controlled stepping before the first target arrives. Waiting in real time
+  // and then pausing 250 ms later could skip that target on a short canvas.
   const point=async(x,y)=>{
    assert.ok(Number.isFinite(x)&&Number.isFinite(y),'Finite canvas coordinates required');
    const destination=await page.evaluate(({x,y})=>{

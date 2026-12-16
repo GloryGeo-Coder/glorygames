@@ -8,6 +8,14 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="story.css?v=verdale1" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
+  <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+  <style>
+    #storyRoot button.padFocus, #screenOverlay button.padFocus {
+      outline: 3px solid #ffe46e !important;
+      outline-offset: -4px;
+      box-shadow: inset 0 0 0 6px #003f39;
+    }
+  </style>
 </head>
 <body>
   <main class="game-shell">
@@ -70,6 +78,7 @@
           <button id="loopBtn" type="button">Loop Mode</button>
           <button id="badgesBtn" type="button">Eco-Badges</button>
           <button id="settingsBtn" type="button">Settings</button>
+          <button type="button" class="padSetup">Set up controller</button>
         </div>
       </div>
 
@@ -131,6 +140,9 @@
   <script src="story-sprites.js"></script>
   <script src="story-audio.js"></script>
   <script src="arcade-art.js"></script>
+  <script src="/games/_shared/gamepad.js?v=6"></script>
+  <script src="/games/_shared/expedition-pad.js?v=6"></script>
+  <script src="recycle-pad.js?v=1"></script>
   <script src="game.js?passport=2"></script>
   <script src="/games/_shared/checkpoint-guard.js"></script>
   <script src="story.js?passport=2&resume=1&verdale=1"></script>

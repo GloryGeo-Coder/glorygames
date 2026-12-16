@@ -488,8 +488,10 @@
     const lv = level();
     const cats = lv.cats;
     const s = itemSize();
-    const isPower = forcePower || (lv.power && Math.random() < .085 && !state.loop);
-    const isGrime = !isPower && Math.random() < (lv.hazardDense ? .14 : lv.kind === 'boss' || lv.kind === 'finale' ? .12 : .075);
+    // Start each boss with a visible material before Grime can obscure it on short screens.
+    const opening = state.boss && visualSerial === 0 && !forcePower;
+    const isPower = forcePower || (!opening && lv.power && Math.random() < .085 && !state.loop);
+    const isGrime = !opening && !isPower && Math.random() < (lv.hazardDense ? .14 : lv.kind === 'boss' || lv.kind === 'finale' ? .12 : .075);
     const cat = isPower ? null : isGrime ? 'grime' : choose(cats);
     const binIndex = cat && cat !== 'grime' ? correctBinFor(cat) : Math.floor(rand(0,state.bins.length));
     const bin = state.bins[clamp(binIndex,0,state.bins.length-1)] || state.bins[0];
@@ -511,7 +513,8 @@
     } else if(isGrime){
       state.items.push({ kind:'grime', cat:'grime', x, y:-s-30, w:s*1.1, h:s*1.1, vx:vx*.7, vy:baseV*.9, spin:0, age:0, tapped:false });
     } else {
-      state.items.push({ kind:'item', cat, art:AR.itemArt(cat,visualSerial++), x, y:-s-30, w:s, h:s, vx, vy:baseV, spin:0, age:0 });
+      if (opening) { x=bin.x+(bin.w-s)/2; vx=0; }
+      state.items.push({ kind:'item', cat, art:AR.itemArt(cat,visualSerial++), x, y:opening ? -s : -s-30, w:s, h:s, vx, vy:baseV, spin:0, age:0 });
     }
   }
 
@@ -685,7 +688,7 @@
       const loopBoost = state.loop ? Math.min(.22, state.time/420) : 0;
       state.spawnTimer = Math.max(.24, lv.spawn - loopBoost + rand(-.08,.08));
     }
-    if(lv.power && Math.random() < dt*.035 && !state.power) spawnItem(true);
+    if(lv.power && (!state.boss || visualSerial>0) && Math.random() < dt*.035 && !state.power) spawnItem(true);
     if(state.boss && state.boss.hp>0){
       state.bossTimer -= dt;
       if(state.bossTimer <= 0){ spawnBossHazards(); state.bossTimer = Math.max(1.7, 4.6 - level().chapter*.28 - (1-state.boss.hp/state.boss.max)*1.4); }
@@ -819,6 +822,7 @@
     drawBins();
     visuals.feedback(state.time);
     drawCatchLine();
+    controller?.draw(ctx);
     if(!state.running && !ui.overlay.classList.contains('active')){
       ctx.save(); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(0,0,state.W,state.H); ctx.restore();
     }
@@ -855,6 +859,10 @@
   function handlePointer(e){
     if(!state.running || state.paused) return;
     const p = pointerPos(e);
+    hitAt(p);
+  }
+
+  function hitAt(p, grimeOnly=false){
     for(let i=state.hazards.length-1;i>=0;i--){
       const h=state.hazards[i];
       if(hit(p.x,p.y,h)){
@@ -868,7 +876,7 @@
       }
     }
     for(let i=state.items.length-1;i>=0;i--){
-      const it=state.items[i]; if(!hit(p.x,p.y,it)) continue;
+      const it=state.items[i]; if((grimeOnly && it.kind!=='grime') || !hit(p.x,p.y,it)) continue;
       if(it.kind==='grime'){removeItem(it);state.score+=30;damageBoss(3,it.x,it.y);sfx('bossHit');return;}
       state.selectedItem=it;visuals.emit('collect',{},state.time);return;
     }
@@ -957,6 +965,7 @@
   window.RecycleArcade={preferences:()=>({...save.settings}),setPreferences(patch){Object.assign(save.settings,patch);persist();applySettings();}};
   document.addEventListener('recycle:story-open',()=>{state.running=false;state.paused=true;stopMusic();cancelPointer();clearTimeout(state.rebootTimer);});
   document.addEventListener('recycle:story-exit',renderMap);
+  const controller = window.RecyclePad?.({state, handleCatch, hitAt, togglePause, usePower});
   loadAssets().then(() => {
     document.body.classList.toggle('sprite-art-ready',!!img('assets/animated/circuit-atlas.webp'));
     applySettings(); initEvents(); resize(); renderMap(); requestAnimationFrame(loop);
