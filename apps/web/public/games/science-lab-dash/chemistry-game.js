@@ -154,5 +154,12 @@ if(saved?.active>=0&&!saved.labs[saved.active].applied){
  $('overlayPrimary').textContent='Begin adventure';
 }
 if(card && new URLSearchParams(location.search).get('resume')==='1')$('overlayPrimary').textContent='Continue '+(saved?.active>=0&&!saved.labs[saved.active].applied?A.task(resumeMission,saved.active).title:card.title);
+window.SciencePad?.({
+  playing:()=>g.running&&!modal(), jump, interact, pause:menu, map:missionMap,
+  walk(x){
+    keys.left[x<-.25?'add':'delete']('pad');
+    keys.right[x>.25?'add':'delete']('pad');
+  }
+});
 art?.load();resize();open('homeDialog');requestAnimationFrame(loop);
 })();
