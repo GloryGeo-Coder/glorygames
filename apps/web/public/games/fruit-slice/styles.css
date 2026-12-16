@@ -11,3 +11,15 @@ button,input{font:inherit}button{min-height:44px;border:1px solid var(--stroke);
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;backdrop-filter:none!important}}
 
 @media(max-width:360px){.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pill{min-width:0;flex-direction:column;align-items:flex-start;gap:1px;padding:4px 6px}.pill b{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+.primaryRow .padSetup{color:#ffe4a2;background:#492216;border-color:#ffbb6f}
+#padPanel{background:linear-gradient(145deg,#522914,#211116);border-color:#ffb960;color:#fff4dc}
+#padPanel h2,#padPanel .padKeys b,#padStatus{color:#ffcf77}
+#padTest{background:#220e12}
+#padPanel button{background:#6d3322;border-color:#ffa975}
+#padPanel #padClose{background:#ffdb7a;color:#32160a}
+#padPanel #padSensitivity{flex-basis:100%}
+@media(min-width:640px) and (max-height:500px){
+ #padPanel #padSensitivity{flex-basis:auto}
+ #padPanel .padKeys{grid-row:1/7}
+}
