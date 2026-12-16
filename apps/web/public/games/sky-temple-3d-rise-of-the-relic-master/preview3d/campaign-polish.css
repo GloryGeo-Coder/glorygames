@@ -35,3 +35,14 @@
 @media(prefers-reduced-motion:reduce) { .rewardPulseA,.rewardPulseB { animation:none!important; } }
 
 #app .platformStatus{font-size:10px;line-height:1.5;color:#b5cde3;margin:10px 0 0;overflow-wrap:anywhere}
+#overlay .padSetup{background:#133a5c;color:#c4f6ff;border:1px solid #77ddffc9;min-height:44px}
+#padPanel{background:linear-gradient(150deg,#143b5c,#091932);border-color:#80dfff;color:#f3fbff}
+#padPanel h2,#padPanel .padKeys b,#padStatus{color:#a5edff}
+#padPanel button{background:#14395a;border-color:#78cbff}
+#padPanel #padClose{background:#ffe3a2;color:#071e41}
+#padTest{background:#061a33;color:#ffe3a2}
+#padPanel #padSensitivity{flex-basis:100%}
+@media(min-width:640px) and (max-height:500px){
+  #padPanel #padSensitivity{flex-basis:auto}
+  #padPanel .padKeys{grid-row:1/7}
+}

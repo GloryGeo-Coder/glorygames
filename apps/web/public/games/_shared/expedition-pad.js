@@ -97,6 +97,7 @@ window.ExpeditionPad = actions => {
     up:'Up',down:'Down',left:'Left',right:'Right',lt:'Left trigger',rt:'Right trigger'};
   const adapter = window.WgaGamepad?.create(window, {
     pedals:actions.pedals,
+    look:actions.look ? value=>actions.look(!panel.open&&actions.activePlay()?value:0) : undefined,
     issue(code){if(issue!==code){issue=code;refresh();}},
     select(pads,current){
       // A Bluetooth controller can appear after an idle virtual pad. Only switch

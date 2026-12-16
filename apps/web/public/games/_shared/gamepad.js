@@ -9,7 +9,8 @@
    if(index===null)return;
    const wasUsed=used;
    index=null;previous=0;neutral=false;used=false;
-   handlers.move(0,0);
+    handlers.move(0,0);
+    handlers.look?.(0);
    handlers.disconnected(wasUsed);
   }
   function poll(){
@@ -42,11 +43,16 @@
     const b=pad.buttons[layout?.[i]??i];
     if(b?.pressed||b?.value>.55)held|=1<<i;
    }
+   function stick(i){
+    const v=pad.axes?.[i]||0;
+    return Math.sign(v)*Math.min(1,Math.max(0,Math.abs(v)-.24)/.76);
+   }
    function axis(i,negative,positive){
     const digital=Number(!!(held&(1<<positive)))-Number(!!(held&(1<<negative)));
-    const v=pad.axes?.[i]||0;
-    return digital||Math.sign(v)*Math.min(1,Math.max(0,Math.abs(v)-.24)/.76);
+    return digital||stick(i);
    }
+   // Raw devices may expose a trigger on axis 2. Use shoulders on those layouts.
+   const look=handlers.look&&pad.mapping==='standard'?stick(2):0;
    const x=axis(0,14,15),y=axis(1,12,13);
    function pressure(i){
     const b=pad.buttons[layout?.[i]??i];
@@ -55,12 +61,13 @@
    const lt=handlers.pedals?pressure(6):0,rt=handlers.pedals?pressure(7):0;
    if(!neutral){
     // Ignore unused triggers and stick clicks that some drivers report as held.
-    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y&&lt<.08&&rt<.08;
+    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y&&!look&&lt<.08&&rt<.08;
     return;
    }
    const presses=held&~previous;
    previous=held;
-   if(x||y||presses||lt>=.08||rt>=.08)used=true;
+   if(x||y||look||presses||lt>=.08||rt>=.08)used=true;
+   handlers.look?.(Number(!!(held&32))-Number(!!(held&16))||look);
    handlers.move(x,y);
    handlers.held?.(name=>!!(held & (1<<buttons.indexOf(name))),lt,rt);
    // Start owns a frame so a simultaneous face button cannot resume or spend a power.
