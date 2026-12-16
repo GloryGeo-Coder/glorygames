@@ -6,7 +6,7 @@
     const face=dash?p.dashDir:p.facing,phase=quiet?0:p.stepPhase;
     const stride=run?Math.sin(phase)*Math.sign(p.vx)*face:0;
     const lift=quiet?0:p.landT*32;
-    const angle=p.fireCd>0?Math.atan2(Math.sin(p.aimAngle),face*Math.cos(p.aimAngle)):0;
+    const angle=p.fireCd>0||p.sighting?Math.atan2(Math.sin(p.aimAngle),face*Math.cos(p.aimAngle)):0;
     return {face,angle,stride,action:dash?'dash':p.pulseT>0?'pulse':air?(p.vy<0?'rise':'fall'):p.landT>0?'land':run?'run':'idle',
       bob:dash?10:air?-2:lift+(quiet?0:run?Math.abs(Math.sin(phase))*4:Math.sin(p.anim*3)*1.4),
       lean:quiet?0:p.hitT>0?-.18:dash?.42:run?.12*Math.sign(p.vx)*face:0};

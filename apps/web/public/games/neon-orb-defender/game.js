@@ -47,8 +47,25 @@
   }
  }
  const held=new Map(),keyboard=new Set();
- function resetInput(){keyboard.clear();for(const[id,o]of held){try{if(o.button.hasPointerCapture?.(id))o.button.releasePointerCapture(id);}catch{}}held.clear();state.keys={};state.player.vx=0;}
- function syncKeys(){const keys={};for(const key of keyboard)keys[key]=true;for(const o of held.values())keys[o.key]=true;state.keys=keys;}
+ const pad={};
+ function releasePad(){
+  Object.assign(pad,{x:0,y:0,ax:0,ay:0,lock:false,trigger:false,fire:false,armed:false});
+  state.player.sighting=false;
+ }
+ function resetInput(){releasePad();keyboard.clear();for(const[id,o]of held){try{if(o.button.hasPointerCapture?.(id))o.button.releasePointerCapture(id);}catch{}}held.clear();state.keys={};state.player.vx=0;}
+ function syncKeys(){const keys={};for(const key of keyboard)keys[key]=true;for(const o of held.values())keys[o.key]=true;if(!keyboard.size&&!held.size){
+   if(!pad.lock){
+    if(pad.x<-.1)keys.left=true;
+    if(pad.x>.1)keys.right=true;
+   }
+   if(pad.armed&&(pad.fire||pad.trigger))keys.shoot=true;
+   const x=pad.ax,y=pad.ay;
+   // A radial dead zone preserves shallow angles. Sensitivity changes the
+   // required deflection, never the direction or damage of a shot.
+   if(Math.hypot(x,y)>[.55,.36,.24][pad.speed??1])keys.aim=Math.atan2(y,x);
+  }
+  state.player.sighting=Number.isFinite(keys.aim);
+  state.keys=keys;}
  function active(){return state.started&&!state.paused&&!state.failed&&!state.won&&!state.mission.complete&&!platformPaused&&!document.hidden;}
  function configureAudio(){audio.configure({...prefs,muted:prefs.muted||platformMuted});$('muteBtn').textContent=prefs.muted||platformMuted?'Sound Off':'Sound On';$('muteBtn').setAttribute('aria-pressed',String(prefs.muted||platformMuted));$('muteBtn').disabled=platformMuted;}
  function settings(){ $('autoFire').checked=prefs.autoFire;$('musicVolume').value=String(Math.round(prefs.musicVolume*100));$('effectsVolume').value=String(Math.round(prefs.effectsVolume*100));$('musicValue').textContent=Math.round(prefs.musicVolume*100)+'%';$('effectsValue').textContent=Math.round(prefs.effectsVolume*100)+'%';$('trackName').textContent=audio.track?.title||'Original Fort Nova soundtrack';configureAudio();}
@@ -119,6 +136,43 @@
   portraitLoaded=window.OrbHero.draw(pilot,{x:51,y:48,w:100,h:312,onGround:true,facing:1,vx:0,vy:0,
     anim:phase,stepPhase:quiet?0:phase*6,landT:0,fireCd:1,aimAngle:-.14,weapon:'Blaster'},quiet);
  }
- function loop(t){const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(state.started&&!state.paused&&!platformPaused&&!document.hidden){accumulator+=dt;while(accumulator>=1/120){accumulator-=1/120;engine.step(1/120);events();if(!state.started||state.paused){accumulator=0;break;}}}else accumulator=0;renderer.draw();portrait(t);updateHUD();if(active()&&t-lastPost>500){lastPost=t;postScore();}requestAnimationFrame(loop);}
+ const controller=window.MovementPad?.({
+  storageKey:'wga_orb_controller_v1',activePlay:active,
+  menu:()=>$('overlay').hidden?null:$('overlay'),
+  selectable:()=>!$('overlay').hidden,
+  preferred:()=>$('startBtn'),allowed:b=>b.id!=='chatBtn'&&b.id!=='restartBtn',
+  back:(_,key)=>{if(key==='start'||(key==='east'&&state.paused))startFromPanel();},
+  setPaused:()=>pause(),release:releasePad,
+  south:'Jump / double jump',north:'EMP',west:'Hold to fire',east:'Dash',
+  instructions:'Aim with the right stick and hold RT / R2 or X to fire. On any pad hold LB / L1 to stand and aim with the left stick. Quick picks up smaller tilts. Switch off auto-fire for manual shots only.',
+  aim(ax,ay,lock,trigger,speed){Object.assign(pad,{ax,ay,lock,trigger,speed});},
+  move(x,y){pad.x=x;pad.y=y;},
+  fire(down){
+   if(!active())return;
+   pad.fire=down;
+   if(!down&&!pad.trigger)pad.armed=true;
+   syncKeys();
+  },
+  jump:engine.jump,dash:engine.dash,openMap:engine.emp
+ });
+ function sight(){
+  if(!active()||!state.player.sighting)return;
+  const p=state.player,a=state.keys.aim;
+  const x=p.x+p.w*.5,y=p.y+p.h*.4,dx=Math.cos(a),dy=Math.sin(a);
+  // Keep the sight on the canvas even at the edge of a narrow phone.
+  const reach=Math.min(Math.max(44,Math.min(130,viewW*.17)),
+   (dx<0?x-10:viewW-x-10)/Math.max(.001,Math.abs(dx)),
+   (dy<0?y-10:viewH-y-10)/Math.max(.001,Math.abs(dy)));
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(a);
+  ctx.strokeStyle='#83fcff';ctx.lineWidth=2;ctx.shadowColor='#031634';ctx.shadowBlur=4;
+  ctx.beginPath();
+  for(let x=p.w*.6;x<reach-12;x+=10){ctx.moveTo(x,0);ctx.lineTo(x+4,0);}
+  ctx.stroke();
+  ctx.translate(reach,0);ctx.beginPath();
+  ctx.arc(0,0,7,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillRect(-2,-2,4,4);ctx.restore();
+ }
+ function loop(t){controller?.poll();const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(state.started&&!state.paused&&!platformPaused&&!document.hidden){accumulator+=dt;while(accumulator>=1/120){accumulator-=1/120;engine.step(1/120);events();if(!state.started||state.paused){accumulator=0;break;}}}else accumulator=0;renderer.draw();sight();portrait(t);updateHUD();if(active()&&t-lastPost>500){lastPost=t;postScore();}requestAnimationFrame(loop);}
  resize();prepare(0);settings();reopen();try{window.GG?.setSlug?.(GAME_SLUG);}catch{}requestAnimationFrame(loop);
 })();

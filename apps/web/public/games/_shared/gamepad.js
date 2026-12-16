@@ -53,6 +53,10 @@
    }
    // Raw devices may expose a trigger on axis 2. Use shoulders on those layouts.
    const look=handlers.look&&pad.mapping==='standard'?stick(2):0;
+   // Twin-stick games opt in. Raw devices can report triggers as right-stick axes.
+   const twin=handlers.aim && pad.mapping==='standard';
+   const ax=twin?pad.axes?.[2]||0:0,ay=twin?pad.axes?.[3]||0:0;
+   const aiming=Math.hypot(ax,ay)>.24;
    const x=axis(0,14,15),y=axis(1,12,13);
    function pressure(i){
     const b=pad.buttons[layout?.[i]??i];
@@ -61,13 +65,19 @@
    const lt=handlers.pedals?pressure(6):0,rt=handlers.pedals?pressure(7):0;
    if(!neutral){
     // Ignore unused triggers and stick clicks that some drivers report as held.
-    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y&&!look&&lt<.08&&rt<.08;
+    neutral=!(held&(handlers.layout?0xf23f:0xffff))&&!x&&!y&&!look&&!aiming&&!(twin&&(held&128))&&lt<.08&&rt<.08;
     return;
    }
    const presses=held&~previous;
    previous=held;
-   if(x||y||look||presses||lt>=.08||rt>=.08)used=true;
+   if(x||y||look||aiming||presses||lt>=.08||rt>=.08)used=true;
    handlers.look?.(Number(!!(held&32))-Number(!!(held&16))||look);
+   if(handlers.aim){
+    const lock=!!(held&16),digital=held&0xf000;
+    const dx=lock?(digital?x:pad.axes?.[0]||0):ax;
+    const dy=lock?(digital?y:pad.axes?.[1]||0):ay;
+    handlers.aim(dx,dy,lock,!!(twin&&(held&128)));
+   }
    handlers.move(x,y);
    handlers.held?.(name=>!!(held & (1<<buttons.indexOf(name))),lt,rt);
    // Start owns a frame so a simultaneous face button cannot resume or spend a power.
