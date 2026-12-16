@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
   <link rel="stylesheet" href="./display-controls.css" />
+<link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+  <link rel="stylesheet" href="./physics-pad.css?v=1">
 </head>
 <body data-game="physics-force-lab" data-mode="original-labs">
   <main class="game-shell">
@@ -83,7 +85,7 @@
         </div>
         <div class="button-row"><a href="./index.html" style="color:#72ffc4;padding:14px">Adventure missions</a>
           <button id="startBtn" class="primary">Start action labs</button>
-          <button id="howBtn">How to Play</button>
+          <button id="howBtn">How to Play</button><button type="button" class="padSetup" aria-haspopup="dialog">Set up controller</button>
         </div>
         <label class="motion-setting"><input type="checkbox" id="legacyReduced"> Reduce decorative motion</label>
         <button data-physics-fullscreen hidden type="button"><span class="screen-label">Enter Fullscreen</span></button><p data-physics-display-status role="status"></p>
@@ -111,7 +113,10 @@
   <script src="./character-sprites.js"></script>
   <script src="./world-art.js"></script>
   <script src="./legacy-visuals.js"></script>
-  <script src="./game.js"></script>
+  <script src="/games/_shared/gamepad.js?v=6"></script>
+  <script src="/games/_shared/expedition-pad.js?v=6"></script>
+  <script src="./physics-pad.js?v=1"></script>
+  <script src="./game.js?v=2"></script>
   <script src="./display-controls.js"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>

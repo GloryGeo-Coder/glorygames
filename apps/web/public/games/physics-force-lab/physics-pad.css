@@ -1,0 +1,9 @@
+#padPanel{background:linear-gradient(145deg,#102e49,#08152f);color:#f4fcff}
+#padPanel button,.buttons .padSetup,#overlay .padSetup{background:#124263;color:#fff;border:1px solid #61dbff}
+#padPanel .padKeys{grid-template-columns:1fr 1fr}
+#padPanel .padKeys b{color:#70eaff}
+.physicsFocus{outline:3px solid #ffd566!important;outline-offset:2px}
+input.physicsFocus[type=range]{accent-color:#ffd566}
+#equipment input.physicsFocus{scroll-margin-block:55px}
+#equipment select.physicsFocus{scroll-margin-block:40px}
+#overlay .padSetup{white-space:normal}
