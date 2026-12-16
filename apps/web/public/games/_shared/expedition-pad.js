@@ -165,7 +165,8 @@ window.ExpeditionPad = actions => {
         return;
       }
       if (actions.activePlay()) {
-        actions.move(Math.sign(x)*Math.abs(x)**[1.6,1,.62][speed]);
+        const curve=v=>Math.sign(v)*Math.abs(v)**[1.6,1,.62][speed];
+        actions.move(curve(x),curve(y));
         return;
       }
       if (!menu) return;

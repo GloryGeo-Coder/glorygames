@@ -289,7 +289,7 @@
   };
   systems.resetMission(state);
   let transitionRemaining = 0, transitionTarget = -1;
-  let inputControls = null;
+  let inputControls = null, flightPad = null;
   const settings = {muted:false,music:.16,effects:.46};
   try { const saved=JSON.parse(storage?.getItem('wga_starfall_audio_v4')||'null');if(saved){settings.muted=!!saved.muted;for(const k of ['music','effects'])if(Number.isFinite(saved[k]))settings[k]=Math.max(0,Math.min(1,saved[k]));} } catch {}
   const fleet={scout:'skate',darter:'needle',turret:'bastion',heavy:'mantle',shield:'halo',crescent:'crescent',orchid:'orchid'};
@@ -357,6 +357,28 @@
     const mute=()=>{settings.muted=!settings.muted;mix();if(!settings.muted&&state.status!=='paused')adapter.ensure();};
     function menu(){checkpoint(true);$('sectorSelect').value='continue';transitionRemaining=0;transitionTarget=-1;state.status='menu';resetFlightInput();adapter.menu?.();refreshCampaignMenu();ui.startOverlay.classList.remove('hidden');ui.gameOverOverlay.classList.add('hidden');$('pauseOverlay').classList.add('hidden');updateFlightHud();}
     inputControls=systems.bindInput({window,document,canvas:ui.canvas,getState:()=>state,ensureAudio:adapter.ensure,onPause:pause,onMute:mute,onPlasma:adapter.plasma,onPointer:adapter.pointer});
+    const {pad}=inputControls;
+    flightPad=window.MovementPad?.({
+      storageKey:'wga_starfall_controller_v1',steer:'Fly in any direction',
+      south:'Hold to fire',west:'Hold to boost',east:'Plasma burst',north:'Toggle sound',
+      instructions:'Tilt gently for precise flight. Boost near gold cores to pull them in. For manual fire, turn off Automatic laser fire in Flight & audio settings.',
+      activePlay:()=>state.status==='playing'||state.status==='transition',
+      menu:()=>state.status==='paused'?$('pauseOverlay'):state.status==='ended'?ui.gameOverOverlay:ui.startOverlay,
+      preferred:menu=>menu===$('pauseOverlay')?$('resumeBtn'):menu===ui.gameOverOverlay?ui.retryBtn:ui.startBtn,
+      allowed:button=>button.id!=='restartBtn',
+      back(menu,key){
+        if(menu===$('pauseOverlay')&&(key==='start'||key==='east'))pause(false);
+        else if(menu===ui.gameOverOverlay&&key==='east')$('hangarBtn').click();
+      },
+      move(x,y){
+        // Screen Y points down. Both flight engines use positive Y for climbing.
+        const scale=Math.max(1,Math.hypot(x,y));
+        pad.x=x/scale;pad.y=-y/scale;
+      },
+      jump(){},jumpHeld:held=>{pad.fire=held;},fire:held=>{pad.boost=held;},
+      dash:()=>{if(state.status==='playing')adapter.plasma();},
+      openMap:mute,setPaused:pause
+    });
     ui.startBtn.addEventListener('click',()=>{resetFlightInput();$('pauseBtn').textContent='\u2161';adapter.ensure();adapter.start();});
     $('sectorSelect').addEventListener('change',describeFlight);refreshCampaignMenu();
     ui.startBtn.disabled=false;
@@ -1262,6 +1284,7 @@
     }
 
     function loopFallback(now) {
+      flightPad?.poll();
       const dt = Math.min(0.033, (now - fb.last) / 1000 || 0);
       fb.last = now;
       updateFallback(dt);
@@ -2778,6 +2801,7 @@
     if(state.status==='playing')music.update(rawDt);
   }
   function tick() {
+    flightPad?.poll();
     step(Math.min(.033,engine.getDeltaTime()/1000));
     sight.setEnabled(state.status==="playing"||state.status==="paused");
     scene.render();

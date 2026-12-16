@@ -63,3 +63,15 @@ button:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid
   .flight-readout {bottom:calc(18px + env(safe-area-inset-bottom));}
 }
 .flight-readout {background:rgba(3,12,31,.72);border-radius:12px;padding:6px 10px;pointer-events:none;}
+
+.launch-actions .padSetup{background:#122543;border:1px solid #67e7ff99;color:#aff6ff;min-height:44px}
+#padPanel{background:linear-gradient(145deg,#142e53,#090f24);border-color:#5abbd9;color:#edfaff}
+#padPanel h2,#padPanel .padKeys b,#padStatus{color:#8be9ff}
+#padPanel button{background:#162d4b;border-color:#679ac2}
+#padPanel #padClose{background:#ffd47a;color:#121832}
+#padTest{background:#061327;color:#ffe2a1}
+#padPanel #padSensitivity{flex-basis:100%}
+@media(min-width:640px) and (max-height:500px){
+  #padPanel #padSensitivity{flex-basis:auto}
+  #padPanel .padKeys{grid-row:1/7}
+}

@@ -94,12 +94,13 @@
   function quality(win){const compact=win.innerWidth<760||win.matchMedia?.('(pointer:coarse)').matches;return {compact,pixelRatio:compact?1.25:1.65,stars:compact?100:180,particles:compact?180:420,reducedMotion:!!win.matchMedia?.('(prefers-reduced-motion:reduce)').matches};}
   function bindInput({window:win,document:doc,canvas,getState,ensureAudio,onPause,onMute,onPlasma,onPointer}){
     const keys=new Set(),held=new Set();let pointer=null;
+    const pad={x:0,y:0,fire:false,boost:false};
     function sync(){const run=getState();const has=(...xs)=>xs.some(x=>keys.has(x)||held.has(x));
-      run.input.x=Number(has('ArrowRight','KeyD','right'))-Number(has('ArrowLeft','KeyA','left'));
-      run.input.y=Number(has('ArrowUp','KeyW','up'))-Number(has('ArrowDown','KeyS','down'));
-      run.input.fire=has('Space','fire','pointer')||!!doc.getElementById('autoFire')?.checked;
-      run.input.boost=has('ShiftLeft','ShiftRight','boost');}
-    function clear(){keys.clear();held.clear();pointer=null;Object.assign(getState().input,{x:0,y:0,fire:false,boost:false});}
+      run.input.x=Number(has('ArrowRight','KeyD','right'))-Number(has('ArrowLeft','KeyA','left'))||pad.x;
+      run.input.y=Number(has('ArrowUp','KeyW','up'))-Number(has('ArrowDown','KeyS','down'))||pad.y;
+      run.input.fire=pad.fire||has('Space','fire','pointer')||!!doc.getElementById('autoFire')?.checked;
+      run.input.boost=pad.boost||has('ShiftLeft','ShiftRight','boost');}
+    function clear(){keys.clear();held.clear();pointer=null;Object.assign(pad,{x:0,y:0,fire:false,boost:false});Object.assign(getState().input,pad);}
     win.addEventListener('keydown',e=>{
       if(['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
       if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'].includes(e.code))e.preventDefault();
@@ -116,7 +117,7 @@
     const release=e=>{if(pointer===e.pointerId){pointer=null;held.delete('pointer');sync();}};
     canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
     win.addEventListener('blur',()=>{clear();onPause(true);});doc.addEventListener('visibilitychange',()=>{if(doc.hidden){clear();onPause(true);}});
-    return {clear,sync,keys,held};
+    return {clear,sync,keys,held,pad};
   }
   const api=Object.freeze({KEY,levels,destination,createCampaign,scoop,complete,goals,objective,resetMission,quality,bindInput});
   if(typeof window!=='undefined')window.StarfallSystems=api;
