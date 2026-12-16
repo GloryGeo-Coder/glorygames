@@ -331,6 +331,7 @@ function beginScene() {
     try { engine.stopRenderLoop(); } catch {}
   });
   engine.runRenderLoop(() => {
+    templePad?.poll();
     const delta = clamp(engine.getDeltaTime() / 1000, 0, .045);
     if (currentMode === "playing") update(delta);
     if (scene) {
@@ -893,10 +894,12 @@ function move(dt) {
   if (keyboard.has("s") || keyboard.has("arrowdown")) forward -= 1;
   if (keyboard.has("d") || keyboard.has("arrowright")) strafe += 1;
   if (keyboard.has("a") || keyboard.has("arrowleft")) strafe -= 1;
-  forward = clamp(forward + joystick.y, -1, 1);
-  strafe = clamp(strafe + joystick.x, -1, 1);
+  const pad = templePad?.stick;
+  if (pad?.turn) cameraYaw = (cameraYaw + pad.turn * dt * 2.35) % (Math.PI * 2);
+  forward = clamp(forward + joystick.y + (pad?.y || 0), -1, 1);
+  strafe = clamp(strafe + joystick.x + (pad?.x || 0), -1, 1);
   const length = Math.hypot(forward, strafe);
-  const glide = buttons.glide || keyboard.has("shift");
+  const glide = buttons.glide || pad?.glide || keyboard.has("shift");
   const assistedJump = jumpAssist.step({
     dt, pressed: buttons.jumpQueued, grounded: hero.grounded,
     verticalVelocity: hero.vH,
@@ -1316,5 +1319,9 @@ function installInputs() {
   ["pointerup","pointercancel","lostpointercapture"].forEach(name => ui.gameCanvas.addEventListener(name, releaseLook));
   ui.gameCanvas.addEventListener("contextmenu", e => e.preventDefault());
 }
+const templePad = window.TempleController?.({
+  mode: () => currentMode, ui, buttons, pause, resume,
+  recenter: () => { cameraYaw = hero.facing; }
+});
 installInputs();
 loadGame();
