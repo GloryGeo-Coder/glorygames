@@ -265,6 +265,7 @@
   const paddle = { x: 0, y: 0, w: 112, h: 16, baseW: 112, targetX: 0, widenUntil: 0 };
   const pointer = { id: null, down: false, x: 0, y: 0, startX: 0, startY: 0, tDown: 0, dragging: false };
 
+  let padAxis = 0;
   let balls = [];
   let bricks = [];
   let drops = [];
@@ -297,7 +298,8 @@
     text($("missionName"), campaign ? `${missionIndex + 1}/5 · ${campaign.definition.title}` : "");
     text($("missionGoal"), campaign ? campaign.status() : "");
     text(elSub, campaign ? "Neon Grid · Restore the city uplink" : "Classic Arcade · Aim, ricochet and chain your hits");
-    text(btnPause, paused ? "Paused / Menu" : "Pause / Menu");
+    // Keep the action row height stable. Wrapping the paused label can trigger a resize pause on resume.
+    text(btnPause, "Pause / Menu");
     const disabled = !isPlaying() || !balls.some(b => b.stuck); if (btnLaunch.disabled !== disabled) btnLaunch.disabled = disabled;
   }
 
@@ -479,16 +481,17 @@
     return { x: (e.clientX - r.left) * cw() / Math.max(1, r.width), y: target === canvas ? (e.clientY - r.top) * ch() / Math.max(1, r.height) : 0 };
   }
   function resetInput(stopPaddle = true) {
+    padAxis = 0;
     const id = pointer.id, target = pointer.target; pointer.id = null; pointer.down = false; pointer.dragging = false; pointer.target = null; keys.clear();
     if (id !== null) try { if (target?.hasPointerCapture?.(id)) target.releasePointerCapture(id); } catch (_) {}
     if (stopPaddle) paddle.targetX = paddle.x;
   }
-  function launchBall() {
+  function launchBall(serve) {
     if (!isPlaying()) return;
     let launched = false;
     for (const ball of balls) {
       if (!ball.stuck) continue;
-      const aim = clamp((pointer.down ? pointer.x : paddle.x) - paddle.x, -paddle.w / 2, paddle.w / 2) / (paddle.w / 2 || 1), sp = baseBallSpeed(), angle = aim * (Math.PI * .28) + rand(-.12, .12);
+      const aim = typeof serve === "number" ? serve : clamp((pointer.down ? pointer.x : paddle.x) - paddle.x, -paddle.w / 2, paddle.w / 2) / (paddle.w / 2 || 1), sp = baseBallSpeed(), angle = aim * (Math.PI * .28) + rand(-.12, .12);
       ball.vx = Math.sin(angle) * sp; ball.vy = -Math.cos(angle) * sp; ball.stuck = false; launched = true;
     }
     if (launched) { toast("Blast!"); sfx("launch"); updateHud(); }
@@ -676,6 +679,7 @@
   // Loop
   // ----------------------------
   function loop(t) {
+    controller?.poll();
     const dt = clamp((t - lastTick) / 1000 || 0, 0, .1); lastTick = t;
     if (isPlaying()) { accumulator += dt; while (accumulator >= 1 / 120) { accumulator -= 1 / 120; step(1 / 120); if (!isPlaying()) { accumulator = 0; break; } } } else accumulator = 0;
     draw(); requestAnimationFrame(loop);
@@ -722,6 +726,7 @@
     let ax = 0;
     if (keys.has("arrowleft") || keys.has("a")) ax -= 1;
     if (keys.has("arrowright") || keys.has("d")) ax += 1;
+    if (!ax && !pointer.down) ax = padAxis;
     if (ax) { paddle.x += ax * clamp(cw() * 1.6, 460, 900) * dt; paddle.targetX = paddle.x; }
     else paddle.x += (paddle.targetX - paddle.x) * (1 - Math.exp(-26 * dt));
     paddle.x = clamp(paddle.x, paddle.w / 2 + 8, cw() - paddle.w / 2 - 8);
@@ -1097,6 +1102,26 @@
   // ----------------------------
   // Boot
   // ----------------------------
+  const controller = window.MovementPad?.({
+    storageKey: "wga_brick_controller_v1",
+    steer: "Move paddle",
+    south: "Launch ball", west: "Launch left", east: "Launch right", north: "Toggle sound",
+    instructions: "Tilt slightly for a fine adjustment or use the D-pad for full speed. Launch again after a sticky catch.",
+    activePlay: isPlaying,
+    selectable: () => !running && !GG_PAUSED,
+    menu: () => !panel.hidden && !GG_PAUSED && !document.hidden ? panel : null,
+    preferred: () => btnStart,
+    allowed: button => !["btnSubmit", "btnRestart", "btnChat", "btnOverlay"].includes(button.id),
+    back(_, key) { if (paused && (key === "start" || key === "east")) setPaused(false); },
+    setPaused,
+    move(x) { padAxis = x; },
+    release() { padAxis = 0; },
+    fire() {}, // Serving is edge-triggered, including after a lost ball.
+    jump() { launchBall(0); },
+    use() { launchBall(-.72); },
+    dash() { launchBall(.72); },
+    openMap() { btnSound.click(); }
+  });
   loadMeta();
   resize();
   if (new URLSearchParams(location.search).get("resume") === "1" && progress.unlocked > 1 &&
