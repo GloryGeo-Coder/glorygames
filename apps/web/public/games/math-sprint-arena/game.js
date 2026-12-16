@@ -1325,6 +1325,7 @@
     lastSprintPlay=v.updatedAt||0;state.levelResults=results;pending=v.pending;state.started=true;state.paused=true;renderAnswers();spawnPickups();return true;
   }
   window.MathSprintLegacy = {
+    moveLane,
     get ready(){return assetsReady;},
     async enter(){
       ui.startBtn.disabled=true;ui.startBtn.textContent='Loading assets…';

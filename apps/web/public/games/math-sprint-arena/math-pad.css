@@ -1,0 +1,7 @@
+#padHome {margin-top:10px;width:100%;max-width:560px}
+#padPanel,.padSetup,#padPanel button{background:#16274a;color:#f3faff;border-color:#74cee9}
+#padPanel{background:linear-gradient(145deg,#192e58,#0c1435)}
+#padPanel #padClose{background:#ffdc82;color:#17162c}
+#padTest{background:#080f2c}
+.mathPadFocus,.padFocus{outline:3px solid #ffdb62!important;outline-offset:-4px;box-shadow:inset 0 0 0 6px #162340!important}
+#padPanel .padKeys{grid-template-columns:auto 1fr}
