@@ -9,6 +9,8 @@
  <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
  <link rel="stylesheet" href="./pathway.css?v=2" />
  <link rel="stylesheet" href="./expedition.css?v=1" />
+<link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
+ <link rel="stylesheet" href="./atlas-pad.css?v=1">
 </head>
 <body>
  <main class="app-shell">
@@ -76,7 +78,7 @@
     </svg>
    </div>
    <p class="intro-line">Start with a street map, trace South Africa&#8217;s provinces or explore the world.</p>
-   <div class="launch-actions"><button id="startBtn" class="primary" disabled>Start expedition</button><button id="exploreBtn" disabled>Explore the world</button><button id="provinceExploreBtn" disabled>Explore South Africa</button></div>
+   <div class="launch-actions"><button id="startBtn" class="primary" disabled>Start expedition</button><button id="exploreBtn" disabled>Explore the world</button><button id="provinceExploreBtn" disabled>Explore South Africa</button><button class="padSetup" type="button" aria-haspopup="dialog">Set up controller</button></div>
    <button hidden id="geoOpen">My geography pathway <span id="geoCount"></span></button>
    <p id="loadStatus" role="status">Preparing your atlas…</p>
    <section class="curriculum-intro" aria-labelledby="curriculumTitle">
@@ -146,7 +148,10 @@
  </dialog>
  <article class="geoPaper" id="geoPrint" aria-hidden="true"></article>
  <script defer src="/games/_shared/founder.js?v=2"></script><script defer src="./pathway.js?v=2"></script>
- <script defer src="./game.js?v=5.9.1&passport=2"></script>
+ <script defer src="/games/_shared/gamepad.js?v=6"></script>
+ <script defer src="/games/_shared/expedition-pad.js?v=6"></script>
+ <script defer src="./atlas-pad.js?v=1"></script>
+ <script defer src="./game.js?v=5.9.2&passport=2"></script>
  <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
 </body>
 </html>

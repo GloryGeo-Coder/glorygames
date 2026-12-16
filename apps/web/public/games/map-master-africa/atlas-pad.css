@@ -1,0 +1,13 @@
+#padPanel {background:linear-gradient(145deg,#124548,#08232f);color:#fff}
+#padPanel .padKeys {grid-template-columns:1fr 1fr}
+#padPanel button,.launch-actions .padSetup {background:#14545b;color:white;border:1px solid #82ddd3}
+.launch-actions {flex-wrap:wrap}
+.atlasFocus {outline:3px solid #ffbe38 !important;outline-offset:-3px;box-shadow:0 0 0 2px #142934 !important}
+#padDigits {display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}
+#padDigits[hidden] {display:none}
+#padDigits button {padding:5px;min-width:0;min-height:38px}
+#padDigits button:last-child {grid-column:span 2}
+#atlas .padCursor {pointer-events:none}
+#atlas .padCursor circle {fill:none;stroke:#062c39;stroke-width:6;vector-effect:non-scaling-stroke}
+#atlas .padCursor circle+circle {stroke:#ffe04a;stroke-width:3}
+#atlas .padCursor circle:last-child {fill:#fff;stroke:#062c39;stroke-width:1.5}
