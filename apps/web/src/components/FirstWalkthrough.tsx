@@ -6,6 +6,18 @@ function Capture({file, alt, caption}: {file: string; alt: string; caption: stri
 }
 
 export default function FirstWalkthrough({slug}: {slug: string}) {
+  if (slug === "safari-tycoon") return <article className="game-walkthrough" id="walkthrough">
+    <h2>Quiet Crossing · Get the calf to water</h2>
+    <ol>
+      <li>Choose Clear crossing, then Close at dawn. You’ll keep all 2,200 coins. Follow the herd until the last elephant reaches the shallows.</li>
+      <li>Choose Place hide at the first site. The path comes with it. Your remaining 1,000 coins cover the first days of operation.</li>
+      <li>Open Plan day and choose Guided walk for each of the three days. Check the ledger after each group. When the mission ends, choose 1.2 · Reed Bank to help repair the bank.</li>
+    </ol>
+    <figure>
+      <img src="/images/editorial/safari-crossing.jpg" alt="The elephant family in the shallows, with the completed hide and path beside the lodge" loading="lazy" />
+      <figcaption>Our three guided walks finished with 800 coins and 83% welfare. Try Quiet watch on day one and compare the balance and welfare in your ledger.</figcaption>
+    </figure>
+  </article>;
   if (slug === "kasi-quest-2") return <article className="game-walkthrough" id="walkthrough">
     <h2>Jacaranda Run · Open the first flag</h2>
     <h3>1. Clear the street</h3>

@@ -1,6 +1,6 @@
 import { journal } from "./transferState.mjs";
 import book from "../../public/games/_shared/arcade-passport.js";
-import { owner, validateGame, recordMode, valid } from "./transferGames.mjs";
+import { owner, validateGame, validateSafariChain, recordMode, valid } from "./transferGames.mjs";
 const P = book.prefix,
   first = book.firstMonday,
   slugs = book.stamps.map((s) => s.slug);
@@ -109,9 +109,10 @@ export function capture(s, day = dayNow()) {
     } else {
       try {
         for (const [k, v] of Object.entries(items)) validateGame(k, v);
+        if (g === "safari-tycoon") validateSafariChain(items);
         Object.assign(values, items);
       } catch {
-        skipped.push(g === "kasi-quest-2" ? "Kasi Quest 2" : book.stamps.find((s) => s.slug === g).game);
+        skipped.push(g === "safari-tycoon" ? "Safari Tycoon" : g === "kasi-quest-2" ? "Kasi Quest 2" : book.stamps.find((s) => s.slug === g).game);
       }
     }
   }
@@ -137,6 +138,7 @@ function validate(values, day) {
     if (owner(k)) validateGame(k, v);
     else evidence(k, v, day);
   }
+  validateSafariChain(values);
   return values;
 }
 // A stamp records only its latest date. Preserve the older week, season and

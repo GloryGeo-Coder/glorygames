@@ -656,6 +656,31 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ]
   },
+  "safari-tycoon": {
+    "category": "Simulation",
+    "summary": "Guide an elephant family to water, schedule safari drives and lead the reserve through drought, night patrols and migration across 20 missions.",
+    "opening": {
+      "objective": "Meet Ranger Naledi at sunrise in Quiet Crossing. Stop traffic for the elephants, build a viewing hide and run three days of visits.",
+      "tip": "Closing the road costs nothing. A detour costs 900 of your 2,200 coins. Set aside 1,200 for the hide before deciding how much to spend.",
+      "save": "Return in this browser through Continue Playing in My Arcade. It remembers your campaign decisions, field reports and open-play week."
+    },
+    "overview": ["Watch the calf at the back of the herd. A road that looks empty after the first elephants cross can still be a barrier for the last one."],
+    "story": ["First Water starts with a single crossing. By The Great Return, two ranger teams share responsibility for the valley and visitors want seats on both banks."],
+    "howToPlay": ["Open the road decision and choose a closure or detour. Let the family cross, place the hide and choose the first visitor plan. Compare the cash and welfare figures in the report before taking the next group."],
+    "desktop": ["Click the labelled actions beneath the reserve. Use Speed up to shorten a crossing, then read the next field report."],
+    "mobile": ["Tap an action to see its options. Check the projected cost before confirming a route or dispatching a jeep."],
+    "systems": [
+      {"title": "The Long Dry", "body": "Repair the pipes before allocating water. Water the lodge uses today can leave the herd short tomorrow."},
+      {"title": "After Sunset", "body": "Match the sound at a listening post to its reference and place infrared cameras along the predicted trail."}
+    ],
+    "progression": ["Complete four missions in each of five chapters. In Migration Week, respond to seven days of ranger calls and earn Reserve Steward to keep managing the valley."],
+    "tips": ["Check the radio before committing the last ranger. A quieter visitor plan can leave a team free to escort a delayed herd."],
+    "faqs": [
+      {"q": "Where do I find my reserve?", "a": "Choose a road plan to start your save. Open My Arcade in the same browser and choose Continue on Safari Tycoon. Clearing site data removes the local campaign."},
+      {"q": "Can I move my reserve to my phone?", "a": "In My Arcade, create a progress transfer file with Safari Tycoon selected. Use the file and code on the other device, check the mission in the preview and confirm the copy. The two devices keep separate saves after the transfer."},
+      {"q": "What happens after the finale?", "a": "Reserve Steward unlocks open play. Choose a reserve project and manage another migration week with the improvements you kept."}
+    ]
+  },
   "kasi-quest-2": {
     "category": "Adventure",
     "summary": "Wake the sound pads in Orlando East and carry a musical signal through eight South African townships. Jump, glide and leave echoes across 40 missions before conducting the encore in Langa.",

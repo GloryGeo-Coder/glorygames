@@ -1,3 +1,4 @@
+import { safariKeys, safariCard } from "./safariCard.mjs";
 import {liveDetail} from "../../public/games/kasi-quest-2/eight-stages.mjs";
 import {rehearsalDetail} from "../../public/games/kasi-quest-2/last-rehearsal.mjs";
 import {lightDetail} from "../../public/games/kasi-quest-2/light-courtyard.mjs";
@@ -46,7 +47,7 @@ const sky = "sky-temple-3d-rise-of-the-relic-master";
 const kasiPrefix = "wga_kasi_quest_v3_";
 
 export function isResumeKey(key) {
-  if (key === orlandoKey) return true;
+  if (key === orlandoKey || safariKeys.includes(key)) return true;
   return Object.values(academy.keys).includes(key) || key === neon.key || key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
     ["campaign", "campaign_run", "stars"].some(suffix => key === kasiPrefix + suffix);
 }
@@ -57,6 +58,8 @@ function read(storage, key) {
 
 export function readResumeCards(storage) {
   const cards = [];
+  const reserve = safariCard(storage);
+  if (reserve) cards.push(reserve);
   const east = read(storage, orlandoKey);
   if (validOrlando(east)) cards.push({
     slug: "kasi-quest-2", game: "Kasi Quest 2", title: east.eightLive?.active ? "Langa · Eight Stages Live" : east.rehearsal?.active ? "Langa · The Last Rehearsal" : east.lightCourt?.active ? "Langa · Light the Courtyard" : east.passLead?.active ? "Langa · Pass the Lead" : east.soundcheck?.active ? "Langa · Soundcheck Together" : east.kiteChoir?.active ? "Khayelitsha · Kite Choir" : east.signalClouds?.active ? "Khayelitsha · A Signal in the Clouds" : east.workshop?.active ? "Khayelitsha · Tailwind Workshop" : east.crosswind?.active ? "Khayelitsha · Crosswind" : east.roofs?.active ? "Khayelitsha · Above the Roofs" : east.metronome?.active ? "Mdantsane · The Metronome" : east.echoBells?.active ? "Mdantsane · Train the Echo" : east.rounds?.active ? "Mdantsane · Three Rounds" : east.rebound?.active ? (east.rebound.terrace ? "Mamelodi · Upper Terrace" : "Mdantsane · On the Rebound") : east.club?.active ? "Mdantsane · Footwork Club" : east.wind?.active ? "Umlazi · Wind Organ" : east.ridge?.active ? "Umlazi · Rainbreak Ridge" : east.delivery?.active ? "Umlazi · Market Delivery" : east.valley?.active ? "Umlazi · Catch the Valley" : east.shower?.active ? "Umlazi · After the Shower" : east.mirror?.active ? "Thembisa · The Mirror Crew" : east.backstage?.active ? "Thembisa · Backstage Double" : east.spin?.active ? "Thembisa · The Floor Is Yours" : east.hold?.active ? "Thembisa · Hold That Step" : east.circle?.active ? "Thembisa · Step into the Circle" : east.finale?.active ? "Mamelodi · Boots and Banners" : east.extra?.active ? "Mamelodi · Extra Time" : east.relay?.active ? "Mamelodi · Floodlight Relay" : east.stands?.active ? "Mamelodi · Under the Stands" : east.mamelodi?.active ? "Mamelodi · Before Kickoff" : east.alex?.active ? east.alex.voices?.active ? "Alexandra · Two Voices" : east.alex.quiet?.active ? "Alexandra · The Quiet Balcony" : east.alex.paint?.active ? "Alexandra · Paint the Phrase" : east.alex.alley?.active ? "Alexandra · Up the Alley" : "Alexandra · A Reply from Alex" : east.runs?.active >= 0 ? "Orlando · "+routes[east.runs.active][0] : east.roof?.active ? "Orlando · The Rooftop Broadcast" : east.market?.active ? "Orlando · Market on the Move" : east.encore?.active ? "Orlando · Spaza Guard’s Encore" : east.west && east.west.area !== "east" ? "Orlando · The Missing Downbeat" : "Orlando East · Warm-Up Returns",
