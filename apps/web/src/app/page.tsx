@@ -9,6 +9,7 @@ import { DailyChallengeWidget } from "@/components/DailyChallengeWidget";
 import { GameThumb } from "@/components/GameThumb";
 import { CatalogueCard } from "@/components/CatalogueCard";
 import { dailyFeaturedGame, DAY_MS } from "@/lib/dailyFeaturedGame";
+import { featuredShelf } from "@/lib/featuredShelf";
 import { DailyPickRollover } from "@/components/DailyPickRollover";
 import { FuturePlay } from "@/components/FuturePlay";
 import { ArcadePassport } from "@/components/ArcadePassport";
@@ -151,7 +152,9 @@ async function getGames(): Promise<HomeGame[]> {
 export default async function HomePage() {
   const games = await getGames();
 
-  const utcDay = Math.floor(Date.now() / DAY_MS);
+  const now = Date.now();
+  const utcDay = Math.floor(now / DAY_MS);
+  const shelf = featuredShelf(games, now);
   const featuredGame = dailyFeaturedGame(games, utcDay);
   const playNowGames = featuredGame
     ? [featuredGame, ...games.filter(game => game.slug !== featuredGame.slug)]
@@ -179,9 +182,9 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <FuturePlay games={games} playHref={featuredGame ? gamePagePath(featuredGame.slug) : "/games"} />
+      <FuturePlay featured={shelf.cards} playHref={featuredGame ? gamePagePath(featuredGame.slug) : "/games"} />
 
-      <DailyPickRollover utcDay={utcDay} />
+      <DailyPickRollover refreshAt={Math.min(shelf.nextChange, (utcDay + 1) * DAY_MS)} />
       {featuredGame && (
         <section className="section dailyChallengeSection" aria-labelledby="featured-game">
           <div className="container">

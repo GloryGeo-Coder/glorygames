@@ -25,18 +25,10 @@ const categories: { label: string; href: string; icon: Icon }[] = [
   { label: "Family game guide", href: "/parents-safety", icon: "flag" },
 ];
 
-const picks = [
-  ["swipe-racer", "Swipe Racer", "Race from harbour roads to icy passes."],
-  ["lost-jungle-3d-temple-of-the-sun", "Lost Jungle", "Follow the trail to the first Sun Relic."],
-  ["brick-playground-3d", "Brick Playground 3D", "Build a town, one brick at a time."],
-  ["fruit-slice", "Fruit Slice", "String together a sunset slicing combo."],
-  ["bioquest-guardians-of-life", "BioQuest", "Scan a protea and start your field journal."],
-  ["space-dodger", "Space Dodger 3D", "Fly through the Starfall Odyssey."],
-];
-
-export function FuturePlay({ playHref, games }: { playHref: string; games: { slug: string }[] }) {
-  const available = new Set(games.map(game => game.slug));
-  const featured = picks.filter(([slug]) => available.has(slug));
+export function FuturePlay({ playHref, featured }: {
+  playHref: string;
+  featured: readonly (readonly [slug: string, title: string, tip: string])[];
+}) {
   return <div className="futureOpening">
     <section className="futureHero" aria-labelledby="future-title">
       <div className="futureArt" aria-hidden="true">
