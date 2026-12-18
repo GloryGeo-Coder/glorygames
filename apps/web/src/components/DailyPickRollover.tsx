@@ -9,13 +9,19 @@ export function DailyPickRollover({ refreshAt }: { refreshAt: number }) {
     function checkDay() {
       if (!document.hidden && Date.now() >= refreshAt) router.refresh();
     }
-    const timeout = window.setTimeout(checkDay, Math.max(0, refreshAt - Date.now()));
-    document.addEventListener("visibilitychange", checkDay);
-    window.addEventListener("pageshow", checkDay);
+    let timeout: number;
+    function schedule() {
+      window.clearTimeout(timeout);
+      // Let the router restore history before refreshing a cached page.
+      if (!document.hidden) timeout = window.setTimeout(checkDay, Math.max(0, refreshAt - Date.now()));
+    }
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    window.addEventListener("pageshow", schedule);
     return () => {
       window.clearTimeout(timeout);
-      document.removeEventListener("visibilitychange", checkDay);
-      window.removeEventListener("pageshow", checkDay);
+      document.removeEventListener("visibilitychange", schedule);
+      window.removeEventListener("pageshow", schedule);
     };
   }, [router, refreshAt]);
   return null;
