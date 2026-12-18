@@ -149,15 +149,23 @@ module.exports = async function discovery(browser, base, mobile, live = false) {
     assert.equal(await button("Favourite Brick Blaster").count(), 0);
     await personal.selectOption("");
     await choose("category", "simulation");
+    const simulations = new Map([
+      ["/games/brick-playground-3d", "/play/brick-playground-3d"],
+      ["/play/safari-tycoon", "/games/safari-tycoon/index.html"],
+    ]);
+    await count(simulations.size);
     await hit(dice);
-    assert.equal(
-      await dialog.getByText("Game guide").getAttribute("href"),
-      "/games/brick-playground-3d",
-    );
-    assert.equal(
-      await dialog.locator("[data-arcade-launch]").getAttribute("href"),
-      "/play/brick-playground-3d",
-    );
+    // The first draw is random. Both guide/launch pairs must appear exactly once.
+    while (simulations.size) {
+      const guide = await dialog.getByText("Game guide").getAttribute("href");
+      assert.ok(simulations.has(guide), "Unexpected or repeated simulation: " + guide);
+      assert.equal(
+        await dialog.locator("[data-arcade-launch]").getAttribute("href"),
+        simulations.get(guide),
+      );
+      simulations.delete(guide);
+      if (simulations.size) await hit(button("Pick again"));
+    }
     await hit(button("Close suggestion"));
     await hit(p.getByRole("link", { name: "Reset filters", exact: true }));
     await p.locator("input[name=q]:visible").fill("sky temple");

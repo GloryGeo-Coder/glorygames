@@ -89,6 +89,10 @@ const profiles: Record<string, ReturnType<typeof entry>> = {
     "stages",
     "Take on your first career rival on the wet streets of First Green.",
   ),
+  "safari-tycoon": entry(
+    "medium", 5, "resume",
+    "Get the herd across the road and save 1,200 coins for a viewing hide.",
+  ),
   "kasi-quest-2": entry(
     "medium", 10, "resume",
     "Clear three bots on Jacaranda Run, then land on the glowing pads to open the first flag.",

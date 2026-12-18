@@ -1,4 +1,5 @@
 // Only these game-owned slots can cross a browser boundary. Never match whole namespaces.
+import { safariKeys, safariCard, safariProgress } from "./safariCard.mjs";
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
 import { key as orlandoKey, valid as validOrlando } from "../../public/games/kasi-quest-2/progress.mjs";
 const tracks =
@@ -147,6 +148,7 @@ const owners = new Map(
 );
 export function owner(key) {
   // The preview has a transferable save but no public Passport or score slot.
+  if (key === portrait || safariKeys.includes(key)) return "safari-tycoon";
   if (key === orlandoKey) return "kasi-quest-2";
   return (
     owners.get(key) ||
@@ -192,8 +194,56 @@ export function safeTree(v, depth = 0) {
     }
   }
 }
+// Validate the parsed copy, never rewrite the original save. Only the game's
+// photographic fields can carry JPEG frames larger than ordinary text.
+const portrait = safariKeys[0] + ".portrait";
+function checkJPEG(data) {
+  const prefix = "data:image/jpeg;base64,";
+  valid(typeof data === "string" && data.length <= 600000 &&
+      data.startsWith(prefix + "/9j/") && (data.length - prefix.length) % 4 === 0 &&
+      /^[A-Za-z0-9+/]+={0,2}$/.test(data.slice(prefix.length)) &&
+      atob(data.slice(-8)).endsWith("\xff\xd9"));
+}
+
+function validateSafari(k, v) {
+  const index = safariKeys.indexOf(k);
+  valid(v && typeof v === "object" && !Array.isArray(v));
+  function frame(obj, field) {
+    if (obj?.[field] == null || obj[field] === "") return;
+    checkJPEG(obj[field]);
+    obj[field] = "";
+  }
+  if (!index) {
+    valid(safariCard({ getItem: key => key === k ? JSON.stringify(v) : null }));
+  } else {
+    valid(typeof v.active === "boolean" && Number.isFinite(v.base?.cash));
+    if (index === 3) {
+      valid(Array.isArray(v.photos) && v.photos.length <= 3);
+      v.photos.forEach((_, i) => frame(v.photos, i));
+    }
+    if (index === 6) frame(v.trip, "image");
+    if ([14,15,18].includes(index)) frame(v, "photo");
+    if ([6,14,15,18].includes(index)) {
+      valid(Array.isArray(v.log) && v.log.length <= 3);
+      for (const row of v.log) frame(row, index === 6 ? "image" : "photo");
+    }
+  }
+  safeTree(v);
+}
+
+export function validateSafariChain(values) {
+  const end = safariKeys.findLastIndex(k => Object.hasOwn(values,k));
+  if (end < 0) return valid(!Object.hasOwn(values, portrait));
+  // These slots travel as one save. Partial chains could erase a valid reserve.
+  valid(safariKeys.slice(0,end+1).every(k => Object.hasOwn(values,k)));
+  const current = safariKeys.findIndex(k => values[k] && JSON.parse(values[k]).active === false);
+  const last = current < 0 ? end : current-1;
+  valid(safariProgress({ getItem:k => values[k] ?? null })?.index === last);
+}
+
 export function validateGame(k, raw) {
   valid(owner(k) && typeof raw === "string" && raw.length <= 3000000);
+  if (k === portrait) return checkJPEG(raw);
   if (Object.hasOwn(enums, k)) {
     valid(enums[k].includes(raw));
     return;
@@ -204,6 +254,7 @@ export function validateGame(k, raw) {
   } catch {
     valid(false);
   }
+  if (safariKeys.includes(k)) return validateSafari(k, v);
   safeTree(v);
   if (k === orlandoKey) return valid(validOrlando(v));
   valid(v !== null);
