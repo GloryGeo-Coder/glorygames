@@ -656,6 +656,61 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ]
   },
+  "planet-builders": {
+    "category": "Simulation",
+    "summary": "Build a solar-powered settlement, restore a reef and pilot a cargo ship through floating islands across 20 construction and science missions.",
+    "opening": {
+      "objective": "Send the rover for quartz and copper. Use them to build a solar array, draw lake water and grow your first greenhouse.",
+      "tip": "The panel starts at 42 W. Turn it three times towards the sun until the meter reads 84 W, then connect the pump.",
+      "save": "Each confirmed choice saves in this browser. Open My Arcade and select Continue Playing to return to your current mission."
+    },
+    "overview": [
+      "The first greenhouse uses nearly all your power. A new habitat draws another 4 W, so build a turbine before spending your remaining capacity on a relay. Watch the balance change as you add buildings."
+    ],
+    "story": [
+      "Pip and the rover land in Helios Valley with a dry garden and a lake full of water. Grow a star tree at the spaceport, take a cutting to the coast and help the crew link the islands above it."
+    ],
+    "howToPlay": [
+      "Choose a mineral or select its pin to send the rover. Pick a site and check the outline before you confirm Build here. Use the crosshair to centre the camera or leave an inspection view."
+    ],
+    "desktop": [
+      "Click a labelled action or a marker on the ground. Drag to orbit, scroll to zoom and press Home to reset the view. Open Pause to set up a controller."
+    ],
+    "mobile": [
+      "Tap the action panel to reach a site even when a building hides its marker. Drag with one finger to turn the view and pinch to zoom. Tap the question mark for a hint."
+    ],
+    "systems": [
+      {
+        "title": "A reef with three currents",
+        "body": "Each jet changes the water around more than one bed. Clear the sediment, match three coral types to their sites and log the visiting species."
+      },
+      {
+        "title": "Freight above the clouds",
+        "body": "Balance the bow and stern before departure. Flying from Pine to Falls costs one charge, but the return leg costs three. Plan the trip back before loading the ship."
+      }
+    ],
+    "progression": [
+      "Four missions make a chapter. Finish Helios Valley, Living Shores, Sky Islands, Frostline Basin and Ember Isles to light the summit beacon. First Light earns a 100 XP Passport stamp. Each chapter adds 50 earned XP once."
+    ],
+    "tips": [
+      "In Night Shift, a transmission needs a cooling hour. Send early enough to leave a gap before the second signal.",
+      "On the summit lift, jump over red vents and keep two steam for the last brake. Unload at each dock to protect that delivery before trying the next leg."
+    ],
+    "faqs": [
+      {
+        "q": "How do I start Night Shift?",
+        "a": "Choose Expand after First Light. Recover the kits at Wind Ridge and South Basin. Fill all six plots, including at least one turbine, habitat and relay across the two sites."
+      },
+      {
+        "q": "Can I continue on another device?",
+        "a": "In My Arcade, create a progress transfer with Planet Builders and Arcade Passport selected. Import the file and code in the other browser. The two copies then progress independently."
+      },
+      {
+        "q": "Will replaying the lift give me more XP?",
+        "a": "No. Your best completed route stays on record. Try to deliver all three cargoes in ten shifts to earn the star."
+      }
+    ]
+  },
   "safari-tycoon": {
     "category": "Simulation",
     "summary": "Guide an elephant family to water, schedule safari drives and lead the reserve through drought, night patrols and migration across 20 missions.",

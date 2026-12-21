@@ -28,7 +28,7 @@ test("all six switch at midnight in South Africa, independent of database order 
 
 test("six unique games daily, complete coverage every five days and fair front slots", () => {
   const counts = new Map(games.map(g => [g.slug, Array(6).fill(0)]));
-  const days = Array.from({ length: 78 }, (_, d) => slugs(midnight + d * DAY_MS));
+  const days = Array.from({ length: 81 }, (_, d) => slugs(midnight + d * DAY_MS));
   for (const [i, picks] of days.entries()) {
     assert.equal(new Set(picks).size, 6);
     if (i) assert.ok(picks.every(s => !days[i - 1].includes(s)));

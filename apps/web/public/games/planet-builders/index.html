@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planet Builders • Helios Valley</title>
+<link rel="stylesheet" href="../_shared/expedition-pad.css">
+<link rel="stylesheet" href="../_shared/arcade-passport.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Three-dimensional valley. Drag to look around and scroll or pinch to zoom."></canvas>
+<div id="load" role="status">Preparing the valley…</div>
+<main hidden>
+  <header>
+    <div id="brand">
+      <svg viewBox="0 0 54 52" width="50" height="48" fill="none" aria-hidden="true">
+        <circle cx="27" cy="26" r="19" fill="#ffb22e"/><path d="M9 26Q29 24 40 13Q29 33 9 26M11 35Q35 33 45 21Q40 39 11 35" fill="#f46b19"/>
+        <ellipse cx="27" cy="26" rx="28" ry="8" transform="rotate(-32 27 26)" stroke="white" stroke-width="2.6"/><circle cx="48" cy="9" r="3.6" fill="white"/>
+      </svg>
+      <div>PLANET <b>BUILDERS</b><small>01 &nbsp; / &nbsp; HELIOS VALLEY</small></div>
+    </div>
+    <div id="tools">
+      <button id="twilight" aria-label="Toggle twilight lighting" title="Toggle twilight lighting" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11zM17 4v6m-3-3h6"/></svg></button>
+      <button id="sound" aria-label="Sound" title="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg></button>
+      <button id="pause" aria-label="Pause" title="Pause and settings"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+    </div>
+  </header>
+  <div id="inventory">
+    <span id="ore"><i class="gem"></i> Quartz <b id="q">0</b></span>
+    <span id="ore2"><i class="gem copper"></i> Copper <b id="c">0</b></span>
+    <span id="stats" hidden></span><span><em>ϟ</em><b id="watts">0 W</b></span>
+  </div>
+  <nav id="zones" aria-label="Explore Helios Valley" hidden></nav>
+  <div id="pins"></div>
+  <button id="pip" class="pin" title="Ask Pip" aria-label="Ask Pip for help">?</button>
+  <div id="controls">
+    <button id="dockHelp" title="Waterworks guide" aria-label="Ask Pip about Waterworks" hidden>?</button>
+    <button id="home" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+    <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+  </div>
+  <section id="task">
+    <div id="step"><strong>1.1 &nbsp; FIRST LIGHT</strong><div id="tracks"></div></div>
+    <div aria-live="polite"><h1 id="title"></h1><p id="copy"></p></div>
+    <div id="forecast" hidden aria-label="Hourly wind forecast"></div>
+    <div id="actions"></div>
+  </section>
+  <div id="save" role="status"></div>
+</main>
+<dialog id="sheet"><strong id="tag"></strong><h2 id="heading"></h2><p id="message"></p>
+<button id="resume">Resume</button><button class="padSetup">Set up controller</button><button id="restartGame">Start over</button></dialog>
+<script src="../space-dodger/vendor/babylon-9.31.0.js"></script>
+<script src="../space-dodger/vendor/babylon-loaders-9.31.0.min.js"></script>
+<script src="../_shared/gamepad.js"></script>
+<script src="../_shared/expedition-pad.js"></script>
+<script src="reef.js"></script>
+<script src="passage.js"></script>
+<script src="passage-view.js"></script>
+<script src="lantern.js"></script>
+<script src="lantern-view.js"></script>
+<script src="reef-view.js"></script>
+<script src="harbour.js"></script>
+<script src="nursery.js"></script>
+<script src="skyrail.js"></script>
+<script src="skyrail-view.js"></script>
+<script src="aurora.js"></script>
+<script src="aurora-view.js"></script>
+<script src="harbour-light.js"></script>
+<script src="harbour-view.js"></script>
+<script src="thaw.js"></script>
+<script src="springs.js"></script>
+<script src="steamworks.js"></script>
+<script src="foundry.js"></script>
+<script src="summit.js"></script>
+<script src="summit-view.js"></script>
+<script src="springs-view.js"></script>
+<script src="convoy.js"></script>
+<script src="convoy-view.js"></script>
+<script src="ridge.js"></script>
+<script src="ridge-view.js"></script>
+<script src="bridge.js"></script>
+<script src="bridge-view.js"></script>
+<script src="thaw-view.js"></script>
+<script src="valley.js"></script>
+<script src="night.js"></script>
+<script src="water.js"></script>
+<script src="homecoming.js"></script>
+<script src="bloom.js"></script>
+<script src="campaign.js"></script>
+<script src="../_shared/arcade-passport.js"></script>
+<script src="game.js"></script>
+</body></html>

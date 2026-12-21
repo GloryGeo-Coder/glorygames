@@ -1,0 +1,154 @@
+{
+  "summit": {
+    "active": true,
+    "started": true,
+    "moves": "RFDFSFDRFSFSD",
+    "best": "RFDFSFDRFSFSD"
+  },
+  "foundry": {
+    "active": true,
+    "started": true,
+    "moves": "ABCFAABCCFABACCCAF"
+  },
+  "steam": {
+    "active": true,
+    "started": true,
+    "moves": "WESEWESW"
+  },
+  "springs": {
+    "active": true,
+    "started": true,
+    "layout": "012",
+    "taps": "01122012011220",
+    "online": true
+  },
+  "convoy": {
+    "active": true,
+    "started": true,
+    "cells": "153426",
+    "moves": "001201212"
+  },
+  "ridge": {
+    "active": true,
+    "started": true,
+    "fence": "1",
+    "runs": "0012210"
+  },
+  "bridge": {
+    "active": true,
+    "started": true,
+    "spans": "PAP",
+    "trips": "ABACDBAB"
+  },
+  "thaw": {
+    "active": true,
+    "started": true,
+    "pipe": "NEESSEN",
+    "heat": "LPLPPL"
+  },
+  "aurora": {
+    "active": true,
+    "started": true,
+    "dials": "0112",
+    "guides": "121020"
+  },
+  "rail": {
+    "active": true,
+    "started": true,
+    "rig": "ACAC",
+    "drive": "CDBBDCCB"
+  },
+  "nursery": {
+    "active": true,
+    "started": true,
+    "sails": "312",
+    "orders": "012020"
+  },
+  "harbour": {
+    "active": true,
+    "started": true,
+    "cells": "22323",
+    "legs": "12030",
+    "built": 3
+  },
+  "lantern": {
+    "active": false,
+    "route": "1235467",
+    "charges": "01021020",
+    "notes": "2012"
+  },
+  "passage": {
+    "active": false,
+    "started": true,
+    "taps": "00111222",
+    "moves": "SSRSSRSS"
+  },
+  "reef": {
+    "active": false,
+    "started": true,
+    "jets": "102120",
+    "beds": 7,
+    "seen": 7
+  },
+  "bloom": {
+    "stage": 6,
+    "flow": "RMRRRRMM",
+    "song": "2012",
+    "active": false
+  },
+  "flight": {
+    "stage": 4,
+    "orders": "LLCRCR",
+    "active": false
+  },
+  "water": {
+    "active": false,
+    "crew": 8,
+    "stage": 6,
+    "turns": [
+      2,
+      1,
+      3
+    ],
+    "orders": "BEBME"
+  },
+  "night": {
+    "site": 1,
+    "active": false,
+    "orders": [
+      "TSTS",
+      ""
+    ]
+  },
+  "zone": 0,
+  "salvage": [
+    true,
+    true
+  ],
+  "lots": [
+    "wind",
+    "hab",
+    "relay",
+    "hab",
+    "wind",
+    "relay"
+  ],
+  "dusk": false,
+  "quartz": true,
+  "copper": true,
+  "angle": 60,
+  "powered": true,
+  "solar": [
+    0.35,
+    3.92
+  ],
+  "pump": [
+    4.67,
+    1.84
+  ],
+  "garden": [
+    1.94,
+    -0.14
+  ],
+  "done": true
+}

@@ -41,6 +41,7 @@ const passport =
     streak(day: number, shelf: Edition[]): Streak;
   };
 export const stamps = passport.stamps;
+const planet = require("../../../public/games/planet-builders/campaign.js");
 
 function earnedStamps(day: number, persist: boolean) {
   return stamps.filter(({ slug }) => {
@@ -58,7 +59,7 @@ function readHeaderRank(day: number) {
     if (passport.completedCup(cup) && !shelf.some(item => item.start === cup.start))
       shelf.push(cup);
     const { total, current, next, remaining } = progression({
-      earned: earnedStamps(day, false), shelf, season: passport.championship(day),
+      earned: earnedStamps(day, false), planetChapters: planet.medals(localStorage), shelf, season: passport.championship(day),
     }, stamps);
     return { total, current, next, remaining };
   } catch {
@@ -170,6 +171,7 @@ function snapshot(day: number) {
     cup: { ...edition, done: [] as string[] },
     shelf: [] as Edition[],
     earned: [] as string[],
+    planetChapters: 0,
     earlierXP: 0,
     recentStamp: "",
     streak: {
@@ -206,6 +208,7 @@ function snapshot(day: number) {
       cup,
       shelf,
       earned,
+      planetChapters: planet.medals(localStorage) as number,
       earlierXP,
       recentStamp: earned.filter(slug => (passport.readStamp(slug) ?? 0) > 0)
         .sort((a,b) => (passport.readStamp(b) ?? 0) - (passport.readStamp(a) ?? 0))[0] || "",
@@ -236,7 +239,7 @@ function subscribe(refreshDay: (day: number) => void, onAvatarChange?: () => voi
     );
   }
   function storage(e: StorageEvent) {
-    if (!e.key || e.key.startsWith(passport.prefix) ||
+    if (!e.key || e.key === planet.key || e.key.startsWith(passport.prefix) ||
         /^(gg_brick_blaster_campaign_v1|wga_kasi_quest_v3_campaign|wga_skytemple_)/.test(e.key)) {
       if (!e.key || e.key === avatarKey) onAvatarChange?.();
       refresh();

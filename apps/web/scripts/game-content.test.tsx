@@ -12,8 +12,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import GameEditorial from "../src/components/GameEditorial";
 
-test("all 26 public catalog summaries and information-page summaries agree", () => {
-  assert.equal(Object.keys(GAME_CATALOG).length, 26);
+test("all 27 public catalog summaries and information-page summaries agree", () => {
+  assert.equal(Object.keys(GAME_CATALOG).length, 27);
   assert.equal(GAME_CATALOG["safari-tycoon"].title, "Safari Tycoon");
   assert.deepEqual(Object.keys(GAME_EDITORIALS).sort(), Object.keys(GAME_CATALOG).sort());
   for (const [slug, entry] of Object.entries(GAME_CATALOG)) {
@@ -63,6 +63,7 @@ test("published progression facts match the implemented finite paths and continu
     "math-sprint-arena": [/140/, /1 400/, /52/, /Grade 10/, /selected CAPS/],
     "neon-hover-runner": [/five|5/i, /Apex Night Run/],
     "neon-orb-defender": [/25/, /15/, /one per mission/],
+    "planet-builders": [/20/, /Helios Valley/, /Frostline Basin/, /Ember Isles/, /summit beacon/i],
     "physics-force-lab": [/twelve|12/i],
     "recycle-rush": [/25/, /20/, /450/],
     "science-lab-dash": [/20/, /Glitch Experiment/],

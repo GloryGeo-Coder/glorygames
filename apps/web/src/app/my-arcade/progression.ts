@@ -45,6 +45,7 @@ export const ranks: readonly Rank[] = [
 export const number = (n: number) => n.toLocaleString("en-US");
 export const points = {
   stamp: 100,
+  chapter: 50,
   learning: 100,
   goal: 100,
   cup: 150,
@@ -80,7 +81,15 @@ export function rankAt(total: number) {
   };
 }
 
-type Evidence = Pick<Rewards, "earned" | "season" | "shelf">;
+export const planetMilestones = [
+  ["Helios Valley", "Plant the starseed after landing the ship."],
+  ["Living Shores", "Bring back the moon jellies in Lantern Tide."],
+  ["Sky Islands", "Guide the calf through six winds."],
+  ["Frostline Basin", "Deliver all six heat cells in Beacon Run."],
+  ["Ember Isles", "Light the summit beacon and earn Liftmaster."],
+] as const;
+
+type Evidence = Pick<Rewards, "earned" | "season" | "shelf"> & { planetChapters?: number };
 type Credit = { id: string; label: string; value: number };
 
 // The validated Passport records are the ledger. A stamp's latest date can
@@ -92,6 +101,11 @@ export function progression(state: Evidence, catalogue: Badge[]) {
   const add = (id: string, label: string, value: number) =>
     credits.set(id, { id, label, value });
   const owned = new Set(state.earned);
+  const chapters = state.planetChapters ?? 0;
+  if (Number.isInteger(chapters) && chapters > 0 && chapters <= planetMilestones.length) {
+    for (let i = 0; i < chapters; i++)
+      add("planet/chapter/" + (i + 1), "Planet Builders · " + planetMilestones[i][0], points.chapter);
+  }
   for (const { slug, game, name } of games.values()) {
     if (!owned.has(slug)) continue;
     add("stamp/" + slug, game + " · " + name, points.stamp);

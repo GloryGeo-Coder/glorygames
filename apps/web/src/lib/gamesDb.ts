@@ -109,6 +109,9 @@ export async function getGamesFromDatabase(): Promise<DbGameListItem[]> {
   if (!games.some((game) => game.slug === "brick-playground-3d")) {
     games.push(catalogGame({ id: "fallback-brick-playground-3d", slug: "brick-playground-3d", title: "Brick Playground 3D", description: null, category: "SIMULATION", tags: ["3d", "sandbox", "building"] }));
   }
+  if (!games.some(game => game.slug === "planet-builders")) {
+    games.push(catalogGame({ id: "fallback-planet-builders", slug: "planet-builders", title: "Planet Builders", description: null, category: "SIMULATION", tags: ["construction", "science", "space"] }));
+  }
   if (!games.some(game => game.slug === "safari-tycoon")) {
     games.push(catalogGame({ id: "fallback-safari-tycoon", slug: "safari-tycoon", title: "Safari Tycoon", description: null, category: "SIMULATION", tags: ["wildlife", "management", "conservation"] }));
   }

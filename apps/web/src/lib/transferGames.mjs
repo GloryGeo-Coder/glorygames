@@ -1,4 +1,5 @@
 // Only these game-owned slots can cross a browser boundary. Never match whole namespaces.
+import planet from "../../public/games/planet-builders/campaign.js";
 import { safariKeys, safariCard, safariProgress } from "./safariCard.mjs";
 import neon from "../../public/games/neon-hover-runner/checkpoint.js";
 import { key as orlandoKey, valid as validOrlando } from "../../public/games/kasi-quest-2/progress.mjs";
@@ -31,6 +32,7 @@ const courses = ["harbour_duel", "frostline_pass"].flatMap((x) =>
   ),
 );
 export const slots = {
+  "planet-builders": [planet.key],
   "brick-blaster": ["gg_brick_blaster_campaign_v1"],
   "sky-temple-3d-rise-of-the-relic-master": [
     "wga_skytemple_progress_v1:last-world",
@@ -256,6 +258,7 @@ export function validateGame(k, raw) {
   }
   if (safariKeys.includes(k)) return validateSafari(k, v);
   safeTree(v);
+  if (k === planet.key) return valid(planet.matches(raw));
   if (k === orlandoKey) return valid(validOrlando(v));
   valid(v !== null);
   const mode = recordMode(k);

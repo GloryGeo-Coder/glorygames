@@ -6,6 +6,7 @@ const trails = [
   ["sky-temple-3d-rise-of-the-relic-master", "space-pilot-platformer", "space-dodger", "neon-orb-defender"],
   ["swipe-racer", "high-spead-racer", "neon-hover-runner", "space-dodger"],
   ["safari-tycoon", "bioquest-guardians-of-life", "climate-rescue-quest", "brick-playground-3d"],
+  ["planet-builders", "brick-playground-3d", "physics-force-lab", "safari-tycoon", "science-lab-dash"],
   ["stack-tower", "brick-playground-3d", "physics-force-lab"],
   ["fruit-slice", "bubble-pop-arena", "brick-blaster", "stack-tower"],
   ["word-dash", "math-sprint-arena", "bubble-pop-arena"],

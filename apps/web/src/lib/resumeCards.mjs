@@ -1,3 +1,4 @@
+import planet from "../../public/games/planet-builders/campaign.js";
 import { safariKeys, safariCard } from "./safariCard.mjs";
 import {liveDetail} from "../../public/games/kasi-quest-2/eight-stages.mjs";
 import {rehearsalDetail} from "../../public/games/kasi-quest-2/last-rehearsal.mjs";
@@ -47,7 +48,7 @@ const sky = "sky-temple-3d-rise-of-the-relic-master";
 const kasiPrefix = "wga_kasi_quest_v3_";
 
 export function isResumeKey(key) {
-  if (key === orlandoKey || safariKeys.includes(key)) return true;
+  if (key === planet.key || key === orlandoKey || safariKeys.includes(key)) return true;
   return Object.values(academy.keys).includes(key) || key === neon.key || key === "wga.word-dash.salvage.v1" || key === null || key === brick.SAVE_KEY || key.startsWith("wga_skytemple_") ||
     ["campaign", "campaign_run", "stars"].some(suffix => key === kasiPrefix + suffix);
 }
@@ -58,6 +59,8 @@ function read(storage, key) {
 
 export function readResumeCards(storage) {
   const cards = [];
+  const settlement = planet.card(storage);
+  if (settlement) cards.push(settlement);
   const reserve = safariCard(storage);
   if (reserve) cards.push(reserve);
   const east = read(storage, orlandoKey);

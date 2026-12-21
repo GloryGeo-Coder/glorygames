@@ -6,6 +6,18 @@ function Capture({file, alt, caption}: {file: string; alt: string; caption: stri
 }
 
 export default function FirstWalkthrough({slug}: {slug: string}) {
+  if (slug === "planet-builders") return <article className="game-walkthrough" id="walkthrough">
+    <h2>First Light · Grow a garden on solar power</h2>
+    <ol>
+      <li>Mine quartz and copper. Choose North for the solar array and confirm Build here. At its starting angle the panel supplies just 42 W.</li>
+      <li>Choose Tilt +20° three times. At 60° the array supplies 84 W, enough for the 80 W system. Select Connect power.</li>
+      <li>Build the pump at Inlet and the greenhouse at Meadow. Select Run the pump to irrigate the garden and earn First Light.</li>
+    </ol>
+    <figure>
+      <img src="/images/editorial/planet-first-light.jpg" alt="The completed greenhouse at Meadow beside the rover, pump and solar array in Helios Valley" loading="lazy" />
+      <figcaption>With the pump running, the settlement has 4 W left. Choose Expand and recover three building kits at Wind Ridge. A turbine adds 12 W, enough to support a habitat and a relay.</figcaption>
+    </figure>
+  </article>;
   if (slug === "safari-tycoon") return <article className="game-walkthrough" id="walkthrough">
     <h2>Quiet Crossing · Get the calf to water</h2>
     <ol>

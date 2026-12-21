@@ -149,7 +149,7 @@ export function RankPanel({ state }: { state: Rewards }) {
             <p>
               Earn {points.stamp} XP for each new Passport stamp. Collect 24
               different stamps for a bonus of {points.collection} XP. Existing
-              stamps count automatically.
+              stamps count automatically. Each Planet Builders chapter earns another {points.chapter} XP once.
             </p>
             <p>
               Each championship goal adds {points.goal} XP once per game per
