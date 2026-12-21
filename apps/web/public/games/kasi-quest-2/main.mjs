@@ -676,6 +676,9 @@ function release() {
   g.buffer = 0;
   document.querySelectorAll(".down").forEach((b) => b.classList.remove("down"));
 }
+function missionStart(number, checkpoint) {
+  return (checkpoint ? "Continue " : "Play ") + number;
+}
 function panel(which) {
   screen = which;
   release();
@@ -1240,7 +1243,7 @@ function panel(which) {
             ? "Celebrate"
             : which === "pause"
               ? "Resume"
-              : "Play 3.5";
+              : missionStart("3.5", g.step);
       $("primary").focus({ preventScroll: true });
       return;
     }
@@ -1274,7 +1277,7 @@ function panel(which) {
             ? "Join the crowd"
             : which === "pause"
               ? "Resume"
-              : "Play 3.4";
+              : missionStart("3.4", g.step);
       $("primary").focus({ preventScroll: true });
       return;
     }
@@ -1308,7 +1311,7 @@ function panel(which) {
             ? "Join the crowd"
             : which === "pause"
               ? "Resume"
-              : "Play 3.3";
+              : missionStart("3.3", g.step);
       $("primary").focus({ preventScroll: true });
       return;
     }
@@ -1340,7 +1343,7 @@ function panel(which) {
             ? "Join the band"
             : which === "pause"
               ? "Resume"
-              : "Play 3.2";
+              : missionStart("3.2", g.step);
       $("primary").focus({ preventScroll: true });
       return;
     }
@@ -1373,7 +1376,7 @@ function panel(which) {
           ? "Join the crowd"
           : which === "pause"
             ? "Resume"
-            : "Play 3.1";
+            : missionStart("3.1", g.a.order);
     $("primary").focus({ preventScroll: true });
     return;
   }
@@ -1603,7 +1606,7 @@ function panel(which) {
                 : g.fight
                   ? "Start at the microphone. Double jump to the open balcony and press E or Answer while standing on it. Finish the sequence before time runs out. Jump the pink ripple in round two."
                   : "Zee heard Orlando on the radio. Help the balcony band answer back! Move with arrows or A/D. Play the blue microphone with E or Call. Pulse near the drum bot, jump twice with Space or ↑, then answer on the matching street symbols. Use ♫ Call or R to hear the pattern again. Find 15 notes for a gold halo.",
-              which === "pause" ? "Resume" : "Play 2.1",
+              which === "pause" ? "Resume" : g.won ? "Visit Zee" : missionStart("2.1", g.a.answered || g.a.heard || g.a.bots),
             ];
   }
   $("title").textContent = config[0];
@@ -1822,7 +1825,7 @@ function panel(which) {
           ? "Jam with the band"
           : which === "pause"
             ? "Resume"
-            : "Play 2.2";
+            : missionStart("2.2", g.a.vents || g.a.kicks);
   }
   $("paint").hidden =
     !g.alex ||
@@ -1865,7 +1868,7 @@ function panel(which) {
           ? "Jam with the crew"
           : which === "pause"
             ? "Resume"
-            : "Play 2.3";
+            : missionStart("2.3", g.a.tins || g.a.raised);
   }
   $("quiet").hidden =
     !g.alex || g.voices || !p.alex.paint?.patch || which === "retry";
@@ -1905,7 +1908,7 @@ function panel(which) {
           ? "Play the duet"
           : which === "pause"
             ? "Resume"
-            : "Play 2.5";
+            : missionStart("2.5", g.a.masts);
   }
   if (g.quiet) {
     $("eyebrow").textContent = "ALEXANDRA   /   2.4   /   SOFTEST NOTE";
@@ -1937,7 +1940,7 @@ function panel(which) {
           ? "Jam with the band"
           : which === "pause"
             ? "Resume"
-            : "Play 2.4";
+            : missionStart("2.4", g.a.heard);
   }
   $("primary").focus({ preventScroll: true });
 }
@@ -2455,7 +2458,7 @@ function ui() {
     $("use").classList.toggle("unavailable",!g.ready);$("dash").classList.remove("used");
     label("use",g.context());label("dash",g.flight?"Glide":"Next lead");label("place",g.won?"SIGNAL CONDUCTOR":"SOLO ENGINE");
     label("count",g.lit+"/8 on air");label("hearts","");
-    label("cue",g.objective());label("speech",g.t<g.until?g.msg:liveDetail(g.a));
+    label("cue",g.objective());label("speech",g.guidance());
     label("saved",warning||(g.t<savedUntil?"✓ Saved here":""));$("saved").classList.toggle("bad",!!warning);
     label("keys","A D   Move · Space   Jump · E   Sync / echo / conduct · X   Glide / next lead");return;
   }

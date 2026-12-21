@@ -47,13 +47,19 @@ export class EightStages {
   get ready(){return this.near && (this.wave ? this.y>.35&&this.crest : this.flight ? this.gliding&&this.y>.35 : this.on)}
   get lit(){return this.step>=9?8:Math.max(0,Math.min(6,this.step-1))}
   context(){return !this.step?"Count in":this.step===7?"Echo Hold":this.step===8?"Pair":this.step>=9?"Conduct":"Sync"}
+  guidance(){
+    if(this.gliding)return "Wing open · "+this.station.name;
+    if(this.step===7)return this.on?liveDetail(this.a):"Touch down at Khayelitsha";
+    return this.t<this.until?this.msg:liveDetail(this.a);
+  }
   objective(){
+    if(this.step===7&&!this.on)return this.near?"LAND · Then tap Echo Hold":(this.x<this.station.x?"→ ":"← ")+"Land at Khayelitsha";
     if(this.flight&&!this.gliding)return (Math.abs(this.x-this.launchX)>1.25?(this.x<this.launchX?"→ ":"← ")+"Striped launch mat":this.on?"JUMP from the striped mat":"GLIDE · Open the wing")+" · "+this.station.name;
     if(!this.near)return (this.x<this.station.x?"→ ":"← ")+this.station.name+" · "+this.context();
     if(this.won && this.voice>=0)return "ON AIR · "+stages[this.voice].name;
     if(this.step>=9)return "Lead: "+stages[this.a.lead].name+" · switch lead or conduct";
     if(this.wave)return this.y<=.35?"JUMP · Clear the wave at "+this.station.name:this.crest?"SYNC · Pulse above the crest":"WAIT · Watch for the bright crest";
-    if(this.flight)return this.on?"JUMP · Catch the current":this.gliding?"SYNC · Send the airborne signal":"GLIDE · Open your wing, then sync";
+    if(this.flight)return this.ready?"SYNC · Send the airborne signal":"Too low · Jump again from the striped mat";
     if(this.step===7)return "ECHO HOLD · Keep Khayelitsha on air";
     if(this.step===8)return "PAIR · Langa answers the held echo";
     return "COUNT IN · Wake the eight stages";
@@ -74,6 +80,7 @@ export class EightStages {
   }
   use(){
     if(!this.ready){this.say(this.objective());return}
+    this.until=0;
     if(this.won){this.conduct();return}
     this.gliding=false;
     this.a.step++;
