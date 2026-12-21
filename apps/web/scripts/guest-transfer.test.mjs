@@ -45,8 +45,8 @@ function store(data = {}) {
     all: () => Object.fromEntries(m),
   };
 }
-test("all 24 games, learning and adventure return points, blueprints and every racing stage have explicit owners", () => {
-  assert.equal(Object.keys(slots).length, 24);
+test("all 25 Passport games, learning and adventure return points, blueprints and every racing stage have explicit owners", () => {
+  assert.equal(Object.keys(slots).length, 25);
   assert.deepEqual(
     Object.keys(slots).sort(),
     book.stamps.map((s) => s.slug).sort(),

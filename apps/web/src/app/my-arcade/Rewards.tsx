@@ -5,7 +5,7 @@ import { SeasonHistory } from "./Championship";
 import { ShareBadge } from "./BadgeCollection";
 import type { Badge } from "./badgeCard";
 import { dates, trophy } from "./WeeklyCup";
-import { weekLabel, type Portrait, type Rewards } from "./useRewards";
+import { stamps, weekLabel, type Portrait, type Rewards } from "./useRewards";
 
 export function Face({ item }: { item: Portrait }) {
   return (
@@ -118,7 +118,7 @@ export function Cabinet({
         <p aria-live="polite">
           {earned.length} of {items.length - 1} milestones · {shelf.length}{" "}
           Weekly {shelf.length === 1 ? "Cup" : "Cups"} · {state.earned.length}{" "}
-          of 24 Passport stamps
+          of {stamps.length} Passport stamps
         </p>
         {!state.saved && (
           <p role="status">

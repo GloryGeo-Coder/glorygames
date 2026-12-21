@@ -121,7 +121,7 @@ async function run(width,height) {
   assert.equal(await p.locator(".dashStats dd").nth(1).textContent(),"2");
   await click(p.locator('.dashDuo a[href="#passport"]'));
   await p.getByRole("button",{name:"Share Signal Scribe"}).waitFor();
-  assert.equal(await p.locator(".maStamps li").count(),24);
+  assert.equal(await p.locator(".maStamps li").count(),25);
   assert.equal(await p.locator(".maStamps button").count(),2);
   await click(p.getByRole("button",{name:"Share Signal Scribe"}));
   await p.locator(".badgeDialog img").evaluate(el=>el.decode());

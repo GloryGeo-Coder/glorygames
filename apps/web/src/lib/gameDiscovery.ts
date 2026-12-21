@@ -89,6 +89,10 @@ const profiles: Record<string, ReturnType<typeof entry>> = {
     "stages",
     "Take on your first career rival on the wet streets of First Green.",
   ),
+  "planet-builders": entry(
+    "medium", 5, "resume",
+    "Turn the solar array towards the sun to irrigate a greenhouse.",
+  ),
   "safari-tycoon": entry(
     "medium", 5, "resume",
     "Get the herd across the road and save 1,200 coins for a viewing hide.",

@@ -15,6 +15,7 @@ import { Championship, SeasonHistory } from "./Championship";
 import { PlayerProfile } from "./PlayerProfile";
 import { stamps, useRewards } from "./useRewards";
 import { Identity, StreakPanel, Cabinet } from "./Rewards";
+import { planetMilestones, points } from "./progression";
 import { RankPanel } from "./RankPanel";
 import { Statistics } from "./Statistics";
 
@@ -542,6 +543,18 @@ export default function MyArcade({
             <p>
               Arcade Passport · {earned.length} of {stamps.length} stamps earned
             </p>
+            <details className="planetAwards" open={state.planetChapters > 0}>
+              <summary>Planet Builders · {state.planetChapters} of 5 chapter awards</summary>
+              <ol>
+                {planetMilestones.map(([chapter, goal], i) => (
+                  <li key={chapter} data-earned={i < state.planetChapters}>
+                    <strong>{chapter}</strong>
+                    <span>{i < state.planetChapters ? "Earned · +" + points.chapter + " XP" : goal}</span>
+                  </li>
+                ))}
+              </ol>
+              <Link href="/play/planet-builders">Explore Planet Builders →</Link>
+            </details>
             <BadgeCollection stamps={stamps} earned={earned} />
           </section>
         )}

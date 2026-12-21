@@ -145,17 +145,19 @@ module.exports = async function discovery(browser, base, mobile, live = false) {
       window.dispatchEvent(new Event("wga:passport"));
     });
     await personal.selectOption("badges");
-    await count(23);
+    await count(require("../public/games/_shared/arcade-passport.js").stamps.length - 1);
+    assert.equal(await button("Favourite Planet Builders").count(), 1);
     assert.equal(await button("Favourite Brick Blaster").count(), 0);
     await personal.selectOption("");
     await choose("category", "simulation");
     const simulations = new Map([
       ["/games/brick-playground-3d", "/play/brick-playground-3d"],
       ["/play/safari-tycoon", "/games/safari-tycoon/index.html"],
+      ["/play/planet-builders", "/games/planet-builders/index.html"],
     ]);
     await count(simulations.size);
     await hit(dice);
-    // The first draw is random. Both guide/launch pairs must appear exactly once.
+    // The first draw is random. All three guide/launch pairs must appear exactly once.
     while (simulations.size) {
       const guide = await dialog.getByText("Game guide").getAttribute("href");
       assert.ok(simulations.has(guide), "Unexpected or repeated simulation: " + guide);

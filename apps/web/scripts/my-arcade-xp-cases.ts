@@ -108,11 +108,13 @@ test("pace examples and collection bonus remain stable as the catalogue grows", 
     "Explorer",
   );
   assert.equal(progression(state([...learning]), stamps).total, 1600);
+  const legacy = state(all.filter(slug => slug !== "planet-builders"));
+  assert.equal(progression(legacy, stamps).total, 3700);
   const s = state(all);
-  assert.equal(progression(s, stamps).total, 3700);
+  assert.equal(progression(s, stamps).total, 3800);
   assert.equal(
     progression(s, [...stamps, { ...stamps[0], slug: "future" }]).total,
-    3700,
+    3800,
   );
   assert.equal(
     progression(state(all.slice(0, 23)), stamps).entries.some(

@@ -21,6 +21,7 @@ import { adventureCards } from "@/lib/adventureSaves.mjs";
 import { learningCards } from "@/lib/learningSaves.mjs";
 import { progression } from "../progression";
 import { stamps } from "../useRewards";
+const planet = require("../../../../public/games/planet-builders/campaign.js");
 const book = require("../../../../public/games/_shared/arcade-passport.js");
 type Values = Record<string, string>;
 const title = (id: string) =>
@@ -43,7 +44,7 @@ function totals(values: Values) {
   if (book.completedCup(cup) && !shelf.some((c) => c.start === cup.start))
     shelf.push(cup);
   const rank = progression(
-    { earned, shelf, season: book.championship(day, true, s) },
+    { earned, shelf, planetChapters: planet.medals(s), season: book.championship(day, true, s) },
     stamps,
   );
   return (
@@ -428,7 +429,7 @@ export default function Transfer() {
                 </h2>
                 <p>
                   {sending
-                    ? "Include Arcade Passport for earned XP, stamps, streaks, cups and unlocked cosmetics. It covers all games, even if you choose only one save. Learning milestones travel with each game."
+                    ? "Include Arcade Passport for earned XP, stamps, streaks, cups, unlocked cosmetics and Planet Builders chapter records. It covers all games, even if you choose only one save. Learning milestones travel with each game."
                     : "Leave a game unchecked to keep this device’s version. Selecting a game replaces its save, including in-game unlocks. Separate times, medals and personal bests keep the better record. A file with only these records leaves your campaign in place. Passport awards combine once. Your existing profile style takes priority."}
                 </p>
                 {sending && local.skipped.length > 0 && (

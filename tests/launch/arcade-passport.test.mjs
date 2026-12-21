@@ -6,7 +6,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("../../apps/web/public/games/_shared/arcade-passport.js", import.meta.url), "utf8");
 function browser(records = new Map()) {
   const notices = [];
-  const context = { window: new EventTarget(), Event, Date: { now: () => Date.UTC(2026, 11, 2) },
+  const context = { window: new EventTarget(), Event, Date: { UTC: Date.UTC, now: () => Date.UTC(2026, 11, 2) },
     localStorage: { get length() { return records.size; }, key: i => [...records.keys()][i], getItem: k => records.get(k) ?? null, setItem: (k, v) => records.set(k, v) },
     document: { body: { append: node => notices.push(node) }, createElement: () => ({ setAttribute() {}, append() {} }) },
     setTimeout() {} };
@@ -14,7 +14,7 @@ function browser(records = new Map()) {
   return { passport: context.window.WgaPassport, context, notices };
 }
 
-test("24 independent milestones persist across sessions and repeats only update the UTC mission day", () => {
+test("25 independent milestones persist across sessions and repeats only update the UTC mission day", () => {
   const records = new Map();
   const { passport, context, notices } = browser(records);
   for (const { slug } of passport.stamps) {
@@ -29,8 +29,8 @@ test("24 independent milestones persist across sessions and repeats only update 
   passport.award("brick-blaster");
   assert.equal(reopened.readStamp("brick-blaster"), firstDay + 1);
   assert.equal(reopened.readStamp("kasi-quest"), firstDay);
-  assert.equal(notices.length, 24);
-  assert.equal(records.size, 32); // 24 stamps, one weekly trophy, one active week and six season goals
+  assert.equal(notices.length, 25);
+  assert.equal(records.size, 33); // 25 stamps, one weekly trophy, one active week and six season goals
   assert.equal(reopened.trophyShelf(firstDay).length, 1);
 });
 
@@ -57,10 +57,10 @@ test("unearned or unreadable saves are ignored and blocked storage cannot interr
   assert.equal(notices.length, 0);
 });
 
-test("every published game has a unique badge and loads its award hook in the playable entry", () => {
+test("every Passport game has a unique badge and loads its award hook in the playable entry", () => {
   const { stamps } = browser().passport;
-  assert.equal(stamps.length, 24);
-  for (const key of ["slug", "name", "icon"]) assert.equal(new Set(stamps.map(s => s[key])).size, 24);
+  assert.equal(stamps.length, 25);
+  for (const key of ["slug", "name", "icon"]) assert.equal(new Set(stamps.map(s => s[key])).size, 25);
   const read = path => readFileSync(new URL("../../apps/web/public/" + path, import.meta.url), "utf8");
   for (const stamp of stamps) {
     const sky = stamp.slug.startsWith("sky-temple-");
@@ -76,20 +76,20 @@ test("every published game has a unique badge and loads its award hook in the pl
 });
 
 test("a legacy manual journal entry cannot complete a mission, and a replay on the featured day can", () => {
-  const records = new Map([["wga_arcade_passport_v1:daily", "24000/bioquest-guardians-of-life"]]);
+  const records = new Map([["wga_arcade_passport_v1:daily", "23993/planet-builders"]]);
   const { passport, context, notices } = browser(records);
-  const slug = "bioquest-guardians-of-life";
+  const slug = "planet-builders";
   assert.equal(passport.readStamp(slug), null);
-  context.Date.now = () => 23999 * 86400000;
+  context.Date.now = () => 23992 * 86400000;
   passport.award(slug);
-  context.Date.now = () => 24000 * 86400000;
+  context.Date.now = () => 23993 * 86400000;
   passport.award(slug);
   passport.award(slug);
-  assert.equal(passport.readStamp(slug), 24000);
+  assert.equal(passport.readStamp(slug), 23993);
   assert.equal(notices.length, 2);
 });
 
-test("eight Monday editions cover every game exactly once and remain stable through Sunday", () => {
+test("eight Monday editions cover every Cup game exactly once and remain stable through Sunday", () => {
   const { passport } = browser();
   const covered = new Set();
   for (let week = 0; week < 8; week++) {
@@ -178,7 +178,7 @@ test("dated legacy stamps and trophies count, including after a repeat replaces 
   assert.equal(passport.streak(20786).best,0);
 });
 
-test("four Monday rounds cover all 24 games once and include that week's Cup across rotations",()=>{
+test("four Monday rounds cover all 24 Cup games once and include that week's Cup across rotations",()=>{
   const {passport:p}=browser();
   for(let i=0;i<12;i++){
     const start=20787+28*i;

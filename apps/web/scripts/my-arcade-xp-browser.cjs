@@ -174,7 +174,7 @@ module.exports = async function checkRanks(browser, base, width, capture) {
         for (let i = 0; i < 21; i++)
           localStorage[prefix + "cup:" + (day + i * 7)] = "1";
       },
-      { prefix, day, slugs: passport.stamps.map((s) => s.slug) },
+      { prefix, day, slugs: passport.stamps.map((s) => s.slug).filter(slug => slug !== "planet-builders") },
     );
     await visit();
     await total(7250); // 3,700 Passport + 100 goal + two old and 19 revised Cups.

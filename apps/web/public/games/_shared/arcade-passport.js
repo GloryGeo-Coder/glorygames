@@ -26,12 +26,17 @@
     {"slug": "stack-tower", "game": "Stack Tower", "name": "Skyline Architect", "icon": "🏙️", "goal": "Land five blocks on the same tower."},
     {"slug": "swipe-racer", "game": "Swipe Racer", "name": "Gate Glider", "icon": "🏎️", "goal": "Steer through a boost gate on either course."},
     {"slug": "word-dash", "game": "Word Dash", "name": "Signal Scribe", "icon": "🔤", "goal": "Spell a word comet from start to finish. Single letters do not count."},
+    { slug: "planet-builders", game: "Planet Builders", name: "First Light", icon: "🌅", goal: "Power the pump and irrigate your first greenhouse." },
   ];
   const prefix = "wga_arcade_passport_v1:";
   function saved(key, store) {
     try { return JSON.parse(store.getItem(key)); } catch { return null; }
   }
   function hasEarlierMilestone(slug, store) {
+    if (slug === "planet-builders") {
+      const campaign = typeof module !== "undefined" ? require("../planet-builders/campaign.js") : globalThis.PlanetCampaign;
+      return !!campaign && (campaign.stored(store, campaign.key)?.done === true || campaign.medals(store) > 0);
+    }
     if (slug === "brick-blaster") return saved("gg_brick_blaster_campaign_v1", store)?.stars?.[0] > 0;
     if (slug === "kasi-quest") return saved("wga_kasi_quest_v3_campaign", store)?.unlocked >= 2;
     if (slug === "sky-temple-3d-rise-of-the-relic-master") {
@@ -51,7 +56,7 @@
   }
   // Match the public catalogue's UTC rotation. A repeat on a later day
   // can complete a daily mission without awarding a second lifetime badge.
-  const rotation = stamps.map(s => s.slug).sort((a,b) => a.localeCompare(b, "en"));
+  const rotation = [...stamps.map(s => s.slug), "kasi-quest-2", "safari-tycoon"].sort((a,b) => a.localeCompare(b, "en"));
   // Monday 30 November 2026 in UTC days. Keep published editions stable
   // so a saved Monday always identifies the same three games on the shelf.
   const firstMonday = 20787;
@@ -60,6 +65,8 @@
   const originalRankEnd = Date.UTC(2026, 11, 13) / 86400000;
   const priorStamp = prefix + "original-rank:";
   function originalStamp(slug, day) {
+    // First Light joined the Passport after the original rank period.
+    if (slug === "planet-builders") return false;
     const latest = readStamp(slug, false);
     return latest !== null && latest <= day &&
       (latest <= originalRankEnd || localStorage.getItem(priorStamp + slug) === "1");

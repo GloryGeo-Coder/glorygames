@@ -1,4 +1,5 @@
 import { journal } from "./transferState.mjs";
+import planet from "../../public/games/planet-builders/campaign.js";
 import book from "../../public/games/_shared/arcade-passport.js";
 import { owner, validateGame, validateSafariChain, recordMode, valid } from "./transferGames.mjs";
 const P = book.prefix,
@@ -22,6 +23,7 @@ export function storageView(values) {
   };
 }
 function passportKey(k) {
+  if (k === planet.proofKey) return true;
   if (!k.startsWith(P)) return false;
   const [kind, a, b, ...extra] = k.slice(P.length).split(":");
   if (extra.length) return false;
@@ -35,6 +37,7 @@ function passportKey(k) {
 function evidence(k, v, day) {
   valid(passportKey(k) && typeof v === "string");
   const [type, a, slug] = k.slice(P.length).split(":");
+  if (k === planet.proofKey) return valid(planet.matches(v) && planet.depth(planet.parse(v)) > 0);
   if (type === "avatar")
     valid(/^(pixel|ember|atlas|zip|nova|sol|dash|violet|blaze)$/.test(v));
   else if (type === "profile") {
@@ -172,6 +175,9 @@ function combinePassport(old, incoming, day) {
   const out = materialize(old, day);
   for (const [k, v] of Object.entries(materialize(incoming, day))) {
     if (!(k in out)) out[k] = v;
+    else if (k === planet.proofKey) {
+      if (planet.depth(planet.parse(v)) > planet.depth(planet.parse(out[k]))) out[k] = v;
+    }
     else if (slugs.includes(k.slice(P.length)))
       out[k] = String(Math.max(+out[k], +v));
     else if (k.startsWith(P + "season:"))
