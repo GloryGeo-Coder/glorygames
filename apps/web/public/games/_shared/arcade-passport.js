@@ -26,7 +26,7 @@
     {"slug": "stack-tower", "game": "Stack Tower", "name": "Skyline Architect", "icon": "🏙️", "goal": "Land five blocks on the same tower."},
     {"slug": "swipe-racer", "game": "Swipe Racer", "name": "Gate Glider", "icon": "🏎️", "goal": "Steer through a boost gate on either course."},
     {"slug": "word-dash", "game": "Word Dash", "name": "Signal Scribe", "icon": "🔤", "goal": "Spell a word comet from start to finish. Single letters do not count."},
-    { slug: "planet-builders", game: "Planet Builders", name: "First Light", icon: "🪐", goal: "Power the pump and irrigate your first greenhouse." },
+    { slug: "planet-builders", game: "Planet Builders", name: "First Light", icon: "🌅", goal: "Power the pump and irrigate your first greenhouse." },
   ];
   const prefix = "wga_arcade_passport_v1:";
   function saved(key, store) {
