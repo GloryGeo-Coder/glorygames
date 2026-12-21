@@ -1,7 +1,10 @@
 const assert = require("node:assert/strict"),
   fs = require("fs"),
   path = require("path");
-module.exports = async function run(b, mode, shots) {
+module.exports = async function run(b, mode, shots, campaign) {
+  // Fast campaigns still use real browser input and storage. Only scene
+  // rendering, mesh picking and art assertions need the graphics pass.
+  const fast = !!campaign?.logicOnly;
   const finaleRoute = process.env.FINALE_ONLY;
   const extraRoute = finaleRoute || process.env.EXTRA_ONLY;
   const standsRoute =
@@ -15,7 +18,7 @@ module.exports = async function run(b, mode, shots) {
     base = "http://127.0.0.1:4671/games/kasi-quest-2/index.html",
     dir = path.resolve(__dirname, "../public/games/kasi-quest-2");
 
-  let ctx = await b.newContext({
+  let ctx = campaign?.context || await b.newContext({
       viewport: { width, height },
       isMobile: mobile,
       hasTouch: mobile,
@@ -26,15 +29,16 @@ module.exports = async function run(b, mode, shots) {
     cdp,
     held = {},
     serial = 0;
-  // Campaign audits can carry the exact earned save across separate browser runs.
+  // In a continuous campaign, snapshots are for assertions only. Chromium
+  // owns the save across missions. Standalone tests may use a fixture.
   const previousSave = (fixture) =>
-    process.env.ORLANDO_INPUT_SAVE
+    campaign ? campaign.earned : process.env.ORLANDO_INPUT_SAVE
       ? JSON.parse(fs.readFileSync(process.env.ORLANDO_INPUT_SAVE, "utf8"))
       : fixture;
   let startingSave;
   let outputSave = process.env.ORLANDO_OUTPUT_SAVE;
   try {
-    await ctx.addInitScript(() => {
+    if (!campaign?.installed) await ctx.addInitScript(() => {
       let queue = [],
         t = 0;
       window.requestAnimationFrame = (f) => queue.push(f);
@@ -47,32 +51,34 @@ module.exports = async function run(b, mode, shots) {
         }
       };
     });
-    await ctx.route("**/*", async (r) => {
+    if (!campaign?.installed) await ctx.route("**/*", async (r) => {
       let u = new URL(r.request().url());
       if (u.hostname !== "127.0.0.1" || !u.pathname.startsWith("/games/"))
         return r.abort();
       let f = path.join(dir, "..", u.pathname.slice(7));
+      if (fast && f.endsWith("babylon-9.31.0.js")) return r.fulfill({contentType:"text/javascript",body:""});
       if (f.endsWith("main.mjs"))
         return r.fulfill({
           contentType: "text/javascript",
-          body:
-            fs.readFileSync(f, "utf8") +
-            (process.env.ORLANDO_SAMPLE_DRAW === "1"
+          body: (fast ? campaign.bundle : fs.readFileSync(f, "utf8")) +
+            (!fast && process.env.ORLANDO_SAMPLE_DRAW === "1"
               ? "\n{let i=0;const render=BABYLON.Scene.prototype.render;BABYLON.Scene.prototype.render=function(...args){if(++i%18===1||window.captureFrame)return render.apply(this,args)}}"
               : "") +
-            "\nwindow.observe=()=>({spinState:g.spin?{step:g.step,turning:g.turning,slots:[0,1,2].map(i=>g.tile(i)),selected:g.selected,last:g.last,lead:g.lead,target:g.target}:null,giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,msg:g.msg,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});",
+            (fast ? "\nwindow.observe=()=>{const {g,screen,song}=window.__read();return " : "\nwindow.observe=()=>") + "({spinState:g.spin?{step:g.step,turning:g.turning,slots:[0,1,2].map(i=>g.tile(i)),selected:g.selected,last:g.last,lead:g.lead,target:g.target}:null,giant:g.finale?{attack:g.attack,remaining:g.remaining,phase:g.clock%(g.step===1?4.2:3.4)}:null,trio:g.extraTime?{cursor:g.cursor,performing:g.performing,gate:g.gate(g.step),phase:g.clock*116/60}:null,low:g.sliding,signal:g.relay?g.light(g.step):null,window:g.relay?5.25-(g.clock+2*g.step)%6:0,under:g.stands?{step:g.step,slide:g.sliding,open:g.gate&&g.shutter(g.gate).open}:null,kick:g.kickoff?{wave:g.wave,timer:g.timer,mark:g.mark,behind:g.behind,kicked:g.kicked,cart:g.surface(4).l}:null,run:g.run?{x:g.x,y:g.y,j:g.j,i:g.i,on:g.on,m:g.map,b:[0,1,2].map(n=>g.bot(n)),keys:g.keys,mask:g.mask,failed:g.failed,finished:g.finished}:null,paint:g.paint?{wall:g.wall,won:g.won,pad:g.pad}:null,alley:g.alley?{wall:g.wall,phase:g.phase,open:g.open,over:g.over,won:g.won}:null,quiet:g.quiet?{street:g.street,won:g.won,lure:g.lure,alert:g.alert,dog:g.dog}:null,voices:g.voices?{timer:g.timer,tagged:g.tagged,won:g.won}:null,alex:g.alex&&!g.voices&&!g.alley&&!g.paint&&!g.quiet?{left:g.left,step:g.step,target:g.target,closed:g.a.answered<3&&g.bot(g.a.answered).closed}:null,sweeping:g.sweeping,clear:g.run?undefined:g.clear,market:!!g.market,rolling:g.rolling,clock:g.clock,open:g.open,closing:g.closing,floor:g.floor,round:g.round,cart:g.market?g.cart(0):null,encore:!!g.encore,cleared:g.cleared,west:!!g.west,phase:g.phase,spent:g.spent,passed:g.passed,x:g.x,y:g.y,on:g.on,p:g.p,ready:g.ready,wave:g.wave,hp:g.hp,mode:screen,lift:g.lift,msg:g.msg,action:g.context(),objective:g.objective(),audio:!song.paused,time:song.currentTime});" + (fast ? "}" : ""),
         });
       return r.fulfill({
         path: f,
         contentType: f.endsWith(".mjs") ? "text/javascript" : undefined,
       });
     });
+    if (campaign) campaign.installed = true;
     const snap = async (n = 1) =>
         p.evaluate((n) => {
           advance(n);
           return observe();
         }, n),
       shot = async (n) => {
+        if (fast) return;
         // Capture only after the model and its surface maps are available.
         await p.waitForFunction(
           () =>
@@ -195,29 +201,41 @@ module.exports = async function run(b, mode, shots) {
       else await p.mouse.click(x, y);
     }
     async function open() {
-      if (p) await p.close();
-      p = await ctx.newPage();
-      // Seed the first tab only. Every reopen must use the actual browser save.
-      if (startingSave) {
-        await p.addInitScript((record) => {
-          localStorage.setItem(
-            "wga.kasi2.orlando-east.v1",
-            JSON.stringify(record),
-          );
-        }, startingSave);
-        startingSave = undefined;
+      if (!fast || !p) {
+        if (p) await p.close();
+        p = await ctx.newPage();
+        // Seed the first tab only. Every reopen must use the actual browser save.
+        if (startingSave && !campaign) {
+          await p.addInitScript((record) => {
+            localStorage.setItem(
+              "wga.kasi2.orlando-east.v1",
+              JSON.stringify(record),
+            );
+          }, startingSave);
+          startingSave = undefined;
+        }
+        cdp = await ctx.newCDPSession(p);
+        p.on("pageerror", (e) => {
+          console.error(e);
+          errors.push(e.message);
+        });
       }
-      cdp = await ctx.newCDPSession(p);
-      p.on("pageerror", (e) => {
-        console.error(e);
-        errors.push(e.message);
-      });
       await p.goto(base, { timeout: 120000 });
       await p.waitForFunction(() => typeof observe === "function", null, {
         polling: 50,
         timeout: 60000,
       });
-      await p.waitForTimeout(350);
+      if (!campaign) await p.waitForTimeout(350);
+      else {
+        const state = await p.evaluate(() => ({
+          save: localStorage.getItem("wga.kasi2.orlando-east.v1"),
+          labels: [...document.querySelectorAll("[data-key=left],[data-key=right],#pause")].map(e=>e.textContent),
+        }));
+        if (!campaign.opens) assert.equal(state.save, null, "start with an empty profile");
+        else assert(state.save, "missing save on reopen");
+        assert.deepEqual(state.labels, ["Ⅱ","◀","▶"]);
+        campaign.opens++;
+      }
       console.log("open", await p.locator("#primary").innerText());
       await click("#primary");
       await snap(3);
@@ -282,6 +300,7 @@ module.exports = async function run(b, mode, shots) {
       await p.waitForFunction(()=>document.querySelector("#echoBellsSong").currentTime>0,null,{polling:100,timeout:30000});
       const points=[[4,9,14],[19,16,24],[23,34,29]];
       async function capture(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -323,6 +342,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#eightLive");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#eightSong").currentTime>0,null,{polling:100,timeout:30000});
       async function capture(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -358,6 +378,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#rehearsal");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#rehearsalSong").currentTime>0,null,{polling:100,timeout:30000});
       async function capture(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -395,6 +416,7 @@ module.exports = async function run(b, mode, shots) {
         await open();assert.deepEqual((await snap()).p.lightCourt,state);
       }
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -425,6 +447,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#passLead");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#passLeadSong").currentTime>0,null,{polling:100});
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -467,6 +490,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#soundcheck");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#soundcheckSong").currentTime>0,null,{polling:100});
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -500,6 +524,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#choir");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#choirSong").currentTime>0,null,{polling:100});
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -540,6 +565,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#clouds");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#cloudsSong").currentTime>0,null,{polling:100});
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -591,6 +617,7 @@ module.exports = async function run(b, mode, shots) {
         await snap(12);
       }
       async function photo(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -610,6 +637,7 @@ module.exports = async function run(b, mode, shots) {
       await open();await click("#pause");await click("#crosswind");await click("#primary");
       await p.waitForFunction(()=>document.querySelector("#crosswindSong").currentTime>0,null,{polling:100,timeout:30000});
       async function capture(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -660,6 +688,7 @@ module.exports = async function run(b, mode, shots) {
         await until(v=>v.p.roofs.step===step);await open();assert.equal((await snap()).p.roofs.step,step);
       }
       async function capture(name){
+        if (fast) return;
         await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
         await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
         await p.screenshot({path:path.join(shots,mode+"-"+name+".jpg")});
@@ -711,7 +740,7 @@ module.exports = async function run(b, mode, shots) {
         }else if(action==="jump"){
           await until(v=>v.objective.startsWith("JUMP NOW"));await tap("jump");
         }
-        if(i===0 || i===6 || i===9){
+        if(!fast && (i===0 || i===6 || i===9)){
           await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
           await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
           await p.screenshot({path:path.join(shots,mode+"-corner-"+(i+1)+".jpg")});
@@ -745,7 +774,7 @@ module.exports = async function run(b, mode, shots) {
         }else if(action!=="lane"){
           await until(v=>v.objective.startsWith("JUMP NOW"));await tap("jump");
         }
-        if(i===0 || i===5 || i===9){
+        if(!fast && (i===0 || i===5 || i===9)){
           await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:45000});
           await p.evaluate(()=>{window.captureFrame=true;BABYLON.Engine.LastCreatedScene.render();window.captureFrame=false});
           await p.screenshot({path:path.join(shots,mode+"-round-"+(i+1)+".jpg")});
@@ -776,7 +805,7 @@ module.exports = async function run(b, mode, shots) {
             for(let frame=0;frame<40;frame++){
               const v=await snap();
               if(v.ready){
-                if((!terrace && [0,3].includes(i)) || (terrace && i===1)){
+                if(!fast && ((!terrace && [0,3].includes(i)) || (terrace && i===1))){
                   await p.waitForFunction(()=>BABYLON.Engine.LastCreatedScene.textures.every(t=>t.isReady()),null,{polling:100,timeout:60000});
                   const art=await p.evaluate(()=>{
                     const scene=BABYLON.Engine.LastCreatedScene;
@@ -1404,7 +1433,7 @@ module.exports = async function run(b, mode, shots) {
         assert.equal(s.step, n);
         const tile = s.lead ? (s.last + (n % 2 ? 1 : 2)) % 3 : s.target;
         if (n === 2 || n === 7 || n === 13) await shot("spin-step-" + n);
-        if (n === 0) {
+        if (!fast && n === 0) {
           // Tap the visible triangle in the left rear corner of the player's floor.
           const pt = await p.evaluate(() => {
             const B = BABYLON,
@@ -1456,7 +1485,7 @@ module.exports = async function run(b, mode, shots) {
               (n) => n.name === "Floor Captain sole" && n.isEnabled(),
             ).length,
         );
-      assert.equal(await soles(), 2, "both split soles earned");
+      if (!fast) assert.equal(await soles(), 2, "both split soles earned");
       await click("#pause");
       await click("#again");
       await snap(3);
@@ -1464,7 +1493,7 @@ module.exports = async function run(b, mode, shots) {
       await click("#pause");
       await click("#spin");
       assert((await snap()).p.hold.active);
-      assert.equal(await soles(), 2, "reward carries back to 4.2");
+      if (!fast) assert.equal(await soles(), 2, "reward carries back to 4.2");
       await click("#pause");
       await click("#spin");
       await open();
@@ -3363,7 +3392,7 @@ module.exports = async function run(b, mode, shots) {
     console.log("PASS folding cloth, loss, retry and three saved catches");
     assert(!(await snap()).p.market.clean);
     await shot("citrus");
-    assert(
+    if (!fast) assert(
       await p.evaluate(() =>
         BABYLON.Engine.LastCreatedScene.getTransformNodeByName(
           "Market citrus trim",
@@ -3389,7 +3418,7 @@ module.exports = async function run(b, mode, shots) {
     assert((await snap()).encore);
     await open();
     assert((await snap()).encore);
-    assert(
+    if (!fast) assert(
       await p.evaluate(() =>
         BABYLON.Engine.LastCreatedScene.getTransformNodeByName(
           "Market citrus trim",
@@ -3415,10 +3444,12 @@ module.exports = async function run(b, mode, shots) {
           localStorage.getItem("wga.kasi2.orlando-east.v1"),
         );
         assert(record, "The campaign did not persist a save");
+        if (campaign) campaign.earned = JSON.parse(record);
         fs.writeFileSync(outputSave, record);
       }
     } finally {
-      await ctx.close();
+      if (!campaign) await ctx.close();
+      else if (p) await p.close();
     }
   }
 };

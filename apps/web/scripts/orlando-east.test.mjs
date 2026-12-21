@@ -4139,3 +4139,35 @@ test("Each encore answers in the selected order even if the next lead changes mi
   assert.deepEqual(voices,[6,7,0,1,2,3,4,5]);assert.match(g.msg,/Orlando answers/);
   g.conduct();assert.equal(g.voice,7);
 });
+
+test("The last glide gives way to Echo Hold only on landing", () => {
+  const g = festivalFixture();
+  g.a.step = 6;
+  g.x = g.launchX;
+  g.jump();
+  g.dash();
+  for (let i = 0; i < 40; i++) g.update(1 / 120, 1);
+  assert.match(g.guidance(), /Wing open/);
+  assert.match(g.objective(), /SYNC/);
+  g.use();
+  assert.equal(g.step, 7);
+  for (let i = 0; i < 36; i++) g.update(1 / 120, 1);
+  assert(g.near && !g.ready);
+  assert.match(g.objective(), /LAND/);
+  g.use();
+  assert.equal(g.step, 7);
+  for (let i = 0; i < 120; i++) g.update(1 / 120, 0);
+  assert(g.ready);
+  assert.match(g.objective(), /ECHO HOLD/);
+  assert.match(g.guidance(), /Leave an echo/);
+  g.use();
+  assert.equal(g.step, 8);
+  assert.match(g.guidance(), /Answer the echo/);
+});
+
+test("The game shell ships intact movement and pause symbols", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const html = await readFile(new URL("../public/games/kasi-quest-2/index.html", import.meta.url), "utf8");
+  for (const icon of ["◀", "▶", "↑", "Ⅱ", "♫", "♥"]) assert(html.includes(icon), icon);
+  assert.doesNotMatch(html, /[Ââ�]/);
+});
