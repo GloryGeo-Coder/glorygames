@@ -404,7 +404,7 @@
         for (const e of tails) e.enabled = active || curvedCity;
       },
       update(dt, state) {
-        trim.enabled=!!car.importedModel;
+        trim.enabled=!!car.importedModel && !car.stopLamp;
         for(const plume of mist){
           plume.enabled=wetStreet&&!quality.reducedMotion&&state.roadSpeed>17;
           if(plume.enabled){
@@ -426,7 +426,9 @@
           }
         const boost = state.mode === "running" && state.boostFactor > 1;
         for (const e of exhaust) {
-          e.enabled = boost;
+          const left=e===exhaust[0];
+          e.enabled=boost && (!car.stopLamp || left);
+          if(boost)e.setLocalPosition(car.stopLamp?-.772:left?-.48:.48,car.stopLamp?.25:.48,2.44);
           if (boost)
             e.setLocalScale(
               1,

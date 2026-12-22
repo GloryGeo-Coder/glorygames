@@ -10,7 +10,7 @@
   <script src="/games/_shared/arcade-passport.js?v=2"></script>
   <script src="./vendor/playcanvas-2.23.1.min.js"></script>
   <link rel="stylesheet" href="./racer-3d.css?v=2.2" />
-  <link rel="stylesheet" href="./racer-career.css?v=2.2" />
+  <link rel="stylesheet" href="./racer-career.css?v=4" />
   <link rel="stylesheet" href="/games/_shared/game-tab.css?v=1" />
   <link rel="stylesheet" href="/games/_shared/expedition-pad.css?v=1">
   <link rel="stylesheet" href="./racer-pad.css?v=1">
@@ -20,6 +20,7 @@
     .end-panel{max-height:94dvh;overflow:auto}
     #nextStreetBtn{margin-bottom:10px;background:#76f6d1;color:#081f2c}
   </style>
+  <link rel="stylesheet" href="./welcome.css" />
 </head>
 <body class="is-menu">
   <aside id="saveWarning" role="alert" hidden>Saving stopped. Close other racer tabs, allow browser storage and reload before spending coins. New changes here are temporary.</aside>
@@ -86,34 +87,50 @@
 
     <div id="startOverlay" class="overlay start-overlay">
       <div class="start-bg"></div>
-      <div class="menu-panel">
-        <div class="kicker">Veyra Bay · City of Legends</div>
-        <h1><span>HIGH SPEED</span><strong>RACER</strong></h1>
-        <p id="routeBrief" aria-live="polite">Save the family garage in Career or earn podiums to open new streets in Classic and World Tour.</p>
-
-        <label class="street-label" for="routeSelect">Choose your street</label>
-        <select id="routeSelect" class="street-select" aria-label="Race route"><option value="career">City of Legends · Chapter One</option><option value="campaign">Classic · 12 streets</option></select>
-        <button id="startBtn" class="play-btn" disabled>
-          <span class="play-icon">▶</span>
-          <span>PLAY</span>
-        </button>
-
-        <div class="route-badges"><span>32 streets</span><span>6 story jobs</span><span>5 garage cars</span></div>
-        <p id="loadingStatus" role="status">Preparing your car and track…</p>
-        <div class="menu-actions">
+      <header class="bayHead">
+        <div class="bayBrand"><svg width="46" height="26" viewBox="0 0 60 32" aria-hidden="true"><path fill="#ff803f" d="M0 29 23 2 34 15 29 21 23 14 10 29ZM25 29 44 6 60 29 50 29 43 18 34 29Z"/></svg> VEYRA BAY</div>        <div class="menu-actions">
           <button id="careerBtn" type="button">City of Legends</button>
-          <button class="padSetup" type="button">Set up controller</button>
-          <button id="garageBtn" type="button"><span>🏎️</span> Garage</button>
+          <button class="padSetup" type="button">Controller</button>
+          <button id="garageBtn" type="button">Garage</button>
           <button id="menuAudioBtn" type="button" aria-pressed="true"><span>🔊</span> Audio on</button>
           <button id="helpBtn" type="button"><span>?</span> Help</button>
         </div>
 
         <details class="audio-settings"><summary>Audio mix</summary>
-          <label for="soundtrack">Race music <select id="soundtrack" class="street-select"><option value="auto">Match the route</option><option value="pursuit">Midnight Pursuit</option><option value="summit">Race to the Summit</option></select></label>
+          <label for="soundtrack">Race music <select id="soundtrack" class="street-select"><option value="auto">Stage soundtrack</option><option value="pursuit">Midnight Pursuit</option><option value="summit">Race to the Summit</option></select></label>
           <label for="musicVolume">Music <input id="musicVolume" type="range" min="0" max="100" value="28" /></label>
           <label for="engineVolume">Engine <input id="engineVolume" type="range" min="0" max="100" value="48" /></label>
           <label for="effectsVolume">Effects <input id="effectsVolume" type="range" min="0" max="100" value="65" /></label>
         </details>
+</header>
+      <div class="bayCaption"><b>01</b><span>ASTRION RZ-280<small>Bayline Motor Works</small></span><button type="button" id="scenePrev" aria-label="Previous scene">‹</button><button type="button" id="sceneNext" aria-label="Next scene">›</button></div>
+      <div class="menu-panel">
+        <div class="kicker">CITY OF LEGENDS</div>
+        <h1><span>HIGH SPEED</span><strong>RACER</strong></h1>
+        <p id="routeBrief" aria-live="polite">Save the family garage in Career or earn podiums to open new streets in Classic and World Tour.</p>
+
+        <label class="street-label" for="routeSelect">Race selection</label>
+        <select id="routeSelect" class="street-select" aria-label="Race route"><option value="career">City of Legends · Chapter One</option><option value="campaign">Classic · 12 streets</option></select>
+        <div class="pair"><label>Rivals<select class="street-select" id="driverDifficulty" aria-label="Rival difficulty">
+          <option value="rookie">Rookie</option>
+          <option selected value="sport">Sport</option>
+          <option value="expert">Expert</option>
+        </select>
+        </label><label>Tyres<select class="street-select" id="compound" aria-label="Tyre compound">
+          <option value="soft">Soft · Sprint</option><option value="medium" selected>Medium · All-round</option>
+          <option value="hard">Hard · Distance</option><option value="wet">Wet · Rain</option>
+        </select></label></div>
+        <select id="raceFormat" class="street-select" aria-label="Race format" hidden>
+          <option value="standard">Standard race</option>
+          <option value="long">Endurance · Double distance</option>
+          <option value="cut">Elimination · Last out every 18 seconds</option>
+        </select>
+        <button id="startBtn" class="play-btn" disabled>
+          <span>PLAY</span><span aria-hidden="true">❯❯</span>
+        </button>
+
+        <div class="route-badges"><span>32 streets + 3 city runs</span><span>6 story jobs</span><span>5 garage cars</span></div>
+        <p id="loadingStatus" role="status">Preparing your car and track…</p>
         <div class="controls-list">
           <span>A/D or ←/→ steer • S/↓ brake • Space/Shift Nitro • P pause</span>
           <span>Mobile: tap buttons or swipe. Contact costs speed; keep racing.</span>
@@ -142,7 +159,13 @@
       <div class="garage-inner">
         <button id="garageCloseBtn" class="garage-close" type="button" aria-label="Close garage">×</button>
         <div class="kicker">Garage & Upgrades</div>
-        <h2>Choose Your Racer</h2>
+        <h2>Bayline Motor Works</h2>
+        <section id="bayVisit" aria-label="Family garage">
+          <div><strong id="bayLabel">The family workshop</strong><p id="bayNote" aria-live="polite">BAY 280 · Astrion RZ-280</p></div>
+          <nav><button type="button" data-view="bay" aria-pressed="true">Forecourt</button>
+          <button type="button" data-view="shop" aria-pressed="false">Work bay</button>
+          <button type="button" data-view="wall" aria-pressed="false">Photo wall</button></nav>
+        </section>
         <section class="career-strip" aria-label="City of Legends progress">
           <div><strong id="garageCareer"></strong>
             <progress id="jobMeter" max="6" value="0" aria-label="Jobs completed"></progress>
@@ -219,12 +242,13 @@
       <div id="garageMilestones" class="garage-wall"></div>
       <form id="careerForm">
         <div class="driver-grid">
-          <div id="driverPreview" class="driver-preview" data-look="ember" aria-label="Driver racing suit preview">
-            <svg viewBox="0 0 120 140" role="img" aria-label="Helmet and racing suit"><path class="suit" d="M13 134V100Q16 81 43 77H77Q104 81 107 100V134Z"/><path class="helmet" d="M29 44Q29 12 60 12T91 44V65Q83 82 60 84Q37 82 29 65Z"/><path class="visor" d="M33 40Q60 31 87 40L83 57H37Z"/><path class="stripe" d="M54 84H66V134H54Z"/></svg>
-          </div>
+          <button type="button" id="driverPreview" class="driver-preview" data-look="ember" aria-label="View selected driver in 3D">
+            <span class="cast-photo"></span><span>View in 3D</span>
+          </button>
           <div class="driver-fields">
             <label for="driverName">Driver name<input id="driverName" name="driverName" maxlength="20" placeholder="Your racing name" autocomplete="nickname" /></label>
-            <label for="driverLook">Appearance<select id="driverLook" name="driverLook"><option value="ember">Ember suit &amp; faded copper paint</option><option value="ocean">Ocean suit &amp; faded teal paint</option><option value="graphite">Graphite suit &amp; faded grey paint</option></select></label>
+            <label for="driverBody">Driver<select id="driverBody"><option value="male">Male · Copper jacket</option><option value="female">Female · Teal jacket</option></select></label>
+            <label for="driverLook">Team colours<select id="driverLook" name="driverLook"><option value="ember">Ember trim &amp; faded copper paint</option><option value="ocean">Ocean trim &amp; faded teal paint</option><option value="graphite">Graphite trim &amp; faded grey paint</option></select></label>
             <label for="driverIdentity">Driving identity<select id="driverIdentity" name="driverIdentity"><option value="balanced">All-rounder · balanced</option><option value="precision">Precision · sharper response</option><option value="bold">Bold · longer boost</option></select></label>
           </div>
         </div>
@@ -243,28 +267,92 @@
       <p>Start City of Legends to save the family garage through six story jobs. Classic has 12 three-lap circuits. World Tour has 20 point-to-point races. Each series starts on its first road. Finish first, second or third to unlock the next street. Choose the series to continue or replay an unlocked street.</p>
       <p>From level 2, watch for striped barriers. From level 3, take the marked gap at police roadblocks. From level 5, keep your speed up during patrol chases. Pull clear for extra Nitro. Getting caught costs speed. Patrols do not count towards your position.</p>
       <p>On bends the car follows the road. Move to the inside lane for a faster exit. Brake early on loose surfaces, then use Nitro on straights. Pine Ridge Rally has three rivals and no civilian traffic. Podiums and best times save in this browser after each finish. Leaving mid-race restarts that street from the grid. Collect cyan pickups to refill Nitro. Bumps and hazards slow you down and affect condition, then you recover. They never end your race.</p>
+      <p><b>City runs</b> — Choose Prism Mile, Beacon Sound or Foundry Run from the street list. Each has a separate best time. City results leave series podiums unchanged.</p>
+      <p><b>Map and pits</b> — Press V or tap the map to change scale. Gold marks you, orange marks rivals, green + marks service and purple marks patrols or barriers. Press R or tap PIT to book or cancel service before the green gantry. You stop for 2.6 seconds while tyres and bodywork are restored. Delivery scoring remembers your lowest condition.</p>
+      <p><b>Tyres</b> — Soft is fastest in the dry but wears quickly. Medium balances pace and durability. Hard lasts longest. Wet gives extra grip in heavy rain. Press T or tap the bottom map strip to select the next set. Book with R before the final 52 metres. The car follows the green service lane automatically.</p>
+      <p><b>Temperature</b> — Cold tyres have less grip. Braking, sliding and boost add heat. Hot tyres lose grip and wear faster. Rain cools the surface. A new set starts cold.</p>
+      <p><b>Signals</b> — Amber checks the gap. Red means cross traffic has priority. Watch for cars turning into the nearest lane. Green opens the junction, but a car ahead may still be merging.</p>
+      <p><b>Cross traffic</b> — Watch the amber arrows on city runs. Brake or move behind the crossing vehicle. The two other lanes stay open alongside a green pit lane.</p>
+      <p><b>Heat</b> — Boosting, contact and close passes attract patrols on pursuit routes. Brake or use service to cool off. Higher heat brings faster patrols and backup.</p>
+      <p><b>Street links</b> — Follow green at consecutive junctions for a speed boost and a 300-point triple. Amber restores Nitro. Pick a side before the central buildings. You can switch streets between blocks. Rain reduces grip. Heavy impacts cause temporary smoke and cockpit cracks. Damage clears with each restart.</p>
+      <p><b>Rivals</b> — Attackers chase close gaps, Technicians take fewer risks, Jumpers hunt ramps and Finishers push late. Select Rookie, Sport or Expert before starting a race to adjust their speed and reactions.</p>
+      <p><b>High risk</b> — Choose Classic or World Tour for double distance or elimination. In elimination the last car drops out every 18 seconds. Survive to the last car or cross first. Extra formats pay coins without changing podiums or standard records.</p>
+      <p>Choose green before a split for a faster shortcut or amber for 16 Nitro. Watch moving striped barriers. Smash orange shoulder drums for points. Chain close passes within five seconds for up to 5× score. Bombs explode once for the first car to hit them.</p>
+      <p><b>Road coins</b> — Collect all five gold coins to earn a bonus. Chain perfect trails for up to 12 extra coins. Dodge red bombs or lose half your speed. Blue ramps launch automatically. Land in the indicated lane for five more coins.</p>
       <p><b>Slingshot</b> — Follow a car in its lane, about two to five car lengths back. Hold the draft for one second. When CHANGE LANE appears, pull into a clear lane for a short speed burst and 14 Nitro. Braking or contact breaks the draft.</p>
       <p><b>Desktop:</b> A/D or arrow keys to steer. Hold S or Down to brake. Hold Space or Shift for Nitro. P or Escape pauses; M toggles audio.</p>
       <p><b>Mobile:</b> use the steering buttons or swipe. Hold BRAKE to slow down or NITRO to boost. Landscape gives a wider view.</p>
       <p>Race rewards buy cars and upgrades in your garage. Progress is saved on this device.</p>
-      <p><b>Controller:</b> Flick the left stick or tap the D-pad once per lane. RT or A takes over acceleration. Release to coast, brake with LT or B and hold X for Nitro. Start pauses. Adjust steering in Set up controller.</p>
+      <p><b>Controller:</b> Flick the left stick or tap the D-pad once per lane. RT or A takes over acceleration. Release to coast, brake with LT or B and hold X for Nitro. Start pauses. Adjust steering in Controller.</p>
       <button id="helpCloseBtn" type="button">Back to garage</button>
     </section>
   </div>
-  <script src="./night-city.js?v=3"></script>
+  <script src="./night-city.js?v=4"></script>
   <script src="./racer-3d.js?v=3"></script>
   <script src="./city-surfaces.js?v=2"></script>
-  <script src="./world-tour.js?v=4"></script>
+  <script src="./touring.js?v=118"></script>
+  <script src="./street-life.js?v=3"></script>
+  <script src="./veyra.js?v=121"></script>
+  <script src="./landscapes.js?v=26"></script>
+  <script src="./scenery.js?v=25"></script>
+  <script src="./shore.js?v=24"></script>
+  <script src="./harbour.js?v=26"></script>
+  <script src="./motion.js?v=25"></script>
+  <script src="./world-tour.js?v=125"></script>
   <script src="./racer-routes.js?v=5"></script>
-  <script src="./racer-audio.js?v=5"></script>
+  <script src="./soundscape.js?v=2"></script>
+  <script src="./stage-score.js?v=2"></script>
+  <script src="./racer-audio.js?v=9"></script>
   <script src="./racer-driving.js?v=2.2"></script>
   <script src="./garage-build.js?v=3"></script>
   <script src="./showroom.js?v=1"></script>
-  <script src="./racer-career.js?v=4"></script>
+  <script src="./racer-career.js?v=5"></script>
   <script src="./racer-league.js?v=1"></script>
   <script src="/games/_shared/gamepad.js?v=4"></script>
   <script src="/games/_shared/expedition-pad.js?v=2"></script>
-  <script src="./game.js?v=8&passport=2"></script>
+  <dialog id="bayScene" aria-label="First Green">
+    <button type="button" id="baySkip">Skip ›</button>
+    <div id="fitTools" hidden>
+      <button type="button" id="fitPose">Sit</button>
+      <label>Turn <input type="range" min="-180" max="180" value="0" id="fitAngle"></label>
+    </div>
+    <div class="bay-caption" aria-live="polite"><strong></strong><p></p></div>
+  </dialog>
+  <style>
+#cabinCamera{position:fixed;z-index:14;top:clamp(92px,15vh,136px);right:3%;background:#071423da;color:#ffcb98;font:600 14px system-ui;border:1px solid #edb98099;border-radius:24px;padding:11px 16px;cursor:pointer;touch-action:manipulation}
+@media (max-height:520px) and (orientation:landscape){
+ #cabinCamera{right:72px;top:92px;font-size:12px;padding:9px 12px}
+}
+#cabinCamera[hidden]{display:none}
+</style>
+<button id="cabinCamera" type="button" hidden title="Change camera (C)">◉ Chase · C</button>
+<script src="./cockpit.js?v=118"></script>
+<script src="./bayline.js?v=4"></script>
+  <script src="./roadworks.js?v=1"></script>
+  <script src="./citykit.js?v=18"></script>
+  <section hidden id="gridFilm"><div>VEYRA BAY &nbsp; / &nbsp; STARTING GRID</div><b></b><small></small></section>
+  <script src="./bay-street.js?v=26"></script>
+  <script src="./grid.js"></script>
+  <script src="./strategy.js"></script>
+  <script src="./city-run.js?v=1"></script>
+  <script src="./crossings.js?v=1"></script>
+  <script src="./race-director.js?v=4"></script>
+  <script src="./road-challenges.js?v=7"></script>
+  <script src="./game.js?v=121&passport=2"></script>
   <script type="module" src="/games/_shared/game-tab.mjs?v=1"></script>
+<script>
+(()=>{
+ const box=document.querySelector('.bayCaption'),stage=document.getElementById('startOverlay');
+ const names=[['ASTRION RZ-280','Bayline Motor Works'],['FIRST GREEN','Under the flyovers'],['MARINA FINISH','Veyra Bay']];
+ let i=0;
+ function show(n){
+   i=(i+n+3)%3;stage.dataset.shot=i;
+   box.querySelector('b').textContent='0'+(i+1);
+   box.querySelector('span').innerHTML=names[i][0]+'<small>'+names[i][1]+'</small>';
+ }
+ document.getElementById('sceneNext').onclick=()=>show(1);
+ document.getElementById('scenePrev').onclick=()=>show(-1);
+})();
+</script>
 </body>
 </html>

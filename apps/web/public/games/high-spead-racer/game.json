@@ -2,7 +2,7 @@
   "name": "High Speed Racer: City of Legends",
   "slug": "high-spead-racer",
   "version": "2.2.0",
-  "description": "Build your name in Veyra Bay through six career jobs, twelve arcade streets, reactive rivals and recoverable collisions. Original 3D cars, music, garage upgrades and saved driver identity.",
+  "description": "Build your name in Veyra Bay through six career jobs, twelve arcade streets, twenty tour stages, three city runs, twenty tour stages, three city runs, reactive rivals and recoverable collisions. Original 3D cars, music, garage upgrades and saved driver identity.",
   "engine": "PlayCanvas",
   "thumbnail": "thumb.png",
   "controls": {
@@ -65,7 +65,7 @@
     "mobile Nitro hold",
     "pinned local engine",
     "single-street race selection",
-    "four original instrumental music loops",
+    "41 original stage themes and two manual soundtrack choices",
     "sample-based engine and gear shifts",
     "separate music engine and effect volume",
     "harbour old town industrial tunnel airport and skyway environments",

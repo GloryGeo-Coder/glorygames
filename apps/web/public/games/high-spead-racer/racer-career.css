@@ -37,3 +37,36 @@
 }
 @media (max-height:580px) and (orientation:landscape) {.drive-readout {bottom:80px;width:65vw;}#mobileControls .control-btn {width:58px;height:48px;}.career-layout {grid-template-columns:1fr 1fr;}}
 @media (prefers-reduced-motion:reduce) {#rainVeil {animation:none;}}
+
+.driver-preview {padding:0;overflow:hidden;border-bottom:5px solid var(--suit)}
+.cast-photo {aspect-ratio:4/5;background:url(assets/bayline/male.jpg) 18% 0/690% auto}
+[data-body=female] .cast-photo {background-image:url(assets/bayline/female.jpg);background-position:15.4% 0}
+.driver-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+.driver-grid {grid-template-columns:125px minmax(0,1fr)}
+.first-green:before {content:"";display:block;background:url(assets/bayline/grid.jpg) center/cover;aspect-ratio:16/8;border-radius:10px;margin-bottom:12px}
+#bayScene {position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;margin:0;background:linear-gradient(#03081377,transparent 24%,transparent 55%,#030813 100%);color:white;font:16px system-ui}
+#bayScene::backdrop {background:transparent}
+#bayScene[data-still]::before {content:"";position:absolute;inset:0;background:linear-gradient(transparent 44%,#030813ee),var(--still) center/cover}
+#baySkip {position:absolute;right:5%;top:6%;padding:12px 22px;background:#071725e8;border:1px solid #ffffff80;border-radius:30px;color:white;font:bold 15px system-ui;cursor:pointer}
+.bay-caption {position:absolute;left:7%;bottom:7%;width:min(86%,780px);text-shadow:0 2px 8px #000}
+.bay-caption strong {font-size:14px;letter-spacing:.19em;color:#ffc188;text-transform:uppercase}
+.bay-caption p {font-size:clamp(18px,2.4vw,34px);font-weight:600;line-height:1.25;margin:10px 0}
+@media(max-width:720px){.driver-grid{grid-template-columns:80px minmax(0,1fr)}.driver-fields{grid-template-columns:minmax(0,1fr)}}
+
+#bayVisit {padding:18px;min-height:clamp(200px,25vw,355px);display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;border-radius:15px;text-align:left;color:white}
+#bayVisit strong {font:bold 24px system-ui}
+#bayNote {margin:4px 0 12px;font:15px system-ui;text-transform:capitalize}
+#bayVisit nav {display:flex;gap:6px;flex-wrap:wrap}
+#bayVisit button {font:600 13px system-ui;padding:9px 13px;min-height:42px;background:#081824df;color:#fff;border:1px solid #ffffff77;border-radius:10px;cursor:pointer}
+#bayVisit button[aria-pressed=true] {background:#ffc188;color:#17130f}
+
+.bay-playing .pop-text,.bay-playing .drive-readout,.bay-playing #pursuitCue {visibility:hidden}
+
+#driverPreview {cursor:pointer;color:#ffdfb9;font:600 13px/2.2 system-ui}
+#driverPreview .cast-photo {display:block}
+#fitTools:not([hidden]) {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#071522ed;border:1px solid #f6c19166;padding:10px 15px;border-radius:15px;color:#f1efe7}
+#fitTools label {display:flex;align-items:center;gap:9px}
+#fitTools input {accent-color:#ffab67;width:clamp(100px,24vw,310px)}
+#fitPose {color:#15181e;background:#ffbc83;border:none;border-radius:9px;font:600 15px system-ui;padding:12px 18px;cursor:pointer}
+#bayScene.inspect .bay-caption {top:5%;bottom:auto;width:55%;pointer-events:none}
+#bayScene.inspect .bay-caption p {font-size:15px}

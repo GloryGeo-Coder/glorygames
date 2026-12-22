@@ -29,10 +29,10 @@
       const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
       const pan=ctx.createStereoPanner?.();
       source.buffer=air;filter.type='bandpass';filter.Q.value=brake?3:.85;
-      filter.frequency.setValueAtTime(pass?2800:brake?4100:260,now);
-      filter.frequency.exponentialRampToValueAtTime(pass?320:brake?650:4300,now+duration);
+      filter.frequency.setValueAtTime(kind==='blast'?680:pass?2800:brake?4100:260,now);
+      filter.frequency.exponentialRampToValueAtTime(kind==='blast'?48:pass?320:brake?650:4300,now+duration);
       gain.gain.setValueAtTime(0,now);
-      gain.gain.linearRampToValueAtTime(brake?.32:.70,now+(pass?.15:.05));
+      gain.gain.linearRampToValueAtTime(kind==='blast'?1:brake?.32:.70,now+(pass?.15:.05));
       gain.gain.exponentialRampToValueAtTime(.001,now+duration);
       source.connect(filter);filter.connect(gain);
       if(pan){pan.pan.value=Math.max(-1,Math.min(1,side));gain.connect(pan);pan.connect(effectsBus);}
@@ -48,20 +48,27 @@
     function mix(){if(!ctx)return;ramp(master.gain,settings.muted||paused?0:.82);ramp(musicBus.gain,settings.music);ramp(engineBus.gain,settings.engine);ramp(effectsBus.gain,settings.effects);}
     function notice(){onSettings({...settings,available:Boolean(ctx)});}
     async function load(key){
-      if(disposed||!ctx||!fetcher||!FILES[key])return null;
+      const score=win.BayScore?.has(key);
+      if(disposed||!ctx||(!score&&(!fetcher||!FILES[key])))return null;
       if(buffers.has(key))return buffers.get(key);
       if(pending.has(key))return pending.get(key);
       const request=Promise.resolve().then(async()=>{
         let controller,timer;
         try {
-          controller=typeof AbortController==='function'?new AbortController():null;
-          if(controller){controllers.add(controller);timer=setTimeout(()=>controller.abort(),10000);}
-          const r=await fetcher(`assets/audio/racing/${FILES[key]}?v=4`,{signal:controller?.signal});
-          if(!r.ok)throw Error('Audio unavailable');
-          const buffer=await ctx.decodeAudioData(await r.arrayBuffer());
+          let buffer;
+          if(score){
+            buffer=await win.BayScore.render(ctx,key,()=>disposed||!musicWanted||getRoute().music!==key);
+            if(!buffer)return null;
+          }else{
+            controller=typeof AbortController==='function'?new AbortController():null;
+            if(controller){controllers.add(controller);timer=setTimeout(()=>controller.abort(),10000);}
+            const r=await fetcher(`assets/audio/racing/${FILES[key]}?v=4`,{signal:controller?.signal});
+            if(!r.ok)throw Error('Audio unavailable');
+            buffer=await ctx.decodeAudioData(await r.arrayBuffer());
+          }
           if(disposed)return null;
           buffers.set(key,buffer);
-          if(FILES[key].endsWith('.mp3')){
+          if(score||FILES[key].endsWith('.mp3')){
             const old=musicLRU.indexOf(key);if(old>=0)musicLRU.splice(old,1);musicLRU.push(key);
             while(musicLRU.length>2)buffers.delete(musicLRU.shift());
           }
@@ -81,7 +88,8 @@
       const key=getRoute().music||'midnight';
       if(track===key&&musicVoice)return;
       const request=++token;
-      const b=await load(key);
+      let b=await load(key);
+      if(!b&&win.BayScore?.has(key)&&request===token)b=await load('midnight');
       if(!b||request!==token||disposed||paused||settings.muted||!musicWanted||!active())return;
       const old=musicVoice;track=key;musicVoice=voice(b,musicBus,true,0);
       ramp(musicVoice.volume.gain,1,.3);old?.stop(.6);
@@ -98,7 +106,9 @@
         const Context=win.AudioContext||win.webkitAudioContext;if(!Context)return false;
         ctx=new Context();master=ctx.createGain();musicBus=ctx.createGain();engineBus=ctx.createGain();effectsBus=ctx.createGain();compressor=ctx.createDynamicsCompressor();
         compressor.threshold.value=-12;compressor.knee.value=12;compressor.ratio.value=6;compressor.attack.value=.003;compressor.release.value=.15;
-        musicBus.connect(master);engineBus.connect(master);effectsBus.connect(master);master.connect(compressor);compressor.connect(ctx.destination);
+        musicBus.connect(master);if(ctx.createDelay&&ctx.createStereoPanner&&ctx.createBiquadFilter)
+          room=win.BaySoundscape?.acoustics(ctx,master);
+        engineBus.connect(room?.input||master);effectsBus.connect(room?.input||master);master.connect(compressor);compressor.connect(ctx.destination);
         for(const key of ['low','high','nitro','road','gear','lane','crash','pickup','level'])void load(key);
       }catch{ctx=null;return false;}
       try{if(ctx.state==='suspended')Promise.resolve(ctx.resume()).catch(()=>{});}catch{}
@@ -130,6 +140,7 @@
       ramp(siren.gain.gain,.095*level,.09);
     }
     function stopEngine(){
+      room?.update(false,false);soundscape?.dispose();soundscape=null;
       patrol(0);
       engineWanted=false;gear=0;boosting=false;drafting=false;
       for(const v of loops.values())v.stop();loops.clear();
@@ -149,7 +160,8 @@
         const detach=v.disconnect;v.disconnect=()=>{detach();pan.disconnect()};
       }
     }
-    function updateEngine(){
+    let soundscape=null,room=null;
+    function updateEngine(x=0,scene,rivals=[],z=8){
       if(!ctx||disposed||!engineWanted||paused||settings.muted)return;
       const state=getState(),running=state.mode==='running',route=getRoute();
       patrol(running && state.siren);
@@ -167,6 +179,12 @@
       const rpm=running?Math.max(1150,Math.min(8050,(gear===1?1350:4100)+rev*(gear===1?5150:2450)+load*480)):1150;
       const lift=Math.max(0,Math.min(1,(rpm-2400)/4550));
       const duck=(ctx.currentTime-lastShift<.12?.54:1)*(.49+.58*load)*(state.contactCooldown>.25?.48:1);
+      if(ctx.createStereoPanner&&ctx.createBiquadFilter){
+        soundscape ||= win.BaySoundscape?.create(ctx,engineBus,effectsBus);
+        const tunnel=scene?.route?.veyra?win.inBayTunnel?.(state.levelDistance):scene?.route?.landmark==='tunnel';
+        room?.update(running&&state.insideCabin,running&&tunnel);
+        soundscape?.update({x,scene,rivals,z,speed,s:state.roadS||0,running,rpm,load,duck,character,car:getCar()});
+      }
       const surface=route.surface;
       const loose=['gravel','dirt','sand','snow'].includes(surface);
       const slip=running?Math.min(1,(state.corner?.slip||0)+Math.abs(state.steer||0)/21+(state.brakeHeld?.48:0)):0;
@@ -195,7 +213,7 @@
     notice();
     return {ensure,startMusic,stopMusic,startEngine,stopEngine,updateEngine,pause,resume,toggleMute,setVolume,dispose,
       get muted(){return settings.muted;},settings:()=>({...settings}),
-      sfxLane:()=>effect('lane',.075),sfxPass:side=>sweep('pass',side),sfxPickup:()=>effect('pickup'),sfxNearMiss:()=>sweep('pass'),sfxCrash:()=>effect('crash'),sfxLevel:()=>effect('level'),sfxHazard:()=>effect('gear'),
+      sfxLane:()=>effect('lane',.075),sfxPass:side=>sweep('pass',side),sfxPickup:()=>effect('pickup'),sfxNearMiss:()=>sweep('pass'),sfxBlast:side=>{sweep('blast',side);effect('crash',.8,side)},sfxCrash:()=>effect('crash'),sfxLevel:()=>effect('level'),sfxHazard:()=>effect('gear'),
       state:()=>({unlocked:Boolean(ctx),track,loops:loops.size,musicBuffers:musicLRU.length,pending:pending.size,paused,disposed,gear})};
   }
   window.RacerAudio={create,FILES};

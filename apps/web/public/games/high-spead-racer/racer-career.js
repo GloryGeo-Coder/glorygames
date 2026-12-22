@@ -87,7 +87,7 @@
     try {
       const p=JSON.parse(storage?.getItem(KEY)||'null');
       if(p&&typeof p==='object'){
-        if(typeof p.driver?.name==="string" && p.driver.name.trim()) data.driver={name:cleanName(p.driver.name),look:['ember','ocean','graphite'].includes(p.driver.look)?p.driver.look:'ember',identity:['precision','bold','balanced'].includes(p.driver.identity)?p.driver.identity:'balanced'};
+        if(typeof p.driver?.name==="string" && p.driver.name.trim()) data.driver={body:p.driver.body==='female'?'female':'male',name:cleanName(p.driver.name),look:['ember','ocean','graphite'].includes(p.driver.look)?p.driver.look:'ember',identity:['precision','bold','balanced'].includes(p.driver.identity)?p.driver.identity:'balanced'};
         for(const job of JOBS) {
           if(p.completed?.[job.id]!==true) break;
           data.completed[job.id]=true;
@@ -137,7 +137,7 @@
       }
       return {success,first,payment,reputation:first?job.rep:0};
     }
-    function setDriver(driver){data.driver={name:cleanName(driver.name),look:['ember','ocean','graphite'].includes(driver.look)?driver.look:'ember',identity:['precision','bold','balanced'].includes(driver.identity)?driver.identity:'balanced'};save();return data.driver;}
+    function setDriver(driver){data.driver={body:driver.body==='female'?'female':'male',name:cleanName(driver.name),look:['ember','ocean','graphite'].includes(driver.look)?driver.look:'ember',identity:['precision','bold','balanced'].includes(driver.identity)?driver.identity:'balanced'};save();return data.driver;}
     function garage(){const n=JOBS.filter(j=>data.completed[j.id]).length;return n===0?'Family workshop · empty bays':n<3?'Working garage · first customer photographs':n<5?'Tuned workshop · stocked parts and local trophies':'Crew garage · team wall and Precision invitation';}
     // A career payout and wallet share a receipt. If closing interrupts either
     // write, reopening settles the exact reduced delivery payout only once.

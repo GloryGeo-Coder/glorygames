@@ -1,0 +1,64 @@
+#startOverlay:not(.hidden){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;isolation:isolate;padding:0 5vw 3vh;background:#050c13;overflow:auto;font-family:"Segoe UI",Arial,sans-serif;color:white}
+#startOverlay .start-bg{display:block;position:fixed;inset:0;z-index:-1;opacity:1;transform:none;filter:none;background:url(assets/bayline/arrival.png) center center/cover no-repeat}
+#startOverlay[data-shot="1"] .start-bg{background-image:url(assets/bayline/grid.jpg)}
+#startOverlay[data-shot="2"] .start-bg{background-image:url(assets/bayline/finish.jpg)}
+#startOverlay .start-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040b12fc,#07121be8 20%,#07101a99 37%,transparent 64%),linear-gradient(#030b13cc,transparent 26%,transparent 68%,#030a13ed)}
+#startOverlay .bayHead,#startOverlay .bayBrand,#startOverlay .menu-actions,#startOverlay .bayCaption{display:flex;align-items:center;gap:1.45vw}
+#startOverlay .bayHead{padding:2.7vh 0;border-bottom:1px solid #ffffff38;margin-bottom:3vh;position:relative;z-index:3}
+#startOverlay .bayBrand{gap:10px;letter-spacing:.18em;font:bold italic 16px Arial;white-space:nowrap}
+#startOverlay .menu-actions{margin:0 0 0 auto;width:auto;flex-wrap:wrap}
+#startOverlay .menu-actions button,#startOverlay .audio-settings summary,#startOverlay .bayCaption button{all:unset;color:#e6eef6;cursor:pointer;font:600 13px "Segoe UI",sans-serif}
+#startOverlay .menu-actions button:hover,#startOverlay .audio-settings summary:hover{color:#ff9759}
+#startOverlay button:focus-visible,#startOverlay select:focus-visible{outline:2px solid #ff8a4e;outline-offset:3px}
+#startOverlay .audio-settings{margin:0;width:auto;padding:0;border:none;background:none}
+#startOverlay .audio-settings[open]{position:absolute;right:0;top:70%;background:#0c1723;padding:20px;width:270px;border:1px solid #697580}
+#startOverlay .menu-panel{width:clamp(340px,31.5vw,480px);max-width:100%;background:none;backdrop-filter:none;box-shadow:none;max-height:none;overflow:visible;border:none;border-radius:0;padding:0;margin:auto 0;text-align:left;flex:none}
+#startOverlay .kicker{display:flex;align-items:center;gap:12px;color:#ffae75;font:800 12px Arial;letter-spacing:.32em}
+#startOverlay .kicker:before{content:"";width:42px;height:3px;background:#ff773e}
+#startOverlay h1{margin:2vh 0;transform:skew(-10deg);transform-origin:bottom left;font:1000 1em "Arial Black",Arial,sans-serif;letter-spacing:-.055em}
+#startOverlay h1 span,#startOverlay h1 strong{display:block;margin:0;font:inherit;line-height:.89;letter-spacing:-.065em;color:white;text-shadow:0 4px 15px #05111e66;-webkit-text-stroke:.026em}
+#startOverlay h1 span{font-size:clamp(46px,min(4.8vw,7.2vh),84px)}
+#startOverlay h1 strong{font-size:clamp(78px,min(8.5vw,13vh),144px);color:#ff793f}
+#startOverlay #routeBrief{font-size:clamp(13px,1.05vw,16px);line-height:1.45;margin:1.7vh 0 2.7vh;color:#dae4eb;max-width:100%}
+#startOverlay .street-label,#startOverlay .pair label{display:block;margin:0;text-transform:uppercase;letter-spacing:.16em;font:700 10px "Segoe UI",sans-serif;letter-spacing:.16em;color:#c3cfd6}
+#startOverlay .street-select{width:100%;height:clamp(39px,6vh,54px);min-height:0;border:1px solid #8ca4b866;background:#101d2bec;color:white;font:600 14px "Segoe UI",sans-serif;padding:0 12px;border-radius:6px;margin:6px 0 1.5vh;box-shadow:none;cursor:pointer;color-scheme:dark}
+#startOverlay .pair{display:grid;grid-template-columns: .82fr 1.18fr;gap:12px}
+#startOverlay .pair label{min-width:0}
+#startOverlay #startBtn{display:flex;align-items:center;justify-content:space-between;min-height:50px;height:7.6vh;max-height:68px;border-radius:6px;margin:1vh 0 0;padding:0 24px;background:linear-gradient(110deg,#ff984e,#ff6936);color:#161314;font:1000 italic 22px Arial,sans-serif;letter-spacing:.055em;border:none;box-shadow:0 7px 34px #ff73232b;text-shadow:none}
+#startOverlay #startBtn:hover{filter:brightness(1.14)}
+#startOverlay #startBtn span:last-child{letter-spacing:-.12em}
+#startOverlay .controls-list,#startOverlay .route-badges{display:none}
+#startOverlay #loadingStatus{color:#bad0d9;font:12px "Segoe UI";margin:1.2vh 0 0}
+#startOverlay #loadingStatus:before{content:"";display:inline-block;background:#59e6b8;width:7px;height:7px;border-radius:100%;margin-right:9px}
+#startOverlay .bayCaption{position:fixed;bottom:5vh;right:5vw;gap:14px;font:bold 15px Arial;letter-spacing:.12em;text-align:left;text-shadow:0 2px 6px black}
+#startOverlay .bayCaption b{font:italic 800 30px Arial;color:#ff8d53;border-right:1px solid #fff8;padding-right:16px}
+#startOverlay .bayCaption small{display:block;font:13px "Segoe UI";color:#dae4ea;letter-spacing:.04em;margin-top:4px}
+#startOverlay .bayCaption button{width:38px;height:38px;text-align:center;border:1px solid #ffffff77;border-radius:50%;font:26px Arial;background:#0a142577}
+#startOverlay .bayCaption button:hover{background:#fc773a}
+@media(max-width:920px){#startOverlay .bayHead{flex-wrap:wrap}#startOverlay .menu-actions{margin:0;gap:12px}#startOverlay .bayCaption{gap:8px}#startOverlay .bayBrand{font-size:12px}}
+@media(max-width:750px),(max-height:500px){#startOverlay .bayCaption{display:none}#startOverlay .menu-actions button,#startOverlay .audio-settings summary{font-size:12px}#startOverlay .bayHead{margin-bottom:20px}}
+@media(max-width:600px) and (orientation:portrait){#startOverlay .start-bg{background-position:67% top;background-size:auto 49vh}#startOverlay .start-bg:after{background:linear-gradient(#020912f5,transparent 23%,#040c14 49vh)}#startOverlay .menu-panel{margin:22vh auto 0;width:100%}#startOverlay .bayHead{padding:12px 0;gap:8px}#startOverlay h1{margin:10px 0}#startOverlay h1 span{font-size:35px}#startOverlay h1 strong{font-size:60px}#startOverlay #routeBrief{margin:10px 0}#startOverlay .street-select{font-size:13px;padding:0 5px}}
+#startOverlay .bayHead .menu-actions{flex:0 1 auto;max-width:none;justify-content:flex-end}
+#startOverlay .bayHead .menu-actions button,#startOverlay .bayHead .menu-actions button.padSetup{flex:0 0 auto;width:auto;min-height:28px;white-space:nowrap;background:none;border:none;letter-spacing:.01em;padding:0}
+#startOverlay .bayHead .menu-actions span{display:none}
+#startOverlay .bayHead .menu-actions #careerBtn{flex-basis:auto;color:#ffaf78}
+#startOverlay .start-bg{background-position:36% center}
+#startOverlay .bayHead .menu-actions button:hover{color:#ff9250}
+@media(min-width:921px){#startOverlay .menu-actions{flex-wrap:nowrap}}
+@media(max-width:920px){#startOverlay .bayHead .menu-actions{justify-content:flex-start;gap:0 15px}}
+@media(max-width:600px) and (orientation:portrait){
+ #startOverlay .start-bg{background-position:67% top}
+ #startOverlay .bayHead .menu-actions{width:100%;gap:0 12px}
+ #startOverlay .bayHead{gap:2px}
+ #startOverlay .bayHead .audio-settings{position:absolute;right:0;top:14px}
+ #startOverlay .bayHead .audio-settings[open]{top:10px}
+ #startOverlay .menu-panel{margin-top:25vh}
+}
+
+body.onGrid #hud,body.onGrid #levelOverlay,body.onGrid #mobileControls,body.onGrid #raceToast,body.onGrid #cabinCamera,body.onGrid #muteBtn{visibility:hidden!important}
+body.onGrid #countdownOverlay{inset:auto 5vw 10vh auto!important;font:italic 1000 clamp(48px,8vw,98px) Arial!important;text-shadow:0 3px 15px #0009!important}
+#gridFilm{position:fixed;inset:0;pointer-events:none;z-index:3;padding:0 6vw 10vh;color:white;background:linear-gradient(#060f1980,transparent 23%,transparent 58%,#030915eb);border-block:4.2vh solid #040911;text-align:left;font:800 clamp(10px,1vw,15px) Arial;letter-spacing:.2em;text-shadow:0 2px 12px #000b}
+#gridFilm:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end}
+#gridFilm div{color:#ff995b;border-left:4px solid currentColor;padding-left:12px}
+#gridFilm b{font:italic 1000 clamp(26px,5vw,84px)/1.15 Arial;letter-spacing:-.055em;text-transform:uppercase;margin:.8vh 0;max-width:77vw}
+#gridFilm small{font:700 clamp(10px,1vw,16px) 'Segoe UI';letter-spacing:.13em;color:#d6eafa;white-space:pre}
