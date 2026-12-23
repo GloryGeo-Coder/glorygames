@@ -3060,3 +3060,12 @@ button, input{ font:inherit; }
 .resumeSection .resumeAction { grid-column:2; color:#ffdf75; }
 .resumeSection .resumeCopy :is(b,small) { color:#cfede4; line-height:1.4; }
 .resumeSection a.resumeAll { display:inline-flex; align-items:center; min-height:44px; background:transparent; color:#ffdf75; }
+
+.analyticsChoices { padding: .55rem 4%; background: #073332; color: #f3f5fa; border-bottom: 1px solid #30665e; }
+.analyticsChoicePanel {max-width: 74rem; margin: .4rem auto; line-height: 1.45;}
+.analyticsChoicePanel h2 { font-size: 1.1rem; color: #ffdf88; margin: 0; }
+.analyticsChoicePanel p { margin: .25rem 0; }
+.analyticsChoicePanel summary { cursor: pointer; color: #9df5d8; }
+.analyticsChoices .analyticsChoiceActions button { padding: .45rem .85rem; border:1px solid #72bdaa; background:#0b4741; color:white; }
+.analyticsChoices .analyticsChoiceActions button:disabled { opacity:.65; }
+@media(max-width:540px){.analyticsChoicePanel {font-size:.89rem} .analyticsChoices .analyticsChoiceActions {gap:.35rem} .analyticsChoices .analyticsChoiceActions button{padding:.4rem .62rem;font-size:.84rem}}
