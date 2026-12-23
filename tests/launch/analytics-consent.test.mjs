@@ -8,7 +8,16 @@ const ts = require('typescript');
 const source = await readFile(new URL('../../apps/web/src/lib/publicAnalytics.ts', import.meta.url), 'utf8');
 const context = vm.createContext({ process: { env: {} }, Date, Reflect });
 const module = new vm.SourceTextModule(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText, { context });
-await module.link(() => { throw Error('Analytics core unexpectedly imports another dependency'); });
+const modules = new Map();
+for (const name of ['gameCatalog','playMetrics']) {
+  const src = await readFile(new URL('../../apps/web/src/lib/'+name+'.ts', import.meta.url),'utf8');
+  const compiled = ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+  modules.set('./'+name,new vm.SourceTextModule(compiled.outputText,{context}));
+}
+await module.link(name => {
+  if (!modules.has(name)) throw Error('Unexpected analytics dependency '+name);
+  return modules.get(name);
+});
 await module.evaluate();
 const api = module.namespace;
 function fixture({ enabled=true, hostname='webgamearena.com', pathname='/' }={}) {
@@ -39,14 +48,15 @@ test('explicit adult opt-in loads only the selected GA4 tag with no referrer',()
   f.scripts[0].onload();assert.equal(f.commands().filter(c=>c[0]==='event').length,1);
   f.controller.grant(true);f.controller.sync('/');assert.equal(f.scripts.length,1);assert.equal(f.commands().filter(c=>c[0]==='event').length,1);
 });
-test('only coarse public paths and fixed titles enter page views; no account, query or fragment data',()=>{
-  for(const path of ['/login','/signup','/account','/api/auth/me','/games?q=secret@example.invalid','/play/game#private','/play/email@example.invalid'])assert.equal(api.analyticsPage(path),null);
+test('only catalogued game and approved public paths and fixed titles enter page views; no account, query or fragment data',()=>{
+  for(const path of ['/login','/signup','/account','/api/auth/me','/games?q=secret@example.invalid','/play/game#private','/play/email@example.invalid','/play/unknown-private-slug','/studio/analytics'])assert.equal(api.analyticsPage(path),null);
   const f=fixture({pathname:'/play/recycle-rush'});f.controller.grant(true);f.scripts[0].onload();
   f.controller.sync('/games/fruit-slice');f.controller.sync('/categories/educational');
   const views=f.commands().filter(c=>c[0]==='event');
-  assert.equal(views[0][2].page_location,'https://webgamearena.com/play/game');assert.equal(views[1][2].page_location,'https://webgamearena.com/games/game');
+  assert.equal(views[0][2].page_location,'https://webgamearena.com/play/recycle-rush');assert.equal(views[1][2].page_location,'https://webgamearena.com/games/fruit-slice');
   for(const view of views){assert.equal(view[2].page_referrer,'');assert.deepEqual(Object.keys(view[2]).sort(),['page_location','page_referrer','page_title','send_to']);}
-  assert.ok(!JSON.stringify(f.commands()).includes('recycle-rush'));
+  assert.equal(views[0][2].page_title,'WebGameArena | Recycle Rush: Restore Verdale');
+  assert.equal(views[2][2].page_location,'https://webgamearena.com/categories/collection');
 });
 test('withdrawal suppresses collection before reload, drops queued work and clears only property cookies',()=>{
   const f=fixture();f.controller.grant(true);const script=f.scripts[0];script.onload();f.controller.stop(true);
@@ -60,6 +70,6 @@ test('leaving public pages reloads even after navigation capture already disable
 test('a new document does not inherit adult confirmation or consent',()=>{
   const first=fixture();first.controller.grant(true);const next=fixture();next.controller.sync('/games');assert.equal(next.scripts.length,0);assert.equal(next.win['ga-disable-G-SVTR9HMDJ2'],true);
 });
-test('failed tag loading disables collection and reloads without a denial ping',()=>{
-  const f=fixture();f.controller.grant(true);f.scripts[0].onerror();assert.equal(f.reloads,1);assert.equal(f.commands().length,0);assert.equal(f.win['ga-disable-G-SVTR9HMDJ2'],true);
+test('failed tag loading disables Google collection without reload or denial ping',()=>{
+  const f=fixture();f.controller.grant(true);f.scripts[0].onerror();assert.equal(f.reloads,0);assert.equal(f.commands().length,0);assert.equal(f.win['ga-disable-G-SVTR9HMDJ2'],true);
 });

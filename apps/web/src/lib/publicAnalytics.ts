@@ -137,7 +137,7 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
     grant, stop,
     sync(nextPath: string) {
       path = nextPath;
-      if (!analyticsPage(path)) { if (active) stop(true); return; }
+      if (!analyticsPage(path)) { if (active || started) stop(true); return; }
       pageview();
     },
   };
