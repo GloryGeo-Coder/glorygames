@@ -52,7 +52,7 @@ const footerGroups = [
   },
 ];
 
-export default function SiteFooter() {
+export default function SiteFooter({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="siteFooter">
       <div className="container">
@@ -99,6 +99,7 @@ export default function SiteFooter() {
           </div>
 
           <div className="footerBottomLinks">
+            {children}
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/contact">Contact</Link>

@@ -2991,16 +2991,6 @@ button, input{ font:inherit; }
   .ggStage.ggStageExpanded { height: 100vh; }
 }
 
-.analyticsChoices { padding: 1rem; border-top: 1px solid #394256; background: #101622; color: #f3f5fa; }
-.analyticsChoicePanel { max-width: 58rem; margin: 1rem auto; line-height: 1.6; }
-.analyticsChoicePanel h2 { font-size: 1.2rem; }
-.analyticsChoicePanel a { color: #a8cdff; text-decoration: underline; }
-.analyticsAdultChoice { display: flex; align-items: flex-start; gap: .65rem; margin: 1rem 0; }
-.analyticsAdultChoice input { width: 1.25rem; height: 1.25rem; margin-top: .2rem; flex-shrink: 0; }
-.analyticsChoiceActions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
-.analyticsChoices button { min-height: 44px; }
-.analyticsChoices button:disabled { opacity: .5; cursor: not-allowed; }
-.analyticsChoices button:focus-visible, .analyticsChoices input:focus-visible { outline: 3px solid #a8cdff; outline-offset: 3px; }
 
 /* Keep navigation available to keyboard users when the scrolling header hides. */
 .wgaHeader.isHidden:focus-within { transform: translateY(0); }
@@ -3061,11 +3051,32 @@ button, input{ font:inherit; }
 .resumeSection .resumeCopy :is(b,small) { color:#cfede4; line-height:1.4; }
 .resumeSection a.resumeAll { display:inline-flex; align-items:center; min-height:44px; background:transparent; color:#ffdf75; }
 
-.analyticsChoices { padding: .55rem 4%; background: #073332; color: #f3f5fa; border-bottom: 1px solid #30665e; }
-.analyticsChoicePanel {max-width: 74rem; margin: .4rem auto; line-height: 1.45;}
-.analyticsChoicePanel h2 { font-size: 1.1rem; color: #ffdf88; margin: 0; }
-.analyticsChoicePanel p { margin: .25rem 0; }
-.analyticsChoicePanel summary { cursor: pointer; color: #9df5d8; }
-.analyticsChoices .analyticsChoiceActions button { padding: .45rem .85rem; border:1px solid #72bdaa; background:#0b4741; color:white; }
-.analyticsChoices .analyticsChoiceActions button:disabled { opacity:.65; }
-@media(max-width:540px){.analyticsChoicePanel {font-size:.89rem} .analyticsChoices .analyticsChoiceActions {gap:.35rem} .analyticsChoices .analyticsChoiceActions button{padding:.4rem .62rem;font-size:.84rem}}
+
+.footerBottomLinks .analyticsSettings {
+  border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
+}
+.analyticsSettings:hover { text-decoration: underline; }
+body:has(dialog.analyticsChoices[open]) { overflow: hidden; }
+dialog.analyticsChoices {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: min(31rem, 94vw); max-height: 90dvh; padding: clamp(1rem, 4vw, 1.6rem);
+  overflow: auto; overscroll-behavior: contain; text-align: left;
+  background: linear-gradient(140deg,#0b433d,#062725 68%);
+  border: 1px solid #47897d; border-radius: 1.4rem; color: #f1fffb;
+  font-size: 1rem; line-height: 1.48; box-shadow: 0 20px 64px #0008;
+}
+.analyticsChoices::backdrop { background: rgb(0 14 16 / 70%); }
+.analyticsHeading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.analyticsHeading h2 { margin:0; font-size:1.35rem; color:#ffe18a; }
+.analyticsHeading button { background:#0b3432; color:white; border:1px solid #72bdaa; border-radius:50%; width:44px; font-size:1.5rem; flex:none; }
+.analyticsChoices p { margin:.7rem 0; color:inherit; font-size:inherit; }
+.analyticsChoices summary { cursor:pointer; color:#96f6dc; }
+.analyticsChoices a { text-decoration:underline; color:#96f6dc; }
+.analyticsAdultChoice { display:flex; align-items:flex-start; gap:.65rem; margin:1rem 0; }
+.analyticsAdultChoice input { width:1.25rem; height:1.25rem; flex:none; margin-top:.18rem; accent-color:#68ead0; }
+.analyticsChoiceActions { display:grid; gap:.5rem; margin-top:1rem; }
+.analyticsChoices button { min-height:44px; cursor:pointer; }
+.analyticsChoices .analyticsChoiceActions button { background:#0b4741; color:white; border:1px solid #72bdaa; padding:.55rem; justify-content:center; white-space:normal; }
+.analyticsChoices button:disabled { opacity:.65; cursor:not-allowed; }
+.analyticsChoices :focus-visible, .analyticsSettings:focus-visible { outline:3px solid #ffe18a; outline-offset:2px; }
+@media(max-width:540px){dialog.analyticsChoices{font-size:.91rem}}
