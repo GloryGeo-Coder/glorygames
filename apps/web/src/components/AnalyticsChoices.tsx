@@ -16,10 +16,15 @@ export default function AnalyticsChoices({ enabled }: { enabled: boolean }) {
     if (!enabled) return;
     const instance = createPublicAnalytics(window, document, enabled);
     controller.current = instance;
-    return () => { instance.stop(); controller.current = null; };
+    const leave = () => { instance.stop(); setAdult(false); setAllowed(false); };
+    window.addEventListener("pagehide",leave);
+    return () => { window.removeEventListener("pagehide",leave); instance.stop(); controller.current = null; };
   }, [enabled]);
 
-  useEffect(() => { controller.current?.sync(pathname || ""); }, [pathname]);
+  useEffect(() => {
+    if (!analyticsPage(pathname || "")) { setAdult(false); setAllowed(false); }
+    controller.current?.sync(pathname || "");
+  }, [pathname]);
 
   // Stop collection before a same-tab navigation into an unmeasured route.
   useEffect(() => {
@@ -46,19 +51,19 @@ export default function AnalyticsChoices({ enabled }: { enabled: boolean }) {
 
   return (
     <section className="analyticsChoices" aria-label="Analytics choices">
-      <button className="pill" type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls="analytics-choice-panel">
-        Analytics settings
-      </button>
+      {!open && <button className="pill" type="button" onClick={() => setOpen(true)}>Analytics settings</button>}
       {open ? <div id="analytics-choice-panel" className="analyticsChoicePanel">
         <h2>Optional analytics</h2>
-        <p>Adults can help us understand which pages are used. If you allow Google Analytics, Google receives cookie identifiers, page-view and browser/device information, and your IP address with requests. Processing may take place outside South Africa. We do not send chat messages, scores, player account details or form entries.</p>
-        <p>The Google Analytics account also permits troubleshooting access, aggregated industry contributions and business recommendations using its administrative account information. Details are in our Privacy Policy.</p>
-        <p>Under 18, unsure, or sharing this browser with a child? Choose “Continue without analytics”. Games work either way. <Link href="/privacy">Privacy details</Link> · <Link href="/cookies">Cookie details</Link> · <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses data</a></p>
-        {!allowed ? <label className="analyticsAdultChoice"><input type="checkbox" checked={adult} onChange={event => setAdult(event.target.checked)} /> I am 18 or over and using this browser myself.</label> : <p role="status">Analytics is allowed in this tab until you withdraw or reload. Before handing this browser to someone else, withdraw below.</p>}
+        <p>Play either way. Adults can share page views, game titles, starts and active time with WebGameArena and Google Analytics. Under 18, unsure or sharing with a child? Continue without analytics.</p>
+        <details><summary>How your data is used</summary>
+          <p>Google receives cookie identifiers, IP and device information and may process data outside South Africa. Our private dashboard stores daily totals for 30 days. No scores, chats or account details are included. <Link href="/privacy">Privacy details</Link> · <Link href="/cookies">Cookie details</Link></p>
+          <p>Permission covers this page and the latest game opened from it while this tab remains open. Reload or withdraw to stop. Google account settings allow technical support, industry contributions and business recommendations.</p>
+        </details>
+        {!allowed ? <label className="analyticsAdultChoice"><input type="checkbox" checked={adult} onChange={event => setAdult(event.target.checked)} /> I am 18 or over and using this browser myself.</label> : <p role="status">Analytics is on for this tab and its latest game until you withdraw or reload. Before handing this browser to someone else, withdraw below.</p>}
         <div className="analyticsChoiceActions">
           {!allowed ? <button className="pill" type="button" disabled={!adult} onClick={() => { if (controller.current?.grant(adult)) { setAllowed(true); setOpen(false); } }}>Allow analytics</button> : null}
           <button className="pill" type="button" onClick={decline}>{allowed ? "Withdraw analytics" : "Continue without analytics"}</button>
-          <button className="pill" type="button" onClick={() => setOpen(false)}>Close</button>
+          <button className="pill" type="button" onClick={() => { setAdult(false); setOpen(false); }}>Close</button>
         </div>
       </div> : null}
     </section>

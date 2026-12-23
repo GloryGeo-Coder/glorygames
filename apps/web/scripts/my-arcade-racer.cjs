@@ -135,4 +135,7 @@ module.exports = (browser, base) =>
         "guest launch, driving, interrupted job, next briefing, purchase, upgrade and garage return passed",
       );
     },
+    // Keep CSS viewport, real controls and race physics intact. SwiftShader
+    // on CI otherwise spends the countdown rasterising the RC27 city.
+    0.4,
   );

@@ -32,11 +32,11 @@ async function round(browser, mobile) {
         )
       });
     };
-    async function walk(key, axis, value, hold = false) {
+    async function walk(key, axis, value, hold = false, fine = false) {
       const sign = key === 'w' || key === 'd' ? 1 : -1;
       if (mobile) {
         const r = await p.locator('#stick').boundingBox();
-        const deflection = value === 1.95 || value === -2.2 ? 18 : 30;
+        const deflection = fine ? 9 : value === 1.95 || value === -2.2 ? 18 : 30;
         await touch.send('Input.dispatchTouchEvent', {
           type: 'touchStart',
           touchPoints: [
@@ -102,7 +102,20 @@ async function round(browser, mobile) {
     await tap('shopAction');
     assert.equal((await save('upstairs')).stage, 1);
     assert.ok(await p.locator('#shopAction').isDisabled());
+    // A delayed touchEnd on a busy software renderer can carry the builder
+    // past the counter. Re-centre with the same stick a player uses.
     await walk('w', 'z', 2.65);
+    const collect = p.locator('#shopAction');
+    for (let attempt = 0; mobile && attempt < 4 && await collect.isDisabled(); attempt++) {
+      const { x, z } = await pose();
+      if (Math.abs(x + 2.5) > .45) await walk(x < -2.5 ? 'd' : 'a', 'x', -2.5, false, true);
+      else if (Math.abs(z - 3) > .25) await walk(z < 3 ? 'w' : 's', 'z', 3, false, true);
+      else break;
+    }
+    await p.waitForFunction(() => !document.querySelector('#shopAction').disabled,
+      null, {timeout: 12000}).catch(async () => {
+        throw Error('Counter unavailable at ' + JSON.stringify(await pose()));
+      });
     await tap('shopAction');
     assert.equal((await save('upstairs')).stage, 2);
     assert.equal(await p.locator('#jump').isVisible(), false);

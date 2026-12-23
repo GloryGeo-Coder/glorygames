@@ -1,3 +1,6 @@
+import { GAME_CATALOG } from "./gameCatalog";
+import { gameName, listenForGames } from "./playMetrics";
+
 // Public identifier supplied by the owner; never an API credential.
 export const GA4_MEASUREMENT_ID = "G-SVTR9HMDJ2";
 export const ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_GA4_ENABLED === "true";
@@ -14,12 +17,13 @@ const PAGES: Record<string, string> = {
   "/community-guidelines": "Community guidelines", "/submit-game": "Game submissions",
 };
 
-// Coarse route labels deliberately omit game names, search terms, query strings,
+// Allow only published game paths. Omit search terms, query strings,
 // fragments, account routes, form values and unknown paths.
 export function analyticsPage(path: string) {
-  if (PAGES[path]) return { path, title: `WebGameArena | ${PAGES[path]}` };
-  if (/^\/play\/[a-z0-9-]{1,80}$/.test(path)) return { path: "/play/game", title: "WebGameArena | Play" };
-  if (/^\/games\/[a-z0-9-]{1,80}$/.test(path)) return { path: "/games/game", title: "WebGameArena | Game guide" };
+  const match = /^\/(play|games)\/([a-z0-9-]{1,80})$/.exec(path);
+  if (match && Object.hasOwn(GAME_CATALOG,match[2]))
+    return { path, title: "WebGameArena | " + gameName(match[2]) };
+  if (Object.hasOwn(PAGES,path)) return { path, title: `WebGameArena | ${PAGES[path]}` };
   if (/^\/categories\/[a-z0-9-]{1,40}$/.test(path)) return { path: "/categories/collection", title: "WebGameArena | Collection" };
   return null;
 }
@@ -40,6 +44,20 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
   const production = ["webgamearena.com", "www.webgamearena.com"].includes(win.location.hostname);
   const disabledKey = `ga-disable-${GA4_MEASUREMENT_ID}`;
   let active = false;
+  let disconnect: () => void = () => {};
+  function record(kind:string, game = "", seconds = 0) {
+    if (!active || !analyticsPage(path)) return;
+    void win.fetch?.("/api/metrics", {
+      method:"POST", credentials:"omit", referrerPolicy:"no-referrer", keepalive:true,
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify({kind,game,seconds})
+    }).catch(()=>{});
+    if (game) win.gtag?.("event", "game_"+kind, {
+      send_to:GA4_MEASUREMENT_ID, game_id:game, game_name:gameName(game),
+      ...(seconds ? {active_seconds:seconds} : {}),
+      page_location:"https://webgamearena.com/play/"+game,
+      page_title:gameName(game), page_referrer:""
+    });
+  }
   let script: HTMLScriptElement | null = null;
   let lastPage = "";
   let loaded = false;
@@ -49,6 +67,7 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
 
   function stop(reload = false) {
     active = false;
+    disconnect(); disconnect = () => {};
     loaded = false;
     lastPage = "";
     // No denied-consent ping: suppress collection, clear pending commands and
@@ -57,6 +76,7 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
     script?.remove();
     script = null;
     if (win.dataLayer) win.dataLayer.length = 0;
+    delete win.gtag;
     clearAnalyticsCookies(doc, win.location.hostname);
     if (reload && started) win.location.reload();
   }
@@ -99,7 +119,15 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
     script.referrerPolicy = "no-referrer";
     script.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`;
     script.onload = () => { if (active) { loaded = true; pageview(); } };
-    script.onerror = () => stop(true);
+    script.onerror = () => {
+      // A blocked Google script must never reload the game or loop the prompt.
+      Reflect.set(win, disabledKey, true);
+      script?.remove();
+      delete win.gtag;
+      if (win.dataLayer) win.dataLayer.length = 0;
+    };
+    record("visit");
+    try { disconnect = listenForGames(record); } catch { /* No cross-tab support */ }
     started = true;
     doc.head.appendChild(script);
     return true;
@@ -109,7 +137,7 @@ export function createPublicAnalytics(win: GoogleWindow, doc: Document, enabled:
     grant, stop,
     sync(nextPath: string) {
       path = nextPath;
-      if (!analyticsPage(path)) { stop(true); return; }
+      if (!analyticsPage(path)) { if (active || started) stop(true); return; }
       pageview();
     },
   };

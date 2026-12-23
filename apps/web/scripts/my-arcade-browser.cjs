@@ -157,6 +157,7 @@ async function run(width,height) {
     server.stdout.on("data",d=>{if(String(d).includes("Ready")){clearTimeout(timer);resolve()}});
   });
   browser=await chromium.launch({...(process.env.ARCADE_BROWSER?{executablePath:process.env.ARCADE_BROWSER}:{channel:"chrome",chromiumSandbox:true}),args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+  await require("./my-arcade-racer.cjs")(browser,base);
   for (const width of [1440,390,320]) await require("./guest-transfer-browser.cjs")(browser,base,width);
   for (const width of [320,1440]) await require("./family-safety-browser.cjs")(browser,base,width);
   await require("./my-arcade-dashboard.cjs")(browser,base);
@@ -165,7 +166,6 @@ async function run(width,height) {
   await require("./my-arcade-fieldwork.cjs")(browser,base);
   await require("./my-arcade-workshop.cjs")(browser,base);
   await require("./my-arcade-flight.cjs")(browser,base);
-  await require("./my-arcade-racer.cjs")(browser,base);
   for(const width of [1440,390,320]) await require("./my-arcade-xp-browser.cjs")(browser,base,width);
   for(const size of [[1440,900],[1132,800],[390,844],[320,568]])await run(...size);
   for (const mobile of [false,true]) await require("./my-arcade-discovery.cjs")(browser, base, mobile);
