@@ -33,9 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         <GuestArcade><div className="appShell">
           <SiteHeader />
-          <AnalyticsChoices enabled={ANALYTICS_ENABLED} />
           <main className="main">{children}</main>
-          <SiteFooter />
+          <SiteFooter><AnalyticsChoices enabled={ANALYTICS_ENABLED} /></SiteFooter>
         </div></GuestArcade>
 
         {PUBLIC_SCORE_SUBMISSIONS_ENABLED ? <DailyChallengeBridge /> : null}
