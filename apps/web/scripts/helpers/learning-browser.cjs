@@ -1,9 +1,10 @@
 const assert = require("node:assert/strict");
-module.exports = async function learning(browser, base, run) {
+module.exports = async function learning(browser, base, run, rasterScale = 1) {
   for (const width of [1440, 390, 320]) {
     const touch = width < 500,
       ctx = await browser.newContext({
         viewport: { width, height: width === 320 ? 568 : 844 },
+        deviceScaleFactor: rasterScale,
         isMobile: touch,
         hasTouch: touch,
       });
