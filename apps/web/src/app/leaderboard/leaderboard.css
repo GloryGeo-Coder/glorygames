@@ -1,0 +1,71 @@
+.boardIntro .badge { width: fit-content; }
+.boardEntry .badge { justify-content: center; }
+.boardIntro h1 {
+  margin: .65rem 0 .35rem;
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.boardIntro p, .boardRules p {
+  max-width: 72ch;
+  color: #c3e4da;
+  line-height: 1.55;
+  margin: .35rem 0;
+}
+.boardLinks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: .55rem;
+  margin: 1rem 0 .5rem;
+}
+.boardLinks a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+  padding: .55rem .7rem;
+  background: #073b33;
+  border: 1px solid #467f70;
+  border-radius: 24px;
+  color: #effff9;
+  font-size: .92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.boardLinks a:is(:hover, :focus-visible) {
+  background: #105246;
+  border-color: #ffdf75;
+  color: #ffdf75;
+}
+.boardLinks a:focus-visible, .boardRules summary:focus-visible {
+  outline: 2px solid #ffdf75;
+  outline-offset: 2px;
+}
+.boardRules { margin-bottom: .75rem; }
+.boardRules summary { cursor: pointer; padding: .75rem 0; }
+.boardRules summary, .boardRules a, .boardEntry a { color: #ffdf75; }
+.gameDetailScoreRow.boardEntry {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 960px) {
+  .boardLinks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .boardLinks { gap: .4rem; }
+  .boardLinks a { font-size: .84rem; padding: .45rem .25rem; border-radius: 16px; }
+  .gameDetailScoreRow.boardEntry {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: .55rem;
+    gap: .3rem .6rem;
+  }
+  .boardEntry > .badge { grid-row: span 2; }
+  .boardEntry > b { grid-column: 2; }
+}

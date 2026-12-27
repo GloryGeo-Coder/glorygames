@@ -6,6 +6,12 @@ import { GAME_EDITORIALS } from "@/content/gameEditorials";
 const SITE_URL = "https://webgamearena.com";
 const CATEGORY_HUBS = ["educational", "adventure", "racing", "arcade"] as const;
 
+// Dates of substantive published edits. Never use the build clock or a score refresh.
+const revised = new Set([
+  "/game-saves", "/game-updates", "/tournaments", "/play/physics-force-lab",
+  "/categories/racing", "/categories/educational", "/categories/adventure", "/categories/arcade",
+]);
+
 /**
  * Generate a complete, deterministic sitemap without relying on a database
  * connection. Only canonical, indexable editorial game URLs are included.
@@ -42,5 +48,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  return [...pages, ...gameRoutes];
+  return [...pages, ...gameRoutes].map(page =>
+    revised.has(new URL(page.url).pathname)
+      ? { ...page, lastModified: "2026-12-27" }
+      : page
+  );
 }
