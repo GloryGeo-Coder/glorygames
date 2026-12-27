@@ -10,6 +10,12 @@ const nextConfig = {
       source, headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
     }));
   },
+  async redirects() {
+    return [
+      { source: "/games/space-pilot-platformer/original-route", destination: "/games/space-pilot-platformer/original-route.html", permanent: true },
+      { source: "/games/sky-temple-3d-rise-of-the-relic-master/preview3d", destination: "/games/sky-temple-3d-rise-of-the-relic-master/preview3d/launch.html", permanent: true },
+    ];
+  },
   async rewrites() {
     return { beforeFiles: [{ source: "/play/brick-playground-3d", destination: "/play/brick-playground-3d.html" }] };
   },

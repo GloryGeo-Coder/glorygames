@@ -25,6 +25,13 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
       <li>Choose Place hide at the first site. The path comes with it. Your remaining 1,000 coins cover the first days of operation.</li>
       <li>Open Plan day and choose Guided walk for each of the three days. Check the ledger after each group. When the mission ends, choose 1.2 · Reed Bank to help repair the bank.</li>
     </ol>
+    <h3>Can the detour pay for the leak?</h3>
+    <p>Choose Reed point for the hide on both routes. Here a Guided walk brings ten guests. Lodge bend adds two extra bookings, so its totals differ. Each group pays 200 coins and the day costs 180 before repairs. The detour adds 140 to daily income, but it leaves only 100 after construction.</p>
+    <ul>
+      <li><strong>Close at dawn.</strong> Start with 1,000 after the hide. Two walks add 40. Repair the leak for 380 and finish day two with 660.</li>
+      <li><strong>Detour.</strong> Start with 100 after the hide. Two walks add 320. The same repair leaves just 40.</li>
+    </ul>
+    <p>Now change day one to Quiet watch. Four fewer tickets cost you 80 coins. Check the forecast before you confirm, because the detour can no longer cover that repair with a Guided walk on day two.</p>
     <figure>
       <img src="/images/editorial/safari-crossing.jpg" alt="The elephant family in the shallows, with the completed hide and path beside the lodge" loading="lazy" />
       <figcaption>Our three guided walks finished with 800 coins and 83% welfare. Try Quiet watch on day one and compare the balance and welfare in your ledger.</figcaption>
@@ -65,7 +72,8 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
   if (slug === "physics-force-lab") return <article className="game-walkthrough" id="walkthrough">
     <h2>Deliver the medical supplies · Stop the trolley in the bay</h2>
     <p>At the first repair bench, predict how a stronger push will change the stopping distance. The delivery bay spans 4.5 to 5.5 metres. Keep the trolley and track the same so the push is the only thing you change.</p>
-    <p>Choose a push setting and select Run experiment. Read the distance before adjusting the slider. If the trolley stops short, try a stronger push. In our run, setting 3 sent it five metres.</p>
+    <p>Start at push setting 2 and select Run experiment. The trolley stops at 3 m, short of the bay. Try setting 4 next. At 7 m, the trolley rolls past the far edge. Which setting lies between those two pushes?</p>
+    <p>Run setting 3. The trolley stops at 5 m, half a metre from either edge. Keep that result in your trial history. The next delivery has a different target, so check the new bay before you reuse the same push.</p>
     <figure><img src="/images/editorial/trolley-trial.jpg" alt="Trial history shows push setting 3 and a travel distance of 5 m, with Apply the repair available below the explanation" loading="lazy" /><figcaption>The trolley reached the bay. To bank the repair, explain where its energy came from and select Apply the repair.</figcaption></figure>
     <p>If you leave before applying, reopen the bench in the same browser to see your trial and explanation. Changing the push requires a fresh experiment before you can apply the repair.</p>
     <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>

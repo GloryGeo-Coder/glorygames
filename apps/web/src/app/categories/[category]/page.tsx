@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GameThumb } from "@/components/GameThumb";
 import { CatalogueCard } from "@/components/CatalogueCard";
-import { getGameEditorial } from "@/content/gameEditorials";
 
 export const dynamic = "force-static";
 
@@ -30,8 +29,8 @@ const HUBS: Record<string, Hub> = {
     heading: "Learn by playing",
     description: "Explore interactive science, maths, geography, recycling and cybersecurity games on WebGameArena, with complete guides for each title.",
     introduction: [
-      "Educational browser games can turn an unfamiliar idea into something you can explore, test and discuss. The WebGameArena learning collection covers subjects as varied as map reading, mathematics, physical science, environmental care and digital safety. Each game approaches its topic differently, so the best starting point depends on what you want to practise.",
-      "Some experiences use stories and missions to introduce new ideas. Others ask you to make quick decisions, solve puzzles or interpret information. Playing is a starting point for learning: read the mission explanations, compare your choices with the feedback and return to concepts that need more attention."
+      "Can a stronger push make a delivery worse? In Physics Force Lab, the medical trolley has to stop inside a marked bay. Try a gentle push first, then change one setting and compare the distances.",
+      "For a different kind of test, visit the Grade 4 storeroom in Science Lab Dash. Move water and a wood block between the same two containers. Which sample changes shape, and which keeps its own?"
     ],
     skillsTitle: "Learning themes across the collection",
     skills: [
@@ -54,7 +53,7 @@ const HUBS: Record<string, Hub> = {
       {q: "Can these games run on phones?", a: "The games are made for browsers and many have touch controls. Check each game's own guide for the specific input method and screen requirements."}
     ],
     games: [
-      {slug:"map-master-africa",title:"Map Master Africa: Explorer Missions",whyPlay:"Choose pins, trace routes and work through African geography missions."},
+      {slug:"map-master-africa",title:"Map Master Africa: World Explorer",whyPlay:"Choose pins, trace routes and work through African geography missions."},
       {slug:"physics-force-lab",title:"Physics Force Lab",whyPlay:"Explore force, motion, circuits and other physics concepts through missions."},
       {slug:"science-lab-dash",title:"Science Lab Dash",whyPlay:"Restore an academy through 35 chemistry missions and 105 investigations for Grades 4–10, plus the original 20-mission dash."},
       {slug:"recycle-rush",title:"Recycle Rush",whyPlay:"Practise waste sorting and contamination prevention across community scenarios."},
@@ -68,8 +67,8 @@ const HUBS: Record<string, Hub> = {
     heading: "Explore stories, worlds and challenges",
     description: "Discover township quests, jungle ruins, floating fantasy islands and guardian missions in WebGameArena's browser adventure games.",
     introduction: [
-      "Adventure games give every obstacle a place in a larger journey. An unfamiliar route may lead to a new character, a collectible can open another possibility, and a boss encounter can test the skills gathered across earlier stages. WebGameArena's adventure collection ranges from township-inspired platformers to ancient temples and floating fantasy worlds.",
-      "Choosing an adventure is partly about what you enjoy exploring. Some games focus on NPC missions and the life of a neighbourhood; others emphasise environmental puzzles, relic collection, combat or demanding jumps. Read the game's controls and objectives before playing, then take your time discovering how each area fits into its story."
+      "In Kasi Quest, Lebo needs 18 coins, four kasi items and five defeated foes on Warm-Up Rooftops before facing Spaza Guard. If the gate stays shut, check the counters before doubling back.",
+      "Jacaranda Run in Kasi Quest 2 has a different rule. Leave the high coins for later, clear the three bots below and land on the numbered gold pads in the order shown. Walking under a pad won’t play its note."
     ],
     skillsTitle: "What makes these adventures different?",
     skills: [
@@ -81,7 +80,8 @@ const HUBS: Record<string, Hub> = {
     ],
     chooseTitle: "Choose your kind of adventure",
     choose: [
-      "Kasi Quest is a township-inspired platform journey with character missions, collectibles, upgrades and boss challenges.",
+      "In Kasi Quest, explore Warm-Up Rooftops for coins and kasi items before facing Spaza Guard.",
+      "Kasi Quest 2 starts a separate journey in Orlando East. Clear three bots on Jacaranda Run, then follow the glowing pads in order to open the first flag.",
       "City Quest: Rise of the Guardian adds rooftops, taxi ranks, neighbourhood missions, energy attacks and a wider city journey.",
       "Temple of the Sun rewards explorers who enjoy jungle hazards, keys, Sun Relics, locked gates and guardian encounters.",
       "Sky Temple offers floating fantasy worlds, relics, flight abilities and large guardian battles."
@@ -93,6 +93,7 @@ const HUBS: Record<string, Hub> = {
     ],
     games:[
       {slug:"kasi-quest",title:"Kasi Quest",whyPlay:"Meet NPCs, complete township quests, collect coins and prepare for bosses."},
+      {slug:"kasi-quest-2",title:"Kasi Quest 2: Signal Run",whyPlay:"Carry a musical signal through 40 missions across eight townships, from Orlando East to Langa."},
       {slug:"city-quest-rise-of-the-guardian",title:"City Quest: Rise of the Guardian",whyPlay:"Explore rooftops, markets and taxi ranks as a Guardian with missions and powers."},
       {slug:"lost-jungle-3d-temple-of-the-sun",title:"Lost Jungle: Temple of the Sun",whyPlay:"Find Sun Relics, solve temple puzzles and confront jungle guardians."},
       {slug:"sky-temple-3d-rise-of-the-relic-master",title:"Sky Temple: Rise of the Relic Master",whyPlay:"Explore floating islands, unlock abilities and face powerful guardians."}
@@ -103,8 +104,8 @@ const HUBS: Record<string, Hub> = {
     heading: "Find your rhythm on the road",
     description: "Play arcade racing, traffic-dodging and futuristic hover runner games. Discover controls, boosts and smart driving strategies.",
     introduction: [
-      "The strongest racing runs depend on more than pressing a boost button. You need to anticipate obstacles, understand how the vehicle responds and decide when a risky overtake is worth attempting. WebGameArena's racing collection explores those decisions through conventional cars and a futuristic hover track.",
-      "High Spead Racer has a garage, rivals, checkpoint gates and a multi-level campaign. Swipe Racer offers two short head-to-head races on the harbour road and the snowy pass, while Neon Hover Runner blends steering, jumping and energy pickups. Each game has a different rhythm, so learning its controls matters as much as reacting quickly."
+      "Race Kai in Harbour Duel and aim for the gold gates to charge Boost. On Frostline Pass, let the car coast over ice to build charge for the duel with Mara. Try both courses and compare the sector where you lose ground.",
+      "For a longer race, take a garage car through the checkpoints in High Speed Racer. Prefer a route you can jump through? Collect 12 gold orbs in Skyline Warmup to unlock Metro Surge in Neon Hover Runner."
     ],
     skillsTitle: "Core racing skills",
     skills: [
@@ -116,18 +117,18 @@ const HUBS: Record<string, Hub> = {
     ],
     chooseTitle: "Which racer should you play?",
     choose: [
-      "Choose High Spead Racer for a longer campaign with AI rivals, a garage, unlockable cars, checkpoints and laps.",
+      "Choose High Speed Racer: City of Legends for a longer campaign with AI rivals, a garage, unlockable cars, checkpoints and laps.",
       "Choose Swipe Racer for a duel against Kai at the harbour or Mara in the mountains.",
       "Choose Neon Hover Runner if you prefer a futuristic challenge with jumping, shields, magnets and energy pickups."
     ],
     faqs:[
-      {q:"Which game has cars to unlock?",a:"High Spead Racer includes a garage, unlockable vehicles and upgrade systems."},
-      {q:"Which racer uses touch swipes?",a:"Swipe Racer is built around swipe or drag steering; High Spead Racer also provides mobile lane controls."},
+      {q:"Which game has cars to unlock?",a:"High Speed Racer: City of Legends includes a garage, unlockable vehicles and upgrade systems."},
+      {q:"Which racer uses touch swipes?",a:"Swipe Racer is built around swipe or drag steering; High Speed Racer: City of Legends also provides mobile lane controls."},
       {q:"When should I use nitro?",a:"Aim to boost during a clear section after checking for the next vehicle or hazard. The exact controls are shown in each game's guide."}
     ],
     games:[
-      {slug:"high-spead-racer",title:"High Spead Racer",whyPlay:"Race rivals through a campaign using checkpoints, nitro and garage upgrades."},
-      {slug:"swipe-racer",title:"Swipe Racer",whyPlay:"Charge Boost through gold gates at the harbour or by coasting over ice on Frostline Pass."},
+      {slug:"high-spead-racer",title:"High Speed Racer: City of Legends",whyPlay:"Race rivals through a campaign using checkpoints, nitro and garage upgrades."},
+      {slug:"swipe-racer",title:"Swipe Racer",whyPlay:"Race the same course twice and compare your sector times to find the bend that cost you the lead."},
       {slug:"neon-hover-runner",title:"Neon Hover Runner",whyPlay:"Steer, jump and boost through a glowing futuristic obstacle track."}
     ]
   },
@@ -135,9 +136,9 @@ const HUBS: Record<string, Hub> = {
     title:"Arcade Games",
     heading:"Small controls, big challenges",
     description:"Play classic score-focused arcade games on WebGameArena, from precision brick breaking to fruit slicing and combinations.",
-    introduction:[
-      "Arcade games are easy to begin and rewarding to practise. A few familiar actions can support a surprisingly demanding challenge: keep a ball bouncing with a paddle, or draw a quick line through moving fruit while avoiding hazards. The appeal lies in learning how much control you can gain from repeated attempts.",
-      "WebGameArena's arcade selection includes Brick Blaster and Fruit Slice. Brick Blaster rewards anticipation and precise rebounds, while Fruit Slice combines swipe accuracy, combos and bomb avoidance. Both invite short sessions with a clear goal and give you room to improve your own best result."
+    introduction: [
+      "In Brick Blaster, watch where the ball will land after its next bounce. Try meeting it with the middle of the paddle, then with the edge. Which return gets behind the last row of bricks?",
+      "Fruit Slice rewards a different kind of timing. Wait for two fruit to line up before swiping. If a bomb drifts between them, take the nearer fruit with a short stroke and let the other one go."
     ],
     skillsTitle:"Ways to improve an arcade run",
     skills:[
@@ -251,6 +252,12 @@ export default async function CategoryHubPage({
           {hub.introduction.map((paragraph, i) => (
             <p key={i} style={{ lineHeight: 1.8, color: "rgba(255,255,255,.78)" }}>{paragraph}</p>
           ))}
+          {category === "educational" && (
+            <nav aria-label="Worked experiments" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+              <Link className="pill" href="/play/physics-force-lab#walkthrough">Compare three trolley stops</Link>
+              <Link className="pill" href="/play/science-lab-dash#walkthrough">Test water and wood</Link>
+            </nav>
+          )}
         </header>
 
         <section className="section" aria-labelledby="category-games-title">
@@ -263,7 +270,6 @@ export default async function CategoryHubPage({
           </div>
           <div className="grid">
             {hub.games.map((game) => {
-              const details = getGameEditorial(game.slug);
               return (
                 <CatalogueCard slug={game.slug} title={game.title} key={game.slug} className="tile" art={
                   <div className="thumb thumbWrap" style={{ position: "relative", overflow: "hidden" }}>
@@ -272,7 +278,6 @@ export default async function CategoryHubPage({
                   <div className="tileBody">
                     <h3 className="tileTitle">{game.title}</h3>
                     <p className="tileDesc">{game.whyPlay}</p>
-                    {details ? <p className="muted" style={{ marginTop: 8 }}>{details.summary}</p> : null}
                     <div className="tileActions"><span className="playBtn">Play game →</span></div>
                   </div>
                 </CatalogueCard>
