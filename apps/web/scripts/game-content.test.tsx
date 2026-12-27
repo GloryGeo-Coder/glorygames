@@ -11,6 +11,23 @@ import { GAME_EDITORIALS } from "../src/content/gameEditorials";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import GameEditorial from "../src/components/GameEditorial";
+import DiscoveryLinks from "../src/components/DiscoveryLinks";
+import LearningArcade from "../src/app/learning-arcade/page";
+
+test("collection and simulation links reach canonical sitemap pages before hydration", () => {
+  const paths = new Set(sitemap().map(entry => new URL(entry.url).pathname));
+  const catalogue = renderToStaticMarkup(React.createElement(DiscoveryLinks));
+  const lessons = renderToStaticMarkup(React.createElement(LearningArcade));
+  for (const route of ["/categories/racing", "/categories/arcade", "/categories/educational", "/categories/adventure", "/tournaments"]) {
+    assert.ok(catalogue.includes(`href="${route}"`), route);
+  }
+  for (const slug of ["planet-builders", "safari-tycoon", "physics-force-lab"]) {
+    assert.ok(lessons.includes(`href="${gamePagePath(slug)}`), slug);
+  }
+  for (const [, href] of (catalogue + lessons).matchAll(/href="(\/[^"]+)"/g)) {
+    assert.ok(paths.has(href.split("#")[0]), href);
+  }
+});
 
 test("all 27 public catalog summaries and information-page summaries agree", () => {
   assert.equal(Object.keys(GAME_CATALOG).length, 27);

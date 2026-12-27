@@ -31,6 +31,8 @@ function PracticePlan({ event }: { event: ReturnType<typeof edition> }) {
     <section>
       <h2>Practise for the {event.cup}</h2>
       <p>{drills[event.slug] || event.tip}</p>
+      <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score.</p>
+      <p>Use the weekly table to compare runs in {event.game}. The <a href="/leaderboard">global leaderboard</a> mixes games with different scoring scales.</p>
       <p>Use Play tournament to record a practice run on this device. Only your highest published score counts in the weekly standings. Equal scores share a rank. A new game takes over on Monday at 00:00 UTC.</p>
       <p>Prefer a personal target? The <a href="/my-arcade#weekly-cup">Weekly Arcade Cup</a> tracks three goals in your browser. You can earn its trophy without publishing a score.</p>
     </section>
@@ -246,7 +248,7 @@ export default function Tournament({initialWeek}: {initialWeek: number}) {
       <div className="tourClock">
         <div>
           <div className="maKicker">Up next · {next.cup}</div>
-          <strong>{next.game}</strong>
+          <strong><a href={gamePagePath(next.slug)}>{next.game} guide →</a></strong>
         </div>
         <div>
           <small>Starts Monday at 00:00 UTC</small>

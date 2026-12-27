@@ -14,6 +14,7 @@ const adsenseClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "";
 const searchConsoleToken = (process.env.GOOGLE_SITE_VERIFICATION || "").trim();
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://webgamearena.com"),
   title: "WebGameArena",
   description: "Play, compete, and build communities in browser-based games.",
   ...(searchConsoleToken ? { verification: { google: searchConsoleToken } } : {}),
