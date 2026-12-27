@@ -5,10 +5,19 @@ export default function Saves(){
     <p>Return with the same browser profile on the same device. Clearing site data or ending a private browsing session can erase a local save.</p>
     <h2>Continue playing on this device</h2>
     <p>Changing phones or computers? <a href="/my-arcade/transfer">Transfer guest progress</a> with a private file and a separate code. Choose games, compare saves and bring your Arcade Passport. Keep the file and code safe. Copies do not sync automatically.</p>
-    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Brick Blaster, Sky Temple 3D, Kasi Quest, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena, Science Lab Dash, BioQuest, Map Master Africa, Physics Force Lab, Brick Playground 3D, Space Pilot Platformer, Fruit Slice, High Speed Racer, Neon Orb and Space Dodger 3D. The home page shows up to three, with recently opened games first when history is on.</p>
+    <p><Link href="/my-arcade#saves">My Arcade</Link> lists return points for Safari Tycoon, Planet Builders, Brick Blaster, Sky Temple 3D, Kasi Quest, Kasi Quest 2, Word Dash, City Quest, Lost Jungle, Climate Rescue Quest, Recycle Rush Story, Neon Hover Runner, Cyber Shield Academy, Math Sprint Arena, Science Lab Dash, BioQuest, Map Master Africa, Physics Force Lab, Brick Playground 3D, Space Pilot Platformer, Fruit Slice, High Speed Racer, Neon Orb and Space Dodger 3D. The home page shows up to three, with recently opened games first when history is on.</p>
     <p>In <Link href="/games">Browse Games</Link>, open Filters and sorting on a phone, then choose Continue playing under My Arcade. Surprise Me can pick one of those saves. If the game opens its menu, choose the button named on the card.</p>
     <p>City Quest returns to a beacon and Lost Jungle to a flag. Climate Rescue Quest opens the newest unlocked region at its entrance. Recycle Rush keeps your place in the Story mission. A high score alone won’t create a Continue card.</p>
     <p>Keep one game tab open at a time. If another tab changes a save, reopen the game from My Arcade to load the latest progress.</p>
+    <h2>Safari Tycoon</h2>
+    <p>Choose a road closure or a detour in Quiet Crossing to start your reserve save. After your first visitor day, open Continue Playing in <Link href="/my-arcade#saves">My Arcade</Link>. Look for Quiet Crossing and one field report. Your road choice stays with the reserve.</p>
+    <Link href="/play/safari-tycoon">Plan the elephant crossing</Link>
+    <h2>Planet Builders</h2>
+    <p>In First Light, turn the solar array until the meter reaches 84 W. Each confirmed choice saves locally. Return through <Link href="/my-arcade#saves">My Arcade</Link> to connect the pump in the same settlement.</p>
+    <Link href="/play/planet-builders">Build the first settlement</Link>
+    <h2>Kasi Quest 2</h2>
+    <p>Jacaranda Run remembers cleared bots, music coins and correct pads. After opening the first flag, choose Kasi Quest 2 in <Link href="/my-arcade#saves">My Arcade</Link>. The original Kasi Quest has its own save.</p>
+    <Link href="/play/kasi-quest-2#walkthrough">Follow the first flag route</Link>
     <h2>Word Dash</h2><p>Return to the last salvaged target with your score and shield. Incoming letters start fresh. At a sector boundary, choose Next sector. If your shield ran out, Retry sector restores your entry score. Finishing the fourth sector retires the card.</p>
     <Link href="/play/word-dash">Open Word Dash</Link>
     <h2>Swipe Racer</h2><p>Harbour Duel and Frostline Pass keep separate finish times, sector bests and course medals. Reopen to race from the start of your last course. Like Bubble Pop Arena and Stack Tower, this game keeps records without a Continue card.</p>

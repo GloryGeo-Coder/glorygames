@@ -12,7 +12,7 @@ export type FallbackGame = {
   updatedAt?: Date;
 };
 
-// Maintained alongside the reviewed 22-game catalog.
+// Maintained alongside the reviewed game catalog.
 // If Neon is temporarily unavailable, all published games stay discoverable.
 const TITLES: Record<string, string> = {
   "brick-blaster": "Brick Blaster",
@@ -21,10 +21,10 @@ const TITLES: Record<string, string> = {
   "climate-rescue-quest": "Climate Rescue Quest",
   "cyber-shield-academy": "Cyber Shield Academy: Terminal Ops",
   "fruit-slice": "Fruit Slice",
-  "high-spead-racer": "High Spead Racer",
+  "high-spead-racer": "High Speed Racer: City of Legends",
   "kasi-quest": "Kasi Quest",
   "lost-jungle-3d-temple-of-the-sun": "Lost Jungle: Temple of the Sun",
-  "map-master-africa": "Map Master Africa: Explorer Missions",
+  "map-master-africa": "Map Master Africa: World Explorer",
   "math-sprint-arena": "Math Sprint Arena",
   "neon-hover-runner": "Neon Hover Runner",
   "neon-orb-defender": "Neon Orb: Base Defence",

@@ -41,6 +41,7 @@ export function WeeklyCup({state}:{state:Rewards}) {
     </div>
     <p>{won ? "Your trophy is in the cabinet below. Share it or replay a favourite while you wait for Monday." :
       "Complete all three goals in any order. Already have a badge? Meet its goal again this week to count it towards the cup."}</p>
+    <p>This cup stays in your browser. For a single game with public rankings, visit <a href="/tournaments">Weekly Tournaments</a>.</p>
     {!saved && <p role="status">Browser storage is unavailable. You can play, but cup progress cannot be saved here.</p>}
     <div className="cupProgress" role="status">
       <strong>{won ? "Cup won! All three goals complete." : cup.done.length + " of 3 goals complete"}</strong>

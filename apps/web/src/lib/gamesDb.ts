@@ -74,7 +74,7 @@ function normalizeLeaderboardRows(rows: any[]): DbLeaderboardEntry[] {
     displayName: publicLabel(row.displayName || row.playerName || "Player"),
     score: Number(row.score || 0),
     gameSlug: String(row.gameSlug),
-    gameTitle: String(row.gameTitle),
+    gameTitle: catalogGame({ slug: String(row.gameSlug), title: String(row.gameTitle) }).title,
   }));
 }
 

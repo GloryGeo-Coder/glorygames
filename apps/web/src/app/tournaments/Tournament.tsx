@@ -15,6 +15,28 @@ import {
 } from "../../../public/games/_shared/tournament.mjs";
 import { award, dates, fetchBoard, fmt, type Board } from "./board";
 import { TournamentShelf } from "./TournamentShelf";
+const drills: Record<string, string> = {
+  "word-dash": "Pick the shortest incoming word and finish it before switching targets. On your second run, watch how many words you can clear without a typing error.",
+  "brick-blaster": "Open a gap along one wall. Aim the next return through it so the ball can hit the back row while you line up the paddle.",
+  "math-sprint-arena": "When two answers look close, check the units digit first. For 18 + 17, the answer must end in 5. Try the same check on your next addition.",
+  "fruit-slice": "Watch two fruit rise. Where their paths cross, make one short cut through both. Compare that combo with two separate cuts on your next throw.",
+  "space-dodger": "Look through the next ring before steering. If debris fills the exit, give up that ring and line up a safer approach to the following one.",
+  "bubble-pop-arena": "Work one small patch of safe bubbles at a time. Leave a gap in your streak attempt rather than chasing a bubble across a hazard.",
+  "stack-tower": "Watch the leading edge of the moving block. If it hangs over the far side, tap slightly earlier on the next pass from that direction.",
+  "neon-orb-defender": "Clear the enemies nearest the orb first. Swing back to the next formation before it splits your attention between opposite sides.",
+};
+
+function PracticePlan({ event }: { event: ReturnType<typeof edition> }) {
+  return (
+    <section>
+      <h2>Practise for the {event.cup}</h2>
+      <p>{drills[event.slug] || event.tip}</p>
+      <p>Use Play tournament to record a practice run on this device. Only your highest published score counts in the weekly standings. Equal scores share a rank. A new game takes over on Monday at 00:00 UTC.</p>
+      <p>Prefer a personal target? The <a href="/my-arcade#weekly-cup">Weekly Arcade Cup</a> tracks three goals in your browser. You can earn its trophy without publishing a score.</p>
+    </section>
+  );
+}
+
 export default function Tournament({initialWeek}: {initialWeek: number}) {
   const [board, setBoard] = useState<Board | null>(null),
     [now, setNow] = useState(0),
@@ -124,7 +146,7 @@ export default function Tournament({initialWeek}: {initialWeek: number}) {
         <h1>{preview.cup} · {preview.game}</h1>
         <p>{dates(initialWeek)} · UTC</p>
         <p>{preview.tip}</p>
-        <p>Your highest published score for the week counts. Equal scores share a rank. A new cup starts each Monday at 00:00 UTC.</p>
+        <PracticePlan event={preview} />
         <a href={gamePagePath(preview.slug)}>Read the {preview.game} guide</a>
         <p role="status">{error || "Opening the standings…"}</p>
         {error && retry}
@@ -306,7 +328,7 @@ export default function Tournament({initialWeek}: {initialWeek: number}) {
             <p>
               {closed
                 ? "No scores were published."
-                : "No scores yet. Set the first target this week."}
+                : "No scores yet. Use Play tournament, then return here to decide whether to publish your best run."}
             </p>
           )}
           <small>
@@ -332,6 +354,7 @@ export default function Tournament({initialWeek}: {initialWeek: number}) {
           </nav>
         </section>
       </div>
+      <PracticePlan event={t} />
       <section>
         <div className="maKicker">The podium · {t.cup}</div>
         <h2>Compete for this week’s trophies</h2>
