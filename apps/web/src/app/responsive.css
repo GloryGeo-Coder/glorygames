@@ -1,0 +1,102 @@
+/* Destination menus only. Keep action buttons and previous/next controls independent. */
+.main :is(nav.maNav:not([aria-label="Tournament archive"]), .arcClubs > nav, .liveHub > nav, nav.discoveryLinks) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18%, 10.75rem)), 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: .55rem;
+}
+.main :is(nav.maNav, .arcClubs > nav, .liveHub > nav, nav.discoveryLinks) > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: .55rem .7rem;
+  font-size: .92rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  border-radius: 24px;
+}
+.main nav.discoveryLinks > a {
+  color: #effff9;
+  background: #073b33;
+  border-color: #467f70;
+  opacity: 1;
+}
+.main :is(nav.maNav, .arcClubs > nav, .liveHub > nav, nav.discoveryLinks, .futureCategories) > a:hover {
+  border-color: #ffdf75;
+}
+.main :is(nav.maNav, .arcClubs > nav, .liveHub > nav, nav.discoveryLinks, .futureCategories) > a:focus-visible {
+  outline: 2px solid #ffdf75;
+  outline-offset: 2px;
+}
+
+/* Let guide copy grow with text size instead of scrolling inside the stage. */
+.ggPlayLayout .ggStageInner:has(> section) {
+  height: auto;
+  min-height: 0;
+}
+.ggPlayLayout .ggStageInner > section {
+  height: auto;
+  min-height: min(72dvh, 790px);
+}
+.ggPlayLayout .ggStageInner > section > div { min-width: 0; }
+.ggPlayLayout .ggStageInner > section h1, .collectionGrid .tileTitle,
+.infoHero h1, .infoHero p, .infoCard, .playSidebar .sidebarTitle {
+  overflow-wrap: anywhere;
+}
+.infoHero h1 { line-height: 1.06; }
+.collectionGrid .tile { min-width: 0; }
+.footerBottomLinks { align-items: center; row-gap: .25rem; }
+.footerBottomLinks :is(a, button.analyticsSettings), .main button.pill,
+.main :is(.infoHeroActions, .dailyChallengeActions, .gameDetailActions, .notFoundActions) :is(.cta, .pill) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.main :is(.infoHeroActions, .dailyChallengeActions, .gameDetailActions, .notFoundActions) .pill {
+  font-size: .9rem;
+  padding: .5rem .9rem;
+  opacity: 1;
+  color: #effff9;
+}
+.footerGroup a { display: inline-flex; align-items: center; min-height: 28px; }
+.heroCard form.toolbar .input:focus-visible { outline: 2px solid #ffdf75; outline-offset: 2px; }
+.heroCard form.toolbar .input { min-width: 0; max-width: 100%; flex-basis: 14rem; }
+.heroCard form.toolbar .pill { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 660px) {
+  .main :is(nav.maNav:not([aria-label="Tournament archive"]), .arcClubs > nav, .liveHub > nav, nav.discoveryLinks),
+  .main .futureCategories {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: .4rem;
+  }
+  .main .futureCategories { overflow: visible; scroll-snap-type: none; }
+  .main :is(nav.maNav, .arcClubs > nav, .liveHub > nav, nav.discoveryLinks, .futureCategories) > a {
+    font-size: .84rem;
+    padding: .45rem .25rem;
+    border-radius: 16px;
+  }
+  .main .futureCategories a { min-width: 0; gap: .35rem; overflow-wrap: anywhere; }
+  .main :is(nav.maNav, .arcClubs > nav, .liveHub > nav, nav.discoveryLinks, .futureCategories) > a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .infoHero h1 { font-size: clamp(1.55rem, 8.2vw, 2.6rem); letter-spacing: -.04em; }
+  .heroCard form.toolbar > * { flex: 1 1 100%; min-width: 0; }
+  .heroCard form.toolbar .input { font-size: 1rem; }
+  .heroCard form.toolbar .pill { padding-inline: .8rem; font-size: .86rem; }
+  .collectionGrid > .tile { grid-column: 1 / -1; }
+  .collectionGrid .thumb { height: clamp(145px, 49vw, 240px); }
+}
+@media (max-width: 365px) {
+  .futureShelfHeading { flex-wrap: wrap; gap: .3rem; }
+  .futureShelfHeading a { min-height: 36px; }
+}
