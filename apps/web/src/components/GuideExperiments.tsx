@@ -71,3 +71,75 @@ export function RepairBudget() {
       {" "}{Math.abs(remaining)} coins {remaining < 0 ? "short of the repair" : "left after repair"}.</output>
   </fieldset>;
 }
+
+function BubbleWave() {
+  const [pops, setPops] = useState(19);
+  const [seconds, setSeconds] = useState(24);
+  const wave = Math.floor(Math.max(pops / 20, seconds / 25));
+  const scene = ["Coral Kingdom", "Moonlit Lagoon", "Cosmic Drift", "Jellylight Grotto"][wave];
+  return <fieldset className="guideTrial">
+    <legend>When does the lagoon appear?</legend>
+    <p>Try one more pop, then advance the clock by one second. Do you change arenas twice?</p>
+    <label>Safe pops · {pops}
+      <input type="range" min="0" max="60" value={pops} onChange={e => setPops(Number(e.target.value))} />
+    </label>
+    <label>Seconds played · {seconds}
+      <input type="range" min="0" max="44" value={seconds} onChange={e => setSeconds(Number(e.target.value))} />
+    </label>
+    <output aria-live="polite">Wave {wave + 1} · {scene}. Next change at {(wave + 1) * 20} pops or {(wave + 1) * 25} seconds, whichever comes first.</output>
+  </fieldset>;
+}
+
+function SliceTiming() {
+  const [gap, setGap] = useState(95);
+  const [endless, setEndless] = useState(false);
+  return <fieldset className="guideTrial">
+    <legend>Will the third cut count?</legend>
+    <p>You sliced two apples half a second apart. Change the wait before the third cut, then switch modes to compare.</p>
+    <label>Mode
+      <select value={endless ? "endless" : "campaign"} onChange={e => setEndless(e.target.value === "endless")}>
+        <option value="campaign">Campaign</option><option value="endless">Endless</option>
+      </select>
+    </label>
+    <label>Wait after cut two · {(gap / 100).toFixed(2)} s
+      <input type="range" min="50" max="125" step="5" value={gap} aria-valuetext={gap / 100 + " seconds"} onChange={e => setGap(Number(e.target.value))} />
+    </label>
+    <output aria-live="polite">{gap <= (endless ? 90 : 100)
+      ? "Three in a row. Add 6 combo points before frenzy."
+      : "New chain. Cut within " + (endless ? "0.9 seconds" : "1 second") + " to keep all three."}</output>
+  </fieldset>;
+}
+
+function LaunchCorridor() {
+  const [seconds, setSeconds] = useState(45);
+  const [cores, setCores] = useState(6);
+  const [ships, setShips] = useState(3);
+  const missingCores = Math.max(0, (seconds >= 65 ? 6 : 8) - cores);
+  const missingShips = Math.max(0, (seconds >= 65 ? 3 : 4) - ships);
+  const tasks = [
+    seconds < 45 && "fly until 45 seconds",
+    missingCores > 0 && "collect " + missingCores + (missingCores === 1 ? " core" : " cores"),
+    missingShips > 0 && "destroy " + missingShips + (missingShips === 1 ? " ship" : " ships"),
+  ].filter(Boolean);
+  return <fieldset className="guideTrial">
+    <legend>Can you leave Earth Orbit?</legend>
+    <p>Try clearing the sector early. Then see what changes when the countdown reaches zero.</p>
+    <label>Seconds flown · {seconds} ({65 - seconds} left)
+      <input type="range" min="0" max="65" value={seconds} onChange={e => setSeconds(Number(e.target.value))} />
+    </label>
+    <label>Cores collected · {cores}
+      <input type="range" min="0" max="8" value={cores} onChange={e => setCores(Number(e.target.value))} />
+    </label>
+    <label>Enemy ships destroyed · {ships}
+      <input type="range" min="0" max="4" value={ships} onChange={e => setShips(Number(e.target.value))} />
+    </label>
+    <output aria-live="polite">{tasks.length ? "To clear at this target, " + tasks.join(" and ") + "." : "Sector clear. Both counters qualify."}</output>
+  </fieldset>;
+}
+
+export function ArcadePractice({ slug }: { slug: string }) {
+  if (slug === "bubble-pop-arena") return <BubbleWave />;
+  if (slug === "fruit-slice") return <SliceTiming />;
+  if (slug === "space-dodger") return <LaunchCorridor />;
+  return null;
+}

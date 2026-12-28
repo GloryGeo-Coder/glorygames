@@ -1,4 +1,4 @@
-import { TiltTrial, RepairBudget, TrolleyTrial } from "./GuideExperiments";
+import { ArcadePractice, TiltTrial, RepairBudget, TrolleyTrial } from "./GuideExperiments";
 import React from "react";
 import { openingWalkthroughs } from "@/content/openingWalkthroughs";
 
@@ -94,6 +94,7 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
   return <article className="game-walkthrough" id="walkthrough">
     <h2>{opening.heading}</h2>
     <ol>{opening.steps.map(step => <li key={step}>{step}</li>)}</ol>
+    <ArcadePractice key={slug} slug={slug} />
     <figure>
       <img src={`/images/editorial/first-session/${slug}.webp`} alt={opening.caption} loading="lazy" />
       <figcaption>{opening.caption}</figcaption>
