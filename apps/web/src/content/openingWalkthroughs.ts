@@ -152,7 +152,7 @@ export const openingWalkthroughs: Record<string, OpeningWalkthrough> = {
   "space-dodger": {
     heading: "Fly the Launch Corridor",
     steps: [
-      "Launch the Sunskipper and watch for both cores and targets. The first sector gives you 45 seconds.",
+      "Launch the Sunskipper and watch for both cores and targets. The countdown starts at 65 seconds. You can clear the sector with 20 seconds still showing.",
       "Use Boost when a core passes near your flight path. Every third boosted core can replenish shield.",
       "Track the two counters separately. Eight cores and four targets are the opening goals. Pause to bank an unfinished flight.",
     ],

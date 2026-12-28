@@ -104,7 +104,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     systems: [{title:"Observe and investigate",body:"Sort and match discoveries, explore skeletons, photosynthesis and nutrition, and investigate food chains, food webs, life cycles, classification, flowering-plant reproduction, cells, body systems, human reproduction, biomolecules, membrane transport, mitosis, plant transport and fossil evidence."},{title:"Hints and feedback",body:"Pip offers hints, and every completed investigation explains the scientific idea. There is no timer or penalty that stops play."},{title:"Sound and progress",body:"Switch music and effects on or off. Completed missions and the current investigation are saved on the same browser when storage is available."}],
     progression: ["Choose any available grade without completing the others. Each path has five missions that unlock in order; completed missions can be replayed. The current investigation is saved separately for each grade."],
     tips: ["Read the clue and consider what you already know before choosing.", "Use Pip’s hint if you are unsure; you can keep trying.", "In a fair comparison, change one condition while keeping the others similar."],
-    faqs: [{q:"What will I learn?",a:"Selected Grade 4–10 biology concepts include living things, plant parts and needs, habitats, skeletons, photosynthesis, cellular respiration, nutrition, food webs, life cycles, classification, flowering-plant reproduction, cells, body systems, human reproduction, biomolecules, membrane transport, mitosis, plant transport and fossil evidence."},{q:"Is there a time limit?",a:"No. All 35 missions are untimed, and you can retry answers."},{q:"Is my progress saved?",a:"Completed missions and the current investigation are saved in your browser when local storage is available. Clearing browser data removes this progress."},{q:"Can I play on a phone?",a:"Yes. Tap the controls and use fullscreen where your browser supports it."}],
+    faqs: [{q:"What clue should I use for the protea?",a:"Look for the flower before choosing a group. If an insect is visiting the bloom, ask which organism grew the flower and which one came for food. Classify the plant you scanned."},{q:"Is there a time limit?",a:"No. All 35 missions are untimed, and you can retry answers."},{q:"Is my progress saved?",a:"Completed missions and the current investigation are saved in your browser when local storage is available. Clearing browser data removes this progress."},{q:"Can I play on a phone?",a:"Yes. Tap the controls and use fullscreen where your browser supports it."}],
     learning: ["Selected Grades 4–10 CAPS biology topics: living things, plants, habitats, skeletons, photosynthesis, nutrients, ecosystems, food webs, life cycles, classification, flowering-plant reproduction, cells, body systems, human reproduction, biomolecules, membrane transport, mitosis, plant transport and fossil evidence."]
   },
   "brick-blaster": {
@@ -195,11 +195,10 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Casual",
     "summary": "Pop and drag through a continuous score attack across six changing arenas. Chain combos, collect time, freeze and bonus bubbles, and avoid bombs.",
     "overview": [
-      "You start in Coral Kingdom with 45 seconds. Pop 20 safe bubbles or reach 25 seconds of play to enter Moonlit Lagoon. The six arenas cycle as you reach later milestones in pops or playing time. Gold clocks add 2.4 seconds to the round.",
-      "Instead of asking you to navigate a maze or defeat an enemy, Bubble Pop Arena tests visual scanning. You have to notice which bubbles are worth pursuing, choose a safe path for your finger or cursor and decide when chasing a combo is better than playing conservatively."
+      "A red bomb splits a row of bubbles. Can you keep the chain without dragging across it? Pop the near group, lift, then tap on the far side within 1.2 seconds. The gap between pops matters even when you switch from dragging to tapping."
     ],
     "story": [
-      "Bubbles drift across the arena as the clock counts down. Some are simple targets, others extend your time or briefly freeze the action, and a dangerous bomb bubble can interrupt a promising run. Each round is an opportunity to plan quicker, more accurate popping routes."
+      "Start in Coral Kingdom. Moonlit Lagoon, Cosmic Drift, Jellylight Grotto, Aurora Garden and Solar Oasis follow in order. The scenery loops back to the reef if you reach wave seven."
     ],
     "howToPlay": [
       "Start the round and watch the bubbles appearing in the arena.",
@@ -223,7 +222,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Combos",
-        "body": "Rapid, clean popping can create combinations. Planning a short path across nearby safe targets is often more effective than hopping across the full screen."
+        "body": "The first three safe pops use the base multiplier. The fourth raises it to 1.25×, the eighth to 1.55× and the twelfth to 1.9×. Fever gives you 2.25× while it lasts."
       },
       {
         "title": "Special and hazardous bubbles",
@@ -231,15 +230,14 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       }
     ],
     "progression": [
-      "Each round has four goals. Pop five safe bubbles, build a chain of four, reach 25 safe pops and enter Wave 3. An early chain still counts. Clear all four and chase another 20 pops at a time until the clock runs out.",
-      "Your highest score saves as you pop bubbles. Red bombs take 30 points off your current score and break your combo. Your personal best and sound settings carry over when you reopen the game in the same browser."
+      "The four goals are five safe pops, a chain of four, 25 safe pops and Wave 3. A chain you build before the fifth pop still counts.",
+      "Every 20 safe pops or 25 seconds of play advances the wave, whichever gets there first. These counters run from the start. If you reach 20 pops at 22 seconds, the clock catching up at 25 seconds leaves you on wave two. Aim for 40 pops to reach wave three early.",
+      "Your personal best and sound settings carry over in this browser. A new round starts with a fresh score."
     ],
     "tips": [
-      "Scan an area before starting a drag so the swipe does not cross a bomb.",
-      "Target tight clusters for efficient combos instead of scattering taps around the screen.",
-      "Prioritise extra-time opportunities when the clock is running low.",
-      "Use a freeze opportunity to control the pace and choose the next safe targets.",
-      "Replay with attention to your missed opportunities, not just the final number."
+      "Clear the safe bubble nearest the top edge first. Letting it escape breaks the chain even if you are still popping others.",
+      "Take a gold clock when time is tight. It adds 2.4 seconds. A snowflake slows movement to 48% speed for 3.5 seconds while the round clock keeps ticking.",
+      "If a bomb blocks the next pop, let the streak go. Hitting the bomb breaks it anyway and costs up to 30 points."
     ],
     "faqs": [
       {
@@ -247,16 +245,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "a": "There are six changing arenas within a continuous round. You start with 45 seconds and collect time bubbles to extend the run; there are no fixed campaign levels."
       },
       {
-        "q": "Can I drag through multiple bubbles?",
-        "a": "Yes. The controls support both tapping and dragging as supported ways to pop bubbles."
+        "q": "Why did the bubbles start arriving in pairs?",
+        "a": "Wave four starts at 60 safe pops or 75 seconds. Leave space between strokes to check both new bubbles for a bomb."
       },
       {
-        "q": "Are all bubbles safe?",
-        "a": "No. Bomb bubbles are hazards, while time and freeze bubbles are special opportunities."
-      },
-      {
-        "q": "Is there a story mode?",
-        "a": "Bubble Pop Arena is a timed arcade challenge: pop safe bubbles, build combos and make the most of each round before the clock runs out."
+        "q": "Can I keep a chain with the keyboard?",
+        "a": "Yes. Press Enter on the ringed bubble, then use an arrow to select a neighbour. Press N to cycle if the next target is across the arena."
       }
     ]
   },
@@ -507,16 +501,15 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Arcade",
     "summary": "Slice animated fruit through 25 sunset trials or Endless Arcade, build combos and frenzy, avoid bombs and enjoy original stage music.",
     "overview": [
-      "Fruit Slice is a reflex-based browser arcade game in which pieces of fruit move through the play area waiting to be sliced. Your finger or mouse becomes the blade: a clean swipe cuts the target and adds to the pace of the round.",
-      "The key difference between an ordinary swipe and a strong run is control. You need to follow fast-moving fruit, connect safe targets into combos and resist the temptation to swing blindly when a bomb enters the same part of the screen. Twenty-five campaign trials add score, fruit-type, combo, golden-fruit and frenzy goals, with later stages unlocked through play. Endless Arcade keeps the original three-life challenge."
+      "First Slice is a good place to practise lifting the blade. Only apples fly in this trial and there are no bombs. Cut two that rise together, lift, then start a fresh stroke through the next apple. Watch the combo counter as the third cut lands."
     ],
     "story": [
-      "Fruit flies through the arena in bursts, inviting you to draw quick, accurate slicing lines. Safe targets sometimes appear beside bombs, so the most tempting swipe is not always the best one. Every round balances speed with restraint."
+      "The Sunset Dojo teaches five skills in order. First Slice asks for a harvest, Orange Orbit singles out one fruit and Melon Morning introduces bombs. Triple Cut tests your timing and Golden Crown asks you to pick out golden fruit."
     ],
     "howToPlay": [
       "Choose Campaign or Endless. In Campaign, reach every displayed target before the timer expires to unlock the next trial.",
       "Swipe through one fruit or several aligned pieces to slice them.",
-      "Build successful sequences to pursue combos and higher scoring opportunities.",
+      "Watch the cut count and the score separately. At 13 apples and 260 points, keep slicing for the last 10 points. The trial ends as soon as both goals are met.",
       "Avoid bomb objects even when they appear close to fruit you want to cut.",
       "Use frenzy for bonus scoring. Pause opens music and effects volumes, the level map, restart and score controls."
     ],
@@ -534,11 +527,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Combos",
-        "body": "Grouping successful cuts creates combo opportunities; scanning the fruit arrangement helps you chain actions."
+        "body": "Watch two apples as they rise. If they cross, swipe through both where their paths meet. Lift and turn towards the next fruit while the combo is still active."
       },
       {
         "title": "Bomb avoidance and frenzy",
-        "body": "Bombs introduce risk, while frenzy mode creates moments of increased action that reward calm control."
+        "body": "Fill the meter to trigger frenzy. A cut worth 20 points becomes 32 before any golden bonus. Watch the blade path during the rush because bombs can still end the run."
       }
     ],
     "progression": [
@@ -546,11 +539,9 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Clearing First Slice unlocks Orange Orbit. On your next visit in the same browser, choose Play Level 2 to start it with a fresh score. Level Map shows your earned stars and lets you replay earlier trials. Closing a tab midway through a round means starting that trial again."
     ],
     "tips": [
-      "Look for two or more fruit following similar paths and slice when they align.",
-      "Use short deliberate gestures when a bomb is close to otherwise safe fruit.",
-      "Wait for a clear opportunity instead of slicing every object immediately.",
-      "During frenzy, focus on groups rather than trying to reach every separate fruit.",
-      "Pause and restart between attempts when the pace begins to affect precision."
+      "On Orange Orbit, six of your 14 fruit must be oranges. If two fruit split apart and you still need oranges, follow the orange first. You also need 300 points.",
+      "In Melon Morning, lift before crossing a bomb and start another cut beyond it. A missed fruit costs one life and breaks the combo. Slicing a bomb ends the run.",
+      "For Triple Cut, try three short strokes. A chain of three adds 6 bonus points on the third fruit and a fourth adds another 8 before any frenzy multiplier."
     ],
     "faqs": [
       {
@@ -562,12 +553,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "a": "Click and drag the pointer across fruit. A quick motion works like a swipe."
       },
       {
-        "q": "Should I slice every object?",
-        "a": "No. Bombs are hazards and should be avoided."
+        "q": "Why does a familiar rhythm fail in Endless?",
+        "a": "Campaign allows a full second between cuts. Endless allows 0.9 seconds. A gap of 0.95 seconds keeps the Campaign chain but resets the Endless counter to one."
       },
       {
-        "q": "What makes a good Fruit Slice run?",
-        "a": "Accurate swipes, well-timed fruit combinations and careful bomb avoidance are the keys to building a stronger score."
+        "q": "When should I cut golden fruit?",
+        "a": "Take a safe golden fruit even when it sits outside a group. It adds 24 points after the frenzy calculation and fills 16% of the frenzy meter. An ordinary fruit fills 5.5%."
       }
     ]
   },
@@ -845,8 +836,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "a": "There are 20 campaign levels. Later routes unlock through completion; the daily challenge is available as a separate mode."
       },
       {
-        "q": "Does Kasi Quest have missions?",
-        "a": "Yes. Talk to the characters you meet and follow the mission instructions to progress through the township adventure."
+        "q": "Why is the first gate still closed after 18 coins?",
+        "a": "Check the kasi item counter. The yellow T under the first ledge counts as one of four items, and coins cannot fill that slot. Defeat five foes and Spaza Guard, then walk through the green gate."
       },
       {
         "q": "Can I upgrade equipment or abilities?",
@@ -1712,15 +1703,15 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Progress and campaign scores stay on this device. Use the same browser profile to continue a saved adventure."
     ],
     "tips": [
-      "Plan a landing before jumping or gliding.",
-      "Explore the side routes to find every relic.",
+      "At the first bridge, turn until the far end is in the middle of the screen. Walk across and check the Dawn Relic counter before trying a longer jump.",
+      "For the Wind Harp route, return to the Sky Garden arrival island and take the arch on the left. Check the world chooser for seals after the challenge.",
       "Watch Guardian warnings and move clear before an attack lands.",
-      "Pause to adjust music and sound effects independently."
+      "When gliding to a narrow island, aim for the centre of the landing. Glide slows your fall, so allow room to travel forward."
     ],
     "faqs": [
       {
-        "q": "How many worlds are there?",
-        "a": "There are four campaign worlds: Sky Garden, Crystal Caverns, Storm Citadel and Solar Sanctuary. Collect five relics in each world and defeat its Guardian."
+        "q": "Does a seal count towards my five relics?",
+        "a": "Seals and relics have separate records. The world chooser tracks twelve seals across the side routes. For the main route, collect five relics in each world and defeat its Guardian."
       },
       {
         "q": "Can the character fly?",
@@ -1738,27 +1729,22 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
   },
   "space-dodger": {
     "opening": {
-      "objective": "Fly the Sunskipper through Launch Corridor. Aim for eight cores and four targets in the first 45 seconds.",
+      "objective": "Fly the Sunskipper through Launch Corridor. Collect eight cores and destroy four enemy ships for the earliest exit at 45 seconds.",
       "tip": "Tap Boost near a core to pull it in. Every third core collected under boost restores up to 15 shield points. Watch for pairs crossing your path.",
       "save": "Pause to bank your flight. Continue Playing restores mission progress in this browser, with two seconds of protection as hazards regroup. Clear a sector to unlock the next one."
     },
     "category": "Adventure",
     "summary": "Command the Sunskipper across 18 sectors. Read alien flight patterns, rescue stranded crews and escort the Dawn Ark home.",
     "overview": [
-      "Space Dodger 3D: Starfall Odyssey is an eighteen-sector campaign with original GLB spacecraft, cinematic backgrounds and forward-moving star effects. Survive asteroids and plasma gates, complete rescue and relay objectives, escort the Ark, navigate gravity gates and confront the Sovereign.",
-      "Built as a Babylon.js space adventure, Starfall Odyssey includes asteroid fields, plasma gates, glowing engine trails, collectible power-ups, enemy fire and major boss encounters. Solid spacecraft and fortress models give depth to the action. Rescue pods, disable command relays, escort the Dawn Ark and cross charged ion lanes. Staying aware of the space around your ship matters as much as firing quickly."
+      "In Earth Orbit the score can climb while the target counter stays still. In the 3D view, blasting an asteroid earns 45 points and clears space to steer. Destroying an enemy ship advances the target counter. Check which one you need before you turn away from a core."
     ],
     "story": [
-      "Starfall Odyssey casts the player as a pilot making their way through a dangerous region of space. Rather than surviving one endless meteor field, you work through eighteen story levels involving shifting hazards and hostile spacecraft.",
-      "Each mission makes the surrounding space feel like territory to be crossed and defended. Boss encounters raise the stakes and require a different rhythm from ordinary asteroid avoidance."
+      "The Sunskipper starts in Earth Orbit with room to practise lining up a shot. Later the same manoeuvre has a different purpose. In Relay Breaker you aim at stationary relay cores. In Ark of the Dawn you intercept raiders before they reach the ship you are escorting."
     ],
     "howToPlay": [
-      "Launch the spacecraft and familiarise yourself with how steering changes its position.",
       "The large segmented arches mark your route. You can fly through them freely. Watch the centre lane for incoming rocks and plasma gates. In 3D, the cyan brackets show where your ship is lined up.",
-      "Fire at hostile ships when you have a clear opportunity.",
-      "Use boost to cross a dangerous stretch or reposition, but plan the path beyond the acceleration.",
-      "Look for helpful power-ups and collectibles.",
-      "Complete mission objectives and progress through the eighteen-sector campaign."
+      "Line up behind an incoming drone and fire down its lane. Once the target counter moves, look for a core in the next clear lane.",
+      "Check Tractor before boosting. At 2/3, a core collected during Boost triggers a shield top-up."
     ],
     "desktop": [
       "Use WASD or arrow keys to fly.",
@@ -1774,36 +1760,30 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Enemy spacecraft and bosses",
-        "body": "Watch the silhouettes. Orchids weave across the lane and Crescents cross in pairs. Leave room to turn when they arrive."
+        "body": "The original GLB spacecraft have distinct silhouettes. Use them to predict the next turn. Orchids weave across the lane and Crescents cross in pairs. Leave room to turn when they arrive."
       },
       {
-        "title": "Powers and effects",
-        "body": "Collectibles and power-ups appear alongside animated particles, engine trails and audio feedback."
+        "title": "Tractor and shield",
+        "body": "Every third boosted pickup restores 15 shield points up to 100. With 93 shield you gain seven. With 70 you gain all 15. A normal pickup still counts towards the sector goal."
       }
     ],
     "progression": [
-      "Work through eighteen story missions with increasingly demanding hazards, hostile ships and major boss encounters.",
-      "Practise turning, firing and boosting until controlling the ship feels natural. Cleared sectors unlock checkpoint continuation and replay, with medals and personal records saved on your device. Your best runs can contribute scores to WebGameArena when leaderboard saving is enabled."
+      "Launch Corridor checks for eight cores and four defeated ships from 45 seconds onward. At 65 seconds the requirement falls to six cores and three ships. The countdown reaching zero does not end the flight. Keep collecting or firing until both counters qualify.",
+      "Clear a sector to unlock the next of eighteen routes. You can replay for medals and personal records on this device. Pause before leaving an unfinished flight. Use Continue Playing in the same browser to return with two seconds of protection while hazards regroup."
     ],
     "tips": [
-      "Keep moving when hostile projectiles are approaching rather than staying directly in one firing line.",
-      "Look for a clear exit route before using boost.",
-      "Give asteroids space; tight passes may be more dangerous than they look in 3D.",
-      "Use short firing opportunities instead of losing track of obstacles while aiming.",
-      "Spend an early attempt learning movement sensitivity before focusing on mission speed."
+      "If you have eight cores but only two targets, stay in a clear firing lane. Another core will not cover the missing ships.",
+      "When a pair of Crescents crosses your path, aim where the second ship will cross. Leave room to bank away before boosting.",
+      "If banking makes the aiming brackets hard to follow, open Flight and audio settings and select Reduced camera effects."
     ],
     "faqs": [
       {
-        "q": "Is Starfall Odyssey a 3D game?",
-        "a": "Yes. The game features Babylon.js as its 3D rendering engine."
+        "q": "Why did I clear the sector with fewer than eight cores?",
+        "a": "The opening sector has a second way through. Six cores and three targets qualify once the timer reaches zero. Boss sectors still require the boss to fall."
       },
       {
-        "q": "Can the ship shoot?",
-        "a": "Yes. Space, mouse/tap or FIRE are attack inputs."
-      },
-      {
-        "q": "How many story levels are included?",
-        "a": "There are 18 story sectors. Unlock sectors through play, continue saved checkpoints and revisit completed routes for medals and personal records."
+        "q": "Can I concentrate on steering?",
+        "a": "Turn on automatic fire in flight settings. Guide the ship behind an enemy so the shots cross its path, then steer towards a core when the lane clears."
       }
     ]
   },

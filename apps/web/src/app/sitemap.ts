@@ -8,6 +8,8 @@ const CATEGORY_HUBS = ["educational", "adventure", "racing", "arcade"] as const;
 
 // Dates of substantive published edits. Never use the build clock or a score refresh.
 const revisedDec28 = new Set([
+  "/play/bioquest-guardians-of-life", "/play/kasi-quest", "/play/sky-temple-3d-rise-of-the-relic-master",
+  "/play/bubble-pop-arena", "/play/fruit-slice", "/play/space-dodger",
   "/play/physics-force-lab", "/play/planet-builders", "/play/safari-tycoon",
   "/leaderboard", "/tournaments", "/categories/racing",
 ]);
