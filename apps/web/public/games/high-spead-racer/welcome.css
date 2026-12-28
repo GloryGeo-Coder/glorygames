@@ -44,15 +44,32 @@
 #startOverlay .bayHead .menu-actions #careerBtn{flex-basis:auto;color:#ffaf78}
 #startOverlay .start-bg{background-position:36% center}
 #startOverlay .bayHead .menu-actions button:hover{color:#ff9250}
+#startOverlay .bayHead .menu-actions button,
+#startOverlay .bayHead .menu-actions button.padSetup,
+#startOverlay .bayHead .audio-settings summary {
+  min-height:44px;
+  min-width:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+#startOverlay .bayHead summary:focus-visible{outline:2px solid #ff9759;outline-offset:2px}
+#startOverlay .bayHead .audio-settings[open]{box-sizing:border-box;max-width:100%;border-radius:14px}
+#startOverlay .bayHead .audio-settings label > *{min-width:0;flex:0 1 65%}
 @media(min-width:921px){#startOverlay .menu-actions{flex-wrap:nowrap}}
 @media(max-width:920px){#startOverlay .bayHead .menu-actions{justify-content:flex-start;gap:0 15px}}
 @media(max-width:600px) and (orientation:portrait){
  #startOverlay .start-bg{background-position:67% top}
  #startOverlay .bayHead .menu-actions{width:100%;gap:0 12px}
  #startOverlay .bayHead{gap:2px}
- #startOverlay .bayHead .audio-settings{position:absolute;right:0;top:14px}
+ #startOverlay .bayHead .audio-settings{position:absolute;right:0;top:3px}
  #startOverlay .bayHead .audio-settings[open]{top:10px}
  #startOverlay .menu-panel{margin-top:25vh}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #startOverlay .bayHead .menu-actions{justify-content:space-evenly;gap:0 15px;background:#040c14cc;border-radius:12px}
+ #startOverlay .menu-panel{margin-top:13vh}
+ #startOverlay .bayHead{margin-bottom:8px}
 }
 
 body.onGrid #hud,body.onGrid #levelOverlay,body.onGrid #mobileControls,body.onGrid #raceToast,body.onGrid #cabinCamera,body.onGrid #muteBtn{visibility:hidden!important}

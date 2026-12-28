@@ -210,6 +210,13 @@ button:disabled{opacity:.48;cursor:not-allowed}
   .panelButtons .btn{padding:9px;width:auto;min-height:44px}
   #analysis{grid-column:2;grid-row:1/4;margin:0;font-size:12px;padding:8px}
   #collection,.setup,.panelHint{grid-column:1/-1}
+  .panelInner:has(#analysis[hidden]):has(#collection:not([hidden])) #collection {
+    grid-column:2;
+    grid-row:1/4;
+    align-self:start;
+    margin:0;
+    min-width:0;
+  }
 }
 
 .panelButtons .padSetup{color:#b6fff2;background:#113d4d;border-color:#62ffda88}
