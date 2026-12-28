@@ -1760,7 +1760,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "title": "Enemy spacecraft and bosses",
-        "body": "Watch the silhouettes. Orchids weave across the lane and Crescents cross in pairs. Leave room to turn when they arrive."
+        "body": "The original GLB spacecraft have distinct silhouettes. Use them to predict the next turn. Orchids weave across the lane and Crescents cross in pairs. Leave room to turn when they arrive."
       },
       {
         "title": "Tractor and shield",
