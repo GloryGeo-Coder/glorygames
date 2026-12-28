@@ -7,9 +7,12 @@ const SITE_URL = "https://webgamearena.com";
 const CATEGORY_HUBS = ["educational", "adventure", "racing", "arcade"] as const;
 
 // Dates of substantive published edits. Never use the build clock or a score refresh.
+const revisedDec28 = new Set([
+  "/play/physics-force-lab", "/play/planet-builders", "/play/safari-tycoon",
+  "/leaderboard", "/tournaments", "/categories/racing",
+]);
 const revised = new Set([
-  "/game-saves", "/game-updates", "/tournaments", "/play/physics-force-lab",
-  "/categories/racing", "/categories/educational", "/categories/adventure", "/categories/arcade",
+  "/game-saves", "/game-updates", "/categories/educational", "/categories/adventure", "/categories/arcade",
 ]);
 
 /**
@@ -48,9 +51,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  return [...pages, ...gameRoutes].map(page =>
-    revised.has(new URL(page.url).pathname)
-      ? { ...page, lastModified: "2026-12-27" }
-      : page
-  );
+  return [...pages, ...gameRoutes].map(page => {
+    const path = new URL(page.url).pathname;
+    if (revisedDec28.has(path)) return { ...page, lastModified: "2026-12-28" };
+    return revised.has(path) ? { ...page, lastModified: "2026-12-27" } : page;
+  });
 }

@@ -31,7 +31,10 @@ function PracticePlan({ event }: { event: ReturnType<typeof edition> }) {
     <section>
       <h2>Practise for the {event.cup}</h2>
       <p>{drills[event.slug] || event.tip}</p>
-      <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score.</p>
+      <h3>From a practice run to a public score</h3>
+      <p>For an open edition, start here with Play tournament. A run started from the regular game guide won’t enter this cup. Finish the round and return to this tab in the same browser. Check your weekly nickname before publishing.</p>
+      <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score. If another player has 900 too, aim for 901 to move ahead.</p>
+      <p>Missing a run? Check the edition number and refresh the standings. In South Africa the game changes at 02:00 on Monday. A run from the previous edition can’t be carried forward.</p>
       <p>Use the weekly table to compare runs in {event.game}. The <a href="/leaderboard">global leaderboard</a> mixes games with different scoring scales.</p>
       <p>Use Play tournament to record a practice run on this device. Only your highest published score counts in the weekly standings. Equal scores share a rank. A new game takes over on Monday at 00:00 UTC.</p>
       <p>Prefer a personal target? The <a href="/my-arcade#weekly-cup">Weekly Arcade Cup</a> tracks three goals in your browser. You can earn its trophy without publishing a score.</p>
@@ -285,6 +288,9 @@ export default function Tournament({initialWeek}: {initialWeek: number}) {
                 highest published score counts. Play as often as you like. Games
                 may use existing saves and different modes.
               </p>
+              {open && leader && leader !== mine && leader.score >= best && best > 0 && (
+                <p>To take the lead, aim for {fmt(leader.score + 1)} points in one run. That’s {fmt(leader.score + 1 - best)} above your best on this device.</p>
+              )}
               {best > 0 && mine && <p>Best on this device · {fmt(best)}</p>}
               {open && best > (mine?.score || 0) && alias && (
                 <div className="tourPublish">
