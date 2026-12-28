@@ -67,7 +67,7 @@
  #startOverlay .menu-panel{margin-top:25vh}
 }
 @media(max-width:365px) and (orientation:portrait){
- #startOverlay .bayHead .menu-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0 5px}
+ #startOverlay .bayHead .menu-actions{justify-content:space-evenly;gap:0 15px;background:#040c14cc;border-radius:12px}
  #startOverlay .menu-panel{margin-top:13vh}
  #startOverlay .bayHead{margin-bottom:8px}
 }
