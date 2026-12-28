@@ -729,7 +729,7 @@ button, input{ font:inherit; }
 
 /* --- Sidebar --- */
 .playSidebar {
-  width: 320px;
+  width: 100%;
   background: #11151c;
   color: #fff;
   padding: 16px;

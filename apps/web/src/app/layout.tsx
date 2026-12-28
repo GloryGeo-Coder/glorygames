@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./future-play.css";
+import "./responsive.css";
 import { GuestArcade } from "@/components/GuestArcade";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
