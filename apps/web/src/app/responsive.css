@@ -100,3 +100,27 @@
   .futureShelfHeading { flex-wrap: wrap; gap: .3rem; }
   .futureShelfHeading a { min-height: 36px; }
 }
+
+.wgaMobileNav, .wgaMobileAuth { grid-template-columns: minmax(0, 1fr); }
+.wgaMobileAuth, .wgaMobileAuth .wgaUserPill, .wgaDisplayName { min-width: 0; }
+.wgaLogoutButton { min-height: 44px; }
+
+.board .heroCard { overflow-wrap: anywhere; }
+.board form, .board label { grid-template-columns: minmax(0,1fr); }
+.board textarea { resize: vertical; }
+.board input:not([type=hidden]), .board textarea { min-width: 0; min-height: 44px; font-size: 1rem; }
+.board form:has(button[value="approve"]) { display: flex; flex-wrap: wrap; }
+.board form button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: .55rem 1rem;
+  border: 1px solid #55cdb5;
+  border-radius: 24px;
+  background: #075048;
+  color: #fff;
+  font-weight: 700;
+}
+.board form button[value="remove"],
+.board form:has(input[value="remove"]) button { border-color: #ffb2a5; background: #552f32; }
+.board form button:is(:hover,:focus-visible,[aria-pressed="true"]) { background: #ffe287; color: #15302b; }
+.board form :focus-visible { outline: 3px solid white; outline-offset: 2px; }

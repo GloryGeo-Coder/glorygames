@@ -160,7 +160,12 @@ button{font:inherit}
 .panelCard { max-height:calc(100dvh - 24px); overflow-y:auto; touch-action:pan-y; }
 .audioControls { display:flex; flex-wrap:wrap; gap:10px 20px; margin-top:12px; }
 .audioControls label { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; }
-.audioControls input { width:100px; accent-color:#45dcff; touch-action:pan-x; }
+.audioControls input { width:100px; height:44px; margin:0; accent-color:#45dcff; touch-action:pan-y; }
+@media(max-width:420px) {
+  .audioControls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .audioControls label { display:grid; gap:0; }
+  .audioControls input { width:100%; min-width:0; }
+}
 @media (max-width:760px) {
   .hud { grid-template-columns:1fr; }
   .brandCard { padding:8px 10px; }

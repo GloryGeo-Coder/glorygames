@@ -6,6 +6,7 @@ import styles from './report.module.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {title:'Studio analytics',robots:{index:false,follow:false}};
+const columns = ['Launches','Starts','Active time','Time / start'];
 function duration(s:number) {
   return Math.floor(s/60)+'m '+Math.round(s%60)+'s';
 }
@@ -31,8 +32,14 @@ export default async function Studio({searchParams}:{searchParams:Promise<{days?
     <h2>Opted-in gameplay</h2>
     <div className={styles.cards}>{[['Consenting visits',sum('visits')],['Game launches',sum('launches')],['Interactive starts',sum('starts')],['Active time',duration(sum('seconds'))]].map(([label,value])=><div key={label}>{label}<strong>{value}</strong></div>)}</div>
     <h2>Games by interactive starts</h2>
-    {games.length ? <div className={styles.scroll}><table><thead><tr>{['Game','Launches','Starts','Active time','Time / start'].map(v=><th key={v}>{v}</th>)}</tr></thead>
-    <tbody>{games.map(r=><tr key={r.game}><th scope="row">{gameName(r.game)}</th><td>{r.launches}</td><td>{r.starts}</td><td>{duration(r.seconds)}</td><td>{r.starts?duration(Math.round(r.seconds/r.starts)):'—'}</td></tr>)}</tbody></table></div>:<p>No measured game activity in this period.</p>}
+    {games.length ? <div className={styles.scroll}><table>
+      <thead><tr><th scope="col">Game</th>{columns.map(v=><th scope="col" key={v}>{v}</th>)}</tr></thead>
+      <tbody>{games.map(r=><tr key={r.game}>
+        <th scope="row">{gameName(r.game)}</th>
+        {[r.launches,r.starts,duration(r.seconds),r.starts?duration(Math.round(r.seconds/r.starts)):'—'].map((value,i)=>
+          <td key={columns[i]}><span className={styles.label} aria-hidden="true">{columns[i]}</span>{value}</td>)}
+      </tr>)}</tbody>
+    </table></div>:<p>No measured game activity in this period.</p>}
     <h2>What counts</h2>
     <p>Each opt-in counts as a visit. Repeat visits can come from one person. For Google’s estimate of active visitors, open <a href="https://analytics.google.com/analytics/web/#/a395222771p538246177/reports/intelligenthome" rel="noreferrer">GA4</a>. For wider traffic including bots, see <a href="https://dash.cloudflare.com/" rel="noreferrer">Cloudflare</a>.</p>
     <p>A launch requires a game tab to connect. The first control input counts as a start and can include menu interaction. Time counts focused play until 30 seconds without input. Closing the original tab, browser throttling and blocking can reduce totals. Counts are estimates and exclude direct game links, embedded rooms and private pages.</p>
