@@ -1,3 +1,4 @@
+import { TiltTrial, RepairBudget, TrolleyTrial } from "./GuideExperiments";
 import React from "react";
 import { openingWalkthroughs } from "@/content/openingWalkthroughs";
 
@@ -13,6 +14,8 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
       <li>Choose Tilt +20° three times. At 60° the array supplies 84 W, enough for the 80 W system. Select Connect power.</li>
       <li>Build the pump at Inlet and the greenhouse at Meadow. Select Run the pump to irrigate the garden and earn First Light.</li>
     </ol>
+    <TiltTrial />
+    <p>Try a second single-variable experiment in <a href="/play/physics-force-lab#walkthrough">Physics Force Lab</a>. This time keep the track fixed and vary the push.</p>
     <figure>
       <img src="/images/editorial/planet-first-light.jpg" alt="The completed greenhouse at Meadow beside the rover, pump and solar array in Helios Valley" loading="lazy" />
       <figcaption>With the pump running, the settlement has 4 W left. Choose Expand and recover three building kits at Wind Ridge. A turbine adds 12 W, enough to support a habitat and a relay.</figcaption>
@@ -32,6 +35,8 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
       <li><strong>Detour.</strong> Start with 100 after the hide. Two walks add 320. The same repair leaves just 40.</li>
     </ul>
     <p>Now change day one to Quiet watch. Four fewer tickets cost you 80 coins. Check the forecast before you confirm, because the detour can no longer cover that repair with a Guided walk on day two.</p>
+    <RepairBudget />
+    <p>Prefer to plan with watts instead of coins? <a href="/play/planet-builders#walkthrough">Test the solar array in First Light</a>.</p>
     <figure>
       <img src="/images/editorial/safari-crossing.jpg" alt="The elephant family in the shallows, with the completed hide and path beside the lodge" loading="lazy" />
       <figcaption>Our three guided walks finished with 800 coins and 83% welfare. Try Quiet watch on day one and compare the balance and welfare in your ledger.</figcaption>
@@ -72,8 +77,14 @@ export default function FirstWalkthrough({slug}: {slug: string}) {
   if (slug === "physics-force-lab") return <article className="game-walkthrough" id="walkthrough">
     <h2>Deliver the medical supplies · Stop the trolley in the bay</h2>
     <p>At the first repair bench, predict how a stronger push will change the stopping distance. The delivery bay spans 4.5 to 5.5 metres. Keep the trolley and track the same so the push is the only thing you change.</p>
-    <p>Start at push setting 2 and select Run experiment. The trolley stops at 3 m, short of the bay. Try setting 4 next. At 7 m, the trolley rolls past the far edge. Which setting lies between those two pushes?</p>
-    <p>Run setting 3. The trolley stops at 5 m, half a metre from either edge. Keep that result in your trial history. The next delivery has a different target, so check the new bay before you reuse the same push.</p>
+    <TrolleyTrial />
+    <h3>Why does the same push miss the next bay?</h3>
+    <p>With medical supplies, setting 2 stops at 3 m and setting 4 reaches 7 m. Each step adds 2 m on this track. Choose setting 3 to stop at 5 m, right in the middle.</p>
+    <p>Keep setting 3 and switch to Lift parts. The trolley now stops at 4.8 m. The game models more resistance on this delivery, and the bay starts at 6.5 m. Can you predict the next stop before moving the slider?</p>
+    <details>
+      <summary>Check the last two deliveries</summary>
+      <p>Setting 4 takes Lift parts to 6.8 m. For the Professor’s toolkit, setting 5 reaches only 8.7 m. One more step lands at 10.7 m inside the 10–11 m bay. These distances belong to Nova’s track. A real trolley’s stopping distance also depends on its load, wheels and surface.</p>
+    </details>
     <figure><img src="/images/editorial/trolley-trial.jpg" alt="Trial history shows push setting 3 and a travel distance of 5 m, with Apply the repair available below the explanation" loading="lazy" /><figcaption>The trolley reached the bay. To bank the repair, explain where its energy came from and select Apply the repair.</figcaption></figure>
     <p>If you leave before applying, reopen the bench in the same browser to see your trial and explanation. Changing the push requires a fresh experiment before you can apply the repair.</p>
     <p className="walkthrough-credit">WebGameArena · Playtested 12 December 2026</p>

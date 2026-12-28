@@ -45,6 +45,17 @@
   outline: 2px solid #ffdf75;
   outline-offset: 2px;
 }
+.boardTargets { list-style: none; padding: 0; }
+.boardTargets li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .65rem 0;
+  border-top: 1px solid #427068;
+  overflow-wrap: anywhere;
+}
+.boardTargets strong { font-variant-numeric: tabular-nums; }
 .boardRules { margin-bottom: .75rem; }
 .boardRules summary { cursor: pointer; padding: .75rem 0; }
 .boardRules summary, .boardRules a, .boardEntry a { color: #ffdf75; }

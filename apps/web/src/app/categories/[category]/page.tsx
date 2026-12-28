@@ -252,6 +252,14 @@ export default async function CategoryHubPage({
           {hub.introduction.map((paragraph, i) => (
             <p key={i} style={{ lineHeight: 1.8, color: "rgba(255,255,255,.78)" }}>{paragraph}</p>
           ))}
+          {category === "racing" && (
+            <details className="racePractice">
+              <summary>Three practice runs · Pick a skill</summary>
+              <p><Link href="/play/swipe-racer">Swipe Racer · Corner exits</Link> — Race Harbour Duel twice. Use Boost before a bend on the first run and just after it on the second. Compare that sector’s time, even if Kai wins both races.</p>
+              <p><Link href="/play/high-spead-racer">High Speed Racer · Overtaking</Link> — On First Green, wait until you can see a clear lane beyond the next car. Spend nitro there. A top-three finish advances your career.</p>
+              <p><Link href="/play/neon-hover-runner">Neon Hover Runner · Lane changes</Link> — Collect six gold orbs in the centre of Skyline Warmup, then move one lane right for six more. Return to the centre once the counter reaches 12.</p>
+            </details>
+          )}
           {category === "educational" && (
             <nav aria-label="Worked experiments" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               <Link className="pill" href="/play/physics-force-lab#walkthrough">Compare three trolley stops</Link>

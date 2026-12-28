@@ -170,6 +170,36 @@ body { background: radial-gradient(ellipse at 85% 6%, #07564b 0, transparent 50r
 }
 
 .game-walkthrough { margin: 2rem 0; padding: clamp(1rem, 3vw, 2.25rem); border: 1px solid #427068; border-radius: 1rem; background: #092e2a; color: #f6f8ed; scroll-margin-top: 6rem; }
+.guideTrial, .racePractice {
+  min-inline-size: 0;
+  max-width: 68ch;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  color: #f6f8ed;
+  border-radius: 1rem;
+  border: 1px solid #427068;
+  background: #05231f;
+  line-height: 1.6;
+}
+.guideTrial legend, .racePractice a, .racePractice summary, .game-walkthrough summary {
+  color: #ffdf75;
+  font-weight: 700;
+}
+.racePractice summary, .game-walkthrough summary { cursor: pointer; padding: .65rem 0; }
+.racePractice a { text-decoration: underline; }
+.guideTrial label { display: grid; gap: .3rem; margin-bottom: .75rem; }
+.guideTrial select, .guideTrial input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: #79f3d2;
+}
+.guideTrial select { background: #123c36; color: white; border: 1px solid #74a99c; border-radius: .5rem; padding: .35rem; font: inherit; }
+.guideTrial output { display: block; color: #93f8d3; font-weight: 700; font-variant-numeric: tabular-nums; }
+.guideTrack { position: relative; margin: .5rem 0 1rem; height: 1.5rem; background: #31554f; border-radius: 1rem; }
+.guideTrack span { position: absolute; height: 100%; background: repeating-linear-gradient(120deg,#fcca57 0 4px,#ba7818 4px 8px); }
+.guideTrack b { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 1rem; height: 1rem; background: white; border: 3px solid #062e29; border-radius: 50%; }
 .game-walkthrough h3 { margin: 1.5rem 0 .45rem; }
 .game-walkthrough p, .game-walkthrough li, .game-walkthrough figcaption { max-width: 68ch; line-height: 1.65; }
 .game-walkthrough li + li { margin-top: .65rem; }

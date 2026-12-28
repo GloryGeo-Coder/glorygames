@@ -35,6 +35,11 @@ export default async function LeaderboardPage() {
     unavailable = true;
   }
 
+  // Use only the visible, ranked rows. These are not all-time records for every game.
+  const targets = rows.filter((row, index) =>
+    rows.findIndex(other => other.gameSlug === row.gameSlug) === index
+  );
+
   return (
     <main className="container">
       <section className="section">
@@ -56,6 +61,16 @@ export default async function LeaderboardPage() {
           <Link href="/games">Browse games</Link>
         </nav>
 
+        {targets.length > 0 && <details className="boardRules">
+          <summary>Find a score to beat by game</summary>
+          <p>Each target is one point above the best score for that game in the current global top 50. Open a guide to practise. Games outside the top 50 won’t appear here.</p>
+          <ul className="boardTargets">
+            {targets.map(row => <li key={row.gameSlug}>
+              <Link href={gamePagePath(row.gameSlug)}>{row.gameTitle}</Link>
+              <strong>{(Number(row.score) + 1).toLocaleString("en")} points</strong>
+            </li>)}
+          </ul>
+        </details>}
         <details className="boardRules">
           <summary>How are scores ranked?</summary>
           <p>Each nickname can appear once per game. If you score 800 and then 650 under the same nickname in the same game, the board keeps 800. Two players using the same nickname in that game share one entry.</p>
