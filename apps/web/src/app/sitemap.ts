@@ -8,12 +8,18 @@ const CATEGORY_HUBS = ["educational", "adventure", "racing", "arcade"] as const;
 
 // Dates of substantive published edits. Never use the build clock or a score refresh.
 const revisedDec29 = new Set(["/categories/arcade", "/categories/educational", "/game-updates", "/quick-play", "/leaderboard", "/tournaments"]);
-const revisedDec28 = new Set([
-  "/play/bioquest-guardians-of-life", "/play/kasi-quest", "/play/sky-temple-3d-rise-of-the-relic-master",
-  "/play/bubble-pop-arena", "/play/fruit-slice", "/play/space-dodger",
-  "/play/physics-force-lab", "/play/planet-builders", "/play/safari-tycoon",
-  "/categories/racing",
-]);
+// Keep this list explicit so future catalogue additions do not inherit this revision.
+const playerGuideRevision = [
+  "bioquest-guardians-of-life", "brick-blaster", "brick-playground-3d", "bubble-pop-arena",
+  "city-quest-rise-of-the-guardian", "climate-rescue-quest", "cyber-shield-academy",
+  "fruit-slice", "high-spead-racer", "kasi-quest", "kasi-quest-2", "lost-jungle-3d-temple-of-the-sun",
+  "map-master-africa", "math-sprint-arena", "neon-hover-runner", "neon-orb-defender",
+  "physics-force-lab", "planet-builders", "recycle-rush", "safari-tycoon", "science-lab-dash",
+  "sky-temple-3d-rise-of-the-relic-master", "space-dodger", "space-pilot-platformer",
+  "stack-tower", "swipe-racer", "word-dash",
+];
+for (const slug of playerGuideRevision) revisedDec29.add(gamePagePath(slug));
+const revisedDec28 = new Set(["/categories/racing"]);
 const revised = new Set([
   "/game-saves", "/categories/adventure",
 ]);
