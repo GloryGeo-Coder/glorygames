@@ -37,7 +37,7 @@ function PracticePlan({ event }: { event: ReturnType<typeof edition> }) {
       <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score. Equal scores share a rank. If another player has 900 too, aim for 901 to move ahead.</p>
       <p>The weekly table compares runs in {event.game}. The <a href="/leaderboard">global leaderboard</a> mixes games with different scoring scales.</p>
       <h3>Where did last week’s score go?</h3>
-      <p>A new edition starts every Monday at 00:00 UTC (02:00 in South Africa). A score stays in the edition where you earned it. Use Previous results to look up an earlier cup, or check the edition number and refresh the standings if a new run is missing.</p>
+      <p>A new edition starts every Monday at 00:00 UTC (02:00 in South Africa). A score stays in the edition where you earned it. Follow the left arrow to see an earlier cup. If a new run is missing, check the edition number and refresh the standings.</p>
       <p>Prefer a personal target? The <a href="/my-arcade#weekly-cup">Weekly Arcade Cup</a> tracks three goals in your browser. You can earn its trophy without publishing a score.</p>
     </section>
   );
