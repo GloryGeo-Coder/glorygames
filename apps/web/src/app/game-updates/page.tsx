@@ -2,6 +2,10 @@ import Link from "next/link";
 export const metadata = {title:"Game Updates | WebGameArena",description:"See what changed in the games and try the updated features.",alternates:{canonical:"/game-updates"}};
 export default function Updates(){
   return <article className="container section board"><h1>Game updates</h1>
+    <section className="heroCard"><time dateTime="2026-12-28">28 December 2026</time><h2>Try a scoring decision before playing a round</h2>
+      <p>In <Link href="/play/bubble-pop-arena#walkthrough">Bubble Pop Arena</Link>, set the counters to 19 pops and 24 seconds. Move one slider, then the other. Which move takes you to Moonlit Lagoon? Swap the order and compare.</p>
+      <p>Ready to compare scores? The <Link href="/leaderboard">global leaderboard</Link> ranks points across games. For a fairer comparison, open <Link href="/tournaments">this week’s tournament</Link> and start your run there. A practice round from a guide won’t count towards the cup.</p>
+    </section>
     <section className="heroCard"><time dateTime="2026-12-21">21 December 2026</time><h2>Planet Builders takes the rover from Helios Valley to Ember Isles</h2>
       <p>Start with a rover and a 42 W solar array in Helios Valley. Turn the panel three times to reach 84 W before connecting the pump. In later chapters, the same planning pays off in the air. A flight from Pine to Falls costs one charge, but getting back costs three.</p>
       <Link href="/play/planet-builders#walkthrough">See the First Light power plan</Link></section>

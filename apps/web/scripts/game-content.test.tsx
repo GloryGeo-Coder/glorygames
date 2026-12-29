@@ -13,6 +13,33 @@ import { renderToStaticMarkup } from "react-dom/server";
 import GameEditorial from "../src/components/GameEditorial";
 import DiscoveryLinks from "../src/components/DiscoveryLinks";
 import LearningArcade from "../src/app/learning-arcade/page";
+import CategoryHubPage from "../src/app/categories/[category]/page";
+import SiteFooter from "../src/components/SiteFooter";
+import Updates from "../src/app/game-updates/page";
+
+test("category cards and walkthroughs link to playable guides without JavaScript", async () => {
+  const paths = new Set(sitemap().map(entry => new URL(entry.url).pathname));
+  for (const [category, slugs] of Object.entries({
+    arcade: ["bubble-pop-arena"],
+    educational: ["planet-builders", "safari-tycoon"],
+  })) {
+    const html = renderToStaticMarkup(await CategoryHubPage({params: Promise.resolve({category})}));
+    for (const slug of slugs) {
+      const href = gamePagePath(slug);
+      assert.ok(paths.has(href), href);
+      assert.ok(html.includes(`href="${href}"`), href);
+      assert.ok(html.includes(`href="${href}#walkthrough"`), href);
+      const guide = renderToStaticMarkup(React.createElement(GameEditorial, {slug, title: slug}));
+      assert.ok(guide.includes('id="walkthrough"'), slug);
+    }
+  }
+  const footer = renderToStaticMarkup(React.createElement(SiteFooter));
+  for (const route of ["/categories/racing", "/leaderboard", "/tournaments"]) {
+    assert.ok(paths.has(route) && footer.includes(`href="${route}"`), route);
+  }
+  const updates = renderToStaticMarkup(React.createElement(Updates));
+  assert.ok(updates.includes('href="/play/bubble-pop-arena#walkthrough"'));
+});
 
 test("collection and simulation links reach canonical sitemap pages before hydration", () => {
   const paths = new Set(sitemap().map(entry => new URL(entry.url).pathname));

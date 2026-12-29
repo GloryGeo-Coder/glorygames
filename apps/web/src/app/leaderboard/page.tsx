@@ -46,7 +46,8 @@ export default async function LeaderboardPage() {
         <header className="boardIntro">
           <div className="badge">🏆 Global Leaderboard</div>
           <h1>Top WebGameArena Players</h1>
-          <p>Scores and nicknames are public. Select a game title to open its guide.</p>
+          <p>This table ranks the 50 highest scores across games. Select a title to open its guide. Scores and nicknames are public.</p>
+          <p>Looking for a target? Compare your score with another run in the same game. For a contest where everyone plays the same title, enter <Link href="/tournaments">this week’s tournament</Link>.</p>
         </header>
         <nav className="boardLinks" aria-label="Competitions and games">
           <Link href="/rooms">Multiplayer rooms</Link>

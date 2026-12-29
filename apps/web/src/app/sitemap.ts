@@ -7,14 +7,15 @@ const SITE_URL = "https://webgamearena.com";
 const CATEGORY_HUBS = ["educational", "adventure", "racing", "arcade"] as const;
 
 // Dates of substantive published edits. Never use the build clock or a score refresh.
+const revisedDec29 = new Set(["/categories/arcade", "/categories/educational", "/game-updates", "/quick-play", "/leaderboard", "/tournaments"]);
 const revisedDec28 = new Set([
   "/play/bioquest-guardians-of-life", "/play/kasi-quest", "/play/sky-temple-3d-rise-of-the-relic-master",
   "/play/bubble-pop-arena", "/play/fruit-slice", "/play/space-dodger",
   "/play/physics-force-lab", "/play/planet-builders", "/play/safari-tycoon",
-  "/leaderboard", "/tournaments", "/categories/racing",
+  "/categories/racing",
 ]);
 const revised = new Set([
-  "/game-saves", "/game-updates", "/categories/educational", "/categories/adventure", "/categories/arcade",
+  "/game-saves", "/categories/adventure",
 ]);
 
 /**
@@ -55,6 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...pages, ...gameRoutes].map(page => {
     const path = new URL(page.url).pathname;
+    if (revisedDec29.has(path)) return { ...page, lastModified: "2026-12-29" };
     if (revisedDec28.has(path)) return { ...page, lastModified: "2026-12-28" };
     return revised.has(path) ? { ...page, lastModified: "2026-12-27" } : page;
   });

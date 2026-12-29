@@ -53,6 +53,8 @@ const HUBS: Record<string, Hub> = {
       {q: "Can these games run on phones?", a: "The games are made for browsers and many have touch controls. Check each game's own guide for the specific input method and screen requirements."}
     ],
     games: [
+      {slug:"planet-builders",title:"Planet Builders",whyPlay:"Can one solar array power the pump? Adjust its tilt in 20° steps and find the first reading above 80 W."},
+      {slug:"safari-tycoon",title:"Safari Tycoon",whyPlay:"The elephants need a clear crossing. Compare a free road closure with a 900-coin detour before buying the viewing hide."},
       {slug:"map-master-africa",title:"Map Master Africa: World Explorer",whyPlay:"Choose pins, trace routes and work through African geography missions."},
       {slug:"physics-force-lab",title:"Physics Force Lab",whyPlay:"Explore force, motion, circuits and other physics concepts through missions."},
       {slug:"science-lab-dash",title:"Science Lab Dash",whyPlay:"Restore an academy through 35 chemistry missions and 105 investigations for Grades 4–10, plus the original 20-mission dash."},
@@ -135,30 +137,30 @@ const HUBS: Record<string, Hub> = {
   arcade:{
     title:"Arcade Games",
     heading:"Small controls, big challenges",
-    description:"Play classic score-focused arcade games on WebGameArena, from precision brick breaking to fruit slicing and combinations.",
+    description:"Reach Moonlit Lagoon in Bubble Pop Arena, practise paddle angles in Brick Blaster and line up combos in Fruit Slice.",
     introduction: [
       "In Brick Blaster, watch where the ball will land after its next bounce. Try meeting it with the middle of the paddle, then with the edge. Which return gets behind the last row of bricks?",
       "Fruit Slice rewards a different kind of timing. Wait for two fruit to line up before swiping. If a bomb drifts between them, take the nearer fruit with a short stroke and let the other one go."
     ],
     skillsTitle:"Ways to improve an arcade run",
     skills:[
-      "Learn the basic controls before trying to act at maximum speed.",
-      "Pay attention to patterns: ball trajectories and moving fruit both reward anticipation.",
-      "Aim for controlled combinations instead of taking every risky opportunity.",
-      "Use the score display to track progress, but focus on repeatable accuracy.",
-      "Return to a challenge with one improvement in mind rather than repeating a losing move."
+      "In Coral Kingdom, start close to a group of safe bubbles. Lift your finger before crossing a red bomb and start a new drag on the other side.",
+      "Look for the first gap beside the bricks. A return through that gap can keep scoring while you reposition the paddle.",
+      "In First Slice, watch where the fruit will meet on the way down. A shorter swipe can still cut both pieces."
     ],
-    chooseTitle:"Two different arcade challenges",
+    chooseTitle:"Which arcade challenge suits you?",
     choose:[
+      "Try Bubble Pop Arena if you like racing a clock. Moonlit Lagoon opens after 20 safe pops or 25 seconds of play, whichever comes first. Can you get there before the timer does it for you?",
       "Brick Blaster is about paddle positioning, bounce angles and clearing a wall of bricks while keeping the ball alive.",
       "Fruit Slice uses swipe gestures to slice moving targets, chain combinations and avoid bombs as the arena becomes busier."
     ],
     faqs:[
-      {q:"Which arcade game is better for careful timing?",a:"Brick Blaster emphasises paddle position and rebound planning. Both games reward good timing."},
+      {q:"Why didn’t the scenery change at 25 seconds?",a:"If you already reached 20 pops, you’re in the second arena. The clock and the pop count offer two ways to reach the same wave."},
       {q:"Which game is designed for touch gestures?",a:"Fruit Slice supports swiping directly through fruit; Brick Blaster supports drag movement for its paddle."},
       {q:"Do I need an account to read the game guides?",a:"No. You can explore the guides and open the browser games directly."}
     ],
     games:[
+      {slug:"bubble-pop-arena",title:"Bubble Pop Arena",whyPlay:"Tap single bubbles or drag through a cluster. Pick up extra time and keep your chain clear of bombs."},
       {slug:"brick-blaster",title:"Brick Blaster",whyPlay:"Bounce a ball through bricks, control the paddle and collect power-ups."},
       {slug:"fruit-slice",title:"Fruit Slice",whyPlay:"Cut flying fruit, build combos and avoid bombs with careful swipes."}
     ]
@@ -259,6 +261,12 @@ export default async function CategoryHubPage({
               <p><Link href="/play/high-spead-racer">High Speed Racer · Overtaking</Link> — On First Green, wait until you can see a clear lane beyond the next car. Spend nitro there. A top-three finish advances your career.</p>
               <p><Link href="/play/neon-hover-runner">Neon Hover Runner · Lane changes</Link> — Collect six gold orbs in the centre of Skyline Warmup, then move one lane right for six more. Return to the centre once the counter reaches 12.</p>
             </details>
+          )}
+          {category === "arcade" && (
+            <p>What happens if you pop bubble 20 at second 24? <Link href="/play/bubble-pop-arena#walkthrough">Test the wave change in Bubble Pop Arena</Link> before starting a timed round.</p>
+          )}
+          {category === "educational" && (
+            <p>Try a planning challenge after the experiments. In <Link href="/play/planet-builders#walkthrough">Planet Builders</Link>, find out why a panel tilted to 60° works when the sun is only 30° above the horizon. In <Link href="/play/safari-tycoon#walkthrough">Safari Tycoon</Link>, check whether your crossing plan leaves 380 coins for a leak on day two.</p>
           )}
           {category === "educational" && (
             <nav aria-label="Worked experiments" style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
