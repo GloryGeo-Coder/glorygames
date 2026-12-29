@@ -33,10 +33,11 @@ function PracticePlan({ event }: { event: ReturnType<typeof edition> }) {
       <p>{drills[event.slug] || event.tip}</p>
       <h3>From a practice run to a public score</h3>
       <p>For an open edition, start here with Play tournament. A run started from the regular game guide won’t enter this cup. Finish the round and return to this tab in the same browser. Check your weekly nickname before publishing.</p>
-      <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score. If another player has 900 too, aim for 901 to move ahead.</p>
-      <p>Missing a run? Check the edition number and refresh the standings. In South Africa the game changes at 02:00 on Monday. A run from the previous edition can’t be carried forward.</p>
-      <p>Use the weekly table to compare runs in {event.game}. The <a href="/leaderboard">global leaderboard</a> mixes games with different scoring scales.</p>
-      <p>Use Play tournament to record a practice run on this device. Only your highest published score counts in the weekly standings. Equal scores share a rank. A new game takes over on Monday at 00:00 UTC.</p>
+      <h3>Which score counts?</h3>
+      <p>If you publish 800 points and then score 650, your entry stays at 800. Beat it with 900 and publish again to update your score. Equal scores share a rank. If another player has 900 too, aim for 901 to move ahead.</p>
+      <p>The weekly table compares runs in {event.game}. The <a href="/leaderboard">global leaderboard</a> mixes games with different scoring scales.</p>
+      <h3>Where did last week’s score go?</h3>
+      <p>A new edition starts every Monday at 00:00 UTC (02:00 in South Africa). A score stays in the edition where you earned it. Follow the left arrow to see an earlier cup. If a new run is missing, check the edition number and refresh the standings.</p>
       <p>Prefer a personal target? The <a href="/my-arcade#weekly-cup">Weekly Arcade Cup</a> tracks three goals in your browser. You can earn its trophy without publishing a score.</p>
     </section>
   );
