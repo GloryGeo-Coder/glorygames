@@ -11,6 +11,7 @@ export type GameEditorial = {
   howToPlay: string[];
   desktop: string[];
   mobile: string[];
+  controller?: string;
   systems: { title: string; body: string }[];
   progression: string[];
   tips: string[];
@@ -41,6 +42,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "Drag to orbit, scroll to zoom, or use the overhead view. Arrow keys aim the preview, R rotates, and Enter places from the canvas.",
         "Press B to switch modes. Walk or drive with WASD or arrow keys. Space jumps on foot and brakes while driving."
     ],
+    "controller": "Move the preview with the left stick and use LB or RB to cycle shapes. X rotates the brick. Press A once to place it. In Play, tilt the stick farther to run.",
     "mobile": [
         "Tap to aim and use Place brick to confirm. Drag to orbit, pinch to zoom and slide two fingers to pan.",
         "Walk with the joystick and tap Jump. In the workshop or City Transport, push the joystick up to accelerate, down to reverse and sideways to steer. Hold Brake to stop."
@@ -100,6 +102,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     story: ["The nature research centre needs new discoveries to bring its garden, greenhouse, nursery, wetland and wildlife lookout back to life. Join Nala, a young female explorer, and her drone Pip as she observes plants and animals, cares for seedlings and helps protect their habitats."],
     howToPlay: ["Choose Grade 4, 5, 6, 7, 8, 9 or 10, then choose an unlocked mission in the field journal and read Nala’s introduction.", "Choose Survey with Pip to find evidence in a location, then begin the investigation. Drag samples onto the matching group or tap its name. Use Pip’s guide for help aiming the scanner.", "Read the explanation after each investigation. Complete all three investigations to restore the location and unlock the next mission."],
     desktop: ["Point and click to aim the field scanner, or focus the scene, move with the arrow keys and press Enter to scan. Use Tab and Enter for the investigation controls."],
+    "controller": "Tilt the stick gently to centre the lens on the flower. Press X to scan, then A to continue. In a question, highlight an answer with the D-pad and confirm with A.",
     mobile: ["Tap or drag to aim, then tap Scan here. Drag a sample onto a group or tap the group. Portrait, landscape and fullscreen are supported where available."],
     systems: [{title:"Observe and investigate",body:"Sort and match discoveries, explore skeletons, photosynthesis and nutrition, and investigate food chains, food webs, life cycles, classification, flowering-plant reproduction, cells, body systems, human reproduction, biomolecules, membrane transport, mitosis, plant transport and fossil evidence."},{title:"Hints and feedback",body:"Pip offers hints, and every completed investigation explains the scientific idea. There is no timer or penalty that stops play."},{title:"Sound and progress",body:"Switch music and effects on or off. Completed missions and the current investigation are saved on the same browser when storage is available."}],
     progression: ["Choose any available grade without completing the others. Each path has five missions that unlock in order; completed missions can be replayed. The current investigation is saved separately for each grade."],
@@ -116,8 +119,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Arcade",
     "summary": "Restore Neon Grid through five missions with interactive bricks, rescue drones, enemies and the Grid Warden, or chase high scores in Classic Arcade.",
     "overview": [
-      "Brick Blaster combines Classic Arcade with the five-mission Neon Grid campaign. Clear barriers, activate relays, release repair drones, defeat a Sentinel and dismantle the Grid Warden’s generators before striking its exposed eye. Five illustrated scenes give each campaign mission its own setting.",
-      "The fun comes from the changing angles. A return near the middle of the paddle can behave differently from one caught near an edge, so good play involves looking ahead to where the ball will travel after its next impact. The game also includes collectible power-ups and a score-submission option."
+      "In Classic Arcade you chase a score against changing brick formations. Neon Grid gives each board a different job, from opening a barrier to freeing repair drones.",
+      "Try returning the ball from the middle of the paddle, then closer to an edge. Watch where it hits the wall. Use that change of angle to reach a brick behind the front row."
     ],
     "story": [
       "Neon Grid has fallen silent. Restore its five connected sites by breaching the outer barrier, rerouting power, evacuating repair drones and clearing the security dockyard. At the signal spire, disable the Grid Warden’s generators and watch for its eye to open.",
@@ -126,14 +129,14 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "howToPlay": [
       "Choose Classic Arcade or an unlocked Neon Grid mission. Press Start or Start Mission, then Launch Ball. If the last ball passes your paddle, you lose one life. The bricks you cleared stay gone. Launch the replacement ball to keep playing.",
       "Steer with the dedicated control strip below the arena. Choose relative drag or direct positioning in Settings.",
-      "Keep the ball from passing the paddle while aiming rebounds toward unbroken bricks.",
-      "Watch for power-ups during play and use the opportunities they provide to maintain momentum.",
-      "When the round finishes, review your score and use the available score submission or restart controls."
+      "Open a gap beside an orange charge. Send the ball up through the gap to hit the cluster from behind.",
+      "After a sticky catch, line up the next target before launching again. If a power-up falls wide, cover the ball first."
     ],
     "desktop": [
       "Steer with the left and right arrow keys, A and D, or drag across the control strip. Press Space to launch and P to pause.",
       "Tap or click the launch control to release the ball and continue when prompted."
     ],
+    "controller": "Tilt the stick slightly for a small correction or use the D-pad for full speed. Press A to launch. After a sticky catch, use X to launch left or B to launch right.",
     "mobile": [
       "Drag on the control strip beneath the arena to keep your finger clear of the ball. Tap Launch and Pause/Menu as needed.",
       "Rotate freely; the game pauses for a safe layout change. Continue when you are ready."
@@ -161,11 +164,9 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "In Classic Arcade, clearing a board earns a score bonus and restores one life up to the six-life limit. Choose Continue to start the next board. Closing the game ends that run. On reopening, Classic starts at level one with three lives and zero points. Your steering, sound and background settings carry over in the same browser."
     ],
     "tips": [
-      "Watch the ball's trajectory, not just its current location; move before it reaches the paddle.",
-      "Aim rebounds toward isolated bricks or gaps rather than returning the ball at random.",
-      "Keep the paddle near the expected landing zone after a difficult ricochet.",
-      "Do not abandon a safe catch to chase a power-up that would leave the ball uncovered.",
-      "Use a few practice rounds to understand the pace before trying to maximise points."
+      "On Breach the Grid, aim for an orange charge while its neighbours are still intact. The same blast is worth fewer bricks once the row is nearly empty.",
+      "If one corner brick survives, change where the ball meets the paddle. Repeating a centre hit can send it back along the same empty path.",
+      "At the Grid Warden, clear the generators first. Aim for the eye when it opens."
     ],
     "faqs": [
       {
@@ -181,8 +182,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
         "a": "Missing the ball costs a life. When no lives remain, the run ends; restart Classic Arcade or retry the campaign mission. Position the paddle early to protect each return."
       },
       {
-        "q": "Can I submit a high score?",
-        "a": "The game includes on-screen score-submission functionality; whether a result appears publicly depends on the site's score service."
+        "q": "Will a partly cleared board still be there tomorrow?",
+        "a": "No. If you have lives left, losing a ball keeps the holes in the wall for your next launch. Leaving the mission starts that board over. Finish it to keep the unlock, best score and stars."
       }
     ]
   },
@@ -211,6 +212,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Click bubbles with the mouse, or hold and drag the pointer across safe clusters.",
       "Use the arrows to select a bubble or N to cycle through targets. Enter pops the ringed bubble. Space pauses while the arena has focus. The buttons also let you restart or submit a score."
     ],
+    "controller": "Move the sight with the stick and press A to pop a bubble. If a bomb sits between two targets, release A and move the sight past it before shooting again.",
     "mobile": [
       "Tap individual bubbles or drag a finger through groups of safe bubbles.",
       "Use the game's on-screen controls for pause, restarting and score submission."
@@ -281,6 +283,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use Left and Right or A and D to move. Jump with Space, Up or W.",
       "Hold J or Ctrl to fire. Press E or Enter beside the mentor and M for the map."
     ],
+    "controller": "Approach the mentor with the left stick and press B for Action. Use A to jump and hold X to fire when a drone crosses the roof.",
     "mobile": [
       "Hold a direction with your left thumb and tap Jump with your right as you reach the edge.",
       "Release the direction button beside the mentor and tap Talk. Hold Shoot to keep firing. Tap Map to see the stages."
@@ -340,12 +343,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Educational",
     "summary": "Restore the environment across 25 animated climate missions and five boss encounters, with nature-inspired level music, touch controls and saved progress.",
     "overview": [
-      "Climate Rescue Quest combines an environmental theme with an accessible arcade challenge. The game moves across distinct scenes inspired by city environments, clean energy, waterways, forests and oceans. Players guide a hero through active stages while responding to obstacles and collecting helpful items.",
-      "The environmental setting is more than a colour palette. Each backdrop suggests a different part of the climate challenge: energy decisions, water protection, healthy ecosystems and the importance of reducing waste. It is an introduction to those ideas through play, not a substitute for a complete climate-science lesson."
+      "A battery and a recycling pickup are falling on opposite sides of the street. You have 17 items but only two recyclables. Take the recycling pickup. It counts towards both targets, so you can finish with 18 instead of making another crossing.",
+      "Check the timer before you celebrate. Even with both counters full, a smog cloud can still cost you a hit while you wait for the 40-second mark."
     ],
     "story": [
-      "The adventure is framed as a sequence of environmental rescue tasks. The hero moves from one affected setting to the next, with later levels increasing the challenge and introducing a boss-style encounter.",
-      "The rescue journey passes through 25 increasingly demanding missions, leading toward a major final challenge. Animated environments, changing hazards and powers such as Shield, Magnet and Freeze make each destination feel like a new part of the adventure."
+      "The city’s waste collection is your first assignment. Next, the route climbs into Solar Valley, where wind turbines replace recyclables on the priority list. The campaign takes you through waterways, forests and ocean habitats, with five smog-front encounters across 25 missions."
     ],
     "howToPlay": [
       "Choose Start Mission in Urban Eco Start. Catch 18 eco-items, including at least three recycling pickups, and stay in play for 40 seconds. The objective counter tracks all three goals.",
@@ -354,25 +356,22 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "When Region Restored appears, Solar Valley is unlocked. Choose Next Mission to carry your score into the valley."
     ],
     "desktop": [
-      "Use the arrow keys for horizontal movement.",
-      "The controls support S, M and F for Shield, Magnet and Freeze, respectively."
+      "Steer with A and D or the left and right arrows. Press P to pause or resume.",
+      "S activates Shield, M activates Magnet and F activates Freeze."
     ],
+    "controller": "Move under a recycling pickup with the stick. During a run, A activates Shield, X draws items in with Magnet and Y slows the fall with Freeze.",
     "mobile": [
-      "Drag anywhere in the arena or hold the movement buttons to steer left and right.",
-      "Use the on-screen movement and power-up buttons when available."
+      "Drag across the arena or hold a direction button. Lift your thumb to stop under the item you want.",
+      "Tap Shield before a collision, Magnet for a cluster of pickups or Freeze to give yourself more time to cross."
     ],
     "systems": [
       {
-        "title": "Environmental level themes",
-        "body": "City, energy, water, forest, ocean and related scenes visually connect each level to a sustainability topic."
+        "title": "Two counters, one catch",
+        "body": "A recyclable adds one to the city total and one to the recycling target. A sapling increases the total but leaves the recycling target unchanged."
       },
       {
-        "title": "Three utility powers",
-        "body": "Shield helps with protection, Magnet supports collection and Freeze changes the moment-to-moment pace."
-      },
-      {
-        "title": "Increasing challenge",
-        "body": "A 25-mission progression includes five smog-front encounters rather than repeating one identical screen."
+        "title": "Choosing a power",
+        "body": "Shield absorbs one hit. Freeze slows the falling objects, including the ones you want. Magnet brings nearby pickups to you so you can stay in a clear lane."
       }
     ],
     "progression": [
@@ -380,15 +379,13 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "A return visit starts a fresh score run in the selected region. In Solar Valley, catch 19 eco-items, including three wind turbines, and survive 42 seconds."
     ],
     "tips": [
-      "Steer early when multiple objects are approaching rather than making a last-second correction.",
-      "Save a protective power for sections with little space to dodge.",
-      "Treat environmental themes as prompts to learn more about recycling, clean energy and ecosystem protection.",
-      "Learn which visual objects help and which hinder you before chasing speed.",
-      "Use shorter practice attempts to become familiar with the power-up buttons."
+      "If you reach 18 items with only two recyclables, let the next battery pass. Watch for the recycling symbol.",
+      "When a factory and a sapling fall together, step out of their path. Save Shield for a crossing you cannot avoid.",
+      "In Solar Valley, look for three wind turbines among your 19 pickups. Keep moving until the timer reaches 42 seconds."
     ],
     "learning": [
-      "The game can spark discussion about environmental pressures affecting cities, water, forests and oceans.",
-      "Parents and teachers can use the level settings to ask what real-world actions reduce pollution or support healthier environments."
+      "Compare the two mission lists. Which items help manage waste and which generate electricity? A battery stores energy. A wind turbine converts wind into electricity.",
+      "Try a second run and count how many extra items you collect before meeting the category target. Did choosing the rarer items first reduce that number?"
     ],
     "faqs": [
       {
@@ -432,6 +429,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Type commands using the keyboard inside the simulated terminal.",
       "Use Tab to complete available commands, filenames, hosts and tools; use Up and Down to revisit command history."
     ],
+    "controller": "Press A to interact with the selected item and Y for a hint. Read the draft in the terminal before pressing X to run it. B takes you back.",
     "mobile": [
       "Switch between Terminal, Mission, Network, Files and Toolkit using the panel buttons. Tap files or tools to insert a command, then press run.",
       "Use Complete for autocomplete and Previous / Next for command history. The layout adjusts to portrait, landscape and the on-screen keyboard."
@@ -472,7 +470,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       },
       {
         "q": "Does the game connect to real servers?",
-        "a": "No. It is described as a safe, simulated terminal-based cybersecurity game."
+        "a": "No. The terminal reads fictional case files inside the game. Use the evidence in the Mission and Files panels and keep real passwords and account details out of the terminal."
       },
       {
         "q": "Do I need coding experience?",
@@ -516,6 +514,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "desktop": [
       "Click and drag the mouse through fruit to perform a slicing motion."
     ],
+    "controller": "Aim with the stick, hold A through the fruit and release it before crossing a bomb. Hold X for finer movement when fruit and hazards are close together. B centres the blade.",
     "mobile": [
       "Swipe one or two fingers across the full-screen play area. The arena adapts to portrait and landscape; rotate safely and resume when ready.",
       "Try a controlled short swipe when hazards are near a group of targets."
@@ -590,6 +589,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use Left/Right or A/D to change lanes, Down or S to brake, and hold Space or Shift for Nitro.",
       "Press P or Esc to pause and M to mute. In Audio mix, choose Midnight Pursuit, Race to the Summit or the automatic route soundtrack."
     ],
+    "controller": "Flick the left stick once per lane. RT or A takes over acceleration. Release to coast, brake with LT or B and hold X for Nitro on a clear exit.",
     "mobile": [
       "Tap the left/right lane controls or swipe horizontally to change lanes.",
       "Hold the on-screen Nitro control to boost.",
@@ -597,12 +597,12 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "systems": [
       {
-        "title": "Rivals and racing position",
-        "body": "Competing cars change lanes and can overtake. The position indicator provides a reason to race strategically rather than simply travel as far as possible."
+        "title": "Passing Ivo",
+        "body": "Slipstream a car for one second. When CHANGE LANE appears, pull out into open road for a slingshot and up to 14 Nitro. If both lanes are occupied, wait for space."
       },
       {
-        "title": "Garage and upgrades",
-        "body": "Available cars can differ in attributes such as speed, handling and nitro. Coins and upgrades support longer-term progression."
+        "title": "Garage or grid?",
+        "body": "A workshop visit saves your car and upgrades. An accepted career job restarts at the grid. Check the briefing before tuning for speed because a delivery also rewards keeping the car intact."
       },
       {
         "title": "Laps, checkpoints and boosts",
@@ -618,11 +618,10 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Classic runs three laps per street. World Tour runs from Cape Ribbon to Crown City Finale. Select a stage again to see your best time. Try braking before the gravel bends on Pine Ridge Rally, then compare your time with a run that uses Nitro on every straight."
     ],
     "tips": [
-      "Look several car lengths ahead and make lane changes before reaching a blockage.",
-      "Keep some Nitro for an open section instead of activating it while boxed in by traffic.",
-      "Avoid switching lanes repeatedly when another racer is close beside you.",
-      "Use the garage to match a car's strengths to the kind of race you find difficult.",
-      "Focus on finishing cleanly before trying to squeeze out every overtaking bonus."
+      "In First Green, follow Ivo for a second with an empty lane beside you. Change lanes at the prompt and use the slingshot before spending Nitro.",
+      "If a rival blocks your exit, brake just enough to tuck in behind. A clear exit matters more than holding the inside lane on gravel.",
+      "In World Tour, third at Cape Ribbon opens Pine Ridge Rally. Come back for gold after you have tried the rally.",
+      "At a police roadblock, line up with the green opening first. Accelerate after the barrier so you have room to correct a sideways knock."
     ],
     "faqs": [
       {
@@ -667,6 +666,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "desktop": [
       "Click a labelled action or a marker on the ground. Drag to orbit, scroll to zoom and press Home to reset the view. Open Pause to set up a controller."
     ],
+    "controller": "Open Pause to set up the pad. Use the stick to highlight an action and A to select it. If a building hides a marker, choose the site from the action panel. B takes you back.",
     "mobile": [
       "Tap the action panel to reach a site even when a building hides its marker. Drag with one finger to turn the view and pinch to zoom. Tap the question mark for a hint."
     ],
@@ -714,13 +714,17 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "story": ["First Water starts with a single crossing. By The Great Return, two ranger teams share responsibility for the valley and visitors want seats on both banks."],
     "howToPlay": ["Open the road decision and choose a closure or detour. Let the family cross, place the hide and choose the first visitor plan. Compare the cash and welfare figures in the report before taking the next group."],
     "desktop": ["Click the labelled actions beneath the reserve. Use Speed up to shorten a crossing, then read the next field report."],
+    "controller": "Use the stick to highlight an action and A to choose it. If you need more time to place a marker, choose Assist before you start.",
     "mobile": ["Tap an action to see its options. Check the projected cost before confirming a route or dispatching a jeep."],
     "systems": [
       {"title": "The Long Dry", "body": "Repair the pipes before allocating water. Water the lodge uses today can leave the herd short tomorrow."},
       {"title": "After Sunset", "body": "Match the sound at a listening post to its reference and place infrared cameras along the predicted trail."}
     ],
     "progression": ["Complete four missions in each of five chapters. In Migration Week, respond to seven days of ranger calls and earn Reserve Steward to keep managing the valley."],
-    "tips": ["Check the radio before committing the last ranger. A quieter visitor plan can leave a team free to escort a delayed herd."],
+    "tips": [
+      "Check the radio before committing the last ranger. A quieter visitor plan can leave a team free to escort a delayed herd.",
+      "In The Broken Waterline, rotate the pipes until the blue route joins IN to OUT. Elephant Spring needs five units and the tank needs one overnight. With only five available, increase the supply before sending water."
+    ],
     "faqs": [
       {"q": "Where do I find my reserve?", "a": "Choose a road plan to start your save. Open My Arcade in the same browser and choose Continue on Safari Tycoon. Clearing site data removes the local campaign."},
       {"q": "Can I move my reserve to my phone?", "a": "In My Arcade, create a progress transfer file with Safari Tycoon selected. Use the file and code on the other device, check the mission in the preview and confirm the copy. The two devices keep separate saves after the transfer."},
@@ -747,6 +751,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "desktop": [
       "Move with A and D or the arrow keys. Space or Up jumps. E performs the action shown on screen. X operates the extra move once unlocked."
     ],
+    "controller": "Tap A twice to cross a gap. X handles Pulse and interactions at the first flag. Later, hold A to Glide and use X for Echo Hold at a switch.",
     "mobile": [
       "Hold a direction with one thumb and tap Jump or the labelled action with the other. Pause to see the controls for the current mission."
     ],
@@ -760,7 +765,9 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Each of the eight townships has five missions. Later stages introduce Air Dash, Slide, Glide and Rebound. Completing the Solo Engine finale unlocks return visits to all eight township finales."
     ],
     "tips": [
-      "Follow the visual timing cues when playing with sound muted. In the finale, take off from the striped mat before opening the glider."
+      "If the first flag stays shut, count the bots before jumping back onto the pads. Clear all three first, then follow the displayed order, even if a different pad is closer.",
+      "For a wide gap, walk to the edge and save the second jump until you are over the gap. Two quick taps at takeoff leave no correction in the air.",
+      "At a paired switch, leave Echo Hold on the first part before moving to the second. In the finale, jump from the striped mat before opening the glider."
     ],
     "faqs": [
       {
@@ -799,6 +806,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "desktop": [
       "Move with A/D or the arrow keys. Hold Space, W or Up for a higher jump. Hold E, Enter or Shift to fire. Press P or Escape to pause."
     ],
+    "controller": "Hold A for a higher jump to a rooftop pickup or tap B for a short hop. Hold X to fire and press Y to pause.",
     "mobile": [
       "Hold a direction with one thumb and use Jump or Shoot with the other. Holding Jump gives you more height.",
       "Tap Pause to read the mission, check your upgrades or resume the run."
@@ -876,6 +884,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use A/Left Arrow to move left and D/Right Arrow to move right.",
       "Press Space/Up/W to jump, Shift or J for a dash attack, K/F to shoot, P/Escape to pause and M to open the expedition map."
     ],
+    "controller": "Walk to the edge with the left stick or D-pad and press A to jump. Use Y to check the map between crossings and Start to pause.",
     "mobile": [
       "Hold either direction while tapping Jump or Dash. Hold Shoot for repeated relic bolts while ammunition lasts.",
       "Use your left thumb to hold right. Tap Jump with your right thumb, then move it to Dash while Ari is still airborne."
@@ -954,6 +963,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Tab to controls and activate them with Enter or Space. Within the town grid, arrow keys move between squares.",
       "On the world map, arrow keys pan; Enter selects the country at the centre. Find provides a searchable list."
     ],
+    "controller": "Use the stick to move the gold cursor and RB to zoom in. X switches between map and answers. Move up or down to choose an answer and press A to confirm. Y opens the map key.",
     "mobile": [
       "Tap squares, outlines and answer buttons. Drag with one finger to pan; pinch or use + / − to zoom.",
       "The map and task share one viewport in portrait and landscape. Open the menu for your journal and sound settings.",
@@ -1080,6 +1090,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use the pointer to operate visual tools and the keypad. For numerical entry tasks, type digits, a decimal point or comma, / for fraction calculations, − to change an integer’s sign, and Backspace to correct an entry.",
       "In Sprint, choose an answer tile or press 1–4. Arrow keys or A/D change lanes; Space pauses or resumes."
     ],
+    "controller": "At home, LB and RB change grade. In Sprint they change lanes. Press A to choose an answer. In a lesson, move between tiles with the D-pad and use X to check your work.",
     "mobile": [
       "Tap the large on-screen tools and keypad. Cartesian point selections, transformation cells, reflection squares and tally counts retain their saved state when you refresh.",
       "Portrait and landscape layouts keep questions and response controls together. Tap a mathematical diagram to enlarge it; Menu & sound contains the current mission strategy, volumes and supported-browser fullscreen control."
@@ -1195,32 +1206,26 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "The route runs through the metro, a corrupted data tunnel and the reactor bridge. Security drones and collapsing systems stand between the courier and the Apex uplink, where restoring the signal can bring the city’s lights back."
     ],
     "howToPlay": [
-      "In Skyline Warmup, start in the middle lane and follow the gold trail as it moves one lane at a time. Collect 12 energy orbs before the distance bar fills to earn the mission bonus.",
-      "Swipe or drag to steer your hover vehicle from side to side.",
-      "Tap to jump an obstacle when moving around it is not the safest option.",
-      "Collect energy orbs and other useful pickups when the path is clear.",
-      "Use a charged boost when it will help, while staying alert to what follows the acceleration.",
-      "At the Metro Surge briefing, choose Continue to keep riding. You can also close the game here and choose Resume Metro Surge on your next visit."
+      "Follow the gold trail in Skyline Warmup. Aim for 12 orbs before the distance bar fills. Each orb helps charge Boost.",
+      "When a barrier interrupts the trail, jump to stay in the same lane or steer around it if the next orb is already one lane over.",
+      "At Metro Surge, choose Continue to keep riding or leave the game and choose Resume Metro Surge when you return."
     ],
     "desktop": [
       "Use the arrow keys or A and D to change lanes, Space or W to jump, and Shift or B to boost. Drag or click also works."
     ],
+    "controller": "Flick the stick and return it to centre before changing lanes again. Press A to jump. Once the charge reaches 34%, X triggers Boost.",
     "mobile": [
       "Swipe or drag horizontally to steer and tap to jump.",
       "Swipe up to activate a boost when the charge is available."
     ],
     "systems": [
       {
-        "title": "Movement and jump timing",
-        "body": "A runner may present an obstacle that can be avoided by steering or by jumping. Spotting it early gives you options."
+        "title": "Distance or orbs?",
+        "body": "Distance gets you to Metro Surge. The 12 orbs are a separate bonus. If you arrive with 11, you missed the bonus but still reached the checkpoint."
       },
       {
-        "title": "Energy and power-ups",
-        "body": "Energy orbs, shields, magnets and boosts are gameplay pickups with different tactical roles."
-      },
-      {
-        "title": "Survival scoring",
-        "body": "The game is described as score-attack gameplay: the quality and length of a run drive the challenge."
+        "title": "Reading the boost meter",
+        "body": "Boost needs at least 34% charge. At 33%, follow the next gold trail. Once charged, check where the trail turns before you spend it."
       }
     ],
     "progression": [
@@ -1228,28 +1233,22 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Each new district saves its entry score, lives, rewards and boost charge in this browser. Pause to keep your exact spot while the game stays open. Closing mid-district returns you to its entrance. Restart begins a new campaign."
     ],
     "tips": [
-      "Look ahead to the next two obstacles so one dodge does not place you in front of another.",
-      "Save jump input for obstacles that genuinely need an elevated move.",
-      "Collect a useful power-up only when the route to it remains safe.",
-      "Boost on a comparatively open track rather than just before a dense hazard section.",
-      "Practise smooth steering; frantic cross-track swipes make later corrections harder."
+      "With only one orb left to collect, hold off on Boost until you have it. Extra speed leaves less time to line up the last pickup.",
+      "If a swipe carries you two lanes past the trail, return to the middle and try a shorter movement on the next bend.",
+      "For a cleaner start in Metro Surge, finish Skyline Warmup with charge in reserve. The checkpoint remembers it."
     ],
     "faqs": [
       {
-        "q": "How many levels or missions can I play?",
-        "a": "There are five zones, ending with Apex Night Run. Complete the distance route and pursue each zone’s objective as you carry the core to the uplink."
+        "q": "Why did I reach Metro Surge without the orb bonus?",
+        "a": "The distance bar filled first. Collect the twelfth orb before the end of Skyline Warmup to earn the bonus."
       },
       {
-        "q": "How do I jump?",
-        "a": "Tap during play, according to the controls provided with the game."
+        "q": "How do I jump without boosting on a phone?",
+        "a": "Tap and release without swiping up. An upward swipe asks for Boost. On a keyboard, jump with Space or W."
       },
       {
-        "q": "How do I trigger boost?",
-        "a": "Swipe upward when a boost is charged."
-      },
-      {
-        "q": "Are there different power-ups?",
-        "a": "Yes. Energy orbs, shields, magnets and speed boosts add different tactical opportunities."
+        "q": "Why did my run restart at the district entrance?",
+        "a": "The checkpoint stores your score, lives, rewards and charge as you enter a district. It does not store your position between obstacles."
       }
     ]
   },
@@ -1262,12 +1261,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "category": "Defense",
     "summary": "Defend Fort Nova across 25 missions, with 15 robot and drone types, a boss in every mission, animated supplies, reserve lives and original level music.",
     "overview": [
-      "Neon Orb: Base Defence follows the defence of Fort Nova through 25 missions. Fifteen enemy types mix ground robots and aerial drones, and every mission ends with a boss drawn from five boss families. Animated pickups and reserve lives support recovery as formations become more demanding.",
-      "Unlike a pure survival shooter, the game has an explicit protective objective. Positioning and responding to threats matter because enemies do not have to defeat the player personally to create pressure; they can threaten the orb or disrupt the defence mission."
+      "The dash beside Orb in Base Perimeter Breach is intentional. Your first mission tracks energy cells, enemies and the Gatekeeper Sentry. Power Core Defence later adds a live Orb health meter.",
+      "Check the counters before wave three. With five cells but only 22 enemies down, you still need two more defeats to meet the 24-enemy target. Keep firing even if the Sentry has already fallen."
     ],
     "story": [
-      "Fort Nova’s Neon Orb powers the last working base. Mixed robot and drone formations press from different directions, and each of the 25 missions ends with a boss. Protect the core, recover supplies and learn to prioritise threats before later waves arrive.",
-      "Twenty-five missions of enemy attacks test more than shooting accuracy. The defender must choose which threat to stop first while keeping the Neon Orb safe. The campaign builds toward a boss encounter that puts every learned skill under pressure."
+      "Fort Nova runs on a single Neon Orb. Out on the perimeter you can leave your position to intercept a drifting cell. Inside the base, that same detour can give a drone a clear path to the power core."
     ],
     "howToPlay": [
       "Choose Start Defence to enter Base Perimeter Breach. The line below the arena counts the waves, time, kills and energy cells. The Orb meter shows a dash in this mission.",
@@ -1278,26 +1276,23 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     "desktop": [
       "Move with A/D or the arrow keys. Press Space to jump, F to fire forward, Q or R to fire upward, Shift to dash and E for EMP. P pauses and resumes."
     ],
+    "controller": "Aim with the right stick and hold RT or X to fire. On a single-stick pad, hold LB to stop moving and aim with the left stick. Press Y for EMP.",
     "mobile": [
       "Hold the left or right arrow to move. Hold Fire for a forward shot or Up Fire to aim above you. Tap Jump again in the air for a double jump.",
       "Tap EMP when its meter reads READY. Use Pause / Menu when you need to take your hands off the controls."
     ],
     "systems": [
       {
-        "title": "Orb defence",
-        "body": "Protecting the central objective changes the priorities of combat: stop threats headed for the orb instead of chasing every target."
+        "title": "Ground and air",
+        "body": "Cells drift in from the right at ground level. Use Up Fire to hit a drone overhead while you wait for a cell. A double jump can carry you over the pickup."
       },
       {
-        "title": "Friendly AI rescue",
-        "body": "Supporting friendly units creates a second responsibility alongside eliminating hostile machines."
+        "title": "Dash or EMP?",
+        "body": "Dash through a single hostile bolt for 75 points and two seconds of shield. When several shots close off the landing area, a ready EMP clears the projectiles."
       },
       {
         "title": "Waves and bosses",
-        "body": "Twenty-five missions have three waves each, 25 boss encounters, saved unlocks and replay stars."
-      },
-      {
-        "title": "Supplies, reserve lives and aim assistance",
-        "body": "Animated life and power-up sprites make recovery opportunities visible. Reserve lives, responsive touch movement and optional auto-fire help players manage dense waves without hiding the campaign’s increasing difficulty."
+        "body": "The campaign has 25 missions with three waves each. The final wave brings a boss. Look back at the mission counters before moving on."
       }
     ],
     "progression": [
@@ -1305,11 +1300,9 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "The game saves every two seconds during play and when paused. Continue Playing restores your mission, score, health, supplies, enemies and boss progress. Tap Resume mission when ready. Finishing opens the next briefing. Starting a different mission replaces the current run and keeps your stars."
     ],
     "tips": [
-      "Watch the orb's immediate surroundings before pursuing enemies at the edge of the screen.",
-      "Prioritise threats that are already approaching the main objective.",
-      "Learn how each kind of drone or robot moves before committing to a risky position.",
-      "Pick up assistance when it does not expose the base to an avoidable attack.",
-      "Prepare for a boss by keeping track of the safest movement space."
+      "At four cells, stay low and let the fifth drift towards you. Fire upwards if a drone is directly above it.",
+      "Jump the Sentry’s low volley, then face it and hold Fire. Save your second jump for a shot that crosses your landing.",
+      "In Power Core Defence, check which enemy is closest to the Orb before you chase a supply pickup."
     ],
     "faqs": [
       {
@@ -1359,6 +1352,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Original labs: use A/D or arrows to move, W/Up/Space to jump, F for the current physics tool and E for force blast. Use Pause, Sound and Restart on the HUD.",
       "Use the fullscreen control beside the play buttons, in Adventure Settings or in the original start/pause menu where supported. Alt+Enter also toggles fullscreen outside input fields. The game opens in its own browser tab."
     ],
+    "controller": "At a bench, press X to inspect or run the test. Tap a direction for a small adjustment. In a quiz, highlight the explanation with the D-pad and select it with A.",
     "mobile": [
       "Use the dedicated movement, jump and interaction controls beneath the Adventure play area. Tap equipment choices, move sliders and use Earlier/Later buttons to order the electricity supply stages.",
       "The original labs have their own movement, jump, Tool and Blast buttons below the play area. Both modes provide a fullscreen control where supported. Questions and menus scroll on small screens. Portrait and landscape layouts keep controls reachable and preserve world positions during rotation; browsers without fullscreen retain the tab-filling view."
@@ -1472,6 +1466,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use the pointer or keyboard Tab and Enter to collect items and choose story actions. Escape opens the mission menu.",
       "In Arcade Campaign, tap an item then its bin, or drag it there. A/D or arrow keys select bins; Enter routes the lowest item. Space activates a power-up. Tap Grime hazards to clear them."
     ],
+    "controller": "In Story, use X to prepare the selected item and A to choose. In Arcade, steer along the bins and press A to sort the marked item. Use Y for a clue or power.",
     "mobile": [
       "Play in portrait or landscape with large item targets and labelled destination buttons.",
       "Tap to collect and tap to route, or drag an item to a destination. Hands-on activities also offer visible buttons, so gestures are optional. Story play has no countdown.",
@@ -1564,6 +1559,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use the pointer or keyboard to operate investigation buttons, selectors, reference cards and menus. Alt+Enter or an Enter Fullscreen control toggles fullscreen where supported.",
       "Original dash: Up/W and Down/S change lanes; 1, 2 and 3 select lanes directly; Space fires a lab burst and Shift uses an available shield."
     ],
+    "controller": "Walk to the bench and press X to inspect it. Use the D-pad and A to make a prediction, run the test and choose Next setting for a comparison.",
     "mobile": [
       "Adventure: hold the on-screen left/right buttons to move, tap Jump and use Inspect near a station or relay. Movement and jump can be used together.",
       "Tap investigation choices and Run test, then scroll within the laboratory panel to review observations, explanations and Apply the discovery. Portrait and landscape layouts are supported.",
@@ -1680,6 +1676,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "WASD or arrow keys move. Space jumps, Shift glides and E fires a relic blast.",
       "Drag on the game canvas to turn the camera. Use the pause menu for resume, fullscreen and separate music/effects volume controls."
     ],
+    "controller": "Line up the landing with the right stick or LB and RB. Press A to jump, then hold X to glide. Y faces the camera forward and B fires a Relic Blast.",
     "mobile": [
       "Drag the movement pad, use Jump and Blast, and hold Glide.",
       "Drag the game canvas to turn the camera. Portrait and landscape play are supported."
@@ -1750,6 +1747,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Use WASD or arrow keys to fly.",
       "Use Space or hold the mouse to shoot, Shift to boost, E for plasma, P/Escape to pause and M to mute."
     ],
+    "controller": "Steer with the left stick and hold A to fire. Hold X to boost through a clear gap or press B for a plasma burst when the path closes.",
     "mobile": [
       "Drag to fly or use the on-screen thrusters. FIRE shoots, BOOST accelerates and PLASMA releases a stored charge. Automatic fire is available in the flight settings."
     ],
@@ -1823,6 +1821,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Hold J to fire lasers. Hold J or E beside mission markers to interact. K or Shift activates a shield dash when its cooldown is ready.",
       "P or Escape pauses play. Use Menu to resume, return to a checkpoint, restart a mission, reread its briefing or adjust settings. Alt+Enter toggles fullscreen where supported."
     ],
+    "controller": "Use X to fire on the way to the ORBIT link. Stand beside the link and hold X until the ring fills. B triggers a shield dash.",
     "mobile": [
       "Hold the on-screen arrows to move while pressing Jump, Fire or Dash with another finger. Tap Jump again in the air for a double jump; hold Fire beside mission markers to interact.",
       "Portrait and landscape layouts fit the available viewport. Menu offers larger touch buttons, swapped movement/action sides, optional aim assistance and reduced camera effects.",
@@ -1927,6 +1926,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Continue building for as long as you can. The round ends if a block misses or the tower becomes too narrow."
     ],
     "desktop": ["Press Space, Enter or Down Arrow to drop; P pauses and R restarts. Use the on-screen controls to repair or submit a score."],
+    "controller": "Hold X for the timing guide. When the two pointers line up, press A once to place the block. Release before the next floor arrives.",
     "mobile": ["Tap the game area or Drop button to place a block. Use Repair when it is available.", "Open the game in its dedicated tab and use Enter Fullscreen when your browser supports it."],
     "systems": [
       {"title":"Perfect combos and Focus Mode","body":"Accurate placements build a combo and automatically activate a short period of slower movement when Focus is full."},
@@ -1937,7 +1937,11 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       {"title":"Unlockable tower styles","body":"Reach height milestones and complete challenges to unlock new colour styles for your blocks and tower."}
     ],
     "progression": ["The endless challenge travels through Harbour Heights, Cloud Gardens and Aurora Summit at heights 0, 10 and 20. New contracts continue after the summit.", "Your best height, unlocked styles and challenge achievements are stored in the browser when local storage is available."],
-    "tips": ["Watch the top block and time the crossing rather than tapping repeatedly.", "Earn repairs through accurate drops, then save them for a narrow tower.", "Use the slower Focus Mode to line up the next drop.", "A safe overlap is better than missing while attempting a perfect placement."],
+    "tips": [
+      "Try three perfect drops with a trimmed floor in between. They still count towards the stage contract, but the trim resets your medal streak.",
+      "A fourth perfect drop in the same stage earns a repair. Use it on a narrow roof before the next block arrives.",
+      "After a miss, compare the gold block with the teal roof. Practise the same drop and change only your release time."
+    ],
     "faqs": [
       {"q":"How many environments are there?","a":"There are three: Harbour Heights, Cloud Gardens and Aurora Summit. The endless tower continues beyond the summit."},
       {"q":"How do repairs work?","a":"Earn a repair for every four perfect placements in a stage, up to two held at once. Press Repair to widen a narrow tower; a repair is not consumed when the tower is already at its maximum width."},
@@ -1972,6 +1976,7 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
       "Press the left or right arrow to change lanes and Space to boost. You can also drag across the road.",
       "Press P or Escape to pause. Choose Resume to continue the same race."
     ],
+    "controller": "Return the stick to centre after each lane change. Press A or X to boost. On Frostline Pass, Y tells you about the next gate or ice strip.",
     "mobile": [
       "Swipe across the road or tap the left and right buttons to change lanes. Tap Boost when you have a charge.",
       "Use the pause button to stop mid-race. The pause menu also lets you restart."
@@ -2056,7 +2061,8 @@ export const GAME_EDITORIALS: Record<string, GameEditorial> = {
     ],
     "tips": [
       "Watch the lowest target first. Loose letters take one shot; start long words while there is still room.",
-      "After a mistyped key, read the next letter under Lock. You can keep firing without retyping your correct letters."
+      "After a mistyped key, read the next letter under Lock. You can keep firing without retyping your correct letters.",
+      "Try this on the on-screen keyboard. After the first correct letter of a word, tap a different letter from the one shown under Lock. Notice which letters stay lit, then finish the word without starting over."
     ],
     "learning": [
       "Practise letter recognition and spelling under time pressure. Watch for a short definition when you salvage a word."

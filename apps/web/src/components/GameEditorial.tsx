@@ -126,6 +126,12 @@ export default function GameEditorial({ slug, title, openingAtLaunch = false }: 
               <li key={index}>{step}</li>
             ))}
           </ul>
+          {guide.controller && (
+            <>
+              <h3>Controller · default layout</h3>
+              <p style={paragraphStyle}>{guide.controller}</p>
+            </>
+          )}
         </article>
       </div>
 
