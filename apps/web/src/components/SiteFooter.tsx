@@ -9,7 +9,7 @@ const footerGroups = [
       { label: "All Games", href: "/games" },
       { label: "My Arcade", href: "/my-arcade" },
       { label: "Leaderboard", href: "/leaderboard" },
-      { label: "Weekly tournaments", href: "/tournaments" },
+      { label: "This week’s tournament", href: "/tournaments" },
       { label: "Racing Games", href: "/categories/racing" },
       { label: "Arcade Games", href: "/categories/arcade" },
       { label: "Adventure Games", href: "/categories/adventure" },
